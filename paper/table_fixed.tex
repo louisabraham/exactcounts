@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\caption{Pearson $X^2$: time per p-value in ms, median over 10 observations drawn from the null. $|B|/|S|$: outcomes evaluated by the shells of ExactMultinom over the size of $S$. B\&B: the branch and bound of \citet{bejerano2004}. The last column is the median of the per-observation ratios. ``Skewed'' is $\pi_i \propto 2^{-i}$.}
+\label{tab:fixed}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{rrlrrrrr}
+\toprule
+$k$ & $n$ & $\pi$ & $|B|/|S|$ & Shells & B\&B & Rows & $\frac{\text{Shells}}{\text{Rows}}$ \\
+\midrule
+3 & 10000 & uniform & 1.2 & 0.081 & 0.046 & 0.011 & 7.1 \\
+4 & 5000 & uniform & 1.7 & 0.563 & 0.486 & 0.131 & 4.6 \\
+4 & 1000 & skewed & 3.6 & 0.061 & 0.032 & 0.014 & 4.5 \\
+5 & 1000 & skewed & 7.7 & 5.33 & 0.953 & 0.358 & 15 \\
+6 & 200 & uniform & 5.2 & 5.25 & 2.41 & 1.13 & 5.3 \\
+6 & 200 & skewed & 14.0 & 4.74 & 0.612 & 0.247 & 18 \\
+7 & 100 & uniform & 8.5 & 18.4 & 6.21 & 3.23 & 6.0 \\
+7 & 100 & skewed & 32.3 & 3.02 & 0.186 & 0.094 & 30 \\
+8 & 50 & uniform & 15.7 & 30.8 & 5.00 & 3.00 & 9.0 \\
+8 & 50 & skewed & 86.3 & 1.61 & 0.038 & 0.026 & 54 \\
+\bottomrule
+\end{tabular}
+\end{table}
