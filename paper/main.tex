@@ -4,13 +4,13 @@
 \usepackage{amssymb,amsmath,amsthm}
 \usepackage{graphicx}
 \usepackage{booktabs}
-\usepackage{hyperref}
 \usepackage{algorithm}
 \usepackage{algorithmic}
 \usepackage{microtype}
 \usepackage{natbib}
 \usepackage{enumitem}
 \usepackage{xcolor}
+\usepackage{hyperref}
 
 \newtheorem{theorem}{Theorem}
 \newtheorem{lemma}{Lemma}
@@ -60,9 +60,10 @@ The chi-square approximation is poor when $n$ is small or when some expected cou
 
 There are $\binom{n+k-1}{k-1}$ outcomes, and full enumeration (R packages EMT and XNomial) is the reference method.
 \citet{bejerano2004} build a tree that fixes one count at a time, bound the statistic over each subtree, add the subtrees that are entirely in the tail and drop those that are entirely in $S$.
-\citet{resin2023} evaluates shells of a ball around the expected counts until a shell contains no outcome of $S$ (Figure~\ref{fig:lattice}a); his R package ExactMultinom is the fastest exact method that we know.
-Both methods evaluate order $n^{(k-1)/2}$ outcomes at a fixed level, which is the order of $|S|$.
+\citet{resin2023} evaluates shells of a ball around the expected counts until a shell contains no outcome of $S$ (Figure~\ref{fig:lattice}a); his R package ExactMultinom is the fastest implementation available.
+Both methods evaluate order $n^{(k-1)/2}$ outcomes at a fixed level, that is, when the p-value stays above a fixed $\alpha > 0$ as $n$ grows; this is the order of $|S|$.
 We show that order $n^{(k-2)/2}$ operations are sufficient, and necessary for a natural class of methods.
+The same algorithm gives exact critical values and power (Section~\ref{sec:more}), and the most probable outcomes, which give the expectation of any bounded function of the counts to within $\varepsilon$ (Section~\ref{sec:eps}).
 
 \begin{figure}[t]
 \centering
@@ -76,14 +77,15 @@ We show that order $n^{(k-2)/2}$ operations are sufficient, and necessary for a 
 
 The outcomes are $\Omega_{k,n} = \{x \in \N_0^k : \sum_i x_i = n\}$, and $m_i = n\pi_i$.
 The categories are sorted by decreasing $\pi_i$, and $\Pi_c = \pi_0 + \dots + \pi_c$.
+A \emph{row} is a set of outcomes that differ only in $x_0$ and $x_1$, the counts of the two most probable categories (Figure~\ref{fig:lattice}).
 A function $g$ on $\{0, \dots, n\}$ is \emph{convex} if its increments $\Delta g(s) = g(s+1) - g(s)$ do not decrease.
 The statistic is \emph{separable convex}:
 \begin{equation}\label{eq:sep}
   T(x) = \kappa + \sum_{i=0}^{k-1} g_i(x_i), \qquad \text{each } g_i \text{ convex}.
 \end{equation}
 Table~\ref{tab:stats} gives the usual statistics in this form.
-For the Cressie--Read family, $s^{\lambda+1}$ is concave for $-1 < \lambda < 0$, but the factor $2/(\lambda(\lambda+1))$ is then negative, so the Freeman--Tukey statistic ($\lambda = -1/2$) is also separable convex.
-The algorithm is correct for any statistic of this form, for example a weighted $X^2$, $\sum_i w_i(x_i - m_i)^2/m_i$ with $w_i > 0$; the cost bound of Section~\ref{sec:cost} also needs the first point of each walk in Algorithm~\ref{alg:rows} to be near the minimizer, which for this example is proportional to $m_i/w_i$ instead of $m_i$.
+For the Cressie--Read family \citep{cressie1984}, $s^{\lambda+1}$ is concave for $-1 < \lambda < 0$, but the factor $2/(\lambda(\lambda+1))$ is then negative, so the Freeman--Tukey statistic ($\lambda = -1/2$) is also separable convex.
+The algorithm is correct for any statistic of this form, for example a weighted $X^2$, $\sum_i w_i(x_i - m_i)^2/m_i$ with $w_i > 0$; the cost bound of Section~\ref{sec:cost} also needs the first point of each walk in Algorithm~\ref{alg:rows} to be near the minimizer, which for this example is $m_i$ plus a shift proportional to $m_i/w_i$, instead of a multiple of $m_i$.
 For an observation $x$ we use the threshold $t = T(x) - \tau$ with $\tau = 10^{-8}\max(|T(x)|, 1)$, so that outcomes tied with $x$ count as at least as extreme; ExactMultinom does the same.
 
 \begin{table}[t]
@@ -118,9 +120,9 @@ The condition of (b) says that every increment taken is at most every increment 
 
 \begin{theorem}[Interval slices]\label{thm:interval}
 Fix $1 \le c \le k-1$ and the counts $x_{c+1}, \dots, x_{k-1}$; let $M = n - \sum_{i > c} x_i$ and $T_0 = \kappa + \sum_{i>c} g_i(x_i)$.
-The smallest value of $T$ over the outcomes with these counts and a given $x_c = x$ is $T_0 + \varphi(x)$, with $\varphi(x) = g_c(x) + F_{c-1}(M - x)$ convex.
-So the values of $x_c$ that have an outcome in $S$ form the interval $\{x : T_0 + \varphi(x) < t\}$.
-For $c = 1$, $\varphi(x_1) = g_1(x_1) + g_0(M - x_1)$, and the interval is the part of the row in $S$.
+The smallest value of $T$ over the outcomes with these counts and $x_c = s$ is $T_0 + \varphi(s)$, with $\varphi(s) = g_c(s) + F_{c-1}(M - s)$ convex.
+So the values $s$ of $x_c$ that have an outcome in $S$ form the interval $\{s : T_0 + \varphi(s) < t\}$.
+For $c = 1$, $\varphi(s) = g_1(s) + g_0(M - s)$, and the interval is the part of the row in $S$.
 \end{theorem}
 \begin{proof}
 The first claim is the definition of $F_{c-1}$, which is convex by Lemma~\ref{lem:sums}; a sublevel set of a convex function of an integer is an interval.
@@ -136,7 +138,6 @@ Then $\Pr(X_J = x_J,\ X_i = s) = \Pr(X_J = x_J)\Pr(Y = s)$ with $Y \sim \Bin(r, 
 Merging the categories outside $J$ gives $\Pr(X_J = x_J)$; given $X_J = x_J$, the other counts are $\Mult(r, (\pi_i/Q)_{i\notin J})$, and one of them is binomial.
 \end{proof}
 
-A \emph{row} is a set of outcomes that differ only in $x_0$ and $x_1$.
 For a row, $J = \{2, \dots, k-1\}$, $r = M = x_0 + x_1$ and $i = 1$, so its part $a \le x_1 \le b$ has probability
 \begin{equation}\label{eq:row}
   \exp(\ell_0 + M\log\Pi_1 - \log M!)\, \Pr(a \le Y \le b), \qquad Y \sim \Bin(M, \pi_1/\Pi_1),
@@ -149,6 +150,7 @@ with $\ell_0 = \log n! + \sum_{i\ge2}(x_i\log\pi_i - \log x_i!)$.
 Algorithm~\ref{alg:rows} turns Theorem~\ref{thm:interval} into nested loops over $x_{k-1}, \dots, x_2$.
 Each loop starts at a minimizer of $\varphi$ and steps away from it in both directions while $\varphi$ allows an outcome in $S$.
 The innermost call adds the probability~\eqref{eq:row} of the part of a row in $S$.
+The procedure \textsc{Rows}$(c, M, T_0, \ell_0)$ handles the outcomes with given counts $x_{c+1}, \dots, x_{k-1}$, where $M$ units are left for the categories $0, \dots, c$.
 
 \begin{algorithm}[t]
 \caption{$\pi(\{T < t\})$ by rows}\label{alg:rows}
@@ -156,9 +158,9 @@ The innermost call adds the probability~\eqref{eq:row} of the part of a row in $
 \REQUIRE terms $g_i$, threshold $t$; categories sorted by decreasing $\pi_i$
 \STATE \textbf{procedure} \textsc{Rows}$(c, M, T_0, \ell_0)$ \COMMENT{$T_0$, $\ell_0$: terms of $T$ and of $\log\Pr$ of the fixed counts}
 \STATE \quad \textbf{if} $c = 1$: $[a, b] \gets \{x_1 : T_0 + g_1(x_1) + g_0(M - x_1) < t\}$; if it is not empty, add~\eqref{eq:row}; return
-\STATE \quad $\varphi(x) \gets g_c(x) + F_{c-1}(M - x)$, and $x^\star \gets$ a minimizer of $\varphi$ on $\{0, \dots, M\}$
-\STATE \quad \textbf{for} $x = x^\star, x^\star{+}1, \dots$ while $T_0 + \varphi(x) < t$, and $x = x^\star{-}1, x^\star{-}2, \dots$ while $T_0 + \varphi(x) < t$:
-\STATE \quad\quad \textsc{Rows}$(c-1,\ M - x,\ T_0 + g_c(x),\ \ell_0 + x\log\pi_c - \log x!)$
+\STATE \quad $\varphi(s) \gets g_c(s) + F_{c-1}(M - s)$, and $s^\star \gets$ a minimizer of $\varphi$ on $\{0, \dots, M\}$
+\STATE \quad \textbf{for} $s = s^\star, s^\star{+}1, \dots$ while $T_0 + \varphi(s) < t$, and $s = s^\star{-}1, s^\star{-}2, \dots$ while $T_0 + \varphi(s) < t$:
+\STATE \quad\quad \textsc{Rows}$(c-1,\ M - s,\ T_0 + g_c(s),\ \ell_0 + s\log\pi_c - \log s!)$
 \STATE \textbf{main:} \textsc{Rows}$(k-1,\ n,\ \kappa,\ \log n!)$ gives $\pi(S)$, and $p(x) = 1 - \pi(S)$
 \end{algorithmic}
 \end{algorithm}
@@ -173,10 +175,10 @@ By Theorem~\ref{thm:interval} and induction on $c$: each loop visits exactly the
 \paragraph{Implementation.}
 Each step below costs $O(1)$ per row on average; Section~\ref{sec:cost} gives the proofs.
 \begin{itemize}[nosep]
-  \item \emph{Tables only where they are read.} The loops read $g_c$ and $F_c$ only at the counts and partial sums $x_0 + \dots + x_c$ of the outcomes of $S$. The partial sums $m$ of $S$ form the interval where $F_c(m) + R_c(n - m) < t - \kappa$, with $R_c$ the same minimum over the categories after $c$; this function of $m$ is convex and smallest at a minimizer $x^\ast$ of $T$. So we walk from $x^\ast$ in both directions with the moves of Lemma~\ref{lem:sums}(b), one minimizer per side, and fill $F_c$ on the way. The loops are bounded by these windows, so a table read needs no test.
-  \item \emph{Minimizers.} $x^\star$ comes from a walk downhill from the nearest integer to $M\pi_c/\Pi_c$, which takes at most three steps (Lemma~\ref{lem:guess}).
-  \item \emph{Row ends.} Each end of $[a, b]$ is found by a search that starts at the same end of the previous row, takes steps of $1, 2, 4, \dots$ until it passes the end, and then bisects.
-  \item \emph{Binomial ranges.} Consecutive rows of a loop have $M$ and $M \pm 1$, and their ends move little. With $P(\Bin(M+1, q) \le e) = P(\Bin(M, q) \le e) - q\Pr(\Bin(M, q) = e)$, the range of the new row follows from the previous one with two terms, plus one term per unit that an end moves; the terms at the ends follow from each other by exact ratios. The first range of a loop is summed from its largest term outward, and stops when the rest is below $10^{-17}$ of the sum, by log-concavity.
+  \item \emph{Tables only where they are read.} The loops read $g_c$ and $F_c$ only at the counts and partial sums $x_0 + \dots + x_c$ of the outcomes of $S$. The partial sums $m$ of $S$ form the interval where $F_c(m) + R_c(n - m) < t - \kappa$, with $R_c$ the same minimum over the categories after $c$; this function of $m$ is convex and smallest at the partial sum of a minimizer $\hat x$ of $T$. So we walk from $\hat x$ in both directions with the moves of Lemma~\ref{lem:sums}(b), one minimizer per side, and fill $F_c$ on the way. The loops are bounded by these windows, so a table read needs no test.
+  \item \emph{Minimizers.} $s^\star$ comes from a walk downhill from the nearest integer to $M\pi_c/\Pi_c$, the share of category $c$ in proportion to the $\pi_i$; the walk takes at most three steps (Lemma~\ref{lem:guess}).
+  \item \emph{Row ends.} Each end of $[a, b]$ is found by a search that starts at the same end of the previous row, takes steps of $1, 2, 4, \dots$ until it passes the end, and then bisects. The ends move little from one row to the next, because they follow the boundary of a convex set (Lemma~\ref{lem:gallop}).
+  \item \emph{Binomial ranges.} Consecutive rows of a loop have $M$ and $M \pm 1$, and their ends move little. With $q = \pi_1/\Pi_1$ and $\Pr(\Bin(M+1, q) \le e) = \Pr(\Bin(M, q) \le e) - q\Pr(\Bin(M, q) = e)$, the range of the new row follows from the previous one with two terms, plus one term per unit that an end moves; the terms at the ends follow from each other by exact ratios. The first range of a loop is summed from its largest term outward, and stops when the rest is below $10^{-17}$ of the sum, by log-concavity.
   \item \emph{Tables for repeated rows.} For $k \ge 4$, the same $M$ comes back in many loops. Once the terms summed for one $M$ reach the size of its table (the window where the mass of $\Bin(M, q)$ is above $e^{-60}$ of its largest term), we build a cumulative table, and later ranges cost two reads. As for renting or buying, this costs at most twice the better choice made in advance.
   \item As in \citet{resin2023}, an optional $\theta$ stops the sum when $\pi(S) > 1 - \theta$; the result is then only $p(x) < \theta$.
 \end{itemize}
@@ -189,10 +191,12 @@ We write $B(\rho) = \{y : \|y - n\pi\| \le \rho\}$ with the Euclidean norm, $\pi
 The proofs are in the appendix.
 
 \begin{theorem}[Cost]\label{thm:cost}
-Let $T$ be a statistic of Table~\ref{tab:stats} with $S = \{T < t\} \subseteq B(\rho)$, $\rho \ge 1$, and $n\pi_{\min} \ge 2(\sqrt k\rho + k + 1/\pi_{\min})$.
-Algorithm~\ref{alg:rows} evaluates the terms $g_i$ and the tables $F_c$ $O(C_k\rho^{k-2} + k(k + 1/\pi_{\min}))$ times, and computes $O(C_k\rho^{k-2})$ binomial terms, plus $O(\sqrt k\rho\sqrt n)$ for the values of $M$ that come back when $k \ge 4$.
+Let $k \ge 3$, let $T$ be a statistic of Table~\ref{tab:stats} and $S = \{T < t\} \subseteq B(\rho)$, with $\rho \ge 1$ and $n\pi_{\min} \ge 2(\sqrt k\rho + k + 1/\pi_{\min})$.
+With the implementation of Section~\ref{sec:algorithm}, Algorithm~\ref{alg:rows} costs $O(\rho^{k-2} + 1/\pi_{\min})$ operations for $k = 3$, and $O(\rho^{k-2} + \rho\sqrt n + 1/\pi_{\min})$ for $k \ge 4$, with constants that depend only on $k$.
 \end{theorem}
 
+The condition on $n$ says that the expected counts are large compared with the radius.
+The term $1/\pi_{\min}$ is the search for the minimizer of $T$, and the term $\rho\sqrt n$ is the tables of the binomial ranges.
 The radius is $O(\sqrt n)$ at a fixed level (Lemma~\ref{lem:radius}): $S \subseteq B(\sqrt{tn})$ for $X^2$ and $G$, a similar bound holds for the Cressie--Read statistics, and for the probability statistic $\rho = O(\sqrt n)$ when $G(x)$ stays bounded and no count of $x$ is zero.
 
 \begin{corollary}[Fixed level]\label{cor:fixed}
@@ -202,37 +206,40 @@ For fixed $k \ge 3$, $\pi$ and level of the observation, Algorithm~\ref{alg:rows
 Is order $n^{(k-2)/2}$ the best possible?
 We cannot answer for every algorithm: the p-value is a sum of order $n^{(k-1)/2}$ terms, and no known technique gives lower bounds for such sums in general.
 But both Algorithm~\ref{alg:rows} and the branch and bound add the probabilities of pieces of one kind.
-A \emph{cylinder} is a set $\{y \in \Omega_{k,n} : y_J = x_J,\ a \le y_i \le b\}$ with $i \notin J$; its probability is a closed form, $\Pr(X_J = x_J)\Pr(a \le \Bin(r, \pi_i/Q) \le b)$, by Lemma~\ref{lem:binomial}.
-Algorithm~\ref{alg:rows} partitions $S$ into cylinders, its row parts.
+A \emph{cylinder} is a set $\{y \in \Omega_{k,n} : y_J = x_J,\ a \le y_i \le b\}$ with $i \notin J$: the counts of $J$ are fixed, one count lies in an interval, and the others are free.
+Its probability is a closed form, $\Pr(X_J = x_J)\Pr(a \le \Bin(r, \pi_i/Q) \le b)$, by Lemma~\ref{lem:binomial}.
+Algorithm~\ref{alg:rows} partitions $S$ into cylinders, its row parts (the segments of Figure~\ref{fig:lattice}b).
 The branch and bound partitions $\Omega_{k,n}$ into cylinders, its subtrees and groups of children, each of which lies in $S$ or in its complement.
 
 \begin{proposition}[Lower bound]\label{prop:lower}
 Let $S \subseteq B(\rho)$ with $\rho < n\pi_{\min}$.
 Every cylinder contained in $S$ has at most $\sqrt 2\rho + 1$ outcomes, so a partition of $S$, or of $\Omega_{k,n}$ into cylinders that each lie in $S$ or in its complement, has at least $|S|/(\sqrt 2\rho + 1)$ cylinders in $S$.
-For $X^2$ at a fixed level $t > 0$, $|S| \ge c_k n^{(k-1)/2}$ and $\rho = \sqrt{tn}$, so every such method adds at least $c'_k n^{(k-2)/2}$ terms.
+For $X^2$ at a fixed threshold $t > 0$ and $n$ large enough, $|S| \ge c\,n^{(k-1)/2}$ and $\rho = \sqrt{tn}$, so every such partition has at least $c' n^{(k-2)/2}$ cylinders in $S$, where $c, c' > 0$ depend on $k$, $\pi$ and $t$.
 \end{proposition}
 
-So within this class, Algorithm~\ref{alg:rows} is optimal up to a constant factor that depends on $k$.
+The reason is that a cylinder inside $S$ can leave only one count free besides $y_i$: with two, it would contain an outcome where one of them is zero, which is far from $n\pi$.
+So within this class, Algorithm~\ref{alg:rows} is optimal up to a constant factor.
 A method outside the class would need sums of probabilities over larger sets, which have no closed form that we know: the probability of a two-dimensional box already needs a sum of binomial terms.
 
-The tree of the branch and bound also has $O(C_k\rho^{k-2})$ nodes, but as published the method adds the children of its last level one at a time, so its arithmetic is of order $|S|$.
-It does not apply to the probability statistic, whose real relaxation has no closed form.
+In our experiments the tree of the branch and bound has the same order of nodes (Section~\ref{sec:experiments}), but as published the method adds the children of its last level one at a time, so its arithmetic is of order $|S|$.
+It has not been adapted to the probability statistic \citep{resin2023}, whose real relaxation has no closed form.
 
 % ============================================================================
 \section{Other applications}\label{sec:more}
 
 Algorithm~\ref{alg:rows} computes $\pi(\{T < t\})$ for other thresholds than $t = T(x) - \tau$.
 Its cost is that of Theorem~\ref{thm:cost} with the radius of $\{T < t\}$: for $X^2$ and $G$, $\rho = \sqrt{tn}$ (Lemma~\ref{lem:radius}), so the cost is $O((tn)^{(k-2)/2})$.
-This is small while $t$ is small compared with $n$, as for the levels below, and no better than full enumeration when $t$ is of order $n$.
+This is small while $t$ is small compared with $n$, as for the levels below.
 Write $\mathrm{R}_\pi(t)$ for its result, and $T_\pi$ for the statistic computed with $\pi$.
 This gives two quantities that are usually approximated with the chi-square distribution or by simulation.
 \begin{enumerate}[nosep]
   \item \emph{Distribution and critical values.} The distribution function of the statistic and the critical value of the test of level $\alpha$ are
   \[
     \Pr\nolimits_\pi\bigl(T_\pi(X) < t\bigr) = \mathrm{R}_\pi(t), \qquad
-    c_\alpha = \min\{t : 1 - \mathrm{R}_\pi(t) \le \alpha\}.
+    c_\alpha = \min\{t \in \mathcal V : 1 - \mathrm{R}_\pi(t) \le \alpha\},
   \]
-  $c_\alpha$ comes from a search on $t$ with one pass per step, starting from the $(1-\alpha)$-quantile of $\chi^2_{k-1}$, which is $2\log(1/\alpha)(1 + o(1))$ as $\alpha \to 0$; so each pass costs $O((n\log(1/\alpha))^{(k-2)/2})$.
+  where $\mathcal V$ is the set of values of $T_\pi$ on $\Omega_{k,n}$.
+  A threshold between $c_\alpha$ and the value of $\mathcal V$ just below it, which defines the same test, comes from a search on $t$ with one pass per step, starting from the $(1-\alpha)$-quantile of $\chi^2_{k-1}$, which is $2\log(1/\alpha)(1 + o(1))$ as $\alpha \to 0$; so each pass costs $O((n\log(1/\alpha))^{(k-2)/2})$.
   \item \emph{Power.} At an alternative $q$, the power of the test that rejects when $T_\pi(x) \ge c_\alpha$ is
   \[
     \beta(q) = \Pr\nolimits_q\bigl(T_\pi(X) \ge c_\alpha\bigr) = 1 - \sum_{\text{rows}} \exp(\ell_0^q + M\log(q_0 + q_1) - \log M!)\,\Pr(a \le Y_q \le b),
@@ -255,14 +262,14 @@ The smallest such sets are made of the most probable outcomes, $\{y : \Pr(X = y)
 So Algorithm~\ref{alg:rows} lists them: the innermost call writes the outcomes $a \le x_1 \le b$ of its row, with their probabilities.
 
 \begin{theorem}[Size]\label{thm:size}
-Fix $k$, $\pi$ and $\varepsilon \in (0, 1)$, and let $r^2$ be the $(1-\varepsilon/2)$-quantile of $\chi^2_{k-1}$.
-For $n \ge n_0(\varepsilon, \pi)$, the smallest number $N_\varepsilon$ of outcomes with total mass at least $1 - \varepsilon$ satisfies
+Fix $k$ and $\pi$, and let $N_\varepsilon$ be the smallest number of outcomes with total mass at least $1 - \varepsilon$.
+For $\varepsilon \in (0, 1/2]$ and $n \ge n_0(\varepsilon, \pi)$,
 \[
-  N_\varepsilon \le \bigl|\{y : X^2(y) \le r^2\}\bigr| \le (2r\sqrt n + 1)^{k-1},
-  \qquad r^2 = 2\log(1/\varepsilon)\,(1 + o(1)) \text{ as } \varepsilon \to 0.
+  N_\varepsilon \le C_k\bigl(n\log(1/\varepsilon)\bigr)^{(k-1)/2}.
 \]
-So $N_\varepsilon = O\bigl((n\log(1/\varepsilon))^{(k-1)/2}\bigr)$.
 \end{theorem}
+
+The proof takes the outcomes with $X^2(y) \le r^2$, for $r^2$ a quantile of $\chi^2_{k-1}$: they have this mass, they lie in a box of side $2r\sqrt n$, and $r^2$ is of order $\log(1/\varepsilon)$.
 
 \paragraph{Level.}
 We search for a level $t$ with $1 - \varepsilon \le \pi(\{T < t\}) \le 1 - \varepsilon/2$, by the search of Section~\ref{sec:more} with $\alpha = \varepsilon$, stopped at the first level in this range.
@@ -277,12 +284,12 @@ So a pass of the search costs $O((n\log(1/\varepsilon))^{(k-2)/2})$, and the lis
 \paragraph{Applications.}
 Each of the following is $\mathrm{E}\,f(X)$ for an $f$ with values in $[0, 1]$, and none is a tail of a separable convex statistic.
 \begin{enumerate}[nosep]
-  \item \emph{Statistics that are not separable.} The p-value and the distribution function of a maximum $\max_i |x_i - m_i|/\sqrt{m_i}$, of the Kolmogorov--Smirnov statistic $\max_c |\sum_{i\le c}(x_i - m_i)|$ for ordered categories, or of the number of empty cells. One listing gives $\Pr(T(X) < t)$ for all $t$ at once, each to within $\varepsilon$; with $\varepsilon \ll \alpha$, this gives the critical values.
+  \item \emph{Statistics that are not separable.} The p-value and the distribution function of a maximum $\max_i |x_i - m_i|/\sqrt{m_i}$, of the Kolmogorov--Smirnov statistic $\max_c |\sum_{i\le c}(x_i - m_i)|$ for ordered categories, or of the range $\max_i x_i - \min_i x_i$. One listing gives $\Pr(T(X) < t)$ for all $t$ at once, each to within $\varepsilon$; with $\varepsilon \ll \alpha$, this gives the critical values.
   \item \emph{Risk of an estimator.} For a loss $0 \le L \le L_{\max}$, $\mathrm{E}\,L(\hat\theta(X), \theta) = L_{\max}\mathrm{E}\,f(X)$ with $f = L/L_{\max}$: for example the bias and mean squared error of entropy estimators, for which $0 \le \hat H \le \log k$.
   \item \emph{Coverage of a confidence interval.} For an interval $[L(x), U(x)]$ for $\mu = v^\top\pi$, the coverage is $\mathrm{E}\,\mathbf 1\{L(X) \le v^\top\pi \le U(X)\}$.
   \item \emph{Ranks.} The probability that category $j$ has the largest count, $\Pr(X_j > \max_{i \ne j} X_i)$, as for the winner of an election from a poll.
 \end{enumerate}
-Monte Carlo gives the same quantities with an error of order $N^{-1/2}$ after $N$ samples, so $\varepsilon = 10^{-10}$ would need of order $10^{20}$ samples; here a smaller $\varepsilon$ costs only a factor $\log(1/\varepsilon)$ in the radius.
+Monte Carlo gives the same quantities with an error of order $N^{-1/2}$ after $N$ samples, so $\varepsilon = 10^{-10}$ would need of order $10^{20}$ samples; here a smaller $\varepsilon$ costs only a factor $\log(1/\varepsilon)$ in the squared radius.
 
 % ============================================================================
 \section{Experiments}\label{sec:experiments}
@@ -291,7 +298,7 @@ Monte Carlo gives the same quantities with an error of order $N^{-1/2}$ after $N
 Algorithm~\ref{alg:rows} and the branch and bound are implemented in the same C++17 library, called from Python, and share the same terms; the library is compiled without processor-specific options.
 We compare them with ExactMultinom~0.1.3 (the shells), compiled from source with a patch that counts the evaluated outcomes and stops on one statistic.
 The code of \citet{bejerano2006} is no longer available, so we implemented the ``Convex'' variant of the branch and bound (B\&B); sums of consecutive children use the ratio of successive masses, which is faster than the log-space sums of the original.
-All runs use one thread on the same laptop; short calls are repeated for at least $20$ to $50$~ms, and each time is a median over observations.
+All runs use one thread on the same laptop; short calls are repeated for at least $20$ to $50$~ms, or $2000$ times at fixed $n$, and each time is a median over observations.
 
 \paragraph{Correctness.}
 All methods agree with full enumeration on small cases for six statistics (probability, $X^2$, $G$, Cressie--Read with $\lambda \in \{-1/2, 2/3, 3\}$), and both versions of the branch and bound on $1500$ random cases with $k \le 5$, to within $3 \times 10^{-13}$.
@@ -306,7 +313,7 @@ Algorithm~\ref{alg:rows} is up to $\RowsVsShells$ times faster than the shells a
 Figure~\ref{fig:scaling} and Table~\ref{tab:slopes} show how the time grows with $n$ for uniform $\pi$, with each observation on one of five fixed random directions from $n\pi$, at the point where $X^2(x)$ is the median of $\chi^2_{k-1}$.
 The numbers of evaluations of Algorithm~\ref{alg:rows} grow with exponents $\EvalExpRows$ for $k = 3, \dots, 6$, against $(k-2)/2$.
 At the largest $n$ that the shells reached, Algorithm~\ref{alg:rows} is $\RowsVsShellsLargest$ times faster for $k = 3, \dots, 6$.
-The number of nodes of the branch and bound grows with exponents $\BBNodeExp$, close to $(k-2)/2$, but its time grows as $|S|$, with exponents close to $(k-1)/2$.
+The number of nodes of the branch and bound grows with exponents $\BBNodeExp$, close to $(k-2)/2$, but its time grows faster, with exponents between $(k-2)/2$ and $(k-1)/2$ (Table~\ref{tab:slopes}).
 
 \input{table_fixed.tex}
 
@@ -324,7 +331,7 @@ For uniform $\pi$ and $\varepsilon = 10^{-10}$, the listing of Section~\ref{sec:
 $2.8 \times 10^6$ of the $5.0 \times 10^9$ outcomes in $0.16$~s for $k = 3$, $n = 10^5$;
 $1.5 \times 10^7$ of $4.5 \times 10^9$ in $1.1$~s for $k = 4$, $n = 3000$;
 $2.1 \times 10^7$ of $3.5 \times 10^8$ in $0.67$~s for $k = 5$, $n = 300$.
-The first level of the search was in the range for $n \ge 300$; for $n \le 100$, the chi-square guess is poorer and the search took 5 to 7 passes, which cost less than the listing.
+The first level of the search was in the range for $k = 3$ and for $n \ge 300$; for $k \ge 4$ and $n \le 100$, the chi-square guess is poorer and the search took 5 to 7 passes, which cost less than the listing.
 For four events (the maximum statistic, the number of empty cells, the largest count and the range of the counts) and $\varepsilon = 10^{-8}$, the bounds~\eqref{eq:bracket} contain the value from full enumeration in all our tests.
 
 % ============================================================================
@@ -350,6 +357,8 @@ The code, the tests against full enumeration and the benchmark scripts are at \u
 \appendix
 \section{Proofs}\label{app:proofs}
 
+Lemma~\ref{lem:lattice} counts the rows, Lemma~\ref{lem:radius} gives the radius of $S$, Lemma~\ref{lem:guess} bounds the walks to the minimizers and Lemma~\ref{lem:gallop} the moves of the ends of the rows. The proof of Theorem~\ref{thm:cost} puts them together.
+
 \begin{lemma}[Lattice points]\label{lem:lattice}
 Let $A \subseteq \Omega_{k,n} \cap B(\rho)$ and $j \le k-1$.
 The outcomes of $A$ take at most $v_j(\rho + \sqrt j/2)^j$ distinct values on any $j$ coordinates, where $v_j$ is the volume of the unit ball in $\R^j$.
@@ -371,13 +380,20 @@ For the probability statistic, if $G(x)$ stays bounded and no count of $x$ is ze
 (a) $X^2(y) = \sum_i (y_i - m_i)^2/m_i \ge \|y - n\pi\|^2/n$ because $m_i \le n$.
 By Pinsker's inequality, $G(y) = 2nD(y/n\,\|\,\pi) \ge n\|y/n - \pi\|_1^2 \ge \|y - n\pi\|^2/n$.
 
-(b) Let $u_i = y_i/m_i$ and $h(u) = \frac{2}{\lambda(\lambda+1)}\bigl(u^{\lambda+1} - 1 - (\lambda+1)(u-1)\bigr)$.
+(b) Let $u_i = y_i/m_i$ and
+\[
+  h(u) = \frac{2}{\lambda(\lambda+1)}\bigl(u^{\lambda+1} - 1 - (\lambda+1)(u-1)\bigr).
+\]
 Since $\sum_i (y_i - m_i) = 0$, $\mathrm{CR}_\lambda(y) = \sum_i m_i h(u_i)$.
 The function $h$ is convex, $h(1) = h'(1) = 0$, and $h''(u) = 2u^{\lambda-1} \ge 2b_\lambda$ on $[\frac12, \frac32]$, so $h(u) \ge b_\lambda(u-1)^2$ there.
 If $|u_i - 1| > \frac12$, convexity gives $h(u_i) > b_\lambda/4$, and then $m_i h(u_i) > t$, which is not possible.
 So every $|u_i - 1| \le \frac12$, and $\mathrm{CR}_\lambda(y) \ge b_\lambda\|y - n\pi\|^2/n$.
 
-(c) Stirling's bounds $\sqrt{2\varpi}\, s^{s+1/2}e^{-s} \le s! \le e\, s^{s+1/2}e^{-s}$, for $s \ge 1$, give $\Pr(X = y) \le e\sqrt n\, e^{-G(y)/2}$ for every integer $y$.
+(c) We use Stirling's bounds, for $s \ge 1$:
+\[
+  \sqrt{2\varpi}\, s^{s+1/2}e^{-s} \le s! \le e\, s^{s+1/2}e^{-s}.
+\]
+They give $\Pr(X = y) \le e\sqrt n\, e^{-G(y)/2}$ for every integer $y$.
 So $G(y) \le 2\log(e/\gamma) + k\log n$, and by (a), $\|y - n\pi\|^2 \le n(2\log(e/\gamma) + k\log n)$.
 For $n \ge n_0$ this is at most $(n\pi_{\min}/2)^2$, so $y_i \ge m_i/2 \ge 1$ for every $i$, and then $\Pr(X = y) \le C_\pi n^{-(k-1)/2} e^{-G(y)/2}$.
 With $\Pr(X = y) \ge \gamma n^{-(k-1)/2}$, this gives $G(y) \le 2\log(C_\pi/\gamma)$, and (a) gives the radius.
@@ -386,7 +402,7 @@ With $\Pr(X = y) \ge \gamma n^{-(k-1)/2}$, this gives $G(y) \le 2\log(C_\pi/\gam
 \begin{lemma}[Minimizers]\label{lem:guess}
 Let $T$ be a statistic of Table~\ref{tab:stats}, $0 \le c \le k-1$, $M \ge 0$, and let $z$ minimize $\sum_{i \le c} g_i(z_i)$ with $\sum_{i \le c} z_i = M$ and every $z_i \ge 1$.
 Then $|z_i - M\pi_i/\Pi_c| \le 2\pi_i/\pi_c$ for every $i \le c$.
-If $M > c + 1 + \Pi_c/\pi_c$, every minimizer has $z_i \ge 1$, so the walk of Algorithm~\ref{alg:rows} to $x^\star$ starts within $2.5$ of it and takes at most three steps.
+If $M > c + 1 + \Pi_c/\pi_c$, every minimizer has $z_i \ge 1$, so the walk of Algorithm~\ref{alg:rows} to $s^\star$ starts within $2.5$ of it and takes at most three steps.
 \end{lemma}
 \begin{proof}
 For each statistic there are an increasing $\psi$ and a constant $\alpha$ with $\psi(s/m_i) \le \Delta g_i(s) - \alpha \le \psi((s+1)/m_i)$ for all $s \ge 0$: for the Cressie--Read family, $X^2$ and $G$, take $\alpha = 0$ and $\psi$ with $g_i'(s) = \psi(s/m_i)$; for the probability statistic, $\Delta g_i(s) = \log((s+1)/m_i) + \log n$, so take $\psi = \log$ and $\alpha = \log n$.
@@ -410,12 +426,16 @@ Sum over the $Q$ values of $(x_3, \dots, x_{k-1})$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:cost}]
+We count the evaluations of the terms $g_i$ and of the tables $F_c$, which are $O(C_k\rho^{k-2} + k(k + 1/\pi_{\min}))$, and the binomial terms, which are $O(C_k\rho^{k-2})$, plus $O(\sqrt k\rho\sqrt n)$ for the values of $M$ that come back when $k \ge 4$; each of them costs $O(1)$ operations.
 Let $N_j$ be the number of distinct values of $(x_{k-1}, \dots, x_{k-j})$ on $S$; by Lemma~\ref{lem:lattice}, $N_j \le v_j(\rho + \sqrt j/2)^j$, with $N_{k-2} = R$ and $N_{k-3} = Q$.
 
-\emph{Tables.} The walk to $x^\ast$ starts at $\lfloor n\pi_i \rfloor$, adds at most $k$ units, and then moves units while Lemma~\ref{lem:sums}(b) fails; each move lowers $T$, and by Lemma~\ref{lem:guess} with $c = k-1$ and $M = n$ the distance to $x^\ast$ is at most $\sum_i(2\pi_i/\pi_{\min} + 2)$, so this costs $O(k(k + 1/\pi_{\min}))$.
+\emph{Tables.} The walk to $\hat x$ starts at $\lfloor n\pi_i \rfloor$, adds at most $k$ units, and then moves one unit from the category whose last increment is largest to the one whose next increment is smallest, while the first increment exceeds the second.
+Let $\mu$ be such that $\hat x$ takes every increment below $\mu$ and none above $\mu$ (Lemma~\ref{lem:sums}(b)), and call an increment misplaced if the current point takes it and it is above $\mu$, or does not take it and it is below $\mu$.
+There are at most as many misplaced increments as the $\ell_1$ distance from the current point to $\hat x$, and each move removes at least one and creates none: the increment that it gives up is at least $\mu$ and the one that it takes is at most $\mu$, since otherwise the point would take one increment more, or one less, than $\hat x$.
+By Lemma~\ref{lem:guess} with $c = k-1$ and $M = n$ this distance is at most $\sum_i(2\pi_i/\pi_{\min} + 2)$ when the moves start, so the walk costs $O(k(k + 1/\pi_{\min}))$.
 The partial sums $x_0 + \dots + x_c$ of points of $B(\rho)$ lie within $\sqrt{c+1}\,\rho$ of $n\Pi_c$, so each walk that fills $F_c$ has $O(\sqrt k\rho)$ steps of $O(k)$ operations, and the windows of the $g_c$ have $O(\sqrt k\rho)$ entries: $O(k^{5/2}\rho)$ in all, which is $O(C_k\rho^{k-2})$ for $k \ge 3$.
 
-\emph{Loops.} A node at level $c$ has $M \ge n\Pi_c - \sqrt k\rho$, so the condition on $n$ gives the condition of Lemma~\ref{lem:guess}, and each walk to $x^\star$ evaluates $\varphi$ at most six times.
+\emph{Loops.} A node at level $c$ has $M \ge n\Pi_c - \sqrt k\rho$, so the condition on $n$ gives the condition of Lemma~\ref{lem:guess}, and each walk to $s^\star$ evaluates $\varphi$ at most six times.
 An outer loop evaluates $\varphi$ once per child and twice more, so the outer levels cost $\sum_{j < k-2}(8N_j + N_{j+1}) = O(C_k\rho^{k-2})$, and each row costs a walk and two searches, $O(R + \rho Q) = O(C_k\rho^{k-2})$ by Lemma~\ref{lem:gallop}.
 
 \emph{Binomial terms.} A range is read from a table, updated from the range before it, or summed from its largest term.
@@ -434,13 +454,14 @@ Let $Z = \{y : y_J = x_J,\ a \le y_i \le b\} \subseteq S$ be non-empty, and let 
 If $|F| \ge 2$, take $y \in Z$ and move all units of the categories of $F$ to one of them, $f$; the result $y'$ is in $Z$, and another category $f' \in F$ has $y'_{f'} = 0$, so $\|y' - n\pi\| \ge n\pi_{f'} > \rho$, and $y' \notin S$.
 So $|F| \le 1$: on $Z$, the counts outside $\{i\} \cup F$ are fixed and $y_i + y_f$ is constant, so $Z$ lies on a line with direction $e_i - e_f$, whose integer points are $\sqrt 2$ apart, and $Z \subseteq B(\rho)$ has at most $\sqrt 2\rho + 1$ points.
 The cylinders in $S$ of a partition cover $S$, which gives the bound.
-For $X^2$, $S$ contains $\Omega_{k,n} \cap B(\rho')$ with $\rho' = \sqrt{tn\pi_{\min}}$, and the values of $k-1$ coordinates on this set contain the integer points of a ball of radius $\rho'/\sqrt k$ in $\R^{k-1}$, so $|S| \ge v_{k-1}(\rho'/\sqrt k - \sqrt{k-1}/2)^{k-1}$ by the cube argument of Lemma~\ref{lem:lattice}; and $S \subseteq B(\sqrt{tn})$ by Lemma~\ref{lem:radius}.
+For $X^2$, $S$ contains $\Omega_{k,n} \cap B(\rho')$ for every $\rho' < \sqrt{tn\pi_{\min}}$, and the values of $k-1$ coordinates on this set contain the integer points of a ball of radius $\rho'/\sqrt k$ in $\R^{k-1}$, so $|S| \ge v_{k-1}(\rho'/\sqrt k - \sqrt{k-1}/2)^{k-1}$ by the cube argument of Lemma~\ref{lem:lattice}; and $S \subseteq B(\sqrt{tn})$ by Lemma~\ref{lem:radius}.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:size}]
+Let $r^2$ be the $(1-\varepsilon/2)$-quantile of the $\chi^2_{k-1}$ distribution.
 By Pearson's limit theorem, $\Pr(X^2(X) \le r^2) \to 1 - \varepsilon/2$, so $\mathcal T = \{y : X^2(y) \le r^2\}$ has mass at least $1 - \varepsilon$ for $n$ large, and $N_\varepsilon \le |\mathcal T|$.
-Every $y \in \mathcal T$ has $|y_i - n\pi_i| \le r\sqrt{n\pi_i} \le r\sqrt n$, so each of $y_1, \dots, y_{k-1}$ takes at most $2r\sqrt n + 1$ values, and $y_0$ follows.
-The quantile follows from $\Pr(\chi^2_\nu > s) \sim s^{\nu/2-1}e^{-s/2}/(2^{\nu/2-1}\Gamma(\nu/2))$ as $s \to \infty$.
+Every $y \in \mathcal T$ has $|y_i - n\pi_i| \le r\sqrt{n\pi_i} \le r\sqrt n$, so each of $y_1, \dots, y_{k-1}$ takes at most $2r\sqrt n + 1$ values, and $y_0$ follows: $|\mathcal T| \le (2r\sqrt n + 1)^{k-1}$.
+Since $\Pr(\chi^2_\nu > s) \sim s^{\nu/2-1}e^{-s/2}/(2^{\nu/2-1}\Gamma(\nu/2))$ as $s \to \infty$, $r^2 = 2\log(1/\varepsilon)(1 + o(1))$ as $\varepsilon \to 0$, so $r^2 \le C_k\log(1/\varepsilon)$ for $\varepsilon \le 1/2$, and then $(2r\sqrt n + 1)^{k-1} \le ((2r + 1)\sqrt n)^{k-1} \le C_k(n\log(1/\varepsilon))^{(k-1)/2}$.
 \end{proof}
 
 \begin{proof}[Proof of Corollary~\ref{cor:eps}]
