@@ -1,0 +1,15 @@
+doi,citation,journal,year,reason,query
+10.1186/1471-2334-8-26,Calis et al. 2008,BMC Infectious Diseases,2008,only 2 x 2 tables (Fisher); no table with 3 or more levels,Q1
+10.1186/s13063-020-04712-5,Verla et al. 2020,Trials,2020,trial protocol; no results,Q2
+10.3201/eid2009.140115,Gómez-Gómez et al. 2014,Emerging Infectious Diseases,2014,only 2 x 2 tables; no table with 3 or more levels,Q3
+10.3201/eid1707.101797,Ferro et al. 2011,Emerging Infectious Diseases,2011,only 2 x 2 tables (unknown categories left out of the tests),Q3
+10.1097/md.0000000000005903,Ağababaoğlu et al. 2017,Medicine (Baltimore),2017,only P values (P > 0.05) for protein spots; no counts; tables are 2 groups x presence (2 x 2),Q4
+10.1186/1471-2407-8-100,Litwiniuk et al. 2008,BMC Cancer,2008,each category level tested separately (2 x 2 per level); no test on the full 2 x k table,Q5
+10.1136/bmjopen-2012-001174,Rangan et al. 2012,BMJ Open,2012,Fisher-Freeman-Halton and chi-square tests on 2 x 2 tables only; tables 1-2 give percentages without tests,Q6
+10.11604/pamj.2015.20.251.5429,Mosten et al. 2015,Pan African Medical Journal,2015,only 2 x 2 tables (categories pooled to 2 levels),Q7
+10.11604/pamj.2016.25.2.8400,Bahrini et al. 2016,Pan African Medical Journal,2016,no contingency table tests with counts (correlations and mean scores),Q7
+10.11604/pamj.2016.24.152.7066,Tochie et al. 2016,Pan African Medical Journal,2016,no test with printed counts on 3 or more levels (descriptive table and logistic regression),Q7
+10.11604/pamj.2016.24.229.7004,Tlale et al. 2016,Pan African Medical Journal,2016,2 x 2 comparisons with nurses; tables 4-5 use a 'test of proportions' yes vs no whose p does not match a 2 x 4 test (test not clear),Q7
+10.11604/pamj.2014.17.189.3454,Mahomed et al. 2014,Pan African Medical Journal,2014,only 2 x 2 tests (device preference: cervical brush vs other),Q7
+10.1186/1471-2334-13-221,Muthukrishnan et al. 2013,BMC Infectious Diseases,2013,only likelihood-ratio tests with df = 1 (2 x 2),Q13
+10.3201/eid1008.040041,(SARS in hospital workers) 2004,Emerging Infectious Diseases,2004,"published 2004, before the 2006-2026 window",Q14

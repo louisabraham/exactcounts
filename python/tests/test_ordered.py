@@ -1,0 +1,158 @@
+"""Tests on ordered categories against full enumeration."""
+
+import itertools
+import math
+import random
+
+import numpy as np
+import pytest
+
+from exactcounts import box_probability, cvm_test, ks_test, maxz_test, watson_test
+
+
+def outcomes(k, n):
+    for bars in itertools.combinations(range(n + k - 1), k - 1):
+        prev, x = -1, []
+        for b in bars:
+            x.append(b - prev - 1)
+            prev = b
+        x.append(n + k - 2 - prev)
+        yield np.array(x)
+
+
+def mult_logp(x, p):
+    n = int(x.sum())
+    return math.lgamma(n + 1) + float(sum(c * math.log(q) - math.lgamma(c + 1) for c, q in zip(x, p)))
+
+
+def enum_p(stat, k, n, p, obs, rel=1e-9):
+    tot = 0.0
+    for x in outcomes(k, n):
+        if stat(x) >= obs * (1 - rel) - 1e-12:
+            tot += math.exp(mult_logp(x, p))
+    return tot
+
+
+def ks_stat(x, p):
+    n = x.sum()
+    return float(np.abs(np.cumsum(x)[:-1] - n * np.cumsum(p)[:-1]).max() / n)
+
+
+def cls(p, kind):
+    t = (p + np.roll(p, -1)) / 2
+    if kind == "cvm":
+        return t
+    P = np.cumsum(p)
+    a = np.zeros_like(p)
+    a[:-1] = t[:-1] / (P[:-1] * (1 - P[:-1]))
+    return a
+
+
+def quad(x, p, a):
+    n = x.sum()
+    Z = np.cumsum(x) - n * np.cumsum(p)
+    return float((a * Z ** 2).sum() / n)
+
+
+def watson(x, p):
+    t = (p + np.roll(p, -1)) / 2
+    n = x.sum()
+    Z = np.cumsum(x) - n * np.cumsum(p)
+    A = (t * Z).sum()
+    return float(((t * Z ** 2).sum() - A ** 2) / n)
+
+
+CASES = [(3, 12), (4, 15), (5, 10), (6, 8)]
+
+
+def random_case(rng, k, n):
+    p = np.array([rng.uniform(0.5, 2) for _ in range(k)])
+    p /= p.sum()
+    x = np.array(np.random.default_rng(rng.randint(0, 10**6)).multinomial(n, p))
+    return x, p
+
+
+@pytest.mark.parametrize("k,n", CASES)
+def test_ks_one_sample(k, n):
+    rng = random.Random(k * 100 + n)
+    for _ in range(5):
+        x, p = random_case(rng, k, n)
+        r = ks_test(x.tolist(), p.tolist())
+        assert r.statistic == pytest.approx(ks_stat(x, p), abs=1e-12)
+        assert r.pvalue == pytest.approx(enum_p(lambda y: ks_stat(y, p), k, n, p, r.statistic), abs=1e-12)
+
+
+@pytest.mark.parametrize("kind", ["cvm", "ad"])
+@pytest.mark.parametrize("k,n", CASES[:3])
+def test_cvm_bounds_contain_exact(kind, k, n):
+    rng = random.Random(k + n)
+    for _ in range(4):
+        x, p = random_case(rng, k, n)
+        a = cls(p, kind)
+        r = cvm_test(x.tolist(), p.tolist(), stat=kind)
+        assert r.statistic == pytest.approx(quad(x, p, a), rel=1e-10, abs=1e-12)
+        e = enum_p(lambda y: quad(y, p, a), k, n, p, r.statistic)
+        assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
+        assert r.p_upper - r.p_lower < 0.1   # small n: atoms of the statistic near w
+
+
+def test_watson_bounds_contain_exact():
+    k, n = 4, 20
+    p = np.full(k, 1 / k)
+    for x in ([8, 2, 4, 6], [5, 5, 5, 5], [0, 3, 9, 8]):
+        x = np.array(x)
+        r = watson_test(x.tolist(), p.tolist())
+        assert r.statistic == pytest.approx(watson(x, p), rel=1e-10, abs=1e-12)
+        e = enum_p(lambda y: watson(y, p), k, n, p, r.statistic)
+        assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
+
+
+def tables_2row(c, n1):
+    def rec(i, left):
+        if i == len(c) - 1:
+            if 0 <= left <= c[i]:
+                yield (left,)
+            return
+        for v in range(0, min(c[i], left) + 1):
+            for rest in rec(i + 1, left - v):
+                yield (v,) + rest
+    return rec(0, n1)
+
+
+def test_ks_two_samples():
+    rng = random.Random(5)
+    for _ in range(15):
+        k = rng.randint(3, 5)
+        x = [rng.randint(0, 5) for _ in range(k)]
+        y = [rng.randint(0, 5) for _ in range(k)]
+        if sum(x) == 0 or sum(y) == 0:
+            continue
+        c = [a + b for a, b in zip(x, y)]
+        n1, n2 = sum(x), sum(y)
+        def D(z):
+            w = [ci - zi for ci, zi in zip(c, z)]
+            return float(np.abs(np.cumsum(z) / n1 - np.cumsum(w) / n2).max())
+        d0 = D(x)
+        tot = math.comb(n1 + n2, n1)
+        e = sum(math.prod(math.comb(ci, zi) for ci, zi in zip(c, z)) for z in tables_2row(c, n1)
+                if D(z) >= d0 * (1 - 1e-9) - 1e-12) / tot
+        r = ks_test(x, y=y)
+        assert r.statistic == pytest.approx(d0, abs=1e-12)
+        assert r.pvalue == pytest.approx(e, abs=1e-12)
+
+
+def test_box_and_maxz():
+    k, n = 4, 12
+    p = np.array([0.1, 0.2, 0.3, 0.4])
+    b = [3, 4, 6, 7]
+    e = sum(math.exp(mult_logp(x, p)) for x in outcomes(k, n) if all(x <= b))
+    assert box_probability(b, n, p=p.tolist()) == pytest.approx(e, abs=1e-13)
+    r = maxz_test([4, 1, 2, 5], p.tolist())
+    assert 0 <= r.pvalue <= 1 and r.exact
+
+
+def test_one_or_two():
+    with pytest.raises(ValueError):
+        ks_test([1, 2, 3])
+    with pytest.raises(ValueError):
+        cvm_test([1, 2, 3], [0.3, 0.3, 0.4], y=[1, 2, 3])

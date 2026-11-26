@@ -1,0 +1,56 @@
+doi,citation,journal,year,search,reason
+10.3168/jdsc.2025-0822,Strickland et al. 2025,JDS Communications,2025,S6,"CvM/AD on continuous data: normality of residuals (goftest::cvm.test), results not shown"
+10.1016/j.bjane.2026.844732,da Costa et al. 2026,Brazilian Journal of Anesthesiology,2026,S6,CvM/AD on continuous data: normality check (nortest::cvm.test)
+10.1371/journal.pone.0347571,Bini de Lima et al. 2026,PLoS One,2026,S6,CvM/AD on continuous data: normality of model residuals (nortest::cvm.test)
+10.3390/ani14020334,Barbosa et al. 2024,Animals,2024,S6,CvM/AD on continuous data: normality check (nortest::cvm.test)
+10.3389/fvets.2024.1299550,Uzae et al. 2024,Frontiers in Veterinary Science,2024,S6,CvM/AD on continuous data: normality of residuals (nortest::cvm.test)
+10.1016/j.psj.2024.103449,Ripplinger et al. 2024,Poultry Science,2024,S6,CvM/AD on continuous data: normality after Box-Cox (nortest::cvm.test)
+10.1371/journal.pone.0323649,da Fé et al. 2025,PLoS One,2025,S6,CvM/AD on continuous data: normality of residuals (nortest::cvm.test)
+10.1186/s41073-022-00126-w,Eckhartt and Ruxton 2023,Research Integrity and Peer Review,2023,S3,"review of Benford methods; CvM/AD only cited, no test on data"
+10.1371/journal.pone.0271969,Cerasa 2022,PLoS One,2022,S3,"simulation study (Benford, small samples); no CvM/AD test on published counts"
+10.1371/journal.pone.0067304,Lambertucci and Ruggiero 2013,PLoS One,2013,S4,CvM/AD on continuous data: Watson U2 on cliff aspect angles
+10.1016/j.jstrokecerebrovasdis.2022.106845,Gaastra et al. 2022,Journal of Stroke and Cerebrovascular Diseases,2022,S7,CvM and AD statistics between directly acquired and converted mRS/GOS distributions used as distances; no p-value; cross-table not printed
+10.1016/j.socscimed.2022.115594,Zhong and Broniatowski 2022,Social Science & Medicine,2022,S7,two-sample CvM on vaccination intention before/after a message; per-level counts not printed and scale type not clear (a 90% percentile of 1.4 suggests a continuous slider)
+10.1155/2022/6503670,Ahsan-ul-Haq et al. 2022,Computational Intelligence and Neuroscience,2022,S8,CvM/AD used as minimum-distance estimators of a count model; fit tested by chi-square only
+10.1371/journal.pone.0319091,Afify et al. 2025,PLoS One,2025,S8,CvM/AD used as estimators (simulation); no CvM/AD test on counts
+10.1016/j.heliyon.2024.e36764,Ahmadini et al. 2024,Heliyon,2024,S8,no CvM/AD test on printed frequency tables found (estimation only)
+10.3892/ol.2023.13842,Jiang et al. 2023,Oncology Letters,2023,S7,CvM test for crossing Kaplan-Meier curves (continuous survival times)
+10.1371/journal.pone.0321010,Mayaud et al. 2025,PLoS One,2025,S7,weighted CvM goodness of fit of a distance-sampling detection function (continuous distances)
+10.1002/ece3.74611,Pradhan et al. 2026,Ecology and Evolution,2026,S7,CvM goodness of fit of a distance-sampling detection function (continuous distances)
+10.5114/pg.2019.90253,Włodarczyk et al. 2019,Przeglad Gastroenterologiczny,2019,S7,CvM normality test of scale sum scores (estimated normal parameters)
+10.3390/ani10091506,Vafidis et al. 2020,Animals,2020,S9,CvM/AD on continuous data: AD normality of test diameter
+10.1186/s40709-021-00142-9,Vafidis et al. 2021,Journal of Biological Research-Thessaloniki,2021,S9,CvM/AD on continuous data: AD normality of biometric variables
+10.1038/s41598-025-17879-1,dos Santos Silva et al. 2025,Scientific Reports,2025,S3,AD normality of age at death (continuous)
+10.7717/peerj.13456,Arroyo-Barrigüete et al. 2022,PeerJ,2022,S11,"k-sample AD on course mean ratings (means, continuous)"
+10.1186/s40359-026-05067-3,Kobayashi et al. 2026,BMC Psychology,2026,S11,AD tests on mean image ratings (continuous); per-level counts not printed
+10.1186/s40708-025-00253-2,Lehmann and Vogt 2025,Brain Informatics,2025,S11,AD only named as a normality test; no test on data
+10.1111/vco.70056,Rodríguez et al. 2026,Veterinary and Comparative Oncology,2026,S11,AD normality test on large continuous data sets
+10.1080/02664763.2021.1893284,Bhatti and Ahmad 2021,Journal of Applied Statistics,2021,S12,continuous hydrological data (Burr IV fits); no test on discrete data
+10.3390/nu16020302,Zeminian et al. 2024,Nutrients,2024,S14,CvM on model residuals (continuous)
+10.1016/j.jdeveco.2023.103242,Wossen et al. 2024,Journal of Development Economics,2024,S14,CvM/KS on willingness-to-pay bids (continuous)
+10.1371/journal.pone.0322311,Mrema et al. 2025,PLoS One,2025,S14,AD only named in a reviewer comment
+10.3389/fphys.2020.00160,Faiss et al. 2020,Frontiers in Physiology,2020,S14,CvM on estimated doping prevalence curves (continuous)
+10.14744/nci.2020.23911,Bozdag et al. 2021,Northern Clinics of Istanbul,2021,S15,k-sample AD (kSamples ad.test) used to check equal distributions; result per variable not reported
+10.1038/srep09917,Malkemper et al. 2015,Scientific Reports,2015,S16,CvM/AD on continuous data: Watson U2 on nest bearings in degrees
+10.1002/ece3.10305,Jesus et al. 2023,Ecology and Evolution,2023,S17,Watson test on snake capture dates (day resolution); monthly counts only in a supplementary figure
+10.1002/acn3.51880,Schulze‐Bonhage et al. 2023,Annals of Clinical and Translational Neurology,2023,S17,"Watson tests on original seizure times, without binning (continuous)"
+10.1038/s41598-026-57864-w,Moe et al. 2026,Scientific Reports,2026,S17,Watson test on mound open-sector directions (continuous)
+10.1002/mdc3.70905,van Hillegondsberg et al. 2026,Movement Disorders Clinical Practice,2026,S19,CvM statistic between observed and equated MoCA score distributions used as a distance; no p-value
+10.1016/j.jaacop.2024.02.004,Blader 2025,JAACAP Open,2025,S19,"CvM omega2 fit of continuous densities (normal, lognormal, exponential) to scale totals; no p-value"
+10.3390/dj13050203,Li et al. 2025,Dentistry Journal,2025,S19,CvM/AD normality tests of OHIP sum score
+10.1186/s40359-026-04701-4,Khleif et al. 2026,BMC Psychology,2026,S19,CvM normality tests of construct scores
+10.3390/insects10070205,Drummond et al. 2019,Insects,2019,S22,CvM W2 fit of a continuous Gamma density to cumulative trap captures
+10.1007/s10877-018-0233-1,Freundlich et al. 2018,Journal of Clinical Monitoring and Computing,2018,S24,"KS/CvM/AD normality tests of body temperatures (continuous, rounded)"
+10.1186/s12887-023-03925-2,Bucher et al. 2023,BMC Pediatrics,2023,S24,AD normality test of birth weights (continuous with digit preference)
+10.3390/ani13040557,Dellacqua et al. 2023,Animals,2023,S23,AD normality tests before ANOVA (continuous)
+10.25646/12100,Bosnjak et al. 2024,Journal of Health Monitoring,2024,S26,Benford analysis of COVID-19 test centres by chi-square statistics only (BenfordTests); no CvM/AD/U2
+10.1186/s12992-022-00899-1,Figueiredo Filho et al. 2022,Globalization and Health,2022,S26,"Benford tests: chi-square, KS, Chebyshev distance; no CvM/AD/U2"
+10.3390/cells8091004,Morag and Salmon-Divon 2019,Cells,2019,S26,Benford tests by Pearson chi-square only (BenfordTests)
+10.1186/s12864-016-2921-x,Karthik et al. 2016,BMC Genomics,2016,S26,Benford tests by Pearson chi-square only (BenfordTests)
+10.7717/peerj.15161,Towne et al. 2023,PeerJ,2023,S27,"dgof ks.test only (discrete KS, scope of another audit); no CvM/AD"
+10.1098/rspb.2026.1955,Markey et al. 2026,Proceedings of the Royal Society B,2026,S27,"dgof tests on trait distributions; results only in a supplementary figure; KS/chi-square, no CvM/AD printed"
+10.1038/s41598-019-54590-4,Neves et al. 2019,Scientific Reports,2019,S27,dgof ks.test D used as an index (continuous environmental variables)
+10.1111/eva.12898,Biedrzycka et al. 2019,Evolutionary Applications,2019,S27,dgof ks.test only (discrete KS); no CvM/AD
+10.3389/fvets.2018.00071,McCabe and Nunn 2018,Frontiers in Veterinary Science,2018,S27,dgof ks.test on simulated outbreak durations; no CvM/AD
+10.1002/ece3.8166,Besser et al. 2021,Ecology and Evolution,2021,S21,"two-sample CvM on dates of death (day resolution, continuous time); per-day counts not printed"
+10.1371/journal.pone.0151277,Adams and Fiedler 2016,PLoS One,2016,S21,two-sample CvM on leaf damage proportions (continuous)

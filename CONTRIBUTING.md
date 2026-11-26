@@ -1,7 +1,7 @@
 # Contributing to fast-multinomial
 
 Bug reports, questions and pull requests are welcome at
-https://github.com/louisabraham/fast-multinomial/issues. For a wrong or slow
+https://github.com/louisabraham/exactcounts/issues. For a wrong or slow
 result, give the counts, the probabilities, the statistic and the package
 (Python or R) with its version.
 

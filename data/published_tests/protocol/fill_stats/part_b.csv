@@ -1,0 +1,321 @@
+id,reported_statistic,reported_p_if_missing,printed,where,note
+econ-06,,,no,Table 6 and text,only p-values printed (0.008/0.007)
+econ-07,,,no,Table 6 and text,only p-values printed
+econ-08,,,no,Table 3 and text,only p-values printed (0.212/0.164)
+econ-09,,,no,Table 3 and text,only p-values printed
+econ-10,,,no,Table 3,only p-values printed (0.000***)
+econ-11,,,no,Table 3,only p-values printed
+vetagri_h-igedog14-1,,,no,Table 2,only P-value printed
+vetagri_h-igedog14-2,,,no,Table 2,only P-value printed
+vetagri_h-igedog14-3,,,no,Table 2,only P-value printed
+vetagri_h-igedog14-4,,,no,Table 3,only P-value printed
+vetagri_h-igedog14-5,,,no,Table 3,only P-value printed
+vetagri_h-igedog14-6,,,no,Table 3,only P-value printed
+econ_h-burt-2,,,no,Results text,Fisher's exact test: P = 0.003; no statistic
+econ_h-burt-3,,,no,Results text,Fisher's exact test: P = 0.480; no statistic
+econ_h-burt-4,,,no,Results text,Fisher's exact test: P = 0.0003; no statistic
+econ_h-burt-5,,,no,Results text,"Binomial sign test: 104 successes in 148 trials, P<0.0001; no statistic"
+econ_h-burt-6,,,no,Results text,Fisher's exact test: P = 0.857; no statistic
+ext_smallp-rice_EPI1,χ2=54.642857,,yes,"Table 6, χ2 column",no df printed
+ext_smallp-rice_EPI3,χ2=73.607143,,yes,"Table 6, χ2 column",no df printed
+ext_smallp-rice_EPI4,χ2=79.607143,,yes,"Table 6, χ2 column",no df printed
+ext_smallp-rice_EPI5,χ2=60.428571,,yes,"Table 6, χ2 column",no df printed
+ext_smallp-rice_EPI6,χ2=34.392857,,yes,"Table 6, χ2 column",no df printed
+ecology_h-atrazine-ATZ01,,,no,Table 2 and Results text,no statistic and no p printed (no asterisk only)
+ecology_h-atrazine-ATZ18,,,no,Table 2 and Results text,only 'p < 0.01' in text and asterisk
+ecology_h-atrazine-EE2,,,no,Table 2,no statistic and no p printed (no asterisk only)
+ecology_h-atrazine-TO,,,no,Table 2 footnote,only asterisk p <= 0.05
+vetagri_h-amuph20-1,,,no,Table 1 footnote,Fisher exact; only asterisk marks (P <= 0.05); no p printed
+vetagri_h-amuph20-2,,,no,Table 1 footnote,Fisher exact; only asterisk (P <= 0.05)
+vetagri_h-amuph20-4,,,no,Table 1 footnote,Fisher exact; no asterisk; no p printed
+vetagri_h-amuph20-5,,,no,Table 1 footnote,Fisher exact; no asterisk; no p printed
+ext_smallp-fabry_ERT_age,,,no,Table 1 and Results text,only p printed
+ext_smallp-fabry_IVSd_age,,,no,Table 1 and Results text,only p printed
+ext_smallp-fabry_LVH_age,,,no,Table 1 and Results text,only 'Pearson χ2 p = 7.39 × 10−12' printed
+ext_smallp-fabry_rs1435166,,,no,Table 4 and Results text,FFH exact p only
+infeasible-04,,,no,Table footnote and Discussion,Monte Carlo FFH p only
+infeasible-05,,,no,Table footnote and Discussion,Monte Carlo FFH p only
+infeasible-06,,,no,Table footnote and Discussion,Monte Carlo FFH p only
+ext_ordinal-HERNIA_t0,,,no,Table 6,Fisher-Boschloo p only
+ext_ordinal-HERNIA_t1,,,no,Table 6,Fisher-Boschloo p only
+ext_ordinal-HERNIA_t2,,,no,Table 6,Fisher-Boschloo p only
+med-Neurosurg_age_mort,,,no,"Table 1, 90-day mortality p-value column",only p-value printed
+med-Neurosurg_cohort_mort,,,no,"Table 1, 90-day mortality p-value column",only p-value printed
+econ_h-pach-1,,,no,Section 3 text,"chi-square test named, no statistic or p printed"
+econ_h-pach-2,,,no,text after Table 3,Fisher's Exact Test p-value = 0.041 only
+infeasible-11,,,no,Table 4 and Results text,Fisher Monte Carlo p only
+infeasible-12,,,no,Table 4 and Results text,Fisher Monte Carlo p only
+ext_ordinal-DENT_4,,,no,"Table 1, p column",only p printed; MWU in Table 4 gives mean ranks and adjusted p only
+ext_ordinal-DENT_5,,,no,"Table 1, p column",only p printed; MWU in Table 4 gives mean ranks and adjusted p only
+gen-13,χ2=1.334,,yes,"Table 1, χ2 value column","footnote gives critical values χ2(0.05,1)=3.84, χ2(0.05,2)=5.99; df not printed with the value"
+gen-55,,,no,"Methods, power analysis",row is a G*Power post-hoc power analysis; no test statistic applies
+med-MedDiet_adherence,,,no,"Table (adherence row), footnote c",Monte Carlo chi-squared p = 0.064 only
+med-Power_menstrual,,,no,"Methods, sample size",row is a G*Power power calculation; no test statistic applies
+ecology_h-trout-SR,,,no,Results text,Fisher's Exact test p < 0.001 only
+econ_h-wibr-1,,,no,Results text,"Fisher-Exact test (p = 0.012, n = 91) only"
+infeasible-09,,,no,"Table (age category row), footnote **",no statistic and no p printed: 'Unable to compute p-value due to insufficient memory'
+ext_large-43,,,no,Table 2 and Results text,"only p = 0.052 printed for the sex comparison (χ2 values printed are for the GOF tests vs reference, not this test)"
+ext_ordinal-FNEUR_19,,,no,"Table 1, p-value column",only p printed
+gen-23,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-24,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-25,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-26,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-27,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-28,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-29,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-30,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-31,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-32,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-33,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-34,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-35,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-36,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-37,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+gen-38,,,no,Table 1 (segregation in F2),table prints only p chi2 with NS flag; no statistic value
+ecology_h-malawi-NBNO,,,no,Table 1,Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+ecology_h-malawi-NBSB,,,no,Table 1,Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+ecology_h-malawi-NOSO,,,no,Table 1,Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+ecology_h-malawi-SBSO,,,no,Table 1,Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+ecology_h-malawi-mono,,,no,Results text (mate choice of P. emmiltos),Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+ecology_h-malawi-visual,,,no,Results text (mate choice of P. emmiltos),Fisher exact test; only p printed (Z values in Table 1 belong to Wilcoxon test)
+vetagri_h-mct19-1,,,no,Table 1,table prints p and OR (95% CI) only
+vetagri_h-mct19-2,,,no,Table 1,table prints p and OR (95% CI) only
+vetagri_h-mct19-3,,,no,Table 1,table prints p and OR (95% CI) only
+vetagri_h-mct19-4,,,no,Table 1,table prints p and OR (95% CI) only
+vetagri_h-mct19-5,,,no,Table 1,table prints p and OR (95% CI) only
+vetagri_h-mct19-6,,,no,Table 1,table prints p and OR (95% CI) only
+econ_h-dari-1,,,no,"Section 3 text, Result 1",text prints p-value only
+econ_h-dari-2,,,no,"Section 3 text, Result 1",text prints p-value only
+econ_h-dari-3,,,no,"Section 3 text, Result 2",text prints p-value only
+econ_h-dari-4,,,no,"Section 3 text, Result 2",text prints p-value only
+econ_h-dari-5,,,no,"Section 3 text, Result 2",text prints p-value only
+ext_ordinal-DCP_t17,,,no,Table 3,Fisher exact; table prints p only
+ext_ordinal-DCP_t18,,,no,Table 3,Fisher exact; table prints p only
+ext_ordinal-DCP_t19,,,no,Table 3,Fisher exact; table prints p only
+ext_ordinal-DCP_t20,,,no,Table 3,Fisher exact; table prints p only
+ext_ordinal-DCP_t21,,,no,Table 3,Fisher exact; table prints p only
+ecology_h-figworm-figs,,,no,Results text (G-test of independence p < 0.001),main text prints p only; Additional file 4 Tables S1-S3 not checked
+ecology_h-figworm-plants,,,no,Results text (G-test of independence p = 0.183),main text prints p only; Additional file 4 not checked
+ecology_h-figworm-pollfigs,,,unsure,Additional file 4: Table S3,test table is in supplement (not available here); main text prints no statistic
+ecology_h-figworm-washed,,,no,Results text,Fisher exact; p < 0.001 only
+vetagri_h-organic10-1,,,no,Table 1 / Results text,p < 0.01 only
+vetagri_h-organic10-2,,,no,Results text (reproduction),P < 0.01 only
+vetagri_h-organic10-3,,,no,Results text (udder health),P = 0.02 only
+vetagri_h-organic10-4,,,no,Results text and Table 4,text says no difference; no statistic and no p printed
+gen-42,,,no,Table 2 (genotype columns),table prints p for chi2 2x3 only
+gen-43,,,no,Table 2 (genotype columns),table prints p for chi2 2x3 only
+gen-44,,,no,Table 2 (genotype columns),table prints p for chi2 2x3 only
+ext_large-44,,,no,Table 2 and Results text,p only
+ext_large-45,,,no,Table 3 and Results text,p only
+ext_large-46,,,no,Table 4 and Results text,p only
+other_algorithms-81,,,no,Table 1 (ILI Aggregated),"per-digit Z values not printed (no significance stars); table prints MAD=0.0022, SSD=0.4237, which are other statistics"
+other_algorithms-82,,,no,Table 1 (ILI Republican),"per-digit Z not printed; MAD=0.0025, SSD=0.4241 printed"
+other_algorithms-83,,,no,Table 1 (ILI Democratic),"per-digit Z not printed; MAD=0.0035, SSD=0.4233 printed"
+med-TVads_food,"χ2 (2, N = 1316) = 25.72",,yes,"Results text, first paragraph (Table 1 context)",recomputed 25.83
+med-TVads_total,"χ2 (2, N = 3700) = 153.50",,yes,"Results text, first paragraph",matches recomputed 153.50
+econ_h-vyra-1,,,no,"Results text, first paragraph","Fisher exact, p = 0.020 only"
+econ_h-vyra-2,,,no,Discussion text (validity tests),"Fisher exact, p = 0.000 only"
+ext_large-39,,,no,Table 1 and footnote ‡,p only
+ext_large-40,,,no,Table 1,p only
+ext_ordinal-ICU_t15,,,no,Table 3 (ICU discharge columns),"Barnard exact, p only"
+ext_ordinal-ICU_t16,,,no,Table 3 (ICU discharge columns),"Barnard exact, p only"
+gen-15,χ²=0.89,,yes,"Table 1, Oil5-KASP3 row (χ² (1:2:1) column)",recomputed 0.744; printed 0.89
+eco-4b,,,no,Results text (school abundance) and Figure 2 caption,"Fisher exact, p > 0.05 in text; Figure 2 caption prints p = 0.05"
+med-Power_B12,,,no,"Methods, Sample size and power",power analysis row; no test statistic applies (power = 0.82 printed)
+med-Power_psychedelic,,,no,Methods (power analysis),power analysis row; no test statistic applies (power 0.99 printed)
+econ_h-aska-1,,,no,Table 1 and text after Table 1,text says significant at less than 0.05%; no chi-square value printed
+vetagri_h-catar14-1,,,no,Results text (case presentation),"Fisher exact, p = 0.11 only"
+infeasible-10,χ2FH=9.97,,yes,"Table 1, Hospital location rows (Western part line), chronic fatigue columns; footnote c","χ2FH = Fisher-Freeman-Halton statistic, Monte Carlo p"
+ext_smallp-dnmt1_P21,,,no,Table 2,p only (1:2:1 and 1:2 columns)
+ext_ordinal-LITH_t7,,,no,Table 2,Barnard exact; table prints difference (95% CI) and p only
+gen-01,χ2=1.06,,yes,Table 2,
+gen-02,χ2=0.8,,yes,Table 2,
+gen-03,χ2=1.91,,yes,Table 2,
+gen-04,χ2=2.79,,yes,Table 2,
+gen-05,χ2=1.92,,yes,Table 2,
+gen-06,χ2=2.23,,yes,Table 2,
+gen-07,χ2=0.75,,yes,Table 2,
+gen-08,χ2=0.67,,yes,Table 2,
+gen-09,χ2=1.41,,yes,Table 2,
+gen-10,χ2=1.38,,yes,Table 2,
+gen-11,χ2=2.76,,yes,Table 2,
+gen-12,χ2=1.93,,yes,Table 2,
+econ_h-chow-1,,,no,Section 3 text (p only),only p printed
+econ_h-chow-2,,,no,Section 3 text (p only),only p printed
+econ_h-chow-3,,,no,Section 3 text (p only),only p printed
+econ_h-chow-4,,,no,Section 3 text (p only),only p printed
+econ_h-chow-5,,,no,Section 3 text (p only),only p printed
+econ_h-chow-6,,,no,Section 3 text (p only),only p printed
+vetagri_h-nasha16-1,,,no,Table 1 (P-values only),only P printed
+vetagri_h-nasha16-2,,,no,Table 1 (P-values only),only P printed
+vetagri_h-nasha16-3,,,no,Table 1 (P-values only),only P printed
+vetagri_h-nasha16-4,,,no,Table 1 (P-values only),only P printed
+vetagri_h-nasha16-5,,,no,Table 1 (P-values only),only P printed
+vetagri_h-nasha16-6,,,no,Table 1 (P-values only),only P printed
+econ_h-garc-s1-1,,,no,Table 1 (Fisher p column),"Fisher exact, only p printed"
+econ_h-garc-s1-2,,,no,Table 1 (Fisher p column),"Fisher exact, only p printed"
+econ_h-garc-s1-3,,,no,Table 1 (Fisher p column),"Fisher exact, only p printed"
+econ_h-garc-s2-1,,,no,Table 2 (Fisher p column),"Fisher exact, only p printed"
+econ_h-garc-s2-2,,,no,Table 2 (Fisher p column),"Fisher exact, only p printed"
+ext_ordinal-SHIG_t10,,,no,Table 3 (p column),only p and vaccine efficacy printed
+ext_ordinal-SHIG_t11,,,no,Table 3 (p column),only p and vaccine efficacy printed
+ext_ordinal-SHIG_t12,,,no,Table 3 (p column),only p and vaccine efficacy printed
+ext_ordinal-SHIG_t13,,,no,Table 3 (p column),only p and vaccine efficacy printed
+ext_ordinal-SHIG_t14,,,no,Table 3 (p column),only p and vaccine efficacy printed
+ecology_h-zamia-ET1,,,no,Table 1 footnote b,only asterisk P levels; M/F ratio printed
+ecology_h-zamia-ET2,,,no,Table 1 footnote b,"no asterisk, no p printed"
+ecology_h-zamia-SF1,,,no,Table 1 footnote b,only asterisk P levels
+ecology_h-zamia-SF2,,,no,Table 1 footnote b,only asterisk P levels
+vetagri_h-srlv19-1,,,no,Table 2 (p value column),only p and RR printed
+vetagri_h-srlv19-2,,,no,Table 2 (p value column),only p and RR printed
+vetagri_h-srlv19-3,,,no,Table 2 (p value column),only p and RR printed
+vetagri_h-srlv19-4,,,no,Table 2 (p value column),only p and RR printed
+med-TENS_day2,,,no,Table 5 (p-value column),only p printed
+med-TENS_day3,,,no,Table 5 (p-value column),only p printed
+med-TENS_marital,,,no,"Table 1 (baseline, p column)",only p printed
+ext_smallp-gd_L444P_L444P,,,no,Table 1,only raw and BH-adjusted p printed
+ext_smallp-gd_L444P_RecNciI,,,no,Table 1,only raw and BH-adjusted p printed
+ext_smallp-gd_N370S_N370S,,,no,Table 1,only raw and BH-adjusted p printed
+med-Appendix_abscess,,,no,Table 3,"FFH Monte Carlo, only p printed"
+med-Appendix_wound,,,no,Table 3,"FFH Monte Carlo, only p printed"
+med-mRS_EC_vs_GA,,,no,"Table (mRS outcome, OR/CI/p columns)","only OR, CI and p of ordinal regression printed"
+med-mRS_EC_vs_nonGA,,,no,"Table (mRS outcome, OR/CI/p columns)","only OR, CI and p of ordinal regression printed"
+vetagri_h-silage07-1,,,no,Methods (power calculation),"power calculation, no test statistic"
+vetagri_h-silage07-2,,,no,Table 1 and Results text,"only P printed (0.05 in table, P < 0.05 in text)"
+ext_large-41,,,no,Table 1 and Results text,only p printed
+ext_large-42,,,no,Table 3 and Results text,only p printed
+ext_ordinal-LIST_t8,,,no,Results text (L. monocytogenes culture),only p printed
+ext_ordinal-LIST_t9,,,no,Results text (L. monocytogenes culture),only p printed
+gen-41,"χ2 = 14.33, df = 2",,yes,Results text (genotype proportions paragraph),
+eco-8,,,no,Results text (OADA model fit paragraph),"Fisher exact, only p printed"
+med-Power_LEA,,,no,Methods (G*Power a priori power analysis),"power calculation, no test statistic"
+med-Sugar_grade,,,no,Table 1 (p column),"FFH Monte Carlo, only p printed"
+econ_h-berk-1,,,no,Results text and Methods (BD index),"only ""BD (People) = 87 < BD(Group) = 119 (n = 12, P-value = 0.0475, chi-squared)"" printed; no chi-square value"
+vetagri_h-johne09-1,,,no,Results text (herd level prevalence paragraph),only p < 0.001 printed
+infeasible-13,Pearson's χ2 test: 5.9584 (8 df),,yes,Table 1 footnote,df 8 stated next to critical values; MAD/Kuiper also printed
+ext_smallp-grem2_wean,,,no,Results text (Grem2-deficient mice paragraph),only P = 2.5 x 10-9 printed; Supplementary Fig. 3 not checked
+ext_ordinal-MEDIC_18,,,no,Table 6 (Baseline mRS row),only p and effect size Cramér's V = 0.26 printed
+ext_large-19,,,no,Results text / Table 1,GOF p only; no chi-square value printed
+ext_large-21,,,no,Table 1,only p value column printed
+ext_large-22,,,no,Table 1,only p value column printed
+ext_large-23,,,no,Table 1,only p value column printed
+ext_large-24,,,no,Table 1,only p value column printed
+ext_large-25,,,no,Table 1,only p value column printed
+ext_large-26,,,no,Table 1,only p value column printed
+ext_large-27,,,no,Table 1,only p value column printed
+ext_large-28,,,no,Table 1,only p value column printed
+ext_large-29,,,no,Table 1,only p value column printed
+ext_large-30,,,no,Table 1,only p value column printed
+econ_h-noori-1,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+econ_h-noori-2,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+econ_h-noori-3,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+econ_h-noori-4,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+econ_h-noori-5,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+econ_h-noori-6,,,no,Table 3 / Section 3 text,Fisher exact test; only p printed
+vetagri_h-vhhm21-1,,,no,Table 1,only pF / pC values printed
+vetagri_h-vhhm21-2,,,no,Table 1,only pF / pC values printed
+vetagri_h-vhhm21-3,,,no,Table 1,only pF / pC values printed
+vetagri_h-vhhm21-4,,,no,Table 1,only pF / pC values printed
+vetagri_h-vhhm21-5,,,no,Table 1,only pF / pC values printed
+vetagri_h-vhhm21-6,,,no,Table 1,only pF / pC values printed
+econ_h-nett-1,,,no,Results (field experiments) text,Fisher exact test; RR and p only
+econ_h-nett-2,,,no,Results (field experiments) text,Fisher exact test; RR and p only
+econ_h-nett-3,,,no,Results (field experiments) text,Fisher exact test; RR and p only
+econ_h-nett-4,,,no,Results (field experiments) text,Fisher exact test; RR and p only
+econ_h-nett-5,,,no,Results (field experiments) text,Fisher exact test; RR and p only
+ext_ordinal-TB_10,,,no,Table 5,Wilcoxon rank-sum; only P column printed
+ext_ordinal-TB_11,,,no,Table 5,Wilcoxon rank-sum; only P column printed
+ext_ordinal-TB_12,,,no,Table 5,Wilcoxon rank-sum; only P column printed
+ext_ordinal-TB_13,,,no,Table 5,Wilcoxon rank-sum; only P column printed
+ext_ordinal-TB_14,,,no,Table 5,Wilcoxon rank-sum; only P column printed
+econ_h-filiz-1,,,no,text p. 10-11,only p-value = 0.001 printed
+econ_h-filiz-2,,,no,text p. 11 / Table 8,only p-value printed
+econ_h-filiz-3,,,no,text p. 11 / Table 8,only p-value printed
+econ_h-filiz-4,,,no,text p. 12 / Table 9,only p-value printed
+infeasible-19,,,no,Table 2,only p column printed
+infeasible-20,,,no,Table 2,only p column printed
+infeasible-21,,,no,Table 2,only p column printed
+infeasible-22,,,no,Table 2,only p column printed
+econ-01,,,no,Results text (EH2 paragraph),Fisher exact; only p < 0.05 printed
+econ-02,,,no,,auditor-added test; not in paper
+econ-03,,,no,,auditor-added test; not in paper
+ext_smallp-hh_copper,,,no,Table 1,only p-value column printed
+ext_smallp-hh_ferritin,,,no,Table 1,only p-value column printed
+ext_smallp-hh_iron,,,no,Table 1,only p-value column printed
+med-Immun_education,,,no,Table 1,only p-value column printed
+med-Immun_occupation,,,no,Table 1,only p-value column printed
+econ-04,,,no,Table 1,Fisher row shows only [0.544]
+econ-05,1.33,,yes,"Table 1, row ""Pearson’s chi-squared test""","printed as ""1.33 [0.514]""; no df printed"
+infeasible-02,,,unsure,,full text not available (Europe PMC PMC13679651 fullTextXML returns error; not open access)
+infeasible-03,,,unsure,,full text not available (Europe PMC PMC13679651 fullTextXML returns error; not open access)
+ext_smallp-scc_alcohol_status,,,no,Table 1,only P column printed
+ext_smallp-scc_smoking_status,,,no,Table 1,only P column printed
+ext_ordinal-MENT_8,,,no,Table 1,only p column printed
+ext_ordinal-MENT_9,,,no,Table 1,only p column printed
+gen-45,,,no,Table 1,only P column (Pa) printed; OR not a statistic
+med-DL_vs_AI_pref,χ2(2) = 26.00,,yes,"Results, object-finding task preference paragraph","printed with p < 0.001, w = 1.41"
+med-Power_PA,,,no,Methods (sample size),power calculation row; no test statistic applies
+econ-18,,,no,"Table 2 (UK, 1st digit)","auditor-added KS test, not in paper; paper prints for the same digits a chi-square of 8.88 (Table 2, chi2 column) and Cramer V 0.017"
+econ_h-fili-1,,,no,Results text (PG20 vs GITA20),"Fisher exact; only ""significant at 5.3% level"" printed"
+vetagri_h-rose12-1,χ2 value=0.146 (df = 5),,unsure,Table 3 and footnote,"column labelled ""χ2 value"" prints 0.146 with df = 5, n = 124 in footnote; 0.146 matches the asymptotic p (X2 = 8.19), so the printed number is likely a p value, not the statistic"
+infeasible-17,,,no,Table 1 (BL1) and Methods,no chi-square run (paper says chi-square too powerful); Table 1 prints per-digit Z statistics and MAD = 0.00345; no p printed
+ext_smallp-prion_tg25109,,,no,Results text (Tg25109 crosses),"only ""P < 1e-15, Chi-square test"" printed"
+ext_ordinal-NIRM_t6,,,no,Results text (virologic rebound paragraph),Boschloo test; only P printed
+gen-48,,,no,Table 3,only P-values printed; methods say chi-squared test
+gen-49,,,no,Table 3,only P-values printed
+gen-50,,,no,Table 3,only P-values printed
+gen-51,,,no,Table 3,only P-values printed
+gen-52,,,no,Table 3,only P-values printed
+gen-53,,,no,Table 3,only P-values printed
+vetagri_h-dogbcs18-1,,,no,Table 1 footnote 4,Fisher exact post hoc; significance shown by letters only
+vetagri_h-dogbcs18-2,,,no,Table 1 footnote 4,Fisher exact post hoc; letters only
+vetagri_h-dogbcs18-3,,,no,Table 1,no letter; no p or statistic printed
+vetagri_h-dogbcs18-4,,,no,Table 1 footnote 4,Fisher exact post hoc; letters only
+vetagri_h-dogbcs18-5,,,no,Results text para 1,Fisher exact has no statistic; text prints P = 0.002622* for Thai sexual status by BCS (likely this comparison)
+vetagri_h-dogbcs18-6,,,no,Table 1,no letter; no p or statistic printed
+gen-18,χ2=0.068,,yes,"Table (segregation of markers in WGH54/AvS F2:3), χ2 column",df not printed
+gen-19,χ2=0.273,,yes,"Table (segregation of markers), χ2 column",df not printed
+gen-20,χ2=2.432,,yes,"Table (segregation of markers), χ2 column",df not printed
+gen-21,χ2=3.000,,yes,"Table (segregation of markers), χ2 column",df not printed
+gen-22,χ2=2.250,,yes,"Table (segregation of markers), χ2 column",df not printed
+ext_large-01,,,no,Abstract; Results text; Tables 4-8,only P printed; tables give MAD only
+ext_large-02,,,no,Abstract; Results text; Tables 4-8,only P printed
+ext_large-03,,,no,Abstract; Results text; Tables 4-8,only P printed
+ext_large-04,,,no,Abstract; Results text; Tables 4-8,only P printed
+ext_large-05,,,no,Abstract; Results text; Tables 4-8,only P printed
+med-TB_HIV,,,no,Table 1 p column and footnote,only p printed
+med-TB_UltraCt,,,no,Table 2 p column,only p printed
+med-TB_sputum,,,no,Table 1 p column,only p printed
+med-TB_viralload,,,no,Table 1 p column,only p printed
+econ_h-kara-1,,,no,"Section 4 text (Fisher exact, two-sided, p = 0.007)",Fisher exact; no statistic printed
+econ_h-kara-2,,,no,Section 4 text (p = 0.346),Fisher exact; no statistic printed
+econ_h-kara-3,,,no,Section 4 text (p = 0.227),Fisher exact; no statistic printed
+econ_h-kara-4,,,no,Section 4 text (p = 1.000),Fisher exact; no statistic printed
+ext_large-34,,,no,"Table 4, hematoma by age",'Exact test§; p<0.001'; no statistic for exact tests
+ext_large-35,,,no,"Table 4, delayed bleeding by age",'Exact test§; p=0.190'
+ext_large-36,,,no,"Table 4, allergy by age",'Exact test§; p=0.972'
+ext_large-37,,,no,"Table 4, vasovagal by age",'Exact test§; p=0.061'
+econ_h-raih-3,,,no,Results text (binomial p = 0.24),binomial test; only p printed
+econ_h-raih-4,,,no,Results text (binomial p < 0.001),"binomial test; only p printed; nearby χ2 = 16.1, d.f. = 1 is a different test (stable vs unstable)"
+econ_h-raih-6,,,no,Results text (binomial p < 0.001),binomial test; only p printed
+ext_ordinal-FCVM_t3,,,no,Table 1 p column,Fisher-Boschloo; only p printed
+ext_ordinal-FCVM_t4,,,no,Table 1 p column,Fisher-Boschloo; only p printed
+ext_ordinal-FCVM_t5,,,no,Table 1 p column,Fisher-Boschloo; only p printed
+med-LongCOVID_T3,,,no,"Table 3 p column, footnote d",Fisher exact Monte Carlo; only p printed
+med-LongCOVID_T4,,,no,"Table 4 p column, footnote d",Fisher exact Monte Carlo; only p printed
+econ-13,,,no,"Results text (Fisher exact, p = 0.020)",Fisher exact; only p printed
+econ-14,,,no,"Results text (Fisher exact, p = 0.179)",Fisher exact; only p printed
+infeasible-07,,,no,Table 1 p column and note,FFH Monte Carlo; only p printed
+infeasible-08,,,no,Table 1 p column; Results text (p < 0.001),FFH Monte Carlo; only p printed
+ext_smallp-tooth_ATF1,,,no,"Table 2 P-value column, footnote b",Fisher exact per footnote; only P printed
+ext_smallp-tooth_DUSP10,,,no,"Table 2 P-value column, footnote b",Fisher exact per footnote; only P printed
+ext_ordinal-PREM_6,,,no,Table 2 p column; Results 3.2 text (p = 0.040),Mann-Whitney U; only p printed
+ext_ordinal-PREM_7,,,no,Table 2 p column,Mann-Whitney U; only p printed
+gen-54,,,no,Table 6 (codominant) and Results text (p = 0.90),"logistic model output: OR, P, AIC, BIC; no test statistic"
+med-Denture_night,3.308,,yes,"Table 4 (gender vs denture care), 'Test Statistics' column",Pearson chi-square per footnote *; df not printed
+med-Power_T1DM,,,no,"Methods, sample size paragraph","power calculation, not a test; G*Power inputs printed (w = 0.3, α = 0.05, power 80%, Df = 6, N = 159); no test statistic"
+ecology_h-artemia-KAZ1,,,no,Table 2 (asterisks) and caption,chi-square GOF; significance by asterisks only
+econ_h-hoye-6,,,no,Section 5 text after Table 7,binomial test; only 'significant at the 5% level' printed
+infeasible-01,"χ² = 5.995, df = 6",,yes,Results text after Table 3,Pearson χ² (p = 0.424) printed with the Monte Carlo FFH p = 0.475; FFH itself has no separate statistic
+infeasible-18,d*n = 0.782,,yes,"Table 2 (early succession, n = 159), footer row","Euclidean distance d* statistic (p > 0.10); also Cohen-W = 0.184, max Pearson residual = 1.38; no chi-square statistic printed"
+ext_ordinal-FMED_3,,,no,Table 2 p column; Results text (P = 0.040),only P printed

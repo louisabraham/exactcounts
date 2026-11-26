@@ -1,0 +1,116 @@
+doi,citation,journal,year,search,reason
+10.3390/ijerph17124578,Otero et al. 2020,Int J Environ Res Public Health,2020,A1,FFH tests compare 2 groups (participants vs refusers): 2 x k only; no table counts for these tests
+10.1177/0300985819898894,Wulcan et al. 2020,Veterinary Pathology,2020,A1,FFH on Trichuris status (2 groups) x 3-level variables: 2 x k only
+10.5397/cise.2019.22.3.139,Kim et al. 2019,Clinics in Shoulder and Elbow,2019,A1,two-group comparisons: 2 x k only
+10.1055/a-0967-4684,Eusebi et al. 2019,Endoscopy International Open,2019,A1,FFH on diagnostic yield (yes/no) x variable: 2 x k only
+10.3906/sag-1909-83,KOÇ et al. 2020,Turkish Journal of Medical Sciences,2020,A1,patient vs control groups: 2 x k only
+10.5114/ceji.2020.94789,SZPECHT et al. 2020,Central European Journal of Immunology,2020,A1,genotype (3) x ROP yes/no: 2 x 3 only
+10.3390/nu12030634,Aparicio et al. 2020,Nutrients,2020,A1,2 x 4 detection tables (detected yes/no by 4 groups) only
+10.1155/2020/7912638,Eyüboğlu et al. 2020,BioMed Research International,2020,A1,healed vs nonhealed: 2 x k only
+10.1093/rap/rkz018,Sundholm et al. 2019,Rheumatology Advances in Practice,2019,A1,binary variables by 4 groups: 2 x 4 only
+10.3889/oamjms.2018.127,Menceva et al. 2018,Open Access Macedonian Journal of Medical Sciences,2018,A1,2 groups (FGG vs Mucograft): 2 x k only
+10.1556/2006.7.2018.129,Strahler et al. 2018,Journal of Behavioral Addictions,2018,A1,ON vs non-ON groups: 2 x k only
+10.1186/s12936-019-2780-4,Gamalo et al. 2019,Malaria Journal,2019,A1,prevalence (positive/negative) by site: 2 x k only
+10.1177/2058460117710053,Harders et al. 2017,Acta Radiologica Open,2017,A1,blood flow pattern x benign/malignant: 2 x 5 only
+10.3325/cmj.2016.57.266,Vukić et al. 2016,Croatian Medical Journal,2016,A1,two groups: 2 x k only
+10.1007/s00464-019-06750-w,Veltcamp Helbach et al. 2019,Surgical Endoscopy,2020,A1,single cohort tables; no r x c test with counts
+10.1080/23144599.2019.1691378,Fahim et al. 2019,International Journal of Veterinary Science and Medicine,2019,A1,isolation rates by source: 2 x k only
+10.1001/jamaneurol.2019.4113,Nabbout et al. 2020,JAMA Neurology,2020,A1,two treatment groups (+ total column): 2 x k only
+10.3390/medicina55090595,Karaduman et al. 2019,Medicina (Kaunas),2019,A1,two treatment groups: 2 x k only
+10.4103/0019-5154.185700,Hazra et al. 2016,Indian Journal of Dermatology,2016,A1,statistics tutorial; no data test
+10.1016/j.mayocpiqo.2019.06.001,Jayaprakash et al. 2019,Mayo Clinic Proceedings: Innovations,2019,A1,two groups: 2 x k only
+10.1016/j.aju.2017.09.001,Özveren et al. 2017,Arab Journal of Urology,2017,A1,two groups (+ total): 2 x k only
+10.3389/fgene.2020.591794,Krull et al. 2020,Frontiers in Genetics,2020,A1,genotype by case/control: 2 x 3 only
+10.3389/fpsyg.2017.00665,Heim et al. 2017,Frontiers in Psychology,2017,A1,sex by 3 groups: 2 x 3 only
+10.1186/s12936-020-03424-0,Fungfuang et al. 2020,Malaria Journal,2020,A1,prevalence by location: 2 x k only
+10.1177/0963689718794918,Šponer et al. 2018,Cell Transplantation,2018,A1,pairwise group comparisons (2 groups each); 3-group tables have no test p
+10.1371/journal.pone.0151468,Cremers et al. 2016,PLoS One,2016,A2,3 x 3 Fisher test (staining x histopathology) stated with p = 0.00035; the counts are not printed (figure only)
+10.3390/md14120234,Li et al. 2016,Marine Drugs,2016,A2,"""4 x 4"" pain-grade test compares 2 groups: 2 x 4 only"
+10.1038/nn.4300,Nat Neurosci 2016,Nature Neuroscience,2016,A2,no full text XML available (author manuscript); not read
+10.1007/s12603-013-0393-0,Kostka et al. 2014,J Nutr Health Aging,2014,A2,3 x 3 tables used for agreement (sensitivity/specificity); no independence test with counts
+PMC4310078,Karakaya et al. 2014,J Res Med Sci,2014,A2,3 x 3 diagnostic agreement table; no independence test
+10.4103/0976-500x.107683,Kumar et al. 2013,J Pharmacol Pharmacother,2013,A2,genotype tables are images; counts not in text
+10.4103/0971-6866.120817,Kumar et al. 2013,Indian J Hum Genet,2013,A2,genotype tables are images; counts not in text
+10.1038/ncomms12222,Ferrari et al. 2016,Nature Communications,2016,A2,genomics; 3 x 3 / 4 x 3 tables not printed
+10.1186/1477-7827-10-54,Keebaugh et al. 2012,Reprod Biol Endocrinol,2012,A2,3 x 3 Freeman-Halton tests; counts only in figures (percent bars)
+10.1371/journal.pone.0138700,Huh et al. 2015,PLoS One,2015,A2,methods paper (CMH test on SNP tables); no data table printed
+10.1093/nar/gkm379,Tsai et al. 2007,Nucleic Acids Research,2007,A2,web server description; no data test with counts
+10.1186/gb-2013-14-9-r102,Day et al. 2013,Genome Biology,2013,A2,printed tests are 2 x 2 per row; 3 x 3 tables not printed
+10.1289/ehp.1104522,Jensen et al. 2012,Environ Health Perspect,2012,A2,3 x 3 chi-square (smoking x gestational age) with p = 0.69; counts not printed
+10.1371/journal.pone.0001890,Sato et al. 2008,PLoS One,2008,A2,chi-square compares progression-positive vs negative (2 groups) by 4 MI levels: 2 x 4 only
+10.1371/journal.pone.0105468,Sorokowski et al. 2014,PLoS One,2014,A2,3 x 3 independence tests between two choices of the same men; cross tables not printed (only marginal frequencies)
+10.1186/1471-2164-15-1108,Tyakht et al. 2014,BMC Genomics,2014,A2,3 x 3 chi-square (simulated p) on 24628 genes; table not printed
+10.1371/journal.pone.0020584,Hennessey et al. 2011,PLoS One,2011,A2,3 x 3 Freeman-Halton tables in supplement only (Table S7)
+10.1186/1756-3305-4-171,Reyes-Villanueva et al. 2011,Parasites & Vectors,2011,A2,4 x 4 table (chi2 = 104.78) is not in the XML text (image); counts not transcribed
+10.1186/1471-2148-9-188,Herlyn et al. 2009,BMC Evolutionary Biology,2009,A2,codon frequency model (PAML); no test of independence
+10.1186/s12903-022-02651-y,Kaplan et al. 2022,BMC Oral Health,2022,A3,analgesic use yes/no by 4 groups: 2 x 4 only
+10.3390/children10091488,Vervloet et al. 2023,Children (Basel),2023,A3,no r x c table with test p
+10.3390/children10091549,Kose et al. 2023,Children (Basel),2023,A3,no r x c table with test p
+10.3390/medicina59071220,Filippini et al. 2023,Medicina (Kaunas),2023,A3,systematic review table of studies; no r x c test on counts
+10.3390/jcm11195655,Majchrzak-Celińska et al. 2022,Journal of Clinical Medicine,2022,A3,no r x c table with test p (methylation by grade given as 2 x k)
+10.3390/jcm12185872,Vázquez et al. 2023,Journal of Clinical Medicine,2023,A3,baseline 3-group tables print no p-values (only text: no significant differences)
+10.3390/jcm10051087,Karska-Basta et al. 2021,Journal of Clinical Medicine,2021,A3,binary variables by 3 groups: 2 x 3 only
+10.3390/jcm12062409,Knetki-Wróblewska et al. 2023,Journal of Clinical Medicine,2023,A3,two treatment groups: 2 x k only
+10.3390/medicina57101063,Chrząszcz et al. 2021,Medicina (Kaunas),2021,A3,binary variables by 3 groups: 2 x 3 only
+10.3390/jcm10102136,Dashkevich et al. 2021,Journal of Clinical Medicine,2021,A3,each level tested as a binary row by 3 groups: 2 x 3 only
+10.1186/cc9833,Lomivorotov et al. 2011,Critical Care,2011,A4,no r x c table with counts and p
+10.1371/journal.pcbi.1003052,Markowitz et al. 2013,PLoS Computational Biology,2013,A4,song sequence analysis; no contingency test with printed counts
+10.1186/s12888-014-0368-7,Kalckreuth et al. 2014,BMC Psychiatry,2014,A4,no r x c table with counts and p
+10.1371/journal.pone.0101698,Ioannidis et al. 2014,PLoS One,2014,A4,descriptive bibliometric tables; no test p
+10.1007/s13277-013-1502-8,Groblewska et al. 2014,Tumor Biology,2014,A4,negative/positive expression by stage: 2 x k only
+10.1007/s11999-007-0067-5,Wellisz et al. 2008,Clinical Orthopaedics and Related Research,2008,A4,no r x c table with counts and p
+10.1007/s00423-014-1225-3,Bury et al. 2014,Langenbeck's Archives of Surgery,2014,A4,no r x c table with counts and p
+10.1186/1471-2415-14-123,O’Day et al. 2014,BMC Ophthalmology,2014,A4,no r x c table with counts and p
+10.1371/journal.pone.0003849,López-Vidal et al. 2008,PLoS One,2008,A4,cancer vs non-cancer positivity: 2 x k only
+10.1371/journal.pone.0003714,Chen et al. 2008,PLoS One,2008,A4,no r x c table with counts and p
+10.1038/bjc.2013.734,Lavelle et al. 2014,British Journal of Cancer,2014,A4,3 x 3 patient vs surgeon view table analysed with kappa only; other tests 2 x k or trend
+10.1007/s11136-008-9412-8,Panepinto et al. 2008,Quality of Life Research,2009,A4,no r x c table with counts and p
+10.1289/ehp.10804,Engström et al. 2008,Environmental Health Perspectives,2008,A4,genotype x PUFA tables give mercury means; no contingency test p
+10.4103/0973-6042.131850,McCormick et al. 2014,International Journal of Shoulder Surgery,2014,A4,no r x c table with counts and p
+10.1007/s12402-009-0012-4,Hazell et al. 2009,ADHD Attention Deficit and Hyperactivity Disorders,2009,A4,3-group tables print no p-values
+10.32607/20758251-2012-4-3-59-71,Lvovs et al. 2012,Acta Naturae,2012,A4,genetics review; no r x c test with printed counts
+10.3233/ben-2012-0352,Gleichgerrcht et al. 2012,Behavioural Neurology,2012,A4,no r x c table with counts and p
+10.1186/s12903-024-05323-1,Kanar et al. 2024,BMC Oral Health,2024,A5,laser fluorescence readings by technique: no r x c count table with p
+10.1186/s12903-023-03781-7,Ucuncu et al. 2024,BMC Oral Health,2024,A5,group comparisons of means only
+10.1186/s12903-024-05275-6,Katz et al. 2024,BMC Oral Health,2024,A5,each level tested as a binary row by 3 groups: 2 x 3 only
+10.1186/s12903-024-04149-1,Yin et al. 2024,BMC Oral Health,2024,A5,frailty yes/no by variable levels: 2 x k only
+10.1186/s12903-024-04241-6,Tunç et al. 2024,BMC Oral Health,2024,A5,no r x c table with counts and p
+10.7717/peerj.15617,Głodek et al. 2023,PeerJ,2023,A5,count tables print no p-values
+10.3389/fvets.2021.736084,Valtonen et al. 2021,Frontiers in Veterinary Science,2021,A5,no r x c table with counts and p
+10.3389/fvets.2021.714154,Masson et al. 2021,Frontiers in Veterinary Science,2021,A5,no r x c table with counts and p
+10.3390/ani11020400,Zarazaga et al. 2021,Animals (Basel),2021,A5,no r x c table with counts and p
+10.3390/ani12080954,Zarazaga et al. 2022,Animals (Basel),2022,A5,no r x c table with counts and p
+10.1186/s12903-017-0386-1,Kobus et al. 2017,BMC Oral Health,2017,A5,no r x c table with counts and p
+10.7717/peerj.9151,Brock et al. 2020,PeerJ,2020,A5,no r x c table with counts and p
+10.7717/peerj.9211,Martens et al. 2020,PeerJ,2020,A5,no r x c table with counts and p
+10.3389/fvets.2019.00163,Shmalberg et al. 2019,Frontiers in Veterinary Science,2019,A5,binary variables and means by 3 groups only
+10.7717/peerj.4058,Shragai et al. 2017,PeerJ,2017,A5,no r x c table with counts and p
+10.1111/crj.13546,Susam et al. 2022,Clinical Respiratory Journal,2022,A6,no r x c table with counts and p
+10.14744/tjtes.2021.00312,Erol et al. 2021,Ulusal Travma ve Acil Cerrahi Dergisi,2022,A6,animal histology scores; no r x c count table with p
+10.22038/aojnmb.2019.13348,Komek et al. 2019,Asia Oceania Journal of Nuclear Medicine and Biology,2019,A6,metastasis site overlap table without test p
+10.1007/s00259-021-05356-6,Eur J Nucl Med Mol Imaging 2021,European Journal of Nuclear Medicine and Molecular Imaging,2021,A6,no r x c table with counts and p
+10.1186/s12887-022-03621-7,Jakubowska-Pietkiewicz et al. 2022,BMC Pediatrics,2022,A7,FFH p = 0.219 for weight disorder by mobility; that table is not printed (table 3 is by OI type and has no test)
+10.3389/fpsyt.2022.885477,Guo et al. 2022,Frontiers in Psychiatry,2022,A7,no r x c table with counts and p
+10.1038/s41598-022-19911-0,Ebersbach et al. 2022,Scientific Reports,2022,A7,disease phase table without test p
+10.3389/fpubh.2021.636582,Szczupakowska et al. 2021,Frontiers in Public Health,2021,A7,table 3 (year x number of deaths) is tested as undergraduate vs graduate (2 x 4) and by multiple comparisons; no r x c p
+10.1038/s41598-021-95928-1,Barth et al. 2021,Scientific Reports,2021,A7,no r x c table with counts and p
+10.3389/fpsyt.2019.00213,Vonmoos et al. 2019,Frontiers in Psychiatry,2019,A7,no r x c table with counts and p
+10.15537/smj.2019.12.24693,Öztürk et al. 2019,Saudi Medical Journal,2019,A8,no r x c table with counts and p
+10.1002/jsp2.1039,van Dijk et al. 2018,JOR Spine,2018,A8,fusion yes/no fractions by 3 groups: 2 x 3 only
+10.1007/s00415-018-8948-y,van Lieverloo et al. 2018,Journal of Neurology,2018,A8,inclusion by country x drug (3 x 3) printed without test p; other rows binary
+10.4293/jsls.2015.00040,Timucin Aydin et al. 2015,JSLS,2015,A8,burst point 4 x 3 table (table 4) printed without test p; other rows 2 x 4
+10.1055/s-0036-1579546,Pinto et al. 2016,International Archives of Otorhinolaryngology,2016,A8,comorbidity yes/no by OSA severity: 2 x 3 only
+10.1016/j.jtumed.2016.07.008,Al Omran et al. 2016,Journal of Taibah University Medical Sciences,2017,A8,2 x 3 and 3 x 2 tables only
+10.5935/abc.20170189,Paixão et al. 2018,Arquivos Brasileiros de Cardiologia,2018,A8,binary findings by 3 groups: 2 x 3 only
+10.1371/journal.pone.0027814,Reperant et al. 2011,PLoS One,2011,A4,no r x c table with counts and p
+10.3389/fphys.2013.00181,Rayhan et al. 2013,Frontiers in Physiology,2013,A4,2 x 3 Freeman-Halton tests only
+10.1186/1471-2180-9-57,Bell et al. 2009,BMC Microbiology,2009,A4,mouse fractions by strain; no r x c test p
+10.1371/journal.pone.0205934,Wekker et al. 2018,PLoS One,2018,P1,two groups (intervention vs control): 2 x k only
+10.1371/journal.pone.0197033,Gerbers et al. 2018,PLoS One,2018,P1,no r x c table with counts and p
+10.1371/journal.pone.0205434,Lambert et al. 2018,PLoS One,2018,P1,laboratory study; no r x c count table with p
+10.1371/journal.pone.0180169,Smith et al. 2017,PLoS One,2017,P1,no r x c table with counts and p
+10.1371/journal.pone.0211019,Kobayashi et al. 2019,PLoS One,2019,P1,two periods: 2 x k only
+10.1371/journal.pone.0162800,Been et al. 2016,PLoS One,2016,P1,included vs not included / adherent vs not: 2 x k only
+10.1371/journal.pone.0212914,van Dammen et al. 2019,PLoS One,2019,P1,no r x c table with counts and p
+10.1371/journal.pone.0139755,de Vries et al. 2015,PLoS One,2015,P1,two age groups: 2 x k only
+10.1371/journal.pone.0101696,Ammann et al. 2014,PLoS One,2014,P1,excluded vs included episodes: 2 x k only

@@ -4,8 +4,13 @@ __pycache__/
 build/
 dist/
 .pytest_cache/
+.DS_Store
+# R
 R/*.Rcheck/
 R/*.tar.gz
+R/FastMultinomial/src/*.o
+R/FastMultinomial/src/*.so
+# LaTeX build files
 paper/*.aux
 paper/*.log
 paper/*.out
@@ -13,7 +18,17 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.bbl
 paper/*.blg
-.DS_Store
-R/FastMultinomial/src/*.o
-R/FastMultinomial/src/*.so
 paper/*.synctex.gz
+# binaries built by make -C prototypes
+prototypes/two_sample/twosample
+prototypes/rxc/rxc
+prototypes/rank_ties/mwu
+# work folders of the experiments
+experiments/ordered/_work/
+experiments/_rlib/
+R/ExactCounts/src/*.o
+R/ExactCounts/src/*.so
+# binaries and logs of the development benchmarks
+experiments/bench/rxc_dev/bench_rxc
+experiments/bench/ranks_dev/bench_ranks
+experiments/bench/**/*.log

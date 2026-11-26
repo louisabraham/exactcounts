@@ -1,0 +1,19 @@
+audit,doi,citation,journal,year,field,reason
+dentsport_h,10.1186/1472-6831-12-54,Haleem et al. 2012,BMC Oral Health,2012,dentistry (cluster RCT),"chi-square on drop-outs vs completers mentioned, no result printed; main analyses GEE on scores"
+dentsport_h,10.1186/1472-6955-9-15,Ratner et al. 2010,BMC Nursing,2010,nursing (cohort),chi-square tests for trend and logistic regression only (not in scope)
+dentsport_h,10.1590/1678-775720130585,de Lima et al. 2014,Journal of Applied Oral Science,2014,dentistry (in vitro anatomy),chi-square / Fisher on isthmus types: only 'p<0.05' for one comparison; the table used for each test is not stated
+dentsport_h,10.1186/1757-1146-4-17,Bergin et al. 2011,Journal of Foot and Ankle Research,2011,podiatry (hospital data),chi-square on gender reported only as odds ratios; table of separations not in the XML text (image)
+dentsport_h,10.1186/1757-1146-4-s1-o35,(conference abstract) 2011,Journal of Foot and Ankle Research,2011,podiatry,conference abstract; no full text in Europe PMC
+dentsport_h,10.1186/1757-1146-4-3,Wegener et al. 2011,Journal of Foot and Ankle Research,2011,podiatry (systematic review),"systematic review / meta-analysis, no test on counts"
+dentsport_h,10.1186/1471-2474-9-166,Elhan et al. 2008,BMC Musculoskeletal Disorders,2008,rehabilitation (Rasch analysis),Rasch model fit chi-square only
+dentsport_h,10.1186/1471-2474-9-148,Urquhart et al. 2008,BMC Musculoskeletal Disorders,2008,musculoskeletal (community survey),"regression models only, no chi-square / Fisher result"
+dentsport_h,10.1186/1471-2474-9-168,Schmitt et al. 2008,BMC Musculoskeletal Disorders,2008,musculoskeletal (study protocol),"study protocol, no results"
+dentsport_h,10.1186/s12998-018-0207-x,Kim et al. 2018,Chiropractic & Manual Therapies,2018,chiropractic (systematic review),"systematic review; chi-square tests compare summary estimates, not count tables"
+dentsport_h,10.1186/s12998-018-0182-2,Vaughan et al. 2018,Chiropractic & Manual Therapies,2018,osteopathy education (Rasch analysis),Rasch model fit chi-square only
+dentsport_h,10.1002/nop2.276,Bachmann et al. 2019,Nursing Open,2019,nursing education (factor analysis),confirmatory factor analysis fit chi-square only
+dentsport_h,10.1002/nop2.233,Öberg et al. 2018,Nursing Open,2018,nursing (scale development),confirmatory factor analysis fit chi-square only
+dentsport_h,10.1186/s13102-021-00380-3,Casanova et al. 2021,"BMC Sports Science, Medicine and Rehabilitation",2021,sports medicine (scale validation),structural equation model fit chi-square only
+dentsport_h,10.3390/ijerph120303133,Hermont et al. 2015,International Journal of Environmental Research and Public Health,2015,dentistry (systematic review),"systematic review, no test on counts"
+dentsport_h,10.3390/ijerph121215045,Morales-Suárez-Varela et al. 2015,International Journal of Environmental Research and Public Health,2015,public health (child nutrition),t-tests / ANOVA on means only
+dentsport_h,10.1186/s12903-016-0227-7,Miao et al. 2016,BMC Oral Health,2016,dentistry (periodontal therapy),paired comparisons of scores and mediation models; no test on a count table
+dentsport_h,10.3390/ijerph16234750,Farah et al. 2019,International Journal of Environmental Research and Public Health,2019,public health (sleep survey),t-test / Mann-Whitney / Kruskal-Wallis on continuous PSQI scores; no test on counts

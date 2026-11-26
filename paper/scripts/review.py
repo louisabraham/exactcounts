@@ -1,0 +1,376 @@
+#!/usr/bin/env python3
+"""Section 5 (review of current practice) and Figure 1: all families together.
+
+Reads data/published_tests/published_tests.json and
+experiments/bench/results/frontier_max_n_10s.json; writes
+  figures/fig_hero.pdf       published test sizes against the 10-s frontier of each tool
+  figures/fig_pvalues.pdf    approximate against exact p-value, and their ratio
+  figures/fig_times.pdf      time of the existing exact tool against ours, on published tests
+  generated/numbers_review.tex, generated/review_numbers.json
+"""
+import json
+import math
+import statistics
+from collections import Counter, defaultdict
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.lines import Line2D  # noqa: E402
+
+REPO = Path(__file__).resolve().parents[2]
+DATA = REPO / "data" / "published_tests" / "published_tests.json"
+BUDGET = 10  # seconds: the time limit of Figure 1
+FRONT = REPO / "experiments" / "bench" / "results" / f"frontier_max_n_{BUDGET}s.json"
+FIG = REPO / "paper" / "figures"
+GEN = REPO / "paper" / "generated"
+FIG.mkdir(exist_ok=True)
+GEN.mkdir(exist_ok=True)
+
+LIMIT, INSTANT = 60.0, 1.0
+INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
+OURS, EXIST = "#2a78d6", "#eb6834"
+FAM = {  # dataset family -> (label, color, marker)
+    "gof_multinomial": ("goodness of fit", "#2a78d6", "o"),
+    "contingency_2xk": (r"$2 \times k$ table", "#1baf7a", "s"),
+    "contingency_rxc": (r"$r \times c$ table", "#8a5cd1", "P"),
+    "rank_ties": ("rank test, ties", "#eda100", "^"),
+    "ks_discrete": ("ordered categories", "#e34948", "v"),
+    "maxz_box": (r"largest $|z|$", "#898781", "D"),
+    "unconditional_2x2": ("Barnard, Boschloo", "#52514e", "X"),
+}
+FIELD = {"genetics", "ecology", "medicine", "economics", "genetics_h", "medicine_h", "ecology_h",
+         "psych_h", "econ_h", "vetagri_h", "dentsport_h"}
+
+plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": "#c3c2b7",
+                     "axes.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2,
+                     "axes.labelcolor": INK, "legend.fontsize": 7, "xtick.labelsize": 7,
+                     "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
+                     "pdf.fonttype": 42})
+
+ROWS = json.load(open(DATA))["rows"]
+WITH = [r for r in ROWS if r.get("counts_public") is not False and r["test_family"] != "power"
+        and r.get("in_paper") is not False]
+SIZE = [r for r in ROWS if r.get("counts_public") is False]
+M = {}
+
+
+def group(r):
+    if r["audit"] == "random_pmc":
+        return "random"
+    return "field" if r["audit"] in FIELD else "targeted"
+
+
+def ok_time(t, status):
+    return t if (status == "ok" and t is not None) else None
+
+
+# ------------------------------------------------------------ Figure 1: sizes and frontier
+def frontier():
+    if not FRONT.exists():
+        return {}
+    out = defaultdict(dict)
+    for d in json.load(open(FRONT)):
+        out[(d["family"], d["tool"])][json.dumps(d["shape"])] = d
+    return out
+
+
+PANELS = [  # (title, dataset families, bench family, x of a row, x of a bench shape, x label)
+    ("Goodness of fit", ["gof_multinomial"], "gof", lambda r: r["k"], lambda s: s, "categories $k$"),
+    (r"$2 \times k$ tables", ["contingency_2xk"], "t2k", lambda r: r["k"], lambda s: s, "columns $k$"),
+    (r"$r \times c$ tables, $r \geq 3$", ["contingency_rxc"], "rxc",
+     lambda r: (r["r"] - 1) * (r["k"] - 1) if r.get("r") else None, lambda s: (s[0] - 1) * (s[1] - 1),
+     r"degrees of freedom $(r-1)(c-1)$"),
+    ("Rank tests with ties", ["rank_ties"], "ranks", lambda r: r["k"], lambda s: s, "levels $k$"),
+    ("KS, two samples", ["ks_discrete"], "ks2", lambda r: r["k"] if (r.get("r") or 1) == 2 else None, lambda s: s, "categories $k$"),
+    ("KS, one sample", ["ks_discrete"], "ks1", lambda r: r["k"] if (r.get("r") or 1) == 1 else None, lambda s: s, "categories $k$"),
+]
+
+
+def is_ks(r):
+    st = (r.get("exact_stat_used") or "") + (r.get("statistic_name") or "")
+    return "KS" in st or st.startswith("D")
+
+
+def fig_hero():
+    fr = frontier()
+    fig, axes = plt.subplots(2, 3, figsize=(6.6, 4.3))
+    inside = Counter()
+    for ax, (title, fams, bf, xr, xs, xl) in zip(axes.flat, PANELS):
+        pts = []
+        for r in WITH + SIZE:
+            if r["test_family"] not in fams or not r.get("n"):
+                continue
+            if r["test_family"] == "ks_discrete" and r.get("counts_public") is not False and not is_ks(r):
+                continue
+            x = xr(r)
+            if x is None:
+                continue
+            pts.append((x, r["n"], r.get("counts_public") is not False))
+        pts0 = list(pts)
+        import random as _r
+        _r.seed(1)
+        jit = (lambda x: x * (1 + _r.uniform(-0.06, 0.06))) if bf in ("ks1", "ks2", "gof") else (lambda x: x + _r.uniform(-0.18, 0.18))
+        pts = [(jit(x), n, f) for x, n, f in pts]
+        for filled in (False, True):
+            xs_ = [p[0] for p in pts if p[2] == filled]
+            ys_ = [p[1] for p in pts if p[2] == filled]
+            ax.scatter(xs_, ys_, s=9, marker="o", lw=0.5, alpha=0.7,
+                       facecolors=INK2 if filled else "none", edgecolors=INK2)
+        for tool, col, ls in (("ours", OURS, "-"), ("existing", EXIST, "--")):
+            d = fr.get((bf, tool), {})
+            line = sorted((xs(json.loads(s)), v["max_n"]) for s, v in d.items() if v["max_n"])
+            if line:
+                ax.plot([a for a, _ in line], [b for _, b in line], ls, color=col, lw=1.4, marker=".", ms=4)
+                cap = [xs(json.loads(s)) for s, v in d.items() if v.get("capped")]
+                for c in cap:
+                    ax.annotate("", xy=(c, max(b for _, b in line) * 2.2), xytext=(c, max(b for _, b in line)),
+                                arrowprops=dict(arrowstyle="->", color=col, lw=0.8))
+        # classify the published tests of this panel: below both lines, below ours only, above both.
+        # A test is below a line if its n is at most the largest n of the first benchmarked shape
+        # at or above its own (no shape at or above it: not below).
+        lines = {}
+        for tool in ("ours", "existing"):
+            d = fr.get((bf, tool), {})
+            lines[tool] = sorted((xs(json.loads(sh)), v["max_n"] or 0) for sh, v in d.items())
+        def below(tool, x, n):
+            cand = [b for a, b in lines[tool] if a >= x - 1e-9]
+            return bool(cand) and n <= cand[0]
+        for x, n, _ in pts0:
+            bo, be = below("ours", x, n), below("existing", x, n)
+            inside[(bf, "both" if be and bo else "ours_only" if bo else "existing_only" if be else "neither")] += 1
+        inside[(bf, "all")] = len(pts0)
+        ax.set_yscale("log")
+        if bf in ("ks1", "ks2", "gof"):
+            ax.set_xscale("log")
+            ticks = [2, 3, 5, 10, 20, 50, 100] if bf == "gof" else [3, 5, 10, 20, 50, 100, 300]
+            ax.set_xticks(ticks)
+            ax.set_xticklabels([str(t) for t in ticks])
+            ax.minorticks_off()
+        ax.set_title(title, fontsize=8, pad=2)
+        ax.set_xlabel(xl, labelpad=1)
+        ax.grid(True, color=GRID, lw=0.4)
+    for ax in axes[:, 0]:
+        ax.set_ylabel("$n$ (observations)")
+    handles = [Line2D([], [], color=OURS, lw=1.4, label=f"ours, largest $n$ in {BUDGET} s"),
+               Line2D([], [], color=EXIST, lw=1.4, ls="--", label=f"existing exact tool, largest $n$ in {BUDGET} s"),
+               Line2D([], [], marker="o", ls="", color=INK2, ms=4, label="published test, counts printed"),
+               Line2D([], [], marker="o", ls="", mfc="none", color=INK2, ms=4, label="published test, size only")]
+    fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.01))
+    fig.tight_layout(rect=(0, 0.08, 1, 1), h_pad=1.0, w_pad=0.8)
+    fig.savefig(FIG / "fig_hero.pdf")
+    plt.close(fig)
+    for (bf, tool), v in inside.items():
+        M[f"inside_{bf}_{tool}"] = v
+    for c in ("both", "ours_only", "existing_only", "neither", "all"):
+        M[f"hero_{c}"] = sum(v for (bf, t), v in inside.items() if t == c)
+    M["hero_both_pct"] = round(100 * M["hero_both"] / M["hero_all"])
+    M["hero_ours_only_pct"] = round(100 * M["hero_ours_only"] / M["hero_all"])
+    M["hero_neither_pct"] = round(100 * M["hero_neither"] / M["hero_all"])
+
+
+# ------------------------------------------------------------ Figure 4: approximate vs exact p-value
+def p_exact(r):
+    return r.get("exact_p")
+
+
+def fig_pvalues():
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.9))
+    rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None]
+    for r in rows:
+        lab, col, mk = FAM[r["test_family"]]
+        pe, pa = max(p_exact(r), 1e-300), max(r["approx_p"], 1e-300)
+        diff = (pa < 0.05) != (pe < 0.05)
+        a1.scatter([pe], [pa], s=10 if diff else 6, marker=mk, facecolors=col if diff else "none",
+                   edgecolors=col, lw=0.5, alpha=0.9 if diff else 0.6, zorder=3 if diff else 2)
+        if pe >= 1e-40:
+            a2.scatter([pe], [min(max(pa / pe, 1e-12), 1e12)], s=6, marker=mk, facecolors="none", edgecolors=col, lw=0.5, alpha=0.6)
+    for ax in (a1,):
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.set_xlim(1e-3, 1.5); ax.set_ylim(1e-3, 1.5)
+        ax.plot([1e-3, 1.5], [1e-3, 1.5], color=MUTED, lw=0.6)
+        ax.axvline(0.05, color=MUTED, lw=0.5, ls=":"); ax.axhline(0.05, color=MUTED, lw=0.5, ls=":")
+        ax.fill_between([1e-3, 0.05], 0.05, 1.5, color="#f3b0af", alpha=0.25, lw=0)
+        ax.fill_between([0.05, 1.5], 1e-3, 0.05, color="#f3b0af", alpha=0.25, lw=0)
+        ax.set_xlabel("exact p-value $p_e$"); ax.set_ylabel("approximate p-value $p_a$")
+        ax.set_title("(a) $p_e \\geq 10^{-3}$; shaded: different decisions at 0.05", fontsize=7.5, pad=2)
+    a2.set_xscale("log"); a2.set_yscale("log")
+    a2.set_xlim(1e-40, 2); a2.set_ylim(3e-13, 3e12)
+    a2.axhline(1, color=MUTED, lw=0.6)
+    a2.set_xlabel("exact p-value $p_e$"); a2.set_ylabel("$p_a / p_e$")
+    a2.set_title("(b) $p_e \\geq 10^{-40}$: size of the error (clipped at $10^{\\pm 12}$)", fontsize=7.5, pad=2)
+    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
+               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r in rows)]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
+    fig.savefig(FIG / "fig_pvalues.pdf")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------ Figure 5: times on published tests
+def fig_times():
+    fig, ax = plt.subplots(figsize=(3.4, 3.1))
+    lo, hi = 3e-7, 300
+    for r in WITH:
+        te, to = r.get("time_existing_exact_s"), r.get("time_ours_s")
+        se, so = r.get("existing_exact_status") or "", r.get("exact_status") or ""
+        if se in ("no exact tool", "") or so in ("out of scope", ""):
+            continue
+        x = to if (so == "ok" and to) else hi * 0.6
+        y = te if (se == "ok" and te) else (hi * 0.6 if se.startswith(("timeout", "fail")) else None)
+        if y is None:  # wrong value: plotted at its time, in red
+            y = te
+        if x is None or y is None:
+            continue
+        lab, col, mk = FAM[r["test_family"]]
+        ax.scatter([max(x, lo)], [max(y, lo)], s=7, marker=mk, facecolors="none", edgecolors=col, lw=0.5, alpha=0.7)
+    ax.set_xscale("log"); ax.set_yscale("log")
+    ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
+    ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.6)
+    for v in (INSTANT, LIMIT):
+        ax.axvline(v, color=GRID, lw=0.6); ax.axhline(v, color=GRID, lw=0.6)
+    ax.text(hi * 0.5, lo * 2, "stopped\nor failed", ha="right", fontsize=6.5, color=INK2)
+    ax.text(lo * 2, hi * 0.45, "stopped or failed", fontsize=6.5, color=INK2, va="top")
+    ax.set_xlabel("ours (s)"); ax.set_ylabel("existing exact tool (s)")
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_times.pdf")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------ numbers
+def numbers():
+    def cls(r, tool):
+        if tool == "ours":
+            s, t = r.get("exact_status") or "", r.get("time_ours_s")
+            if s == "ok":
+                return "instant" if t < INSTANT else "slow"
+            if s == "out of scope":
+                return "none"
+            return "bound" if r.get("decision_exact") is not None else "stop"
+        s, t = r.get("existing_exact_status") or "", r.get("time_existing_exact_s")
+        if s in ("no exact tool", "") or s.startswith("not run"):
+            return "none"
+        if s.startswith("ok"):
+            return "instant" if (t or 0) < INSTANT else "slow"
+        if s.startswith(("inaccurate", "negative", "not valid")):
+            return "wrong"
+        return "fail"
+
+    for g in ("random", "field", "targeted"):
+        R = [r for r in WITH if group(r) == g]
+        M[f"{g}_tests"] = len(R)
+        M[f"{g}_papers"] = len({r["doi"] for r in R})
+        for tool in ("ours", "existing"):
+            c = Counter(cls(r, tool) for r in R)
+            for k, v in c.items():
+                M[f"{g}_{tool}_{k}"] = v
+        M[f"{g}_approx_change"] = sum(bool(r.get("decision_change")) for r in R)
+        rep = [r for r in R if r.get("reported_vs_exact_change") is not None and r.get("decision_reported") is not None]
+        M[f"{g}_rep"] = len(rep)
+        M[f"{g}_rep_change"] = sum(bool(r["reported_vs_exact_change"]) for r in rep)
+        cause = Counter(r.get("decision_change_cause") for r in rep if r["reported_vs_exact_change"])
+        for k, v in cause.items():
+            M[f"{g}_cause_{k}"] = v
+        M[f"{g}_errors"] = sum(r.get("reporting_error") is True for r in R)
+        M[f"{g}_error_papers"] = len({r["doi"] for r in R if r.get("reporting_error") is True})
+        bad = [r for r in R if cls(r, "existing") in ("fail", "wrong")]
+        M[f"{g}_exbad"] = len(bad)
+        M[f"{g}_exbad_ours_ok"] = sum(cls(r, "ours") in ("instant", "slow") for r in bad)
+        M[f"{g}_exbad_ours_bound"] = sum(cls(r, "ours") == "bound" for r in bad)
+        M[f"{g}_exbad_ours_stop"] = sum(cls(r, "ours") == "stop" for r in bad)
+        by = Counter(r["test_family"] for r in R)
+        for f, v in by.items():
+            M[f"{g}_fam_{f}"] = v
+        M[f"{g}_fam_change"] = dict(Counter(r["test_family"] for r in R if r.get("decision_change")))
+    both = [r for r in WITH if r.get("exact_status") == "ok" and (r.get("existing_exact_status") or "").startswith("ok")
+            and r.get("time_ours_s") and r.get("time_existing_exact_s")]
+    M["speed_rows"] = len(both)
+    M["speed_median"] = statistics.median(r["time_existing_exact_s"] / r["time_ours_s"] for r in both) if both else None
+    small = [r for r in WITH if p_exact(r) is not None and 0 < p_exact(r) < 1e-6 and r.get("approx_p")
+             and r["test_family"] not in ("ks_discrete", "maxz_box")]
+    M["smallp"] = len(small)
+    M["smallp_off10"] = sum(not (0.1 <= r["approx_p"] / p_exact(r) <= 10) for r in small)
+    M["smallp_maxorders"] = max((abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))) for r in small), default=None)
+    M["sizes"] = len(SIZE)
+    M["size_papers"] = len({r["doi"] for r in SIZE})
+    M["all_rows"] = len(ROWS)
+    M["all_papers"] = len({r["doi"] for r in ROWS})
+    M["with_rows"] = len([r for r in ROWS if r.get("counts_public") is not False])
+    M["with_papers"] = len({r["doi"] for r in ROWS if r.get("counts_public") is not False})
+    json.dump(M, open(GEN / "review_numbers.json", "w"), indent=1, default=str)
+    names = {"1": "One", "2": "Two", "0": "Zero"}
+    out = []
+    for k, v in M.items():
+        if isinstance(v, dict) or v is None:
+            continue
+        name = "Rv" + "".join(names.get(w, w.capitalize()) for w in k.replace("2x2", "twobytwo").replace("2xk", "twobyk").split("_"))
+        digits = dict(zip("0123456789", ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"]))
+        name = "".join(digits.get(ch, ch) for ch in name if ch.isalnum())
+        val = f"{v:.0f}" if isinstance(v, float) and v >= 10 else (f"{v:.2g}" if isinstance(v, float) else v)
+        out.append(f"\\newcommand{{\\{name}}}{{{val}}}")
+    (GEN / "numbers_review.tex").write_text("\n".join(out) + "\n")
+
+
+# ------------------------------------------------------------ the random sample (Section 5.1)
+PAPERS = REPO / "data" / "published_tests" / "protocol" / "random_pmc" / "papers.csv"
+
+
+def wilson(k, n, z=1.96):
+    """95% Wilson interval of a proportion k / n, in percent."""
+    if not n:
+        return (None, None)
+    p = k / n
+    c = (p + z * z / (2 * n)) / (1 + z * z / n)
+    h = z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / (1 + z * z / n)
+    return (100 * (c - h), 100 * (c + h))
+
+
+def random_sample():
+    import csv
+    P = list(csv.DictReader(open(PAPERS)))
+    st = Counter(p["status"] for p in P)
+    M["rs_drawn"] = len(P)
+    research = [p for p in P if p["status"] not in ("not_research", "no_full_text")]
+    oncounts = [p for p in research if p["status"] in ("counts", "no_counts", "counts_no_result")]
+    printed = [p for p in oncounts if p["status"] in ("counts", "counts_no_result")]
+    M["rs_research"] = len(research)
+    M["rs_oncounts"] = len(oncounts)
+    M["rs_printed"] = len(printed)
+    M["rs_notcounts"] = st["not_counts"]
+    M["rs_oncounts_pct"] = 100 * len(oncounts) / len(research)
+    M["rs_printed_pct"] = 100 * len(printed) / len(oncounts)
+    M["rs_printed_lo"], M["rs_printed_hi"] = wilson(len(printed), len(oncounts))
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+    by = defaultdict(list)
+    for r in R:
+        by[r["doi"]].append(r)
+    M["rs_tests"], M["rs_test_papers"] = len(R), len(by)
+    meth = Counter(r.get("method_reported") or "unspecified" for r in R)
+    for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
+        M[f"rs_method_{k}_pct"] = 100 * meth[k] / len(R)
+    # per paper: at least one test whose decision at alpha differs (approximate vs exact), or with a reporting error
+    def per_paper(name, pred):
+        k = sum(any(pred(r) for r in rs) for rs in by.values())
+        M[f"rs_{name}_tests"] = sum(bool(pred(r)) for r in R)
+        M[f"rs_{name}_papers"] = k
+        M[f"rs_{name}_pct"] = 100 * k / len(by)
+        M[f"rs_{name}_lo"], M[f"rs_{name}_hi"] = wilson(k, len(by))
+    per_paper("approx", lambda r: r.get("decision_change"))
+    per_paper("error", lambda r: r.get("reporting_error"))
+    per_paper("repchange", lambda r: r.get("reported_vs_exact_change"))
+    per_paper("slow", lambda r: (r.get("time_existing_exact_s") or 0) > 10 or not (r.get("existing_exact_status") or "ok").startswith("ok"))
+    M["rs_ours_max_s"] = max((r.get("time_ours_s") or 0) for r in R)
+    M["rs_ours_over1"] = sum((r.get("time_ours_s") or 0) > 1 for r in R)
+    M["rs_cause"] = dict(Counter(r.get("decision_change_cause") for r in R if r.get("reported_vs_exact_change")))
+    M["rs_fam"] = dict(Counter(r["test_family"] for r in R))
+
+
+if __name__ == "__main__":
+    random_sample()
+    fig_hero()
+    fig_pvalues()
+    fig_times()
+    numbers()
+    print(json.dumps({k: v for k, v in M.items()}, default=str)[:3000])

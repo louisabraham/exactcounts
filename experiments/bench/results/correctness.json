@@ -1,0 +1,39 @@
+{
+ "gof_chisq": {
+  "cases": 40,
+  "max_abs_error": 4.440892098500626e-16
+ },
+ "gof_llr": {
+  "cases": 40,
+  "max_abs_error": 4.85722573273506e-16
+ },
+ "gof_prob": {
+  "cases": 40,
+  "max_abs_error": 6.904199434387692e-16
+ },
+ "t2k": {
+  "cases": 60,
+  "max_abs_error": 5.190292640122607e-15
+ },
+ "rxc": {
+  "cases": 60,
+  "max_abs_error": 1.0436096431476471e-14
+ },
+ "ranks": {
+  "cases": 39,
+  "max_abs_error": 4.6629367034256575e-15
+ },
+ "ks1": {
+  "cases": 40,
+  "max_abs_error": 3.885780586188048e-16
+ },
+ "ks2": {
+  "cases": 30,
+  "max_abs_error": 5.273559366969494e-16
+ },
+ "cvm": {
+  "cases": 40,
+  "max_outside_bounds": 4.440892098500626e-16,
+  "median_width": 0.021713225909374995
+ }
+}

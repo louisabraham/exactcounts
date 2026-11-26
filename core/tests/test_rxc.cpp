@@ -1,0 +1,291 @@
+// Checks core/exactcounts/rxc.hpp (table_rxc) against full enumeration.
+// Build: c++ -O2 -std=c++17 -Wall -Wextra -I core core/tests/test_rxc.cpp -o /tmp/test_rxc
+// Run:   /tmp/test_rxc [number of random tables, default 400]
+// Exit code: number of failed checks (0 = all passed).
+//
+// The enumeration lists every table with the margins of the observed table,
+// in long double, and sums P(x) over the tables with T(x) >= T_obs - tau.
+// Required: relative error <= 1e-11 (the p-values are also printed for the
+// largest error).
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <functional>
+#include <random>
+#include <stdexcept>
+#include <string>
+#include <vector>
+
+#include "exactcounts/rxc.hpp"
+#include "exactcounts/table2k.hpp"
+
+using namespace exactcounts;
+using Table = std::vector<std::vector<int>>;
+
+static int failures = 0, checks = 0;
+static double max_rel = 0, min_p = 1;
+
+static void check(bool ok, const std::string& what) {
+  ++checks;
+  if (!ok) {
+    ++failures;
+    std::printf("FAIL %s\n", what.c_str());
+  }
+}
+
+static std::string show(const Table& t) {
+  std::string s;
+  for (auto& row : t) {
+    for (int v : row) s += std::to_string(v) + " ";
+    s += "| ";
+  }
+  return s;
+}
+
+// p-value by enumeration (long double); -1 when there are more than `limit` tables.
+static long double enum_p(const Table& t, bool chisq, long long limit = 3000000) {
+  const int r = (int)t.size(), c = (int)t[0].size();
+  std::vector<int> R(r, 0), C(c, 0);
+  int N = 0;
+  for (int i = 0; i < r; ++i)
+    for (int j = 0; j < c; ++j) { R[i] += t[i][j]; C[j] += t[i][j]; N += t[i][j]; }
+  if (N == 0) return 1;
+  auto cell = [&](int i, int j, int x) -> long double {
+    if (!chisq) return lgammal(x + 1.0L);
+    if (R[i] == 0 || C[j] == 0) return 0.0L;
+    const long double e = (long double)R[i] * C[j] / N;
+    return (x - e) * (x - e) / e;
+  };
+  long double Tobs = 0;
+  for (int i = 0; i < r; ++i)
+    for (int j = 0; j < c; ++j) Tobs += cell(i, j, t[i][j]);
+  const long double tau = chisq ? 1e-8L * std::max(fabsl(Tobs), 1.0L) : 1e-7L;
+  long double lconst = -lgammal(N + 1.0L);
+  for (int v : R) lconst += lgammal(v + 1.0L);
+  for (int v : C) lconst += lgammal(v + 1.0L);
+  long double p = 0;
+  long long count = 0;
+  std::vector<int> rem = R;
+  Table x(r, std::vector<int>(c, 0));
+  std::function<bool(int, int, int)> go = [&](int j, int i, int left) -> bool {
+    if (j == c - 1) {  // last column: forced
+      long double T = 0, lp = lconst;
+      for (int a = 0; a < r; ++a) {
+        x[a][j] = rem[a];
+        for (int b = 0; b < c; ++b) { T += cell(a, b, x[a][b]); lp -= lgammal(x[a][b] + 1.0L); }
+      }
+      if (++count > limit) return false;
+      if (T >= Tobs - tau) p += expl(lp);
+      return true;
+    }
+    if (i == r - 1) {
+      if (left > rem[i]) return true;
+      x[i][j] = left; rem[i] -= left;
+      const bool ok = go(j + 1, 0, C[j + 1]);
+      rem[i] += left;
+      return ok;
+    }
+    int later = 0;
+    for (int a = i + 1; a < r; ++a) later += rem[a];
+    for (int v = std::max(0, left - later); v <= std::min(rem[i], left); ++v) {
+      x[i][j] = v; rem[i] -= v;
+      const bool ok = go(j, i + 1, left - v);
+      rem[i] += v;
+      if (!ok) return false;
+    }
+    return true;
+  };
+  if (!go(0, 0, C[0])) return -1;
+  return p;
+}
+
+static void compare(const Table& t, const char* stat, const std::string& tag) {
+  const bool chisq = std::string(stat) == "chisq";
+  const long double pe = enum_p(t, chisq);
+  if (pe < 0) return;  // too many tables
+  const double p1 = table_rxc(t, stat, 1).pvalue;
+  const double p2 = table_rxc(t, stat, 2).pvalue;
+  const double rel = std::fabs(p1 - (double)pe) / std::max((double)pe, 1e-300);
+  max_rel = std::max(max_rel, rel);
+  if (pe > 0) min_p = std::min(min_p, (double)pe);
+  char b[400];
+  std::snprintf(b, sizeof b, "%s %s enum=%.17Lg got=%.17g rel=%.3g table %s", tag.c_str(), stat, pe, p1, rel,
+                show(t).c_str());
+  check(rel <= 1e-11 && (pe > 0 || p1 == 0), b);
+  check(std::fabs(p2 - p1) <= 1e-13 * std::max(p1, 1e-300), std::string("threads=2 ") + b);
+}
+
+int main(int argc, char** argv) {
+  const int ncases = argc > 1 ? std::atoi(argv[1]) : 400;
+  std::mt19937 rng(12345);
+
+  // 1. random small tables: shapes 2..5 x 2..5, independence or association,
+  //    zero rows or columns, ties
+  for (int cs = 0; cs < ncases; ++cs) {
+    const int r = 2 + rng() % 4, c = 2 + rng() % 4;
+    const int n = 2 + rng() % (r * c <= 6 ? 60 : r * c <= 12 ? 25 : 14);
+    Table t(r, std::vector<int>(c, 0));
+    const int kind = rng() % 5;
+    std::vector<double> pr(r), pc(c);
+    for (auto& v : pr) v = 0.2 + (rng() % 100) / 50.0;
+    for (auto& v : pc) v = 0.2 + (rng() % 100) / 50.0;
+    if (kind == 3) pr[rng() % r] = 0;  // a zero row
+    if (kind == 4) pc[rng() % c] = 0;  // a zero column
+    std::discrete_distribution<int> dr(pr.begin(), pr.end()), dc(pc.begin(), pc.end());
+    for (int k = 0; k < n; ++k) {
+      const int i = dr(rng);
+      int j = dc(rng);
+      if (kind == 1 && rng() % 3) j = (i * c / r) % c;  // association: small p
+      t[i][j]++;
+    }
+    if (kind == 2)  // many tables with the same T
+      for (int i = 0; i < r; ++i)
+        for (int j = 0; j < c; ++j) t[i][j] = (i + j) % 2 ? 2 : 1;
+    compare(t, "prob", "random " + std::to_string(r) + "x" + std::to_string(c));
+    compare(t, "chisq", "random " + std::to_string(r) + "x" + std::to_string(c));
+  }
+
+  // 2. fixed cases: ties, the mode (p = 1), extreme tables (small p), 2 x k, k x 2
+  const std::vector<Table> fixed = {
+      {{1, 1}, {1, 1}},
+      {{2, 0}, {0, 2}},
+      {{3, 3, 3}, {3, 3, 3}, {3, 3, 3}},
+      {{5, 0, 0}, {0, 5, 0}, {0, 0, 5}},
+      {{10, 0, 0, 0}, {0, 10, 0, 0}, {0, 0, 10, 0}},
+      {{1, 2, 3, 4}, {4, 3, 2, 1}},
+      {{7, 1}, {1, 7}, {4, 4}, {0, 3}},
+      {{12, 0, 1}, {0, 11, 2}, {1, 1, 9}},
+      {{4, 4, 4, 4}, {4, 4, 4, 4}, {4, 4, 4, 4}},
+      {{6, 0, 0, 0, 0}, {0, 6, 0, 0, 0}, {0, 0, 6, 0, 0}, {1, 1, 1, 1, 1}},
+  };
+  for (auto& t : fixed) {
+    compare(t, "prob", "fixed");
+    compare(t, "chisq", "fixed");
+  }
+
+  // 2b. table_2xk (k >= 6 uses table_rxc) against enumeration
+  for (int cs = 0; cs < ncases / 4; ++cs) {
+    const int k = 2 + rng() % 8, n = 4 + rng() % (k <= 4 ? 60 : 24);
+    Table t(2, std::vector<int>(k, 0));
+    for (int q = 0; q < n; ++q) t[rng() % 2][rng() % k]++;
+    for (auto& row : t)  // each sample needs one observation
+      if (std::all_of(row.begin(), row.end(), [](int v) { return v == 0; })) row[0] = 1;
+    for (const char* stat : {"prob", "chisq"}) {
+      const long double pe = enum_p(t, std::string(stat) == "chisq");
+      if (pe < 0) continue;
+      const double p = table_2xk(t[0], t[1], stat).pvalue;
+      const double rel = std::fabs(p - (double)pe) / std::max((double)pe, 1e-300);
+      max_rel = std::max(max_rel, rel);
+      check(rel <= 1e-11, std::string("table_2xk ") + stat + " " + show(t));
+    }
+  }
+
+  // 2c. small p-values (down to 1e-40) against enumeration: r x c and 2 x k
+  {
+    const std::vector<Table> small = {
+        {{30, 0, 0}, {0, 30, 0}, {0, 0, 30}},
+        {{25, 2, 1}, {1, 24, 3}, {0, 2, 22}},
+        {{40, 3, 0}, {2, 35, 5}, {1, 1, 30}},
+        {{20, 0, 1, 0}, {0, 18, 0, 2}, {1, 0, 19, 0}},
+        {{60, 2, 0}, {1, 70, 55}},
+        {{300, 10}, {12, 280}},
+        {{90, 5, 3, 1}, {2, 80, 60, 70}},
+        {{40, 1, 2, 30, 0}, {0, 35, 30, 1, 25}},
+    };
+    for (auto& t : small) {
+      for (const char* stat : {"prob", "chisq"}) {
+        const long double pe = enum_p(t, std::string(stat) == "chisq", 20000000);
+        if (pe < 0) continue;
+        const double p = t.size() == 2 ? table_2xk(t[0], t[1], stat).pvalue : table_rxc(t, stat).pvalue;
+        const double rel = std::fabs(p - (double)pe) / std::max((double)pe, 1e-300);
+        max_rel = std::max(max_rel, rel);
+        if (pe > 0) min_p = std::min(min_p, (double)pe);
+        char b[300];
+        std::snprintf(b, sizeof b, "small p %s enum=%.17Lg got=%.17g %s", stat, pe, p, show(t).c_str());
+        check(rel <= 1e-11, b);
+      }
+    }
+  }
+
+  // 2d. 2 x 2 with a large n: R fisher.test gives 6.111927588230799e-75
+  {
+    const double p = table_2xk({1364, 531}, {2470408, 2342957}, "prob").pvalue;
+    check(std::fabs(p - 6.111927588230799e-75) <= 1e-9 * 6.111927588230799e-75, "2 x 2, n = 4815260");
+  }
+
+  // 2e. the certified bound of a stopped search (log_bound) is >= p
+  for (int cs = 0; cs < ncases; ++cs) {
+    const int r = 2 + rng() % 3, c = 2 + rng() % 3, n = 5 + rng() % 60;
+    Table t(r, std::vector<int>(c, 0));
+    for (int q = 0; q < n; ++q) {
+      const int i = rng() % r;
+      t[i][(rng() % 3) ? i % c : rng() % c]++;
+    }
+    std::vector<int> R(r, 0), C(c, 0);
+    int N = 0;
+    for (int i = 0; i < r; ++i)
+      for (int j = 0; j < c; ++j) { R[i] += t[i][j]; C[j] += t[i][j]; N += t[i][j]; }
+    if (std::count(R.begin(), R.end(), 0) || std::count(C.begin(), C.end(), 0)) continue;
+    for (const char* stat : {"prob", "chisq"}) {
+      const bool chisq = std::string(stat) == "chisq";
+      double A = -std::lgamma(N + 1.0), Tobs = 0, lp = 0;
+      for (int v : R) A += std::lgamma(v + 1.0);
+      for (int v : C) A += std::lgamma(v + 1.0);
+      lp = A;
+      for (int i = 0; i < r; ++i)
+        for (int j = 0; j < c; ++j) {
+          const double e = double(R[i]) * C[j] / N;
+          Tobs += chisq ? (t[i][j] - e) * (t[i][j] - e) / e : 0.0;
+          lp -= std::lgamma(t[i][j] + 1.0);
+        }
+      const double lim = chisq ? Tobs - 1e-8 * std::max(Tobs, 1.0) : 0.0;
+      const double lb = detail_rxc::log_bound(R, C, N, A, chisq, lp, lim);
+      const double p = table_rxc(t, stat).pvalue;
+      check(lb >= std::log(p) - 1e-9, std::string("log_bound >= log p, ") + stat + " " + show(t));
+    }
+  }
+
+  // 3. degenerate tables: one row or one column left after dropping the zeros
+  for (const Table& t : std::vector<Table>{{{0, 0, 0}, {1, 2, 3}}, {{0, 4}, {0, 5}, {0, 1}}, {{0, 0}, {0, 0}}}) {
+    for (const char* stat : {"prob", "chisq"}) {
+      const TestResult res = table_rxc(t, stat);
+      check(res.pvalue == 1.0, std::string("degenerate p = 1, ") + stat + " " + show(t));
+    }
+  }
+
+  // 4. errors and time limit
+  auto throws = [](std::function<void()> f) {
+    try { f(); } catch (const std::invalid_argument&) { return true; }
+    return false;
+  };
+  check(throws([] { table_rxc({{1, 2}}, "prob"); }), "one row: invalid_argument");
+  check(throws([] { table_rxc({{1}, {2}}, "prob"); }), "one column: invalid_argument");
+  check(throws([] { table_rxc({{1, 2}, {3}}, "prob"); }), "ragged: invalid_argument");
+  check(throws([] { table_rxc({{1, -2}, {3, 4}}, "prob"); }), "negative: invalid_argument");
+  check(throws([] { table_rxc({{1, 2}, {3, 4}}, "llr"); }), "stat: invalid_argument");
+  {
+    Table big(6, std::vector<int>(6, 40));
+    big[0][0] = 55;
+    // time limit: a certified bound, not exact
+    const TestResult res = table_rxc(big, "prob", 1, 0.05);
+    check(!res.exact && res.p_lower <= res.p_upper && res.pvalue == res.p_upper,
+          "6x6 n=1455 with max_seconds = 0.05: bound result");
+  }
+
+  // 5. transpose gives the same p-value
+  {
+    Table t = {{3, 1, 4, 1, 5}, {9, 2, 6, 5, 3}, {5, 8, 9, 7, 9}};
+    Table tt(5, std::vector<int>(3));
+    for (int i = 0; i < 3; ++i)
+      for (int j = 0; j < 5; ++j) tt[j][i] = t[i][j];
+    for (const char* stat : {"prob", "chisq"}) {
+      const double a = table_rxc(t, stat).pvalue, b = table_rxc(tt, stat).pvalue;
+      check(std::fabs(a - b) <= 1e-13 * a, std::string("transpose ") + stat);
+    }
+  }
+
+  std::printf("%d checks, %d failures; max relative error %.3g; smallest p checked %.3g\n", checks, failures, max_rel,
+              min_p);
+  return failures;
+}

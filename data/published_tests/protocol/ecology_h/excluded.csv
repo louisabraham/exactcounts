@@ -1,0 +1,29 @@
+doi,citation,journal,year,reason,query
+10.1093/jisesa/iey113,Rendon et al. 2018,Journal of Insect Science,2018,"no in-scope test (life tables, regression; chi-square only as model fit)",q2
+10.1098/rsos.191201,Schausberger et al. 2019,Royal Society Open Science,2019,only GLM Wald tests; no in-scope test with counts,q3
+10.1098/rsos.190090,Morimoto et al. 2019,Royal Society Open Science,2019,"multinomial logistic regression, Kruskal-Wallis, ANOVA; no in-scope test",q3
+10.1098/rsos.172398,Pogany et al. 2018,Royal Society Open Science,2018,GLM / LMM likelihood ratio tests only,q3
+10.1098/rsos.170694,Williams et al. 2017,Royal Society Open Science,2017,GAMM and Friedman tests on depth; no in-scope test,q3
+10.1098/rsos.171636,Fishman et al. 2018,Royal Society Open Science,2018,linear models on cortisol and length; no in-scope test,q3
+10.3390/ani10030457,Maselli et al. 2020,Animals,2020,Friedman and Wilcoxon matched-pairs tests on percentages; no in-scope test,q4
+10.3390/ani10050798,Martinez-Macipe et al. 2020,Animals,2020,chi-square values come from Poisson / negative binomial models (SAS); no in-scope test,q4
+10.3897/zookeys.1025.60972,Li et al. 2021,ZooKeys,2021,Mann-Whitney and Kruskal-Wallis on continuous times; no counts,q6
+10.1093/jis/14.1.85,Marchioro and Foerster 2014,Journal of Insect Science,2014,"chi-square on survival rates; tables only as images, counts not in text",q2
+10.1007/s00442-016-3675-5,Sikora et al. 2016,Oecologia,2016,non-linear mixed models and likelihood ratio tests; no in-scope test,q9
+10.1007/s00442-017-4032-z,Franken et al. 2018,Oecologia,2018,Wald chi-square from mixed models on heat tolerance; no in-scope test,q9
+10.1007/s00442-016-3627-0,van der Waal et al. 2016,Oecologia,2016,Wald chi-square from mixed models; no in-scope test,q9
+10.3389/fevo.2018.00073,Rogers and Bales 2018,Frontiers in Ecology and Evolution,2018,structural equation models; chi-square only as model fit,q11
+10.3389/fevo.2016.00115,(not read),Frontiers in Ecology and Evolution,2016,full text not retrievable from Europe PMC (server error 500),q11
+10.1007/s00265-011-1207-1,Michler et al. 2011,Behavioral Ecology and Sociobiology,2011,mixed models and Kruskal-Wallis; no in-scope test,q12
+10.3390/ani9030088,Martens et al. 2019,Animals,2019,Mann-Whitney and Kruskal-Wallis on summed scale scores (not per-level counts); out of scope,q14
+10.3390/ani9060331,Riggio et al. 2019,Animals,2019,Kruskal-Wallis / Wilcoxon on behaviour rates and principal components; out of scope,q14
+10.3390/insects11050271,Bell et al. 2020,Insects,2020,Y-tube choices analysed with logistic regression and Wald chi-square; counts only as percentages,q15
+10.1186/s12862-015-0481-3,Tinghitella et al. 2015,BMC Evolutionary Biology,2015,mixed models on mate sampling; no test on a count table,q17
+10.1186/s12862-015-0562-3,Barthel et al. 2015,BMC Evolutionary Biology,2015,GLM chi-square (car package) only; no in-scope test,q17
+10.1093/jisesa/iev127,Solorzano et al. 2015,Journal of Insect Science,2015,no test on counts (descriptive biology and trapping),q18
+10.1093/jisesa/iev144,Portilla et al. 2015,Journal of Insect Science,2015,"survival tests (log-rank, Wilcoxon on survival curves) only",q18
+10.1111/eth.12536,Deventer et al. 2016,Ethology,2016,Mann-Whitney on continuous space use measures; GLMM,q20
+10.3390/ani8090153,Normando et al. 2018,Animals,2018,Mann-Whitney on percentages of time; no count data,q20
+10.3390/insects8030074,Dumont et al. 2017,Insects,2017,Poisson GLM likelihood ratio tests only,q21
+10.1002/ece3.2501,Donihue 2016,Ecology and Evolution,2016,linear mixed models (chi-square from model comparison); no count tables,q21
+10.1093/cz/zow057,Vesely et al. 2017,Current Zoology,2017,binomial GLM likelihood ratio tests only,q21

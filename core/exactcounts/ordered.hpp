@@ -1,0 +1,1308 @@
+// Tests for ordered categories (header-only, C++17).
+//
+// One sample, X ~ Mult(n, p):  discrete Kolmogorov-Smirnov (exact), Cramer-von Mises and
+// Anderson-Darling (certified bounds), Watson U^2 (certified bounds), largest |z| (exact).
+// Two samples, conditional on the pooled counts: KS (exact), CvM (certified bounds).
+// Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
+//
+// Method (paper, Section "Ordered categories"): the cumulative counts S_c form a Markov
+// chain; given S_{c-1} = s, X_c ~ Bin(n - s, p_c / (1 - P_{c-1})) (one sample) or a
+// hypergeometric law (two samples).  Boxes use Levin's (1981) representation and a
+// truncated convolution.  Port of prototypes/ordered/dp.py and maxz.py.
+//
+// Ties: an outcome with T >= t_obs (1 - 1e-9) counts as at least as extreme.
+#pragma once
+
+#include <algorithm>
+#include <climits>
+#include <cmath>
+#include <cstddef>
+#include <cstdint>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#include "result.hpp"
+
+// No implicit fused multiply-add in this header: the statistics and the grid indices are
+// computed with the same rounding as dp.py (NumPy does not fuse).  The inner loops use
+// std::fma explicitly.
+#if defined(__clang__)
+#pragma float_control(push)
+#pragma clang fp contract(off)
+#elif defined(__GNUC__)
+#pragma GCC push_options
+#pragma GCC optimize("fp-contract=off")
+#endif
+
+namespace exactcounts {
+namespace detail_ordered {
+
+constexpr double kRtol = 1e-9;      // relative tolerance for ties
+constexpr double kDrop = 1e-18;     // bound DPs: states below this mass are removed (mass -> upper bound)
+constexpr double kPmfCut = 1e-40;   // transition probabilities below this are taken as 0
+constexpr double kSkip = 1e-30;     // bound DPs: transitions with weight * mass below: mass -> upper bound
+constexpr double kLn2Pi = 1.837877066409345483560659472811;
+constexpr double k2Pi = 6.283185307179586476925286766559;
+
+// ---------------------------------------------------------------- accurate pmfs (Loader 2000)
+
+// stirlerr(n) = log(n!) - log(sqrt(2 pi n) (n/e)^n), for integer n >= 0.
+inline double stirlerr(double n) {
+  static const double table[15] = {
+      0.08106146679532726,  0.0413406959554093,   0.02767792568499834,
+      0.020790672103765093, 0.016644691189821193, 0.013876128823070748,
+      0.01189670994589177,  0.010411265261972096, 0.009255462182712733,
+      0.00833056343336287,  0.007573675487951841, 0.00694284010720953,
+      0.006408994188004207, 0.0059513701127588475, 0.005554733551962801};
+  const double S0 = 1.0 / 12, S1 = 1.0 / 360, S2 = 1.0 / 1260, S3 = 1.0 / 1680,
+               S4 = 1.0 / 1188;
+  if (n <= 15.0) {
+    int i = static_cast<int>(n);
+    return i <= 0 ? 0.0 : table[i - 1];
+  }
+  double nn = n * n;
+  if (n > 500) return (S0 - S1 / nn) / n;
+  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
+  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
+  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
+}
+
+// bd0(x, np) = x log(x / np) + np - x, computed without cancellation.
+inline double bd0(double x, double np) {
+  if (std::fabs(x - np) < 0.1 * (x + np)) {
+    double v = (x - np) / (x + np);
+    double s = (x - np) * v;
+    double ej = 2 * x * v;
+    v = v * v;
+    for (int j = 1; j < 1000; ++j) {
+      ej *= v;
+      double s1 = s + ej / (2 * j + 1);
+      if (s1 == s) return s1;
+      s = s1;
+    }
+    return s;
+  }
+  return x * std::log(x / np) + np - x;
+}
+
+// P(Bin(n, p) = x), q = 1 - p.
+inline double dbinom_raw(double x, double n, double p, double q) {
+  if (p == 0) return x == 0 ? 1.0 : 0.0;
+  if (q == 0) return x == n ? 1.0 : 0.0;
+  if (x < 0 || x > n) return 0.0;
+  if (x == 0) {
+    if (n == 0) return 1.0;
+    double lc = p < 0.1 ? -bd0(n, n * q) - n * p : n * std::log(q);
+    return std::exp(lc);
+  }
+  if (x == n) {
+    double lc = q < 0.1 ? -bd0(n, n * p) - n * q : n * std::log(p);
+    return std::exp(lc);
+  }
+  double lc = stirlerr(n) - stirlerr(x) - stirlerr(n - x) - bd0(x, n * p) - bd0(n - x, n * q);
+  double lf = kLn2Pi + std::log(x) + std::log1p(-x / n);
+  return std::exp(lc - 0.5 * lf);
+}
+
+// P(Pois(lam) = x).
+inline double dpois_raw(double x, double lam) {
+  if (lam == 0) return x == 0 ? 1.0 : 0.0;
+  if (x < 0) return 0.0;
+  if (x == 0) return std::exp(-lam);
+  return std::exp(-stirlerr(x) - bd0(x, lam)) / std::sqrt(k2Pi * x);
+}
+
+// P(X = x), X hypergeometric: r marked items, b others, m draws.
+inline double dhyper_raw(double x, double r, double b, double m) {
+  if (m == 0) return x == 0 ? 1.0 : 0.0;
+  double p = m / (r + b), q = (r + b - m) / (r + b);
+  return dbinom_raw(x, r, p, q) * dbinom_raw(m - x, b, p, q) / dbinom_raw(m, r + b, p, q);
+}
+
+// ---------------------------------------------------------------- pmf rows
+
+// Values f[j - lo] for j in [lo, hi]; outside, the value is taken as 0.
+struct Row {
+  int lo = 0, hi = -1;
+  std::vector<double> f;
+};
+
+// Fills a unimodal pmf on the window [wlo, whi]: start at the window point nearest to the
+// mode, move outward with the ratios, stop below `cut`.  The exact pmf is used again every
+// 32 steps, so the error of the recurrence does not grow.
+template <class Pmf, class Up, class Down>
+inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, Up up,
+                     Down down) {
+  row.f.clear();
+  row.lo = 0;
+  row.hi = -1;
+  if (wlo > whi) return;
+  int a = std::min(std::max(mode, wlo), whi);
+  double fa = pmf(a);
+  if (!(fa >= cut)) return;
+  std::vector<double> &f = row.f;
+  f.push_back(fa);
+  int lo = a;
+  double v = fa;
+  for (int j = a; j > wlo; --j) {
+    double nv = ((a - (j - 1)) % 32 == 0) ? pmf(j - 1) : v * down(j);
+    if (!(nv >= cut)) break;
+    f.push_back(nv);
+    v = nv;
+    lo = j - 1;
+  }
+  std::reverse(f.begin(), f.end());
+  int hi = a;
+  v = fa;
+  for (int j = a; j < whi; ++j) {
+    double nv = ((j + 1 - a) % 32 == 0) ? pmf(j + 1) : v * up(j);
+    if (!(nv >= cut)) break;
+    f.push_back(nv);
+    v = nv;
+    hi = j + 1;
+  }
+  row.lo = lo;
+  row.hi = hi;
+}
+
+inline void delta_row(Row &row, int at, int wlo, int whi) {
+  row.f.clear();
+  row.lo = 0;
+  row.hi = -1;
+  if (at < wlo || at > whi) return;
+  row.lo = row.hi = at;
+  row.f.push_back(1.0);
+}
+
+// Bin(m, r) on [wlo, whi].
+inline void binom_row(Row &row, int m, double r, int wlo, int whi, double cut) {
+  double q = 1.0 - r;
+  wlo = std::max(wlo, 0);
+  whi = std::min(whi, m);
+  if (r <= 0) return delta_row(row, 0, wlo, whi);
+  if (q <= 0) return delta_row(row, m, wlo, whi);
+  int mode = static_cast<int>(std::floor((m + 1.0) * r));
+  mode = std::min(std::max(mode, 0), m);
+  const double md = m;
+  fill_row(
+      row, wlo, whi, mode, cut, [&](int j) { return dbinom_raw(j, md, r, q); },
+      [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); },
+      [&](int j) { return (j * q) / ((md - j + 1.0) * r); });
+}
+
+// Hypergeometric: `left` items, `cc` marked, `dr` draws, on [wlo, whi].
+inline void hyper_row(Row &row, int cc, int left, int dr, int wlo, int whi, double cut) {
+  int other = left - cc;
+  wlo = std::max(wlo, std::max(0, dr - other));
+  whi = std::min(whi, std::min(cc, dr));
+  if (dr == 0 || left == 0) return delta_row(row, 0, wlo, whi);
+  int mode = static_cast<int>(std::floor((dr + 1.0) * (cc + 1.0) / (left + 2.0)));
+  const double C = cc, D = dr, O = other;
+  fill_row(
+      row, wlo, whi, mode, cut, [&](int j) { return dhyper_raw(j, C, O, D); },
+      [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); },
+      [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); });
+}
+
+// Pois(lam) on [wlo, whi].
+inline void pois_row(Row &row, double lam, int wlo, int whi, double cut) {
+  wlo = std::max(wlo, 0);
+  if (lam <= 0) return delta_row(row, 0, wlo, whi);
+  double md = std::floor(lam);
+  int mode = md > INT_MAX / 2 ? INT_MAX / 2 : static_cast<int>(md);
+  fill_row(
+      row, wlo, whi, mode, cut, [&](int j) { return dpois_raw(j, lam); },
+      [&](int j) { return lam / (j + 1.0); }, [&](int j) { return j / lam; });
+}
+
+// ---------------------------------------------------------------- tails of a unimodal pmf
+// Sums of a unimodal pmf on [lo, hi] over j >= j0 (up) or j <= j0 (down), summed from j0
+// outward, so a small tail has full relative precision; a tail that contains the mode is
+// 1 minus the other (small) tail. The exact pmf is used again every 32 steps.
+template <class Pmf, class Up, class Down>
+inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down);
+
+template <class Pmf, class Up, class Down>
+inline double tail_up(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down) {
+  if (j0 > hi) return 0.0;
+  if (j0 <= lo) return 1.0;
+  if (j0 <= mode) return std::max(0.0, 1.0 - tail_down(j0 - 1, lo, hi, mode, pmf, up, down));
+  double t = pmf(j0), sum = t, c = 0.0;
+  for (int j = j0; j < hi; ++j) {
+    t = ((j + 1 - j0) % 32 == 0) ? pmf(j + 1) : t * up(j);
+    double y = t - c, z = sum + y;
+    c = (z - sum) - y;
+    sum = z;
+    if (!(t > sum * 1e-18)) break;
+  }
+  return sum;
+}
+
+template <class Pmf, class Up, class Down>
+inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down) {
+  if (j0 < lo) return 0.0;
+  if (j0 >= hi) return 1.0;
+  if (j0 >= mode) return std::max(0.0, 1.0 - tail_up(j0 + 1, lo, hi, mode, pmf, up, down));
+  double t = pmf(j0), sum = t, c = 0.0;
+  for (int j = j0; j > lo; --j) {
+    t = ((j0 - (j - 1)) % 32 == 0) ? pmf(j - 1) : t * down(j);
+    double y = t - c, z = sum + y;
+    c = (z - sum) - y;
+    sum = z;
+    if (!(t > sum * 1e-18)) break;
+  }
+  return sum;
+}
+
+// P(Bin(m, r) < a) + P(Bin(m, r) > b): the mass that leaves the window [a, b].
+inline double binom_outside(int m, double r, int a, int b) {
+  const double q = 1.0 - r, md = m;
+  if (r <= 0) return (0 < a || 0 > b) ? 1.0 : 0.0;
+  if (q <= 0) return (m < a || m > b) ? 1.0 : 0.0;
+  if (a > b) return 1.0;
+  int mode = std::min(std::max(static_cast<int>(std::floor((m + 1.0) * r)), 0), m);
+  auto pmf = [&](int j) { return dbinom_raw(j, md, r, q); };
+  auto up = [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); };
+  auto down = [&](int j) { return (j * q) / ((md - j + 1.0) * r); };
+  return tail_down(a - 1, 0, m, mode, pmf, up, down) + tail_up(b + 1, 0, m, mode, pmf, up, down);
+}
+
+// The same for the hypergeometric law of hyper_row.
+inline double hyper_outside(int cc, int left, int dr, int a, int b) {
+  const int other = left - cc;
+  const int lo = std::max(0, dr - other), hi = std::min(cc, dr);
+  if (dr == 0 || left == 0 || lo == hi) return (lo < a || lo > b) ? 1.0 : 0.0;
+  if (a > b) return 1.0;
+  int mode = std::min(std::max(static_cast<int>(std::floor((dr + 1.0) * (cc + 1.0) / (left + 2.0))), lo), hi);
+  const double C = cc, D = dr, O = other;
+  auto pmf = [&](int j) { return dhyper_raw(j, C, O, D); };
+  auto up = [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); };
+  auto down = [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); };
+  return tail_down(a - 1, lo, hi, mode, pmf, up, down) + tail_up(b + 1, lo, hi, mode, pmf, up, down);
+}
+
+// ---------------------------------------------------------------- small helpers
+
+inline double dot(const double *a, const double *b, std::size_t m) {
+  double s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+  std::size_t i = 0;
+  for (; i + 4 <= m; i += 4) {
+    s0 = std::fma(a[i], b[i], s0);
+    s1 = std::fma(a[i + 1], b[i + 1], s1);
+    s2 = std::fma(a[i + 2], b[i + 2], s2);
+    s3 = std::fma(a[i + 3], b[i + 3], s3);
+  }
+  for (; i < m; ++i) s0 = std::fma(a[i], b[i], s0);
+  return (s0 + s1) + (s2 + s3);
+}
+
+inline double sum_range(const double *a, std::size_t m) {
+  double s0 = 0, s1 = 0, s2 = 0, s3 = 0;
+  std::size_t i = 0;
+  for (; i + 4 <= m; i += 4) {
+    s0 += a[i];
+    s1 += a[i + 1];
+    s2 += a[i + 2];
+    s3 += a[i + 3];
+  }
+  for (; i < m; ++i) s0 += a[i];
+  return (s0 + s1) + (s2 + s3);
+}
+
+// Sum in the order of numpy's pairwise summation (np.sum), so that p / sum(p) is the same
+// as in dp.py.
+inline double np_sum(const double *a, std::size_t n) {
+  if (n < 8) {
+    double r = 0.0;
+    for (std::size_t i = 0; i < n; ++i) r += a[i];
+    return r;
+  }
+  if (n <= 128) {
+    double r[8];
+    for (int j = 0; j < 8; ++j) r[j] = a[j];
+    std::size_t i = 8;
+    for (; i < n - (n % 8); i += 8)
+      for (int j = 0; j < 8; ++j) r[j] += a[i + j];
+    double res = ((r[0] + r[1]) + (r[2] + r[3])) + ((r[4] + r[5]) + (r[6] + r[7]));
+    for (; i < n; ++i) res += a[i];
+    return res;
+  }
+  std::size_t n2 = n / 2;
+  n2 -= n2 % 8;
+  return np_sum(a, n2) + np_sum(a + n2, n - n2);
+}
+
+// p / np.sum(p)
+inline std::vector<double> renorm(const std::vector<double> &p) {
+  const double s = np_sum(p.data(), p.size());
+  std::vector<double> q(p);
+  for (double &v : q) v /= s;
+  return q;
+}
+
+inline std::vector<double> normalized(const std::vector<double> &p, std::size_t k,
+                                      const char *fn) {
+  if (p.size() != k) throw std::invalid_argument(std::string(fn) + ": x and p differ in length");
+  double s = 0;
+  for (double v : p) {
+    if (!std::isfinite(v) || v < 0)
+      throw std::invalid_argument(std::string(fn) + ": p must be finite and >= 0");
+    s += v;
+  }
+  if (!(s > 0)) throw std::invalid_argument(std::string(fn) + ": p must have a positive sum");
+  return renorm(p);
+}
+
+inline int total(const std::vector<int> &x, const char *fn, std::size_t kmin = 2) {
+  if (x.size() < kmin)
+    throw std::invalid_argument(std::string(fn) + ": need at least " + std::to_string(kmin) +
+                                " categories");
+  long long n = 0;
+  for (int v : x) {
+    if (v < 0) throw std::invalid_argument(std::string(fn) + ": counts must be >= 0");
+    n += v;
+  }
+  if (n < 1) throw std::invalid_argument(std::string(fn) + ": the total count must be >= 1");
+  if (n > INT_MAX / 4) throw std::invalid_argument(std::string(fn) + ": total count too large");
+  return static_cast<int>(n);
+}
+
+inline std::vector<double> cumsum(const std::vector<double> &p) {
+  std::vector<double> P(p.size());
+  double s = 0;
+  for (std::size_t i = 0; i < p.size(); ++i) P[i] = (s += p[i]);
+  return P;
+}
+
+// r_c = p_c / (1 - P_{c-1}), as in dp.py (rem decreases by p_c).
+inline std::vector<double> chain_ratios(const std::vector<double> &p) {
+  std::vector<double> r(p.size());
+  double rem = 1.0;
+  for (std::size_t c = 0; c < p.size(); ++c) {
+    r[c] = std::min(1.0, p[c] / rem);
+    rem -= p[c];
+  }
+  return r;
+}
+
+// ---------------------------------------------------------------- statistics
+
+inline double ks_stat(const std::vector<int> &x, const std::vector<double> &p) {
+  const std::size_t k = x.size();
+  double n = 0;
+  for (int v : x) n += v;
+  std::vector<double> P = cumsum(p);
+  double S = 0, D = 0;
+  for (std::size_t c = 0; c + 1 < k; ++c) {
+    S += x[c];
+    D = std::max(D, std::fabs(S - n * P[c]));
+  }
+  return D / n;
+}
+
+inline double ks2_stat(const std::vector<int> &x, const std::vector<int> &y) {
+  double n1 = 0, n2 = 0;
+  for (int v : x) n1 += v;
+  for (int v : y) n2 += v;
+  double S1 = 0, S2 = 0, D = 0;
+  for (std::size_t c = 0; c < x.size(); ++c) {
+    S1 += x[c];
+    S2 += y[c];
+    D = std::max(D, std::fabs(S1 / n1 - S2 / n2));
+  }
+  return D;
+}
+
+// sum_c a_c Z_c^2 / n, Z_c = S_c - n P_c, c = 0..k-1.
+inline double quad_stat(const std::vector<int> &x, const std::vector<double> &p,
+                        const std::vector<double> &a) {
+  double n = 0;
+  for (int v : x) n += v;
+  std::vector<double> P = cumsum(p);
+  double S = 0, W = 0;
+  for (std::size_t c = 0; c < x.size(); ++c) {
+    S += x[c];
+    double Z = S - n * P[c];
+    W += Z * Z * a[c];
+  }
+  return W / n;
+}
+
+// Weights of Choulakian, Lockhart and Stephens (1994).
+inline std::vector<double> cls_weights(const std::vector<double> &p0, const std::string &stat,
+                                       const std::string &w) {
+  const std::vector<double> p = renorm(p0);  // as dp.cls_weights
+  const std::size_t k = p.size();
+  std::vector<double> t(k);
+  for (std::size_t i = 0; i < k; ++i) t[i] = w == "t" ? (p[i] + p[(i + 1) % k]) / 2 : p[i];
+  if (stat == "cvm") return t;
+  std::vector<double> P = cumsum(p), a(k, 0.0);
+  for (std::size_t c = 0; c + 1 < k; ++c) {
+    double d = P[c] * (1 - P[c]);
+    if (!(d > 0))
+      throw std::invalid_argument("cvm_1sample: Anderson-Darling needs 0 < P_c < 1 for c < k-1");
+    a[c] = t[c] / d;
+  }
+  return a;
+}
+
+inline double watson_stat(const std::vector<int> &x, const std::vector<double> &p) {
+  const std::size_t k = x.size();
+  double n = 0;
+  for (int v : x) n += v;
+  std::vector<double> P = cumsum(p);
+  double S = 0, A = 0, B = 0;
+  for (std::size_t c = 0; c < k; ++c) {
+    S += x[c];
+    double t = (p[c] + p[(c + 1) % k]) / 2;
+    double Z = S - n * P[c];
+    A += t * Z;
+    B += t * Z * Z;
+  }
+  return (B - A * A) / n;
+}
+
+inline double zstat(int j, double p, double n, bool cc) {
+  double dev = std::fabs(j / n - p);
+  double num = dev;
+  if (cc && 1 / (2 * n) < dev) num = dev - 1 / (2 * n);
+  return num / std::sqrt(p * (1 - p) / n);
+}
+
+// ---------------------------------------------------------------- exact KS
+
+// P(D >= d), X ~ Mult(n, p) (dp.ks1_pvalue).
+inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int64_t &work) {
+  const std::size_t k = p.size();
+  std::vector<double> P = cumsum(p), r = chain_ratios(p);
+  const double lim = d * n * (1 - kRtol);
+  std::vector<double> v(n + 1, 0.0), nv(n + 1, 0.0);
+  v[0] = 1.0;
+  Row row;
+  double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
+  auto add = [&](double t) { double y = t - exit_c, z = exit_sum + y; exit_c = (z - exit_sum) - y; exit_sum = z; };
+  for (std::size_t c = 0; c + 1 < k; ++c) {
+    long long lo = std::max<long long>(static_cast<long long>(std::floor(n * P[c] - lim)) + 1, 0);
+    long long hi = std::min<long long>(static_cast<long long>(std::ceil(n * P[c] + lim)) - 1, n);
+    std::fill(nv.begin(), nv.end(), 0.0);
+    for (int s = 0; s <= n; ++s) {
+      if (!(v[s] > 0)) continue;
+      const double vs = v[s];
+      // mass that leaves the band at this step: summed directly (small p-values)
+      add(vs * binom_outside(n - s, r[c], static_cast<int>(lo - s), static_cast<int>(hi - s)));
+      if (lo > hi || s > hi) continue;
+      binom_row(row, n - s, r[c], static_cast<int>(std::max<long long>(lo - s, 0)),
+                static_cast<int>(hi - s), kPmfCut);
+      for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
+      work += row.hi - row.lo + 1;
+    }
+    std::swap(v, nv);
+  }
+  const double comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
+  return comp < 1e-2 ? std::min(1.0, exit_sum) : comp;
+}
+
+// P(D >= d_obs | pooled counts) (dp.ks2_pvalue).
+inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
+                         std::int64_t &work) {
+  const std::size_t k = x.size();
+  int n1 = 0, n2 = 0;
+  for (int v : x) n1 += v;
+  for (int v : y) n2 += v;
+  const double d = ks2_stat(x, y) * (1 - kRtol);
+  std::vector<double> v(n1 + 1, 0.0), nv(n1 + 1, 0.0);
+  v[0] = 1.0;
+  double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
+  auto add = [&](double t) { double y = t - exit_c, z = exit_sum + y; exit_c = (z - exit_sum) - y; exit_sum = z; };
+  int left = n1 + n2, C = 0;
+  Row row;
+  const double dn1 = n1, dn2 = n2;
+  for (std::size_t c = 0; c + 1 < k; ++c) {
+    const int cc = x[c] + y[c];
+    const int Cn = C + cc;
+    // destinations kept: |s/n1 - (C - s)/n2| < d (an interval in s)
+    int glo = n1 + 1, ghi = -1;
+    for (int s = 0; s <= n1; ++s)
+      if (!(std::fabs(s / dn1 - (Cn - s) / dn2) >= d)) {
+        glo = std::min(glo, s);
+        ghi = std::max(ghi, s);
+      }
+    std::fill(nv.begin(), nv.end(), 0.0);
+    for (int s = 0; s <= n1; ++s) {
+      if (!(v[s] > 0)) continue;
+      const double vs = v[s];
+      add(vs * hyper_outside(cc, left, n1 - s, glo - s, ghi - s));
+      if (glo > ghi || s > ghi) continue;
+      hyper_row(row, cc, left, n1 - s, glo - s, ghi - s, kPmfCut);
+      for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
+      work += row.hi - row.lo + 1;
+    }
+    // the window is the hull of the kept set: a point inside it that is not kept also leaves
+    for (int s = std::max(glo, 0); s <= ghi; ++s)
+      if (std::fabs(s / dn1 - (Cn - s) / dn2) >= d) {
+        add(nv[s]);
+        nv[s] = 0.0;
+      }
+    C = Cn;
+    left -= cc;
+    std::swap(v, nv);
+  }
+  const double comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
+  return comp < 1e-2 ? std::min(1.0, exit_sum) : comp;
+}
+
+// ---------------------------------------------------------------- grid DP (CvM, AD)
+
+constexpr int kJB = 4;  // destinations computed together by block_kernel
+
+inline std::size_t pad8(std::size_t m) { return (m + 7) & ~static_cast<std::size_t>(7); }
+
+// One source state and its weights to the kJB destinations of a block; [lo, hi] is the
+// range of its nonzero cells.
+struct Contrib {
+  std::size_t row;
+  int lo, hi;
+  double w[kJB];
+};
+
+// acc[t * astride + g] = sum_e e.w[t] * V[e.row * stride + g], for g in [g0, g1) (g0, g1
+// multiples of 8, g1 <= stride).  Blocks of 4 x 8 sums stay in registers.
+#if defined(__GNUC__) || defined(__clang__)
+#if !defined(__clang__)
+__attribute__((optimize("fp-contract=fast")))
+#endif
+inline void block_kernel(const double *V, std::size_t stride, const std::vector<Contrib> &cs,
+                         int g0, int g1, double *acc, std::size_t astride) {
+#if defined(__clang__)
+#pragma clang fp contract(fast)
+#endif
+  typedef double v2 __attribute__((vector_size(16), aligned(8)));
+  for (int g = g0; g < g1; g += 8) {
+    v2 c[kJB][4];
+    for (int t = 0; t < kJB; ++t)
+      for (int u = 0; u < 4; ++u) c[t][u] = v2{0.0, 0.0};
+    for (const Contrib &e : cs) {
+      if (e.hi < g || e.lo >= g + 8) continue;
+      const v2 *v = reinterpret_cast<const v2 *>(V + e.row * stride + g);
+      const v2 x0 = v[0], x1 = v[1], x2 = v[2], x3 = v[3];
+      for (int t = 0; t < kJB; ++t) {
+        const v2 w = v2{e.w[t], e.w[t]};
+        c[t][0] += w * x0;
+        c[t][1] += w * x1;
+        c[t][2] += w * x2;
+        c[t][3] += w * x3;
+      }
+    }
+    for (int t = 0; t < kJB; ++t) {
+      v2 *o = reinterpret_cast<v2 *>(acc + t * astride + g);
+      for (int u = 0; u < 4; ++u) o[u] = c[t][u];
+    }
+  }
+}
+#else
+inline void block_kernel(const double *V, std::size_t stride, const std::vector<Contrib> &cs,
+                         int g0, int g1, double *acc, std::size_t astride) {
+  for (int g = g0; g < g1; g += 8) {
+    double c[kJB][8] = {};
+    for (const Contrib &e : cs) {
+      if (e.hi < g || e.lo >= g + 8) continue;
+      const double *v = V + e.row * stride + g;
+      for (int t = 0; t < kJB; ++t)
+        for (int u = 0; u < 8; ++u) c[t][u] = std::fma(e.w[t], v[u], c[t][u]);
+    }
+    for (int t = 0; t < kJB; ++t)
+      for (int u = 0; u < 8; ++u) acc[t * astride + g + u] = c[t][u];
+  }
+}
+#endif
+
+// Two runs (terms rounded down, then up) over the state (s, g); g = sum of the rounded
+// terms in units of h.  rowfn(c, s, row) fills the transition row (absolute destinations);
+// qfn(c, j) = term of state j at step c, divided by h.  Returns certified (lo, hi).
+template <class RowFn, class QFn>
+inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, RowFn rowfn,
+                                             QFn qfn, std::int64_t &work) {
+  double ext_run[2] = {0, 0}, lost_run[2] = {0, 0};
+  const std::size_t Gp = pad8(static_cast<std::size_t>(G));  // row stride (zero padding)
+  for (int run = 0; run < 2; ++run) {
+    const bool up = run == 1;
+    std::vector<int> src{0}, glo{0}, ghi{0};
+    std::vector<double> mass{1.0}, V(Gp, 0.0);
+    V[0] = 1.0;
+    double ext = 0, lost = 0;
+    std::vector<Row> rows;
+    std::vector<double> acc(kJB * Gp, 0.0);
+    std::vector<Contrib> cs;
+    std::vector<int> nsrc, nglo, nghi;
+    std::vector<double> nmass, nV;
+    for (int c = 0; c < steps; ++c) {
+      const std::size_t nr = src.size();
+      rows.resize(nr);
+      int jlo = INT_MAX, jhi = INT_MIN;
+      for (std::size_t i = 0; i < nr; ++i) {
+        rowfn(c, src[i], rows[i]);
+        lost += cutmass * mass[i];
+        if (rows[i].lo <= rows[i].hi) {
+          jlo = std::min(jlo, rows[i].lo);
+          jhi = std::max(jhi, rows[i].hi);
+        }
+      }
+      nsrc.clear(); nglo.clear(); nghi.clear(); nmass.clear(); nV.clear();
+      for (int jb = jlo; jb <= jhi; jb += kJB) {
+        // sources of the destinations jb .. jb + kJB - 1
+        int tlo[kJB], thi[kJB];
+        for (int t = 0; t < kJB; ++t) {
+          tlo[t] = G;
+          thi[t] = -1;
+        }
+        int blo = G, bhi = -1;
+        cs.clear();
+        for (std::size_t i = 0; i < nr; ++i) {
+          const Row &R = rows[i];
+          if (jb + kJB - 1 < R.lo || jb > R.hi) continue;
+          Contrib e{i, glo[i], ghi[i], {0, 0, 0, 0}};
+          bool any = false;
+          for (int t = 0; t < kJB; ++t) {
+            const int j = jb + t;
+            if (j < R.lo || j > R.hi || j > jhi) continue;
+            const double w = R.f[j - R.lo];
+            const double wm = w * mass[i];
+            if (wm < kSkip) {
+              lost += wm;
+              continue;
+            }
+            e.w[t] = w;
+            any = true;
+            tlo[t] = std::min(tlo[t], glo[i]);
+            thi[t] = std::max(thi[t], ghi[i]);
+          }
+          if (!any) continue;
+          cs.push_back(e);
+          blo = std::min(blo, glo[i]);
+          bhi = std::max(bhi, ghi[i]);
+        }
+        if (bhi < 0) continue;
+        const int g0 = blo & ~7, g1 = static_cast<int>(pad8(static_cast<std::size_t>(bhi) + 1));
+        block_kernel(V.data(), Gp, cs, g0, g1, acc.data(), Gp);
+        work += static_cast<std::int64_t>(cs.size()) * (g1 - g0);
+        for (int t = 0; t < kJB; ++t) {
+          const int j = jb + t, alo = tlo[t], ahi = thi[t];
+          if (ahi < 0) continue;
+          const double *a = &acc[t * Gp];
+          double qd = qfn(c, j);
+          qd = up ? std::ceil(qd) : std::floor(qd);
+          if (!(qd < G)) {
+            ext += sum_range(a + alo, ahi - alo + 1);
+            continue;
+          }
+          const int q = std::max(0, static_cast<int>(qd));
+          const std::size_t base = nV.size();
+          nV.resize(base + Gp, 0.0);
+          double *out = &nV[base];
+          const int last = std::min(ahi, G - 1 - q);
+          if (q > 0 && ahi >= G - q) {
+            int h0 = std::max(alo, G - q);
+            ext += sum_range(a + h0, ahi - h0 + 1);
+          }
+          // cells below kSkip at both ends are removed (mass -> upper bound)
+          int first = alo, fin = last;
+          while (first <= fin && a[first] < kSkip) lost += a[first++];
+          while (fin >= first && a[fin] < kSkip) lost += a[fin--];
+          double m = 0;
+          for (int g = first; g <= fin; ++g) {
+            out[g + q] = a[g];
+            m += a[g];
+          }
+          if (m > kDrop && first <= fin) {
+            nsrc.push_back(j);
+            nglo.push_back(first + q);
+            nghi.push_back(fin + q);
+            nmass.push_back(m);
+          } else {
+            lost += m;
+            nV.resize(base);
+          }
+        }
+      }
+      std::swap(src, nsrc); std::swap(glo, nglo); std::swap(ghi, nghi);
+      std::swap(mass, nmass); std::swap(V, nV);
+      if (src.empty()) break;
+    }
+    ext_run[run] = ext;
+    lost_run[run] = lost;
+  }
+  return {std::min(1.0, ext_run[0]), std::min(1.0, ext_run[1] + lost_run[1])};
+}
+
+// Certified bounds for P(sum_{c<k-1} a_c Z_c^2 / n >= w), X ~ Mult(n, p) (dp.cvm1_bounds).
+inline std::pair<double, double> cvm1_bounds(double w, const std::vector<double> &p,
+                                             const std::vector<double> &wgt, int n, int G,
+                                             std::int64_t &work) {
+  const double wt = w * (1 - kRtol);
+  if (!(wt > 0)) return {1.0, 1.0};
+  const double h = wt / G;
+  std::vector<double> P = cumsum(p), r = chain_ratios(p);
+  const double cutmass = kPmfCut * (n + 1.0);
+  auto rowfn = [&](int c, int s, Row &R) {
+    binom_row(R, n - s, r[c], 0, n - s, kPmfCut);
+    R.lo += s;
+    R.hi += s;
+  };
+  auto qfn = [&](int c, int j) {
+    double Z = j - n * P[c];
+    return wgt[c] * (Z * Z) / n / h;
+  };
+  return grid_bounds(static_cast<int>(p.size()) - 1, G, cutmass, rowfn, qfn, work);
+}
+
+// Two-sample CvM with ties (dp.cvm2_bounds).  Returns (w, lo, hi).
+inline void cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, int G,
+                        double &w, double &lo, double &hi, std::int64_t &work) {
+  const std::size_t k = x.size();
+  std::vector<int> cnt(k);
+  long long n1 = 0, n2 = 0;
+  for (std::size_t c = 0; c < k; ++c) {
+    cnt[c] = x[c] + y[c];
+    n1 += x[c];
+    n2 += y[c];
+  }
+  const long long N = n1 + n2;
+  const double coef = static_cast<double>(n1 * n2) / static_cast<double>(N * N);
+  const double dn1 = static_cast<double>(n1), dn2 = static_cast<double>(n2);
+  auto term = [&](long long s, long long C, std::size_t c) {
+    double u = s / dn1 - (C - s) / dn2;
+    return coef * cnt[c] * (u * u);
+  };
+  w = 0;
+  long long S1 = 0, Cs = 0;
+  for (std::size_t c = 0; c < k; ++c) {
+    S1 += x[c];
+    Cs += cnt[c];
+    w += term(S1, Cs, c);
+  }
+  const double wt = w * (1 - kRtol);
+  if (!(wt > 0)) {
+    lo = hi = 1.0;
+    return;
+  }
+  const double h = wt / G;
+  std::vector<int> leftc(k), Cafter(k);
+  {
+    long long left = N, C = 0;
+    for (std::size_t c = 0; c < k; ++c) {
+      leftc[c] = static_cast<int>(left);
+      C += cnt[c];
+      left -= cnt[c];
+      Cafter[c] = static_cast<int>(C);
+    }
+  }
+  const int in1 = static_cast<int>(n1);
+  const double cutmass = kPmfCut * (in1 + 1.0);
+  auto rowfn = [&](int c, int s, Row &R) {
+    hyper_row(R, cnt[c], leftc[c], in1 - s, 0, cnt[c], kPmfCut);
+    R.lo += s;
+    R.hi += s;
+  };
+  auto qfn = [&](int c, int j) { return term(j, Cafter[c], c) / h; };
+  auto b = grid_bounds(static_cast<int>(k) - 1, G, cutmass, rowfn, qfn, work);
+  lo = b.first;
+  hi = b.second;
+}
+
+// ---------------------------------------------------------------- Watson U^2
+
+// Smallest integer lam <= maxlam with lam * t_c an integer for all c, or 0.
+inline int lattice_scale(const std::vector<double> &t, int maxlam = 2000) {
+  for (int lam = 1; lam <= maxlam; ++lam) {
+    bool ok = true;
+    for (double v : t) {
+      double s = lam * v;
+      if (!(std::fabs(s - std::nearbyint(s)) < 1e-9)) {
+        ok = false;
+        break;
+      }
+    }
+    if (ok) return lam;
+  }
+  return 0;
+}
+
+// Certified bounds for P(U^2 >= u), X ~ Mult(n, p) (dp.watson1_bounds).
+inline std::pair<double, double> watson1_bounds(double u, const std::vector<double> &p, int n,
+                                                double cells, std::int64_t &work) {
+  const double nsd = 6.0;
+  const int k = static_cast<int>(p.size());
+  std::vector<double> P = cumsum(p), r = chain_ratios(p), t(k);
+  for (int i = 0; i < k; ++i) t[i] = (p[i] + p[(i + 1) % k]) / 2;
+  const double v = n * u * (1 - kRtol);
+  if (!(v > 0)) return {1.0, 1.0};
+  auto sd_of = [&](int last) {  // sd of sum_{j<=last} t_j Z_j
+    double m1 = 0, m2 = 0;
+    for (int i = 0; i < k; ++i) {
+      const double T = i <= last ? np_sum(&t[i], last + 1 - i) : 0.0;  // t[i:last+1].sum()
+      m1 += p[i] * T;
+      m2 += p[i] * (T * T);
+    }
+    return std::sqrt(std::max(n * (m2 - m1 * m1), 0.0));
+  };
+  double sd = 0;
+  for (int c = 0; c + 1 < k; ++c) sd = std::max(sd, sd_of(c));
+  const double sd_fin = sd_of(k - 2);
+  const double Ac = std::max(nsd * sd, 1.0);
+  const double Bc = v + (5 * sd_fin) * (5 * sd_fin) + 1.0;
+  const int srange = std::min(n + 1, static_cast<int>(2 * nsd * std::sqrt(n / 4.0) + 3));
+  const double per_cells = cells / srange;
+  const int lam = lattice_scale(std::vector<double>(t.begin(), t.end() - 1));
+  int GA;
+  double hA;
+  bool exactA;
+  if (lam > 0 && 2 * Ac * lam + 3 <= per_cells / 200) {
+    hA = 1.0 / lam;
+    GA = static_cast<int>(std::ceil(2 * Ac * lam)) + 3;
+    exactA = true;
+  } else {
+    GA = std::max(50, static_cast<int>(std::sqrt(per_cells / 2)));
+    hA = 2 * Ac / GA;
+    exactA = false;
+  }
+  const int GB = std::max(100, static_cast<int>(per_cells / GA));
+  const double hB = Bc / GB;
+  // B cells 0..GB-1, then the overflow cell GB, then zero padding
+  const std::size_t W = pad8(static_cast<std::size_t>(GB) + 1);
+  const std::size_t per = static_cast<std::size_t>(GA) * W;
+  double off = 0.0;
+  int base = static_cast<int>(std::floor(-Ac / hA));
+
+  // states: rows of GA x W cells, with the A range [alo, ahi], the last used B index bhi
+  // (< GB), the mass, and the sum of each A row
+  std::vector<int> src{0}, alo{-base}, ahi{-base}, bhi{0};
+  std::vector<double> mass{1.0}, V(per, 0.0), arsum(GA, 0.0);
+  V[static_cast<std::size_t>(-base) * W] = 1.0;
+  arsum[-base] = 1.0;
+  double lost = 0.0;
+  int m = 0;
+  std::vector<Row> rows;
+  std::vector<double> acc(kJB * W, 0.0);
+  std::vector<Contrib> cur;
+  std::vector<std::vector<Contrib>> blks;
+  std::vector<long long> pos;
+  const double cutmass = kPmfCut * (n + 1.0);
+  for (int c = 0; c + 1 < k; ++c) {
+    const std::size_t nr = src.size();
+    rows.resize(nr);
+    int jlo = INT_MAX, jhi = INT_MIN;
+    for (std::size_t i = 0; i < nr; ++i) {
+      binom_row(rows[i], n - src[i], r[c], 0, n - src[i], kPmfCut);
+      rows[i].lo += src[i];
+      rows[i].hi += src[i];
+      lost += cutmass * mass[i];
+      if (rows[i].lo <= rows[i].hi) {
+        jlo = std::min(jlo, rows[i].lo);
+        jhi = std::max(jhi, rows[i].hi);
+      }
+    }
+    // shifts of A and B for each destination
+    int base_new = base;
+    double off_new = off;
+    if (exactA) {
+      off_new = off - t[c] * n * P[c];
+      base_new = static_cast<int>(std::floor((-Ac - off_new) / hA));
+    }
+    struct Dest {
+      int j;
+      long long qa, qb;
+      std::vector<std::pair<std::size_t, double>> in;  // (source row, weight)
+    };
+    std::vector<Dest> dests;
+    for (int j = jlo; j <= jhi; ++j) {
+      Dest D;
+      D.j = j;
+      double incoming = 0;
+      for (std::size_t i = 0; i < nr; ++i) {
+        const Row &R = rows[i];
+        if (j < R.lo || j > R.hi) continue;
+        double w = R.f[j - R.lo];
+        double wm = w * mass[i];
+        if (wm < kSkip) {
+          lost += wm;
+          continue;
+        }
+        D.in.emplace_back(i, w);
+        incoming += wm;
+      }
+      if (D.in.empty()) continue;
+      const double Z = j - n * P[c];
+      double qa = exactA ? std::nearbyint((lam * t[c]) * j) - (base_new - base)
+                         : std::nearbyint(t[c] * Z / hA);
+      double qb = std::nearbyint(t[c] * (Z * Z) / hB);
+      // whole row out of the A range, or below `drop` (the new row would be removed)
+      if (!(std::fabs(qa) < GA) || !(incoming > kDrop)) {
+        lost += incoming;
+        continue;
+      }
+      D.qa = static_cast<long long>(qa);
+      D.qb = qb >= GB ? GB : static_cast<long long>(qb);
+      dests.push_back(std::move(D));
+    }
+    off = off_new;
+    base = base_new;
+    ++m;
+    const std::size_t nd = dests.size();
+    std::vector<double> nV(nd * per, 0.0);
+    // sources of the destinations db .. db + kJB - 1, with one weight per destination
+    pos.assign(nr, -1);
+    blks.assign((nd + kJB - 1) / kJB, std::vector<Contrib>());
+    for (std::size_t db = 0; db < nd; db += kJB) {
+      std::vector<Contrib> &blk = blks[db / kJB];
+      const int T = static_cast<int>(std::min<std::size_t>(kJB, nd - db));
+      for (int tt = 0; tt < T; ++tt)
+        for (const auto &iw : dests[db + tt].in) {
+          if (pos[iw.first] < 0) {
+            pos[iw.first] = static_cast<long long>(blk.size());
+            blk.push_back(Contrib{iw.first, 0, bhi[iw.first], {0, 0, 0, 0}});
+          }
+          blk[pos[iw.first]].w[tt] = iw.second;
+        }
+      for (const Contrib &e : blk) pos[e.row] = -1;
+    }
+    // A rows outer: the cells of one A row of all states stay in cache for all destinations
+    for (int ar = 0; ar < GA; ++ar) {
+      for (std::size_t db = 0; db < nd; db += kJB) {
+        const std::vector<Contrib> &blk = blks[db / kJB];
+        const int T = static_cast<int>(std::min<std::size_t>(kJB, nd - db));
+        cur.clear();
+        int bmax = -1;
+        for (const Contrib &e : blk)
+          if (ar >= alo[e.row] && ar <= ahi[e.row]) {
+            cur.push_back(e);
+            bmax = std::max(bmax, bhi[e.row]);
+          }
+        bool live[kJB] = {false, false, false, false};
+        for (int tt = 0; tt < T; ++tt) {
+          const long long dar = ar + dests[db + tt].qa;
+          if (dar < 0 || dar >= GA) {  // A out of range: mass lost
+            for (const Contrib &e : cur) lost += e.w[tt] * arsum[e.row * GA + ar];
+          } else {
+            live[tt] = true;
+          }
+        }
+        if (cur.empty() || !(live[0] || live[1] || live[2] || live[3])) continue;
+        const int g1 = static_cast<int>(pad8(static_cast<std::size_t>(bmax) + 1));
+        const std::size_t aoff = static_cast<std::size_t>(ar) * W;
+        block_kernel(V.data() + aoff, per, cur, 0, g1, acc.data(), W);
+        work += static_cast<std::int64_t>(cur.size()) * g1;
+        for (int tt = 0; tt < T; ++tt) {
+          if (!live[tt]) continue;
+          const Dest &D = dests[db + tt];
+          const double *a = &acc[tt * W];
+          double ov = 0;  // overflow cell
+          for (const Contrib &e : cur) ov = std::fma(e.w[tt], V[e.row * per + aoff + GB], ov);
+          double *out = &nV[(db + tt) * per + static_cast<std::size_t>(ar + D.qa) * W];
+          const long long b = D.qb;
+          out[GB] = ov;
+          if (b >= GB) {
+            out[GB] += sum_range(a, bmax + 1);
+          } else if (b > 0) {
+            const int lastb = static_cast<int>(std::min<long long>(bmax, GB - 1 - b));
+            for (int g = 0; g <= lastb; ++g) out[g + b] = a[g];
+            if (bmax >= GB - b) {
+              int h0 = static_cast<int>(GB - b);
+              out[GB] += sum_range(a + h0, bmax - h0 + 1);
+            }
+          } else {
+            for (int g = 0; g <= bmax; ++g) out[g] = a[g];
+          }
+        }
+      }
+    }
+    // new states: masses, ranges; remove those below `drop`
+    std::vector<int> nsrc, nalo, nahi, nbhi;
+    std::vector<double> nmass, narsum;
+    std::size_t kept = 0;
+    for (std::size_t d = 0; d < nd; ++d) {
+      const double *row = &nV[d * per];
+      double tot = 0;
+      int a0 = GA, a1 = -1, b1 = 0;
+      std::vector<double> rs(GA, 0.0);
+      for (int ar = 0; ar < GA; ++ar) {
+        const double *x = row + static_cast<std::size_t>(ar) * W;
+        double s = sum_range(x, W);
+        rs[ar] = s;
+        if (s != 0) {
+          a0 = std::min(a0, ar);
+          a1 = std::max(a1, ar);
+          for (int b = GB - 1; b > b1; --b)
+            if (x[b] != 0) {
+              b1 = b;
+              break;
+            }
+        }
+        tot += s;
+      }
+      if (tot > kDrop && a1 >= 0) {
+        if (kept != d)
+          std::copy(nV.begin() + d * per, nV.begin() + (d + 1) * per, nV.begin() + kept * per);
+        ++kept;
+        nsrc.push_back(dests[d].j);
+        nalo.push_back(a0);
+        nahi.push_back(a1);
+        nbhi.push_back(b1);
+        nmass.push_back(tot);
+        narsum.insert(narsum.end(), rs.begin(), rs.end());
+      } else {
+        lost += tot;
+      }
+    }
+    nV.resize(kept * per);
+    nV.shrink_to_fit();
+    std::swap(V, nV);
+    src.swap(nsrc);
+    alo.swap(nalo);
+    ahi.swap(nahi);
+    bhi.swap(nbhi);
+    mass.swap(nmass);
+    arsum.swap(narsum);
+    if (src.empty()) break;
+  }
+  // final classification
+  const double eA = exactA ? 0.0 : m * hA / 2;
+  const double eB = m * hB / 2;
+  std::vector<double> Wt(per, 0.0);
+  for (std::size_t i = 0; i < src.size(); ++i)
+    for (std::size_t e = 0; e < per; ++e) Wt[e] += V[i * per + e];
+  double lo = 0, unc = 0;
+  for (int g = 0; g < GA; ++g) {
+    const double Ag = (g + base) * hA + off;
+    const double Alo = Ag - eA, Ahi = Ag + eA;
+    const double A2max = std::max(Alo * Alo, Ahi * Ahi);
+    const double A2min = (Alo <= 0 && Ahi >= 0) ? 0.0 : std::min(Alo * Alo, Ahi * Ahi);
+    const double *x = &Wt[static_cast<std::size_t>(g) * W];
+    for (int b = 0; b < GB; ++b) {
+      if (x[b] == 0) continue;
+      const double Bg = b * hB;
+      const bool sure = (Bg - eB - A2max) >= v;
+      const bool never = (Bg + eB - A2min) < v;
+      if (sure) lo += x[b];
+      else if (!never) unc += x[b];
+    }
+    if ((Bc - eB - A2max) >= v) lo += x[GB];
+    else unc += x[GB];
+  }
+  return {std::min(1.0, lo), std::min(1.0, lo + unc + lost)};
+}
+
+// ---------------------------------------------------------------- boxes
+
+// A polynomial with nonzero coefficients f[d - lo], d in [lo, lo + f.size() - 1].
+struct Poly {
+  int lo = 0;
+  std::vector<double> f;
+};
+
+inline Poly poly_from_row(Row &&row) {
+  Poly q;
+  if (row.lo > row.hi) return q;
+  std::size_t a = 0, b = row.f.size();
+  while (a < b && row.f[a] == 0) ++a;
+  while (b > a && row.f[b - 1] == 0) --b;
+  q.lo = row.lo + static_cast<int>(a);
+  q.f.assign(row.f.begin() + a, row.f.begin() + b);
+  return q;
+}
+
+// Coefficient n of the product of the polynomials (dp._trunc_conv).  Only the
+// coefficients that can still reach degree n are computed.
+inline double trunc_conv(const std::vector<Poly> &fs, int n, std::int64_t &work) {
+  const std::size_t m = fs.size();
+  for (const Poly &q : fs)
+    if (q.f.empty()) return 0.0;
+  std::vector<long long> sufLo(m + 1, 0), sufHi(m + 1, 0);
+  for (std::size_t i = m; i-- > 0;) {
+    sufLo[i] = sufLo[i + 1] + fs[i].lo;
+    sufHi[i] = sufHi[i + 1] + fs[i].lo + static_cast<long long>(fs[i].f.size()) - 1;
+  }
+  std::vector<double> acc{1.0}, nacc, rev;
+  long long alo = 0;
+  for (std::size_t i = 0; i < m; ++i) {
+    const Poly &q = fs[i];
+    const long long flo = q.lo, fhi = q.lo + static_cast<long long>(q.f.size()) - 1;
+    const long long ahi = alo + static_cast<long long>(acc.size()) - 1;
+    const long long nlo = std::max(alo + flo, n - sufHi[i + 1]);
+    const long long nhi = std::min(ahi + fhi, n - sufLo[i + 1]);
+    if (nlo > nhi) return 0.0;
+    rev.assign(q.f.rbegin(), q.f.rend());  // rev[t] = f at degree fhi - t
+    nacc.assign(static_cast<std::size_t>(nhi - nlo + 1), 0.0);
+    for (long long d = nlo; d <= nhi; ++d) {
+      const long long l0 = std::max(flo, d - ahi), l1 = std::min(fhi, d - alo);
+      if (l0 > l1) continue;
+      // sum_{l = l1 down to l0} acc[d - l - alo] * f[l]
+      nacc[d - nlo] = dot(&acc[d - l1 - alo], &rev[fhi - l1], static_cast<std::size_t>(l1 - l0 + 1));
+      work += l1 - l0 + 1;
+    }
+    acc.swap(nacc);
+    alo = nlo;
+  }
+  const long long idx = n - alo;
+  return (idx >= 0 && idx < static_cast<long long>(acc.size())) ? acc[idx] : 0.0;
+}
+
+}  // namespace detail_ordered
+
+// ============================================================================ public API
+
+// One-sample discrete Kolmogorov-Smirnov, exact P(D >= d_obs), X ~ Mult(n, p).
+inline TestResult ks_1sample(const std::vector<int> &x, const std::vector<double> &p) {
+  namespace d = detail_ordered;
+  const int n = d::total(x, "ks_1sample");
+  const std::vector<double> q = d::normalized(p, x.size(), "ks_1sample");
+  const double D = d::ks_stat(x, q);
+  std::int64_t work = 0;
+  const double pv = d::ks1_pvalue(D, q, n, work);
+  return exact_result(D, pv, work, "markov-chain-dp");
+}
+
+// Two-sample discrete KS, exact, conditional on the pooled counts x + y.
+inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &y) {
+  namespace d = detail_ordered;
+  if (x.size() != y.size()) throw std::invalid_argument("ks_2sample: x and y differ in length");
+  const int n1 = d::total(x, "ks_2sample"), n2 = d::total(y, "ks_2sample");
+  if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
+    throw std::invalid_argument("ks_2sample: total count too large");
+  std::int64_t work = 0;
+  const double pv = d::ks2_pvalue(x, y, work);
+  return exact_result(d::ks2_stat(x, y), pv, work, "markov-chain-dp");
+}
+
+// One-sample Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of Choulakian,
+// Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
+// ("p").  Certified bounds; their width decreases as 1 / grid.
+inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
+                              const std::string &stat = "cvm", const std::string &weights = "t",
+                              int grid = 2000) {
+  namespace d = detail_ordered;
+  if (stat != "cvm" && stat != "ad")
+    throw std::invalid_argument("cvm_1sample: stat must be \"cvm\" or \"ad\"");
+  if (weights != "t" && weights != "p")
+    throw std::invalid_argument("cvm_1sample: weights must be \"t\" or \"p\"");
+  if (grid < 1) throw std::invalid_argument("cvm_1sample: grid must be >= 1");
+  const int n = d::total(x, "cvm_1sample");
+  const std::vector<double> q = d::normalized(p, x.size(), "cvm_1sample");
+  const std::vector<double> a = d::cls_weights(q, stat, weights);
+  const double w = d::quad_stat(x, q, a);
+  std::int64_t work = 0;
+  auto b = d::cvm1_bounds(w, q, a, n, grid, work);
+  return bounds_result(w, b.first, b.second, work, "markov-chain-grid-dp");
+}
+
+// Two-sample Cramer-von Mises with ties, conditional on the pooled counts.  Certified bounds.
+inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> &y,
+                              int grid = 2000) {
+  namespace d = detail_ordered;
+  if (x.size() != y.size()) throw std::invalid_argument("cvm_2sample: x and y differ in length");
+  if (grid < 1) throw std::invalid_argument("cvm_2sample: grid must be >= 1");
+  const int n1 = d::total(x, "cvm_2sample"), n2 = d::total(y, "cvm_2sample");
+  if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
+    throw std::invalid_argument("cvm_2sample: total count too large");
+  double w = 0, lo = 0, hi = 0;
+  std::int64_t work = 0;
+  d::cvm2_bounds(x, y, grid, w, lo, hi, work);
+  return bounds_result(w, lo, hi, work, "markov-chain-grid-dp");
+}
+
+// Watson U^2 of Choulakian et al. (1994), one sample.  Certified bounds; `cells` is the
+// number of grid cells of the state (memory: about 8 bytes x cells x 2).
+inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<double> &p,
+                                 double cells = 1e8) {
+  namespace d = detail_ordered;
+  if (!(cells >= 1e3) || !std::isfinite(cells))
+    throw std::invalid_argument("watson_1sample: cells must be >= 1000");
+  const int n = d::total(x, "watson_1sample");
+  const std::vector<double> q = d::normalized(p, x.size(), "watson_1sample");
+  const double u = d::watson_stat(x, q);
+  std::int64_t work = 0;
+  auto b = d::watson1_bounds(u, q, n, cells, work);
+  return bounds_result(u, b.first, b.second, work, "markov-chain-grid-dp");
+}
+
+// P(X_i <= b_i for all i), X ~ Mult(n, p) (Levin 1981).
+inline double box_multinomial(const std::vector<int> &b, const std::vector<double> &p, int n) {
+  namespace d = detail_ordered;
+  if (b.empty()) throw std::invalid_argument("box_multinomial: empty b");
+  if (n < 0) throw std::invalid_argument("box_multinomial: n must be >= 0");
+  const std::vector<double> q = d::normalized(p, b.size(), "box_multinomial");
+  std::vector<d::Poly> fs;
+  for (std::size_t i = 0; i < b.size(); ++i) {
+    const int bi = std::min(b[i], n);
+    if (bi < 0) return 0.0;
+    d::Row row;
+    d::pois_row(row, n * q[i], 0, bi, d::kPmfCut);
+    fs.push_back(d::poly_from_row(std::move(row)));
+  }
+  std::int64_t work = 0;
+  return d::trunc_conv(fs, n, work) / d::dpois_raw(n, n);
+}
+
+// P(X_i <= b_i for all i), X multivariate hypergeometric: K_i items of color i, n draws.
+inline double box_hypergeometric(const std::vector<int> &b, const std::vector<int> &K, int n) {
+  namespace d = detail_ordered;
+  if (b.empty() || b.size() != K.size())
+    throw std::invalid_argument("box_hypergeometric: b and K must have the same nonzero length");
+  long long N = 0;
+  for (int v : K) {
+    if (v < 0) throw std::invalid_argument("box_hypergeometric: K must be >= 0");
+    N += v;
+  }
+  if (N > INT_MAX / 4) throw std::invalid_argument("box_hypergeometric: N too large");
+  if (n < 0 || n > N) throw std::invalid_argument("box_hypergeometric: need 0 <= n <= sum(K)");
+  if (N == 0) return 1.0;
+  const double q = static_cast<double>(n) / static_cast<double>(N);
+  std::vector<d::Poly> fs;
+  for (std::size_t i = 0; i < b.size(); ++i) {
+    const int bi = std::min(std::min(b[i], K[i]), n);
+    if (bi < 0) return 0.0;
+    d::Row row;
+    d::binom_row(row, K[i], q, 0, bi, d::kPmfCut);
+    fs.push_back(d::poly_from_row(std::move(row)));
+  }
+  std::int64_t work = 0;
+  return d::trunc_conv(fs, n, work) / d::dbinom_raw(n, static_cast<double>(N), q, 1.0 - q);
+}
+
+// Exact family-wise p-value of the largest z_i = |X_i / n - p_i| / sqrt(p_i (1 - p_i) / n)
+// (with the continuity correction 1 / (2n) when it is smaller than |X_i / n - p_i|):
+// P(max_i z_i >= z_obs) = 1 - P(z_i < z_obs for all i), by Levin's convolution.
+inline TestResult maxz_1sample(const std::vector<int> &x, const std::vector<double> &p,
+                               bool continuity = true) {
+  namespace d = detail_ordered;
+  const int n = d::total(x, "maxz_1sample");
+  const std::vector<double> q = d::normalized(p, x.size(), "maxz_1sample");
+  for (double v : q)
+    if (!(v > 0 && v < 1)) throw std::invalid_argument("maxz_1sample: need 0 < p_i < 1");
+  const double nn = n;
+  double tmax = 0;
+  for (std::size_t i = 0; i < x.size(); ++i)
+    tmax = std::max(tmax, d::zstat(x[i], q[i], nn, continuity));
+  const double thr = tmax * (1 - d::kRtol);
+  std::vector<d::Poly> fs;
+  for (std::size_t i = 0; i < x.size(); ++i) {
+    d::Row row;
+    d::pois_row(row, n * q[i], 0, n, d::kPmfCut);
+    for (int j = row.lo; j <= row.hi; ++j)
+      if (!(d::zstat(j, q[i], nn, continuity) < thr)) row.f[j - row.lo] = 0.0;
+    fs.push_back(d::poly_from_row(std::move(row)));
+  }
+  std::int64_t work = 0;
+  const double box = d::trunc_conv(fs, n, work) / d::dpois_raw(n, n);
+  const double pv = std::min(1.0, std::max(0.0, 1.0 - box));
+  return exact_result(tmax, pv, work, "levin-convolution");
+}
+
+}  // namespace exactcounts
+
+#if defined(__clang__)
+#pragma float_control(pop)
+#elif defined(__GNUC__)
+#pragma GCC pop_options
+#endif

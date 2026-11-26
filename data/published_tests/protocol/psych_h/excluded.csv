@@ -1,0 +1,24 @@
+doi,citation,journal,year,search,reason
+10.3389/fpsyg.2019.01321,Zhou et al. 2019,Frontiers in Psychology,2019,S1,"Mann-Whitney on PHQ-9 total scores (scale scores, not single ordinal items); no per-level counts; other analyses are correlations, regression, SEM"
+10.3389/fpsyg.2019.01104,Zimmermann et al. 2019,Frontiers in Psychology,2019,S1,Mann-Whitney / Wilcoxon on questionnaire sum scores (continuous scales); no in-scope test
+10.3389/fpsyg.2019.00423,Gee et al. 2019,Frontiers in Psychology,2019,S1,Mann-Whitney on pre-post change scores of scales (n = 12); no in-scope test
+10.3389/fpsyg.2019.01820,Philippot et al. 2019,Frontiers in Psychology,2019,S1,Mann-Whitney on attendance rates and averaged scores; GLM; no in-scope test
+10.1186/s12909-015-0427-x,Zachariae et al. 2015,BMC Medical Education,2015,S2,only Mantel-Haenszel DIF chi-square and SEM fit chi-square; no in-scope test
+10.1186/s12909-015-0519-7,Chuang et al. 2015,BMC Medical Education,2015,S2,"chi-square on pre/post Likert items with only mean scores; post-trip n not stated, so n cannot be taken from the paper"
+10.1186/1472-6920-14-138,Lim et al. 2014,BMC Medical Education,2014,S2,McNemar tests on paired pre/post answers (discordant pairs not printed) and paired t-tests; no in-scope test
+10.3352/jeehp.2019.16.8,Spencer et al. 2019,Journal of Educational Evaluation for Health Professions,2019,S3,Mann-Whitney / Wilcoxon on summed rating-scale scores (medians and IQR only); no in-scope test
+10.3352/jeehp.2019.16.37,Orsini et al. 2019,Journal of Educational Evaluation for Health Professions,2019,S3,correlations and structural equation model only; no in-scope test
+10.3402/meo.v20.27346,Chen et al. 2015,Medical Education Online,2015,S4,factor analysis and correlations; chi-square only as model fit; no in-scope test
+10.1098/rsos.181355,Samuel et al. 2018,Royal Society Open Science,2018,S5,Mann-Whitney / Wilcoxon on continuous bias percentages; no in-scope test
+10.1098/rsos.190049,Zendle et al. 2019,Royal Society Open Science,2019,S5,"Mann-Whitney on problem-gambling scale scores and spending amounts (scale scores, continuous); no in-scope test"
+10.1098/rsos.170543,Lightner et al. 2017,Royal Society Open Science,2017,S5,"Mann-Whitney / Kruskal-Wallis on ultimatum-game offers (amounts, number of levels not stated) and logistic regression; no in-scope test with counts or clear levels"
+10.1098/rsos.181585,Hamid et al. 2019,Royal Society Open Science,2019,S5,one chi-square association (chi2(1) = 175.46) between main and follow-up ratings; n of the table and counts not stated
+10.1186/s40359-018-0275-7,Manzar et al. 2018,BMC Psychology,2018,S6,"psychometric validation (CFA fit chi-square, invariance tests); no in-scope test"
+10.1186/s40359-018-0267-7,Wickramasinghe et al. 2018,BMC Psychology,2018,S6,psychometric validation (CFA fit chi-square); no in-scope test
+10.1186/s40359-018-0231-6,Gao et al. 2018,BMC Psychology,2018,S6,confirmatory factor analysis only; no in-scope test
+10.2147/amep.s113212,Al-Jobair et al. 2016,Advances in Medical Education and Practice,2016,S7,Mann-Whitney on mean attribute scores (averages of many items); no in-scope test
+10.2147/amep.s70776,Jalalat et al. 2014,Advances in Medical Education and Practice,2014,S7,chi-square / Fisher / Mann-Whitney on survey questions (n = 61) with p printed only as 'P=0.05'; numbers of categories and counts per test not given
+10.2147/amep.s109646,Gopakumar et al. 2016,Advances in Medical Education and Practice,2016,S7,descriptive only; tests only suggested in the discussion
+10.3389/fpsyg.2014.01455,Massoni et al. 2014,Frontiers in Psychology,2014,S8,chi-square used only as a distance between distributions (ANOVA on distances); no in-scope test
+10.3389/fpsyg.2014.01364,Zhang et al. 2014,Frontiers in Psychology,2014,S8,"chi-square goodness of fit of fitted response-time distributions (binned, parameters estimated); bin counts not printed; not an in-scope test"
+10.3389/fpsyg.2014.01051,Pine et al. 2014,Frontiers in Psychology,2014,S8,chi-square tests on summed choice counts shown only in a figure; n of summed choices not stated

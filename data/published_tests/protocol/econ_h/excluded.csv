@@ -1,0 +1,96 @@
+doi,citation,journal,year,search,reason
+10.1007/s10683-023-09799-6,Holt et al. 2021,Experimental Economics,2021,E1,methods survey of permutation tests; examples on continuous measurements
+10.1016/j.aos.2023.101455,Eutsler et al. 2023,"Accounting, Organizations and Society",2023,E4,"Benford analysis by per-digit z-tests and MAD only; the paper states it does not use Pearson's chi-square; first-digit table proportions with n up to 412,936 county-day counts (Table 2)"
+10.1007/s10683-024-09824-2,Freeman et al. 2024,Experimental Economics,2024,E1,regression analyses; no test on counts
+10.1007/s10683-024-09849-7,Hirmas et al. 2024,Experimental Economics,2024,E1,model estimation; no test on counts
+10.1007/s40881-024-00160-y,Mol et al. 2024,Journal of the Economic Science Association,2024,E1,survey percentages and regressions; no test on counts
+10.1371/journal.pone.0005535,Israel et al. 2009,PLoS ONE,2009,E2,family-based genetic association tests (TDT); no test on printed counts
+10.1371/journal.pone.0013765,Zhong et al. 2010,PLoS ONE,2010,P1,Hardy-Weinberg chi-square on 7 DRD4 genotypes (p = 0.383); genotype percentages sum to 103.5% and the n of the test is not clear (227 subjects)
+10.1371/journal.pone.0064791,Kohler 2013,PLoS ONE,2013,E2,Mann-Whitney / t tests on offers (amounts) and likelihood-ratio tests of a structural model
+10.1038/srep06025,Brañas-Garza et al. 2014,Scientific Reports,2014,E2,counts only in Figure 1; no test on counts reported
+10.1371/journal.pone.0115419,Winking 2014,PLoS ONE,2014,P1,not recorded: the PLOS ONE share of the audit had reached 25%; tests on proportions of donors (Table 2) would be rebuildable
+10.1007/s10683-015-9443-2,Tyszler et al. 2016,Experimental Economics,2016,E1,"Kruskal-Wallis and Mann-Whitney tests on electorate-level fractions (N = 12 to 24), probit Wald tests"
+10.1371/journal.pone.0171298,Marczyk 2017,PLoS ONE,2017,P1,not recorded: the PLOS ONE share of the audit had reached 25%; chi-square tests on punishment proportions
+10.1007/s10683-017-9527-2,Arechar et al. 2018,Experimental Economics,2018,E1,software/methods paper; no test on counts
+10.1007/s10683-017-9540-5,Kurz et al. 2018,Experimental Economics,2018,E1,Wilcoxon rank-sum tests on subject-level rates (continuous)
+10.1371/journal.pone.0197959,Koornneef et al. 2018,PLoS ONE,2018,P1,means of hand-washing measures; one test against a neutral Likert answer without printed counts
+10.1007/s10683-017-9554-z,Chen et al. 2018,Experimental Economics,2018,E1,t tests and Wald chi-square tests from regressions
+10.1007/s10683-018-09598-4,Huber et al. 2019,Experimental Economics,2019,E1,Fisher-Pitman permutation tests on continuous ratings
+10.1016/j.irfa.2021.101958,Jalan et al. 2021,International Review of Financial Analysis,2021,E4,"Benford first-digit chi-square tests on daily volumes of 6 coins (Table 5), but the number of observations per coin is not printed (sample March 2020 - August 2021)"
+10.3389/fpsyg.2021.760258,Monzani et al. 2021,Frontiers in Psychology,2021,F1,SEM and logistic regression only
+10.3389/fpsyg.2021.781609,Wang et al. 2022,Frontiers in Psychology,2022,F1,chi-square tests are announced (Table 1 caption) but no chi-square result is printed for the count table (Table 2)
+10.3390/economies4030013,Peng et al. 2016,Economies,2016,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies7030095,Murshed 2019,Economies,2019,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies7040098,Cawley et al. 2019,Economies,2019,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies8040076,Lin 2020,Economies,2020,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies9020043,Mance et al. 2021,Economies,2021,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies10020037,Nene et al. 2022,Economies,2022,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies10060135,Trinajstić et al. 2022,Economies,2022,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies10110277,Tömöri et al. 2022,Economies,2022,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11010005,Achmad et al. 2022,Economies,2022,O2,Hosmer-Lemeshow and regression chi-square only
+10.3390/economies11030072,Thu et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11040108,Hall et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11040111,Menne et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11040123,Baláž 2023,Economies,2023,O2,Pearson chi-square only as goodness of fit of a multinomial logistic regression
+10.3390/economies11050135,Istaiteyeh et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11070179,Han 2023,Economies,2023,O2,logit model chi-square only
+10.3390/economies11080202,Mance et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11080211,Turarova et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/economies11100250,Liargovas et al. 2023,Economies,2023,O2,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/g8030026,Halladay 2017,Games,2017,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/g8030036,Grossman et al. 2017,Games,2017,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/g8040044,Hennig‐Schmidt et al. 2017,Games,2017,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/g9030054,Albrecht et al. 2018,Games,2018,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/g11010008,Ciccone et al. 2020,Games,2020,G1,Wilcoxon rank-sum tests on continuous trade reductions; no test on counts
+10.3390/g12010012,Wang et al. 2021,Games,2021,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/g12010022,Kamei 2021,Games,2021,G1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/ijfs4020009,Akben-Selçuk 2016,International Journal of Financial Studies,2016,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs5010001,Topçu et al. 2017,International Journal of Financial Studies,2017,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs7010010,Park 2019,International Journal of Financial Studies,2019,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs8040068,Orlando et al. 2020,International Journal of Financial Studies,2020,I1,ordinal / logistic regression goodness of fit only
+10.3390/ijfs9010003,Aftab et al. 2021,International Journal of Financial Studies,2021,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs9020025,Goicoechea et al. 2021,International Journal of Financial Studies,2021,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs10020043,Nguyen et al. 2022,International Journal of Financial Studies,2022,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs10040092,KOROLEVA 2022,International Journal of Financial Studies,2022,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs10040110,Cevikcan et al. 2022,International Journal of Financial Studies,2022,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/ijfs11040116,Maloney et al. 2023,International Journal of Financial Studies,2023,I1,chi-square scores for feature selection (unigrams); no test on a printed table
+10.3390/ijfs11040132,Escandón‐Barbosa et al. 2023,International Journal of Financial Studies,2023,I1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.1017/s1930297500000012,Peters et al. 2008,Judgment and Decision Making,2008,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500000565,Berns et al. 2007,Judgment and Decision Making,2007,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500000644,Brandner 2007,Judgment and Decision Making,2007,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500001595,Reisen et al. 2008,Judgment and Decision Making,2008,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500001819,Cokely et al. 2012,Judgment and Decision Making,2012,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s193029750000187x,Birnbaum 2012,Judgment and Decision Making,2012,J1,methodological paper; Fisher tests on illustrative (hypothetical) tables; the real-data reanalysis uses a simulation test on repeated measures
+10.1017/s1930297500001984,Otto et al. 2010,Judgment and Decision Making,2010,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500002758,Birnbaum et al. 2012,Judgment and Decision Making,2012,J1,true-and-error model tests on individual repeated choices; no table test reported
+10.1017/s193029750000379x,DeKay et al. 2016,Judgment and Decision Making,2016,J1,Fisher exact tests on choice proportions shown only in figures; per-test sample sizes not stated in the text
+10.1017/s1930297500004009,Larson et al. 2009,Judgment and Decision Making,2009,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500004174,Franco‐Watkins et al. 2011,Judgment and Decision Making,2011,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500004265,Matthews 2011,Judgment and Decision Making,2011,J1,Bayesian methods commentary; no test on study counts
+10.1017/s1930297500004745,Birnbaum 2013,Judgment and Decision Making,2013,J1,chi-square fits of true-and-error models with estimated parameters (out of scope)
+10.1017/s1930297500005519,Miron‐Shatz et al. 2014,Judgment and Decision Making,2014,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500006690,Klein et al. 2017,Judgment and Decision Making,2017,J1,model-fit chi-square (nested multinomial processing tree models)
+10.1017/s193029750000766x,Butler et al. 2016,Judgment and Decision Making,2016,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500008159,Karvetski et al. 2020,Judgment and Decision Making,2020,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500008536,Peleg et al. 2021,Judgment and Decision Making,2021,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500009013,Fernandes et al. 2022,Judgment and Decision Making,2022,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500009116,Thom et al. 2022,Judgment and Decision Making,2022,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.1017/s1930297500009244,Traczyk et al. 2018,Judgment and Decision Making,2018,J1,"full text read via keyword screen (chi-square, Fisher, Mann-Whitney, Wilcoxon, binomial, Benford, contingency); no test on counts found"
+10.3390/jrfm11030031,JERONIMO et al. 2018,Journal of risk and financial management,2018,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm11040079,Jumreornvong et al. 2018,Journal of risk and financial management,2018,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm12010030,Ptak-Chmielewska 2019,Journal of risk and financial management,2019,O1,CHAID tree splits (chi-square used inside the algorithm); no reported test
+10.3390/jrfm12020091,Jian et al. 2019,Journal of risk and financial management,2019,O1,chi-square on rise/fall patterns of factor returns by industry (Table A1); the table design is not described and counts are not printed
+10.3390/jrfm12020101,Bosupeng et al. 2019,Journal of Risk and Financial Management,2019,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm12030125,Barari et al. 2019,Journal of risk and financial management,2019,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm13040070,Essa et al. 2020,Journal of risk and financial management,2020,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm13080179,Oravský et al. 2020,Journal of risk and financial management,2020,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm14060249,Aslanidis et al. 2021,Journal of risk and financial management,2021,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm14090431,Czech et al. 2021,Journal of risk and financial management,2021,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm14110510,Solibakke 2021,Journal of risk and financial management,2021,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm14110560,Sultonov 2021,Journal of risk and financial management,2021,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm14120621,Andrieş et al. 2021,Journal of risk and financial management,2021,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm16020109,Agarwal et al. 2023,Journal of risk and financial management,2023,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm16040241,Benhamed et al. 2023,Journal of risk and financial management,2023,O1,"only econometric or model chi-square statistics (Wald, LM, unit root, Granger, Hausman, SEM or regression model fit); no test on counts"
+10.3390/jrfm16070327,Chikhi et al. 2023,Journal of risk and financial management,2023,O1,chi-square scores for feature selection in text classification; no test result on a printed table
+10.3390/jrfm16090393,Hassani et al. 2023,Journal of risk and financial management,2023,O1,"chi-square homogeneity test on simulated spending distributions (simulation, not data)"
+10.3390/jrfm16090415,Avdiu 2023,Journal of risk and financial management,2023,O1,chi-square goodness of fit of a fitted compound Poisson model to order volumes (parameters estimated; out of scope)

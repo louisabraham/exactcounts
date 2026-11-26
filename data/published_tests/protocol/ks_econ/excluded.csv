@@ -1,0 +1,33 @@
+doi,citation,journal,year,search,reason
+10.1038/nature17160,Gachter and Schulz 2016,Nature,2016,A,one-sample KS for discrete data (die-roll claims vs benchmarks) per subject pool; per-claim counts only in Fig. 1 and data files
+10.1038/s41598-020-66954-2,Fernandez-Calderon et al. 2020,Scientific Reports,2020,A,KS on lottery panel choices (SGG task); choice distributions only in figures
+10.3389/fpsyg.2021.728115,Muñoz García et al. 2021,Frontiers in Psychology,2021,B,one-sample KS vs uniform on reported die roll; per-outcome counts only in a figure (Table 2 has profile percentages only)
+10.1016/j.euroecorev.2013.06.003,Sutter et al. 2013,European Economic Review,2013,A,one-sample KS vs random choice; Tables 1-2 give relative frequencies of Nash/Pareto/Other but the KS tests are on other distributions and group sizes per cell are not clear
+10.1371/journal.pone.0080419,Chen et al. 2013,PLoS ONE,2013,A,one-sample KS on dictator offers; only means and SD printed
+10.1371/journal.pone.0269523,Bose et al. 2022,PLoS ONE,2022,A,KS on level-k levels and contributions; no per-level counts (regression tables only)
+10.3390/ijerph10062560,Krieger et al. 2013,International Journal of Environmental Research and Public Health,2013,B,exact KS on co-insurance level (0-50%); only mean/median/SD per group in Tables 3-4
+10.1371/journal.pone.0214500,Merrill et al. 2019,PLoS ONE,2019,P1,Table 4 gives KS D and p on binned decisions; bin counts not printed
+10.1007/s00426-017-0954-7,Celse et al. 2019,Psychological Research,2019,DIE,KS on dice readings (one-sample vs uniform and two-sample; D printed); per-reading counts only in Fig. 1 and 2
+10.1177/0886260520914546,Gibson et al. 2022,Journal of Interpersonal Violence,2022,AMB,KS on list-experiment item counts; per-count frequencies not printed
+10.1371/journal.pone.0318704,Trogdon et al. 2025,PLoS ONE,2025,AMB,KS on self-reported incentive amounts (continuous dollar values); no counts
+10.3389/fpsyg.2021.591312,Zhang et al. 2021,Frontiers in Psychology,2021,A,KS on points sent in trust game; only percentage differences and regression tables
+10.3389/fpsyg.2021.684735,Waeber 2021,Frontiers in Psychology,2021,A,KS on reported values (die task); per-value counts only in figures
+10.1098/rsos.230558,Persson et al. 2023,Royal Society Open Science,2023,A,KS named in a table note; binary choice shares only (no ordinal distribution printed)
+10.7717/peerj.1297,Erk et al. 2015,PeerJ,2015,A,KS on ranked scores; only means and SD
+10.3389/fvets.2020.556668,Clark et al. 2020,Frontiers in Veterinary Science,2020,HL,KS on Holt-Laury risk scores (n1 = n2 = 50); per-score counts only in a figure
+10.1016/j.dib.2022.108429,Srinivasan et al. 2022,Data in Brief,2022,E,KS is a normality test
+10.1371/journal.pone.0220010,Vecci et al. 2019,PLoS ONE,2019,Z,KS on number of puzzles solved (0-40+); only means in Table 1
+10.1371/journal.pone.0170231,Dalton et al. 2017,PLoS ONE,2017,Z,KS on number of sliders completed; no per-value counts
+10.1371/journal.pone.0267198,Vecchio et al. 2022,PLoS ONE,2022,Z,KS on willingness to pay (continuous); no counts
+10.1007/s11166-016-9247-6,Csermely et al. 2016,Journal of Risk and Uncertainty,2016,A,Table 9 gives KS p-values only; no answer distributions
+10.1371/journal.pone.0288790,Hariskos et al. 2023,PLoS ONE,2023,A,KS on group-level contribution ratios (D printed); group data not printed
+10.1371/journal.pone.0017113,Vilares et al. 2011,PLoS ONE,2011,A,KS on amounts sent/returned; distributions only in Fig. 2-3
+10.1371/journal.pone.0090923,Cárdenas et al. 2014,PLoS ONE,2014,A,KS on cooperation shares; only averages in tables
+10.1007/s40881-017-0039-9,de Quidt et al. 2017,Journal of the Economic Science Association,2017,J1,KS on effort; only figures and design table
+10.1007/s10683-022-09766-7,Struwe et al. 2022,Experimental Economics,2022,J1,KS on contribution decisions; histograms in supplementary material only
+10.1007/s40881-015-0021-3,Quercia 2016,Journal of the Economic Science Association,2016,J1,KS on minimum acceptable probabilities; only mean and SD in Table 1
+10.1371/journal.pone.0254867,Kee et al. 2021,PLoS ONE,2021,A,many KS tests on game choices (Table 4 p-values); choice distributions only in figures
+10.1371/journal.pone.0250668,Li et al. 2021,PLoS ONE,2021,A,KS on beauty-contest guesses (0-100; KS statistic printed); guesses only in figures
+10.1073/pnas.2410326121,Struwe et al. 2024,PNAS,2024,A,KS on contributions (0-100); distributions in SI figures only
+10.3758/s13428-023-02220-3,Ghita 2024,Behavior Research Methods,2024,,owner: 3 KS tests with one-sided p-values; one-sided discrete KS is not in the dataset
+10.1371/journal.pone.0256103,Carrieri et al. 2021,PLoS ONE,2021,,"owner: 3 of 6 rows removed (only ""n.s."" for several tests together; the test is not known); 3 rows kept"

@@ -1,13 +1,13 @@
 #!/bin/sh
-# Copy the C++ core into the Python and R packages (each package must
-# contain it to build from its own source archive). --check: fail if a copy
-# differs from core/fastmultinomial.hpp.
+# Copy the C++ core (core/exactcounts/*.hpp) into the Python and R packages:
+# each package must contain it to build from its own source archive.
+# --check: fail if a copy differs from core/.
 cd "$(dirname "$0")/.." || exit 1
-SRC=core/fastmultinomial.hpp
-for DST in python/src/core/fastmultinomial.hpp R/FastMultinomial/src/fastmultinomial.h; do
+SRC=core/exactcounts
+for DST in python/src/core/exactcounts R/ExactCounts/src/exactcounts; do
   if [ "$1" = "--check" ]; then
-    cmp -s "$SRC" "$DST" || { echo "$DST differs from $SRC: run tools/sync_core.sh"; exit 1; }
+    diff -rq "$SRC" "$DST" >/dev/null || { echo "$DST differs from $SRC: run tools/sync_core.sh"; exit 1; }
   else
-    mkdir -p "$(dirname "$DST")" && cp "$SRC" "$DST"
+    rm -rf "$DST" && mkdir -p "$DST" && cp "$SRC"/*.hpp "$DST"/
   fi
 done

@@ -1,0 +1,7 @@
+doi,citation,journal,year,reason
+10.1186/1471-2350-11-2,Muller et al. 2010,BMC Medical Genetics,2010,"TDT/PDT tests (transmission counts not printed, only rates); HWE exact tests reported only as 'all exact p > 0.05' without the tested group; KORA tests by GLM (out of scope)"
+pmid 24146538,Molecular Vision TOMM40 rs2075650 nAMD/PCV paper,Molecular Vision,2013,"journal does not assign DOIs; the dataset needs a DOI (first paper read: Table 2 has genotype tables with chi-square or Fisher, test per row not stated)"
+pmc3782368,Molecular Vision LOXL1 rs41435250 paper,Molecular Vision,2013,"journal does not assign DOIs; the dataset needs a DOI (first paper read: Table 2 has genotype tables with chi-square or Fisher, test per row not stated)"
+pmc3668686,Molecular Vision IGF1 high myopia paper,Molecular Vision,2013,"journal does not assign DOIs; the dataset needs a DOI (first paper read: Table 2 has genotype tables with chi-square or Fisher, test per row not stated)"
+pmc3398488,Molecular Vision COL1A2 AMD paper,Molecular Vision,2012,"journal does not assign DOIs; the dataset needs a DOI (first paper read: Table 2 has genotype tables with chi-square or Fisher, test per row not stated)"
+10.1590/s1415-47572014000400010,Hu et al. 2014,Genetics and Molecular Biology,2014,ISSR diversity and AMOVA (permutation) only; no count test in scope

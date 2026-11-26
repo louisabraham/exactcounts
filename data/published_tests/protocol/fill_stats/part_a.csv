@@ -1,0 +1,268 @@
+id,reported_statistic,reported_p_if_missing,printed,where,note
+genetics_h-balaji12-smoking,,,no,Results text,text gives p = 0.001 and OR only
+genetics_h-balaji12-t2-aa,,,no,Table 2,only OR (95% CI) and p
+genetics_h-balaji12-t2-dom,,,no,Table 2,only OR (95% CI) and p
+genetics_h-balaji12-t2-ga,,,no,Table 2,only OR (95% CI) and p
+genetics_h-balaji12-t2-hwe-case,,,no,Table 2,only HWE p
+genetics_h-balaji12-t2-hwe-ctrl,,,no,Table 2,only HWE p
+genetics_h-cyrus16-t1-dm,,,no,Table 1,only p (<0.05 b); footnote names chi-square test
+genetics_h-cyrus16-t1-htn,,,no,Table 1,only p (<0.05 b); footnote names chi-square test
+genetics_h-cyrus16-t1-sex,,,no,Table 1,only p 0.19b
+genetics_h-cyrus16-t2-r219k-dom,,,no,Table 2,only OR (95% CI) and p
+genetics_h-cyrus16-t2-r219k-kk,,,no,Table 2,only OR (95% CI) and p
+genetics_h-cyrus16-t2-r219k-rk,,,no,Table 2,only OR (95% CI) and p
+genetics_h-korec19-sex-1,,,no,Table 1; Results text,only p (0.0037)
+genetics_h-korec19-sex-2,,,no,Table 1; Results text,only p
+genetics_h-korec19-sex-3,,,no,Table 1,only p
+genetics_h-korec19-sex-4,,,no,Table 1,only p
+genetics_h-korec19-sex-5,,,no,Table 1,only p
+genetics_h-korec19-sex-6,,,no,Table 1,only p
+genetics_h-penyige10-hw-1051740-case,,,no,Table 2,only HWE p
+genetics_h-penyige10-hw-1051740-ctrl,,,no,Table 2,only HWE p
+genetics_h-penyige10-hw-2234922-case,,,no,Table 2,only HWE p
+genetics_h-penyige10-hw-2234922-ctrl,,,no,Table 2,only HWE p
+genetics_h-penyige10-t1-male,,,no,Table 1,only p
+genetics_h-penyige10-t3-phenotype,,,no,Table 3,only p (§P value 0.041)
+medicine_h-akhtar-age,,,no,Table 2,"only p (0.413a, footnote a Fisher Freeman-Halton)"
+medicine_h-akhtar-agedrive,,,no,Table 3,only p
+medicine_h-akhtar-faculty,,,no,Table 2,only p
+medicine_h-akhtar-gender,,,no,Table 2,only p
+medicine_h-akhtar-gov,,,no,Table 2,only p
+medicine_h-akhtar-nation,,,no,Table 2,only p
+medicine_h-jvr-anc,,,no,Table 1,only p and OR
+medicine_h-jvr-breastfed,,,no,Table 3,only p
+medicine_h-jvr-fedu,,,no,Table 2,only p (<0.0001@)
+medicine_h-jvr-income,,,no,Table 2,only p (<0.001@)
+medicine_h-jvr-medu,,,no,Table 2,only p (<0.0001@)
+medicine_h-jvr-place,,,no,Table 1,only p
+medicine_h-lauer-age,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-lauer-employ,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-lauer-hoping,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-lauer-industry,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-lauer-info,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-lauer-race,,,no,Table 1,only p (Fisher/FFH footnote)
+medicine_h-stewart-any,,,no,Table 3,only p
+medicine_h-stewart-ear,,,no,Table 3,only p
+medicine_h-stewart-eye,,,no,Table 3,only p
+medicine_h-stewart-gi,,,no,Table 3,only p
+medicine_h-stewart-resp,,,no,Table 3,only p
+medicine_h-stewart-skin,,,no,Table 3,only p
+medicine_h-vinluan-adverse,,,no,Table 1,only p (column 'Fisher exact p Value')
+medicine_h-vinluan-anaesth,,,no,Table 1,only p (column 'Fisher exact p Value')
+medicine_h-vinluan-commun,,,no,Table 1,only p (column 'Fisher exact p Value')
+medicine_h-vinluan-complic,,,no,Table 1,only p (column 'Fisher exact p Value')
+medicine_h-vinluan-critcare,,,no,Table 1,only p (column 'Fisher exact p Value')
+medicine_h-vinluan-delay,,,no,Table 1,only p (column 'Fisher exact p Value')
+psych_h-ijme14_im1,,,no,Table 1,only p
+psych_h-ijme14_im3,,,no,Table 1,only p
+psych_h-ijme14_ne1,,,no,Table 1,only p
+psych_h-ijme14_ne3,,,no,Table 1,only p
+psych_h-ijme14_ps1,,,no,Table 1,only p
+psych_h-ijme14_ps3,,,no,Table 1,only p
+psych_h-parth19_a102,,,no,Table 4,only OR (95% CI) and p
+psych_h-parth19_amean,,,no,Table 4,only OR (95% CI) and p
+psych_h-parth19_e102,,,no,Table 4,only OR (95% CI) and p
+psych_h-parth19_emean,,,no,Table 4,only OR (95% CI) and p
+psych_h-parth19_g102,,,no,Table 4,only OR (95% CI) and p
+psych_h-parth19_gmean,,,no,Table 4,only OR (95% CI) and p
+psych_h-swenne18_e_ed,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+psych_h-swenne18_e_edeq,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+psych_h-swenne18_g_ed,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+psych_h-swenne18_g_edeq,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+psych_h-swenne18_v_ed,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+psych_h-swenne18_v_edeq,,,no,Table 2 and footnote,"no marker; footnote: ** p<0.01, *** p<0.001 by chi-square for categorical data"
+dentsport_h-bilge_age,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-bilge_arch,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-bilge_fill,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-bilge_instr,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-bilge_sex,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-bilge_undet,,,no,Table 1,only p (column 'Chi-square P values')
+dentsport_h-daher_anx,,,no,Table 2,no p and no statistic printed
+dentsport_h-daher_disr,,,no,Table 2,no p and no statistic printed
+dentsport_h-daher_fear,,,no,Table 2,no p and no statistic printed
+dentsport_h-daher_med,,,no,Table 2,no p and no statistic printed
+dentsport_h-daher_ment,,P < 0.05,no,Table 2 footnote ***,only marker *** = significant at P < 0.05
+dentsport_h-daher_phys,,P < 0.05,no,Table 2 footnote ***,only marker *** = significant at P < 0.05
+dentsport_h-isl_bmi,,,no,Table 2,only p
+dentsport_h-isl_check,,,no,Table 2,only p
+dentsport_h-isl_floss,,,no,Table 2,only p
+dentsport_h-isl_male,,,no,Table 2,only p
+dentsport_h-isl_sleep,,,no,Table 2,only p
+dentsport_h-isl_smoke,,,no,Table 2,only p
+dentsport_h-lech_face,,,no,Table 2,only p
+dentsport_h-lech_face_mild,,,no,Table 2,only p
+dentsport_h-lech_face_mod,,,no,Table 2,only p
+dentsport_h-lech_overall,,,no,Table 2,only p
+dentsport_h-lech_trunk,,,no,Table 2,only p
+dentsport_h-lech_trunk_mild,,,no,Table 2,only p
+dentsport_h-liu_all,,,no,Table 1,only p
+dentsport_h-liu_bms,,,no,Table 1,only p
+dentsport_h-liu_cand,,,no,Table 1,only p
+dentsport_h-liu_olp,,,no,Table 1,only p
+dentsport_h-liu_oth,,,no,Table 1,only p
+dentsport_h-liu_rau,,,no,Table 1,only p
+dentsport_h-luom_dis,,,no,Table 2,only p
+dentsport_h-luom_male,,,no,Table 2,only p
+dentsport_h-luom_ret,,,no,Table 2,only p
+dentsport_h-luom_sport,,,no,Table 2,only p
+dentsport_h-luom_stud,,,no,Table 2,only p
+dentsport_h-luom_work,,,no,Table 2,only p
+dentsport_h-mont_hor_edu,,,no,Table 1,only p
+dentsport_h-mont_hor_sex,,,no,Table 1,only p
+dentsport_h-mont_sex_edu,,,no,Table 1,only p
+dentsport_h-mont_sup_edu,,,no,Table 1,only p
+dentsport_h-mont_sup_emp,,,no,Table 1,only p
+dentsport_h-mont_sup_sex,,,no,Table 1,only p
+dentsport_h-odon_childimm,,,no,Table 4,only Fisher exact p
+dentsport_h-odon_leader,,,no,Table 4,only Fisher exact p
+dentsport_h-odon_minill,,,no,Table 4,only Fisher exact p
+dentsport_h-odon_minsurg,,,no,Table 4,only Fisher exact p
+dentsport_h-odon_triage,,,no,Table 4,only Fisher exact p
+dentsport_h-odon_training,,,no,Results text,"Fisher's exact test, p < 0.001 only (exact test, no statistic)"
+dentsport_h-peet_home1,,,no,Table 3,only p
+dentsport_h-peet_home2,,,no,Table 3,only p
+dentsport_h-peet_sp1,,,no,Table 3,only p
+dentsport_h-peet_sp2,,,no,Table 3,only p
+dentsport_h-peet_sp3,,,no,Table 3,only p
+dentsport_h-peet_needs,,,no,Table 2 and Results text,only p
+dentsport_h-pith_i1_least,,,no,Table 3,only p
+dentsport_h-pith_i1_most,,,no,Table 3,only p
+dentsport_h-pith_i1_perc,,,no,Table 3,only p
+dentsport_h-pith_i2_least,,,no,Table 3,only p
+dentsport_h-pith_i2_most,,,no,Table 3,only p
+dentsport_h-pith_i2_perc,,,no,Table 3,only p
+dentsport_h-wen_arrh,,,no,Table 2,only p
+dentsport_h-wen_avb,,,no,Table 2,only p
+dentsport_h-wen_brady,,,no,Table 2,only p
+dentsport_h-wen_er,,,no,Table 2,only p
+dentsport_h-wen_lvh,,,no,Table 2,only p
+dentsport_h-wen_rvh,,,no,Table 2,only p
+genetics_h-grewal07-t1-gender,,,no,Table 1,"only significance markers (* p<0.05, † p<0.01)"
+genetics_h-grewal07-t1-glu298asp,,,no,Table 1,"only significance markers (* p<0.05, † p<0.01)"
+genetics_h-grewal07-t1-vntr-aa,,,no,Table 1,"only significance markers (* p<0.05, † p<0.01)"
+genetics_h-grewal07-t1-vntr-all,,,no,Table 1,"only significance markers (* p<0.05, † p<0.01)"
+genetics_h-grewal07-t1-vntr-cauc,,,no,Table 1,"only significance markers (* p<0.05, † p<0.01)"
+genetics_h-guo13-t1-chol,,,no,Table 1,only p
+genetics_h-guo13-t1-dm10,,,no,Table 1,only p
+genetics_h-guo13-t1-htn,,,no,Table 1,only p
+genetics_h-guo13-t1-male,,,no,Table 1,only p
+genetics_h-guo13-t1-smoking,,,no,Table 1,only p
+genetics_h-kusza18-hwe-666806435-alpine,,,no,Table 2; Results text,no statistic or p per SNP; text names only rs671391101 as out of HWE (P < 0.05)
+genetics_h-kusza18-hwe-666806435-saanen,,,no,Table 2; Results text,no statistic or p per SNP; text names only rs671391101 as out of HWE (P < 0.05)
+genetics_h-kusza18-hwe-669986850-alpine,,,no,Table 2; Results text,no statistic or p per SNP; text names only rs671391101 as out of HWE (P < 0.05)
+genetics_h-kusza18-hwe-669986850-saanen,,,no,Table 2; Results text,no statistic or p per SNP; text names only rs671391101 as out of HWE (P < 0.05)
+genetics_h-kusza18-hwe-671256096-alpine,,,no,Table 2; Results text,no statistic or p per SNP; text names only rs671391101 as out of HWE (P < 0.05)
+genetics_h-ntd14-t1-apob,,,no,Table 1 and footnote,no p and no statistic; footnote: no significant differences
+genetics_h-ntd14-t1-lp-crn,,,no,Table 1 and footnote,no p and no statistic; footnote: no significant differences
+genetics_h-ntd14-t1-lp-tail,,,no,Table 1 and footnote,no p and no statistic; footnote: no significant differences
+genetics_h-ntd14-t2-apob-2,,,no,Table 2,column 'P-value (χ2)' prints only 'ns' for this row (other rows print 'p (χ2)')
+genetics_h-ntd14-t2-lp-2,,,no,Table 2,column 'P-value (χ2)' prints only 'ns' for this row
+medicine_h-asil-postach,,,no,"Table 2 (image, read from PMC open-data copy)",only P with markers (Fisher-Freeman-Halton / Fisher); no statistic
+medicine_h-asil-posthypo,,,no,"Table 2 (image, read from PMC open-data copy)",only P with markers (Fisher-Freeman-Halton / Fisher); no statistic
+medicine_h-asil-postpat,,,no,"Table 2 (image, read from PMC open-data copy)",only P with markers (Fisher-Freeman-Halton / Fisher); no statistic
+medicine_h-asil-preach,,,no,"Table 2 (image, read from PMC open-data copy)",only P with markers (Fisher-Freeman-Halton / Fisher); no statistic
+medicine_h-asil-prepat,,,no,"Table 2 (image, read from PMC open-data copy)",only P with markers (Fisher-Freeman-Halton / Fisher); no statistic
+medicine_h-reynaud-educ,,,no,Table 1,only p
+medicine_h-reynaud-listen,,,no,Table 1,only p
+medicine_h-reynaud-surg,,,no,Table 1,only p
+medicine_h-reynaud-stais,,,no,Table 2,only p
+medicine_h-reynaud-stait,,,no,Table 2,only p
+medicine_h-soyer-corpus,,,no,"Table 1 (image, read from PMC open-data copy)",only P with markers (Pearson chi-square / Fisher-Freeman-Halton); no statistic
+medicine_h-soyer-head,,,no,"Table 1 (image, read from PMC open-data copy)",only P with markers (Pearson chi-square / Fisher-Freeman-Halton); no statistic
+medicine_h-soyer-sex,,,no,"Table 1 (image, read from PMC open-data copy)",only P with markers (Pearson chi-square / Fisher-Freeman-Halton); no statistic
+medicine_h-soyer-tail,,,no,"Table 1 (image, read from PMC open-data copy)",only P with markers (Pearson chi-square / Fisher-Freeman-Halton); no statistic
+medicine_h-soyer-uncinate,,,no,"Table 1 (image, read from PMC open-data copy)",only P with markers (Pearson chi-square / Fisher-Freeman-Halton); no statistic
+psych_h-bhagat16_t1,,,no,Table 1,only p
+psych_h-bhagat16_t2,,,no,Table 2,only p
+psych_h-bhagat16_t3,,,no,Table 3,only p
+psych_h-bhagat16_t4,,,no,Table 4,only p
+psych_h-bhagat16_t5,,,no,Table 5,only p
+psych_h-lee17_q1,,,no,Table 3,only p
+psych_h-lee17_q2,,,no,Table 3,only p
+psych_h-lee17_q3,,,no,Table 3,only p
+psych_h-lee17_q4,,,no,Table 3,only p
+psych_h-lee17_q5,,,no,Table 3,only p
+medicine_h-nicoli-IgA,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-nicoli-IgG,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-nicoli-IgM,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-nicoli-Neg,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-tissera-amik,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-tissera-ceft,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-tissera-gent,,,no,Table 2,only p (Fisher-Freeman-Halton)
+medicine_h-tissera-mht,,,no,Table 2,only p (Fisher-Freeman-Halton)
+psych_h-akhl18_gender,,,no,Table 1,only p (Fisher)
+psych_h-akhl18_gpa,,,no,Table 1,only p (Fisher)
+psych_h-akhl18_grade,,,no,Table 1,only p (Fisher)
+psych_h-akhl18_marital,,,no,Table 1,only p (Fisher)
+psych_h-frick14_4v5,,,no,Table 1 footnote; Results text,only asterisk (p < 0.05) markers
+psych_h-frick14_5v6,,,no,Table 1 footnote; Results text,only asterisk (p < 0.05) markers
+psych_h-frick14_6v7,,,no,Table 1 footnote; Results text,only asterisk (p < 0.05) markers
+psych_h-frick14_7v8,,,no,Table 1 footnote; Results text,only asterisk (p < 0.05) markers
+psych_h-gangemi19_t3a,,,no,Results text (Exp. 2),"Fisher-Yates exact test: p < 0.05, η2 = 0.05; no test statistic"
+psych_h-gangemi19_t3b,,,no,Results text (Exp. 2),Fisher-Yates exact test: p > 0.5
+psych_h-gangemi19_t5a,,,no,Results text (Exp. 3),Fisher-Yates exact test p only
+psych_h-gangemi19_t5b,,,no,Results text (Exp. 3),Fisher-Yates exact test p only
+psych_h-hamlin14_e1b1,,,no,Results text (Exp. 1),"""20 of 24, binomial p = 0.002""; exact test, no statistic"
+psych_h-hamlin14_e1b2,,,no,Results text (Exp. 1),"""9 of 24, binomial p = 0.31"""
+psych_h-hamlin14_e2b1,,,no,Results text (Exp. 2),"""19 of 25, binomial p = 0.01"""
+psych_h-hamlin14_e2b2,,,no,Results text (Exp. 2),"""12 of 25, binomial p = 1"""
+dentsport_h-almo_aas_age,,,no,Table 7,only p
+dentsport_h-almo_aas_edu,,,no,Table 7,only p
+dentsport_h-almo_ds_age,,,no,Table 8,only p
+dentsport_h-almo_ds_edu,,,no,Table 8,only p
+genetics_h-cpg16-rs16944-hwe-case,,,no,Table 2,HWE P value column only (χ2 columns are for the case-control test)
+genetics_h-cpg16-rs16944-hwe-ctrl,,,no,Table 2,HWE P value column only
+genetics_h-cpg16-rs2071008-hwe-case,,,no,Table 2,HWE P value column only
+genetics_h-varkonyi10-t1-iugr,,,no,Table 1,only p
+genetics_h-varkonyi10-t1-primipara,,,no,Table 1,only 'ns'
+genetics_h-varkonyi10-t1-smoking,,,no,Table 1,only 'ns'
+genetics_h-wu19-t2-gender,,,no,Table 2,only p
+genetics_h-wu19-t2-smoking,,,no,Table 2,only p
+genetics_h-wu19-t3-hwe-rs6354,,,no,Table 3,only 'P HWE' (χ2 column is for case-control test)
+psych_h-bosse15_edu,,,no,Table 1,only p
+psych_h-bosse15_elec,,,no,Table 1,only p
+psych_h-bosse15_sex,,,no,Table 1,only p
+psych_h-iijima18_bilat,,,no,Table 1,only p (Fisher)
+psych_h-iijima18_female,,,no,Table 1,only p (Fisher)
+psych_h-iijima18_kl,,,no,Table 1,only p (Fisher)
+psych_h-kraut15_clerk,,,no,Table 1,only 'ns'
+psych_h-kraut15_edu,,,no,Table 1,only 'ns'
+psych_h-kraut15_sex,,,no,Table 1,only 'ns'
+dentsport_h-lee_age,,,no,Table 1,only P < 0.01 / NS
+dentsport_h-lee_edu,,,no,Table 1,only P < 0.01 / NS
+dentsport_h-lee_loc,,,no,Table 1,only P < 0.01 / NS
+dentsport_h-steel_gender,,,no,Table 1,only p
+dentsport_h-steel_state,,,no,Table 1,only p
+dentsport_h-steel_load,,,no,Table 2,only p
+dentsport_h-zieb_all,,,no,Table 2,only 'n.s.'
+dentsport_h-zieb_mand,,,no,Table 2,only 'n.s.'
+dentsport_h-zieb_max,,,no,Table 2,only 'n.s.'
+genetics_h-ma19-b73f2-2737,,,no,Table 4,only P(χ2)
+genetics_h-ma19-b73f3-2737,,,no,Table 4,only P(χ2)
+genetics_h-ma19-b73f2-31,,,no,Table 4,only P(χ2)
+genetics_h-ma19-b73f2-97,,,no,Table 4,only P(χ2)
+genetics_h-ma19-b73f3-31,,,no,Table 4,only P(χ2)
+genetics_h-ma19-b73f3-97,,,no,Table 4,only P(χ2)
+genetics_h-pisanu15-t1-sex,,,no,Table 1,'Statistics' column empty for this row; only p
+genetics_h-pisanu15-t1-vpa,,,no,Table 1,'Statistics' column prints '–'; only p
+medicine_h-korde-eligible,,,no,Abstract and Results text,only p = 0.01 (Fisher-Freeman-Halton)
+medicine_h-korde-enrolled,,,no,Abstract and Results text,only p = 0.02
+medicine_h-simonB-age,,,no,Table 2,only p
+medicine_h-simonB-disease,,,no,Table 2,only p
+medicine_h-vanloo-sccmec,,,no,Table 2,only p
+medicine_h-vanloo-source,,,no,Table 1,only p
+psych_h-ifanti11_i9g,,,no,Results text,"""neither gender (Chi-square; P = 0.222)""; no statistic"
+psych_h-ifanti11_i9y,,,no,Results text,"""year of study (Mann–Whitney U test; P = 0.521)""; no U value"
+psych_h-madrazo19_t3,,,no,Appendix Table 3 footnote,"prints ""χ2= (1, N=155), P=0.879"": df=1 and N printed but the χ2 value is missing"
+psych_h-madrazo19_t4,,,no,Appendix Table 4 footnote,"prints ""χ2 = (1, N=161), P=0.113"": df=1 and N printed but the χ2 value is missing"
+dentsport_h-amar_bmi,,,no,Table 1,only p
+dentsport_h-amar_gender,,,no,Table 1,only p
+genetics_h-michot16-t2-geno,,,no,Table 2 footnote,"""Chi2-test p value = 0.00226""; no statistic"
+genetics_h-ogorevc19-hwe,,,no,Results text,"""according to the chi-square test (p > 0.05)""; no statistic"
+genetics_h-wang19-t1-gender,,,no,Table 1,only p (0.987a)
+medicine_h-cao-sites,,,no,Table 1; Results text,"no p and no statistic; text says ""no difference in the distribution"""
+medicine_h-markowicz-engorg,,,no,Table 2,only p
+medicine_h-simonA-malig,,,no,Table 1,only p
+medicine_h-spurling-units,,,no,Results text,"""p<0.05 Freeman-Halton extension of the Fisher exact test""; no statistic"
+psych_h-eberb16_sex,,,no,Table 1,only P*
+psych_h-larti18_marital,χ2= 0.84,,yes,Results text,"""marital status (P= 0.36, χ2= 0.84) (Table 2)""; df not printed"

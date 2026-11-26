@@ -1,0 +1,9 @@
+audit,doi,test_reported,reason
+other_algorithms,10.1177/00368504211021232,one-sample KS vs Benford (154 countries),no counts or statistic to recompute: see covid_all_countries.csv
+other_algorithms,10.1371/journal.pone.0135169,KS vs Benford,no counts or statistic to recompute: not reported (figure only)
+other_algorithms,10.1186/s12992-022-00899-1,KS (BenfordTests::ks.benftest),no counts or statistic to recompute: not reported
+other_algorithms,10.1093/pubmed/fdac005,"KS vs Benford, stars",no counts or statistic to recompute: not reported
+other_algorithms,10.1038/nature17160,one-sample KS for discrete data vs benchmark distributions,no counts or statistic to recompute: extended data (figures)
+other_algorithms,10.1371/journal.pone.0204975,KS of last digits vs uniform (k=10),no counts or statistic to recompute: only in S1 Dataset
+other_algorithms,10.1136/bmjopen-2018-022079,Kuiper test vs Benford,no counts or statistic to recompute: not reported
+other_algorithms,10.1016/j.econlet.2020.109573,Kuiper test vs Benford,no counts or statistic to recompute: not reported

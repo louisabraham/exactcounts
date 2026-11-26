@@ -1,0 +1,32 @@
+doi,citation,journal,year,search,reason
+10.1007/s00330-017-5016-4,Lim et al. 2017,European Radiology,2017,D,"KS used as normality test on reader scores (one-sample against a continuous normal law), not a discrete null"
+10.3205/zma000769,GMS Z Med Ausbild 2011 (PMC3244730),GMS Zeitschrift fur Medizinische Ausbildung,2011,G,KS only as normality screening
+10.3389/fpubh.2015.00160,Front Public Health 2015 (PMC4468743),Frontiers in Public Health,2015,G,KS only as normality test
+10.3390/biology12081128,Biology 2023 (PMC10452727),Biology,2023,F,"two-sample KS on continuous fork lengths (raw data), not on binned counts"
+10.1038/s41598-022-17908-3,Sci Rep 2022 (PMC9383669),Scientific Reports,2022,S0c,KS on continuous colony sizes; size classes only for display
+10.1186/s12913-016-1679-9,BMC Health Serv Res 2016 (PMC5015240),BMC Health Services Research,2016,S0a,KS only as normality test
+10.1080/10872981.2017.1396171,,Med Educ Online,2017,S0a,DOI already in published_tests.csv
+10.1371/journal.pone.0222380,Midya et al. 2019,PLoS ONE,2019,S0a,in scope but counts only in supplement; see sizes.csv
+10.1186/s12912-024-01708-3,BMC Nursing 2024 (PMC10792773),BMC Nursing,2024,L,KS used as normality test of domain scores
+10.3343/alm.2019.39.4.358,Park et al. 2019,Annals of Laboratory Medicine,2019,M,KS only as normality test
+10.1186/s12913-019-4408-3,Ma et al. 2019,BMC Health Services Research,2019,M,KS only as normality test
+10.1371/journal.pone.0221872,Zhou et al. 2019,PLoS ONE,2019,M,one-sample KS against a fitted normal law (continuous null)
+10.3389/fphys.2019.01104,Front Physiol 2019 (PMC6736624),Frontiers in Physiology,2019,M,KS on continuous physiological indices
+10.1186/s13018-019-1530-1,J Orthop Surg Res 2019 (PMC6937655),Journal of Orthopaedic Surgery and Research,2019,M,KS on continuous radiological measurements and scores given as medians only
+10.1371/journal.pone.0344698,Castellano-Ramirez et al. 2026,PLOS One,2026,L,KS only as normality test
+10.3390/nu10111667,Vecchio et al. 2018,Nutrients,2018,L,KS on willingness-to-pay amounts (continuous money values); no counts
+10.1038/s41598-023-40022-x,Santoso et al. 2023,Scientific Reports,2023,Q,KS named only as alternative rule; no categorical table with more than 2 levels
+10.5152/tud.2025.25099,Ramadhan et al. 2025,Urology Research and Practice,2025,Q,categorical tables are 2x2 (Fisher/chi-square); no KS case
+10.1186/s13104-026-07662-4,Maelissa et al. 2026,BMC Research Notes,2026,Q,the only multi-level nominal table (Table 3) is labelled 'descriptive analysis'; test for its p values not stated; one count cell is broken
+10.1177/20503121261451323,Anwar et al. 2026,SAGE Open Medicine,2026,P,categorical tables are 2x2; multi-level age table tested as continuous
+10.1155/2019/5902610,Budikayanti et al. 2019,Neurology Research International,2019,S,"KS named as alternative in Methods, but Table 6 marks Kruskal-Wallis/chi-square/Fisher for the multi-level rows; no KS row"
+10.3889/oamjms.2019.662,Syofyan et al. 2019,Open Access Macedonian Journal of Medical Sciences,2019,S,"KS named as fallback; tables give score means only, no counts for a KS case"
+10.31557/apjcp.2020.21.11.3325,Hidayat et al. 2020,Asian Pacific Journal of Cancer Prevention,2020,S,categorical tables are 2x2 only
+10.12659/msm.947528,Puspitasari et al. 2025,Medical Science Monitor,2025,Y,"KS named as fallback, but the 3-level rows have no small expected counts and the printed p agree with chi-square"
+10.4166/kjg.2023.103,Muhamad et al. 2023,Korean Journal of Gastroenterology,2023,Y,categorical tables are 2x2 only
+10.1186/s12887-015-0525-2,Rusmil et al. 2015,BMC Pediatrics,2015,AA,chi-square or KS named for seroprotection rates of three groups; no 2-group multi-level count table tested with KS
+10.1186/s12891-021-04438-8,Deng et al. 2021,BMC Musculoskeletal Disorders,2021,DD,"KS used for continuous variables (age, stays); categorical rows have no KS test"
+10.1016/j.dialog.2026.100336,Maifo et al. 2026,Dialogues in Health,2026,FF,KS in Table 1 is a normality test; Likert counts in Table 3 are not tested with KS
+10.1007/s40670-025-02384-x,Corral-Gudino et al. 2025,Medical Science Educator,2025,FF,KS only as normality test of grades
+10.7570/jomes23068,Lucini et al. 2024,Journal of Obesity & Metabolic Syndrome,2024,GG,KS footnote used for continuous variables only
+10.12659/msm.945964,Medical Science Monitor 2025 (PMC11951779),Medical Science Monitor,2025,GG,"not read in full: footnote names chi-square, KS or Fisher without marking rows; skipped for time"

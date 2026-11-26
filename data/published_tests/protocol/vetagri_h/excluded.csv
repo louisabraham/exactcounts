@@ -1,0 +1,12 @@
+doi,citation,journal,year,search,reason
+10.1186/1751-0147-52-60,Reksen et al. 2010,Acta Veterinaria Scandinavica,2010,S4,"chi-square screening of class variables named in Methods but no result printed; results are logistic and Cox models (n = 597,722 lactations)"
+10.1186/2046-0481-62-3-182,Gormley et al. 2009,Irish Veterinary Journal,2009,S4,only McNemar tests and kappa on paired 2 x 2 tables (out of scope)
+10.3389/fvets.2021.692452,Kleinsorgen et al. 2021,Frontiers in Veterinary Science,2021,S5,only regression models and one Mann-Whitney test on age (continuous); no in-scope test
+10.3389/fvets.2021.656391,Buijs et al. 2021,Frontiers in Veterinary Science,2021,S5,Wilcoxon rank-sum tests on colostrum volume (no per-level counts printed); categorical outcomes analysed by ordinal or multinomial logistic regression (out of scope)
+10.4238/gmr.15038667,(not read) 2016,Genetics and Molecular Research,2016,S6,full text not reachable (publisher PDF link returns 404)
+10.1007/s10681-013-1046-4,(not read) 2014,Euphytica,2014,S6,full text not open (publisher page behind a bot check / paywall)
+10.1007/s10681-016-1807-y,(not read) 2017,Euphytica,2017,S6,"full text not open (Euphytica, no PMC copy)"
+10.1186/1751-0147-57-s1-p1,(abstract) 2015,Acta Veterinaria Scandinavica,2015,S7,"conference abstract; Mann-Whitney on hormone concentrations (continuous, out of scope)"
+10.1186/s12917-014-0193-8,Meijer et al. 2014,BMC Veterinary Research,2014,S7,Kruskal-Wallis and Mann-Whitney on continuous pressure-mat indices (out of scope)
+10.3389/fpls.2016.02037,Dai et al. 2017,Frontiers in Plant Science,2017,S8,segregation chi-square tests per marker and population printed only as genotype proportions and X2; population sizes not found in the text (not in sizes.csv because n unknown)
+10.3390/ani10112185,Wente et al. 2020,Animals,2020,S3b,"chi-square tests named in Methods (management type, size, location) but no result or table printed"

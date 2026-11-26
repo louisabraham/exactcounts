@@ -1,0 +1,5 @@
+audit,doi,test_reported,reason
+ext_large,10.1038/s41598-021-02367-z,scan: chi-square Benford GOF (k=9) for 185 countries (cases) and 157 (deaths),counts not published: not reported (OWID data)
+ext_large,10.1128/msystems.00440-23,"scan: exact tests of independence on R x C tables for all pairs of 170 variable positions (N=6,683 sequences)",counts not published: not reported (GISAID)
+ext_large,10.1016/j.devcel.2024.10.013,"pairwise Fisher exact tests between gene groups with simulate.p.value=TRUE, B=2000, workspace=2e8",counts not published: figure only
+ext_large,10.1016/j.csbj.2025.09.019,Fisher exact (simulated p) and Exact Multinomial Test; 'in some cases the exact tests could not be run because of a large number of categories',counts not published: supplementary figures

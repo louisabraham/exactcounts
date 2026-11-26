@@ -1,0 +1,97 @@
+outcomes <- function(k, n) {
+  if (k == 1) return(matrix(n, 1, 1))
+  do.call(rbind, lapply(0:n, function(a) cbind(a, outcomes(k - 1, n - a))))
+}
+dmult <- function(X, p) apply(X, 1, function(x) dmultinom(x, prob = p))
+
+cases <- list(list(p = c(0.2, 0.3, 0.5), n = 15), list(p = c(0.6, 0.3, 0.1), n = 20),
+              list(p = c(0.1, 0.2, 0.3, 0.4), n = 10))
+stats <- list(c("chisq", 2 / 3), c("llr", 2 / 3), c("prob", 2 / 3), c("cressie_read", -0.5),
+              c("cressie_read", 3))
+
+test_that("p-values match full enumeration", {
+  for (cs in cases) for (st in stats) {
+    stat <- st[1]; lam <- as.numeric(st[2])
+    X <- outcomes(length(cs$p), cs$n)
+    Tv <- apply(X, 1, gof_statistic, p = cs$p, stat = stat, lambda = lam)
+    P <- dmult(X, cs$p)
+    for (i in seq(1, nrow(X), length.out = 12)) {
+      t <- Tv[i]
+      ref <- sum(P[Tv >= t - 1e-8 * max(abs(t), 1)])
+      expect_lt(abs(gof_pvalue(X[i, ], cs$p, stat, lam) - ref), 1e-12)
+      expect_lt(abs(gof_pvalue(X[i, ], cs$p, stat, lam, method = "mitm") - ref), 1e-12)
+      if (stat != "prob")
+        expect_lt(abs(gof_pvalue(X[i, ], cs$p, stat, lam, method = "bb") - ref), 1e-12)
+    }
+  }
+})
+
+test_that("cdf, critical value and power match full enumeration", {
+  for (cs in cases) for (st in stats) {
+    stat <- st[1]; lam <- as.numeric(st[2])
+    X <- outcomes(length(cs$p), cs$n)
+    Tv <- apply(X, 1, gof_statistic, p = cs$p, stat = stat, lambda = lam)
+    P <- dmult(X, cs$p)
+    q <- seq_along(cs$p) / sum(seq_along(cs$p))
+    Q <- dmult(X, q)
+    v <- sort(unique(round(Tv, 9)))
+    mids <- (v[-1] + v[-length(v)]) / 2
+    for (t in mids[seq(1, length(mids), length.out = 5)]) {
+      # absolute tolerances: probabilities near 0 or 1 come from 1 - (a sum)
+      expect_lt(abs(gof_cdf(t, cs$p, cs$n, stat, lam) - sum(P[Tv < t])), 1e-12)
+      expect_lt(abs(gof_cdf(t, cs$p, cs$n, stat, lam, "mitm") - sum(P[Tv < t])), 1e-12)
+      expect_lt(abs(gof_power(q, cs$p, cs$n, stat = stat, lambda = lam, t = t) -
+                    sum(Q[Tv >= t])), 1e-12)
+    }
+    for (alpha in c(0.2, 0.05, 0.01)) {
+      cv <- gof_critical_value(alpha, cs$p, cs$n, stat, lam)
+      expect_lte(sum(P[Tv >= cv]), alpha + 1e-12)
+    }
+  }
+})
+
+test_that("rows and meet in the middle agree for k = 6", {
+  p <- c(3, 1, 2, 1.5, 0.7, 1.2); x <- c(30, 8, 20, 17, 5, 10)
+  for (st in c("chisq", "llr", "prob")) {
+    a <- gof_pvalue(x, p, st, method = "rows")
+    b <- gof_pvalue(x, p, st, method = "mitm")
+    expect_lt(abs(a - b), 1e-12)
+  }
+  expect_equal(gof_critical_value(0.05, p, 90, method = "rows"),
+               gof_critical_value(0.05, p, 90, method = "mitm"), tolerance = 1e-8)
+})
+
+test_that("gof_test returns an htest", {
+  r <- gof_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+  expect_s3_class(r, "htest")
+  expect_equal(r$p.value, gof_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5)))
+})
+
+test_that("bad inputs are refused", {
+  expect_error(gof_pvalue(c(1, 2, 3), c(0.5, 0.5)))
+  expect_error(gof_pvalue(c(1, -1), c(0.5, 0.5)))
+  expect_error(gof_pvalue(c(1, 2), c(0.5, 0)))
+  expect_error(gof_pvalue(c(1, 2), c(0.5, 0.5), stat = "prob", method = "bb"))
+})
+
+test_that("expectation brackets non-convex events", {
+  for (cs in cases) {
+    X <- outcomes(length(cs$p), cs$n)
+    P <- dmult(X, cs$p)
+    h <- gof_high_mass(cs$p, cs$n, 1e-6)
+    expect_lt(abs(h$mass - sum(h$prob)), 1e-12)
+    expect_gte(h$mass, 1 - 1e-6 - 1e-12)
+    key <- function(M) apply(M, 1, paste, collapse = ",")
+    outside <- P[!(key(X) %in% key(h$x))]
+    if (length(outside)) expect_lte(max(outside), min(h$prob) * (1 + 1e-9))
+    fs <- list(function(x) x[1] > max(x[-1]), function(x) mean(x == 0),
+               function(x) max(abs(x - cs$n * cs$p) / sqrt(cs$n * cs$p)) >= 1.5)
+    for (f in fs) {
+      ref <- sum(apply(X, 1, f) * P)
+      b <- gof_expectation(f, cs$p, cs$n, eps = 1e-8)
+      expect_lte(b[[1]], ref + 1e-12)
+      expect_gte(b[[2]], ref - 1e-12)
+      expect_lte(b[[2]] - b[[1]], 1e-8 + 1e-15)
+    }
+  }
+})

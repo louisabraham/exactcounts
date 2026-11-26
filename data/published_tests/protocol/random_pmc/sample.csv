@@ -1,0 +1,401 @@
+rank,pmcid,doi,year,journal,title
+1,PMC8963816,10.3389/fmed.2022.808969,2022,Front Med (Lausanne),Construction and Interpretation of Prediction Model of Teicoplanin Trough Concentration <i>via</i> Machine Learning.
+2,PMC8463539,10.1038/s41467-021-25920-w,2021,Nat Commun,A PTEN variant uncouples longevity from impaired fitness in Caenorhabditis elegans with reduced insulin/IGF-1 signaling.
+3,PMC12260633,10.3350/cmh.2024.0609,2025,Clin Mol Hepatol,Baveno VI-SSM stratifies the risk of portal hypertension-related events in patients with HBV-related cirrhosis.
+4,PMC4773545,10.1155/2016/6296854,2016,Int J Dent,"Influence of Type 2 Diabetes on Prevalence of Key Periodontal Pathogens, Salivary Matrix Metalloproteinases, and Bone Remodeling Markers in Sudanese Adults with and without Chronic Periodontitis."
+5,PMC11953021,10.1093/ejcts/ezae182,2025,Eur J Cardiothorac Surg,Posterior left pericardiotomy: what is the advantage in cardiac surgery?
+6,PMC10543323,10.1186/s12974-023-02906-7,2023,J Neuroinflammation,Unbiased multitissue transcriptomic analysis reveals complex neuroendocrine regulatory networks mediated by spinal cord injury-induced immunodeficiency.
+7,PMC7180593,10.1111/1759-7714.13371,2020,Thorac Cancer,Long non-coding RNA SNHG6 promotes the growth and invasion of non-small cell lung cancer by downregulating miR-101-3p.
+8,PMC9821628,10.3390/jcm12010122,2022,J Clin Med,Treatment of Primary Nummular Headache: A Series of 183 Patients from the NUMITOR Study.
+9,PMC5366299,10.4142/jvs.2017.18.1.25,2017,J Vet Sci,Effect of fermented soybean products intake on the overall immune safety and function in mice.
+10,PMC8700273,10.3390/diagnostics11122347,2021,Diagnostics (Basel),"Combination of Symptom Profile, Endoscopic Findings, and Esophageal Mucosal Histopathology Helps to Differentiate Achalasia from Refractory Gastroesophageal Reflux Disease."
+11,PMC9827429,10.1016/j.jss.2022.04.052,2022,J Surg Res,Early Biomarker Signatures in Surgical Sepsis.
+12,PMC10967485,10.3390/antibiotics13030213,2024,Antibiotics (Basel),"Risk Factors Associated with Mortality in <i>Acinetobacter baumannii</i> Infections: Results of a Prospective Cohort Study in a Tertiary Public Hospital in Guayaquil, Ecuador."
+13,PMC11768605,10.3390/nu17020347,2025,Nutrients,Translation and Adaptation of the SCOFF Questionnaire to the Greek Language (G-SCOFF) Using a Tertiary-Setting Adolescent Sample.
+14,PMC7676899,10.3389/fcimb.2020.540900,2020,Front Cell Infect Microbiol,Vaginal Microbiota and Cytokine Microenvironment in HPV Clearance/Persistence in Women Surgically Treated for Cervical Intraepithelial Neoplasia: An Observational Prospective Study.
+15,PMC5460205,10.1038/s41540-017-0016-1,2017,NPJ Syst Biol Appl,Clinical responses to ERK inhibition in <i>BRAF</i><sup>V600E</sup>-mutant colorectal cancer predicted using a computational model.
+16,PMC11178223,10.1371/journal.ppat.1012252,2024,PLoS Pathog,A specific innate immune response silences the virulence of Pseudomonas aeruginosa in a latent infection model in the Drosophila melanogaster host.
+17,PMC8596969,10.1002/hbm.25659,2021,Hum Brain Mapp,Neural mechanisms of pain processing differ between endurance athletes and nonathletes: A functional connectivity magnetic resonance imaging study.
+18,PMC10269392,10.1080/19490976.2023.2221813,2023,Gut Microbes,"Systemic exposure to bacterial amyloid curli alters the gut mucosal immune response and the microbiome, exacerbating &lt;i&gt;Salmonella&lt;/i&gt;-induced arthritis."
+19,PMC5615469,10.1186/s13048-017-0362-z,2017,J Ovarian Res,The value of DCE-MRI in assessing histopathological and molecular biological features in induced rat epithelial ovarian carcinomas.
+20,PMC7667332,10.1002/brb3.1841,2020,Brain Behav,Modulation of behavioral responses and CA1 neuronal death by nitric oxide in the neonatal rat's hypoxia model.
+21,PMC6426977,10.1038/s41598-019-41345-4,2019,Sci Rep,Single-trial classification of awareness state during anesthesia by measuring critical dynamics of global brain activity.
+22,PMC8569010,10.1016/j.jseint.2021.07.013,2021,JSES Int,Intraoperative fractures in shoulder arthroplasty: risk factors and outcomes.
+23,PMC3270461,10.1155/2012/652803,2012,J Trop Med,"Distribution and abundance of phlebotominae, vectors of leishmaniasis, in Argentina: spatial and temporal analysis at different scales."
+24,PMC11673998,10.3390/biology13121080,2024,Biology (Basel),Cannabis (THC) Aggravates the Deleterious Effects of Alcohol (EtOH) on Skeletal Muscles' Mitochondrial Respiration: Modulation by Age and Metabolic Phenotypes.
+25,PMC4288496,10.1590/1414-431x20143701,2015,Braz J Med Biol Res,Downregulation of TIM-3 mRNA expression in peripheral blood mononuclear cells from patients with systemic lupus erythematosus.
+26,PMC9267206,10.3390/jcm11133887,2022,J Clin Med,Monomorphic VT Non-Inducibility after Electrical Storm Ablation Reduces Mortality and Recurrences.
+27,PMC8397618,10.2147/cmar.s319918,2021,Cancer Manag Res,Risk Prediction and Treatment of LE-DVT in Patients with Chronic Radiation Intestinal Injury: A Retrospective Case-Control Study.
+28,PMC5756343,10.1186/s12974-017-1048-6,2018,J Neuroinflammation,Laquinimod ameliorates excitotoxic damage by regulating glutamate re-uptake.
+29,PMC8650519,10.1186/s12876-021-01993-1,2021,BMC Gastroenterol,Lower testosterone levels predict increasing severity and worse outcomes of hepatitis B virus-related acute-on-chronic liver failure in males.
+30,PMC11806557,10.1186/s12909-025-06774-y,2025,BMC Med Educ,Digital health literacy and sociodemographic factors among students in western Iran: a cross-sectional study.
+31,PMC4244953,10.1155/2014/348021,2014,Crit Care Res Pract,A multidisciplinary approach to unplanned conversion from off-pump to on-pump beating heart coronary artery revascularization in patients with compromised left ventricular function.
+32,PMC11179889,10.1161/jaha.123.033673,2024,J Am Heart Assoc,Prevalence of Cardiovascular Conditions After Traumatic Brain Injury: A Comparison Between the Traumatic Brain Injury Model Systems and the National Health and Nutrition Examination Survey.
+33,PMC5009707,10.1186/s40557-016-0123-2,2016,Ann Occup Environ Med,The effect of aircraft noise on sleep disturbance among the residents near a civilian airport: a cross-sectional study.
+34,PMC6659057,10.12669/pjms.35.4.145,2019,Pak J Med Sci,Risk of spontaneous preterm labor in pregnancies achieved by in vitro fertilization and complicated with severe form of ovarian hyperstimulation syndrome: A case control study.
+35,PMC11748713,10.1186/s13089-025-00410-y,2025,Ultrasound J,Comparison of two point-of-care lung ultrasound techniques and their associated outcomes for bronchiolitis in the pediatric emergency department.
+36,PMC12193234,10.3390/genes16060651,2025,Genes (Basel),Exploring the Association Between &lt;i&gt;CD36&lt;/i&gt; rs1761667 Polymorphism and Susceptibility to Non-Contact Tissue Injuries in Moroccan Elite Cyclists and Field Hockey Players: A Pilot Study.
+37,PMC9060045,10.1111/1753-0407.13230,2022,J Diabetes,A study on the status of normoalbuminuric renal insufficiency among type 2 diabetes mellitus patients: A multicenter study based on a Chinese population.
+38,PMC12242258,10.31616/asj.2024.0467,2025,Asian Spine J,Impact of sarcopenia on outcomes following vertebral augmentation for osteoporotic vertebral compression fracture: a systematic review and meta-analysis.
+39,PMC5982421,10.3390/s18051484,2018,Sensors (Basel),State Recognition of Bone Drilling Based on Acoustic Emission in Pedicle Screw Operation.
+40,PMC12512793,10.1186/s12884-025-08202-x,2025,BMC Pregnancy Childbirth,Impact of SARS-CoV-2 on intrapartum cardiotocography: a retrospective cohort study.
+41,PMC10770903,10.1186/s13578-023-01186-1,2024,Cell Biosci,Müller glial cells located in the peripheral retina are more susceptible to high pressure: implications for glaucoma.
+42,PMC11089209,10.3389/fneur.2024.1374827,2024,Front Neurol,Hemispheric asymmetries in hippocampal volume related to memory in left and right temporal variants of frontotemporal degeneration.
+43,PMC10548070,10.23750/abm.v88i1 -s.6156,2017,Acta Biomed,Risk factors for latent tuberculosis infection (LTBI) in health profession's students of the University of Parma.
+44,PMC11363125,10.1021/jacs.4c05728,2024,J Am Chem Soc,Removal of Chromium and Arsenic from Water Using Polyol-Functionalized Porous Aromatic Frameworks.
+45,PMC4279807,10.1186/s13014-014-0251-1,2014,Radiat Oncol,How much will linked deformable registrations decrease the quality of multi-atlas segmentation fusions?
+46,PMC11128563,10.3389/fmicb.2024.1336278,2024,Front Microbiol,Metagenomic and metabolomic analyses reveal differences in rumen microbiota between grass- and grain-fed Sanhe heifers.
+47,PMC9008297,10.1007/s11657-022-01109-6,2022,Arch Osteoporos,"The relationship between vitamin D deficiency, body composition, and physical/cognitive functions."
+48,PMC9687065,10.1242/dev.200764,2022,Development,Progression of the pluripotent epiblast depends upon the NMD factor UPF2.
+49,PMC4237051,10.3389/fnhum.2014.00944,2014,Front Hum Neurosci,The Relationship between Virtual Self Similarity and Social Anxiety.
+50,PMC10477802,10.1016/j.sjbs.2023.103788,2023,Saudi J Biol Sci,Impaired humoral immune response to hepatitis B vaccine in patients on maintenance hemodialysis.
+51,PMC9716618,10.1177/03000605221138492,2022,J Int Med Res,<i>TF</i> and <i>TCF4</i> gene polymorphisms are linked to autism spectrum disorder: a case-control study.
+52,PMC3621479,10.1186/1741-7015-11-83,2013,BMC Med,Impact of diuretic therapy-associated electrolyte disorders present on admission to the emergency department: a cross-sectional analysis.
+53,PMC9264850,10.1590/1518-8345.5577.3581,2022,Rev Lat Am Enfermagem,Nursing students' perceptions on clinical learning environment and mental health: a multicenter study.
+54,PMC9626637,10.1038/s43856-022-00206-4,2022,Commun Med (Lond),Validation of E1L3N antibody for PD-L1 detection and prediction of pembrolizumab response in non-small-cell lung cancer.
+55,PMC11655654,10.1038/s41398-024-03207-0,2024,Transl Psychiatry,Disruption of the gut microbiota-inflammation-brain axis in unmedicated bipolar disorder II depression.
+56,PMC11041701,10.1038/s41586-024-07283-6,2024,Nature,A brain-specific angiogenic mechanism enabled by tip cell specialization.
+57,PMC10057312,10.3390/jcm12062335,2023,J Clin Med,Complement Binding Anti-HLA Antibodies and the Survival of Kidney Transplantation.
+58,PMC9793504,10.1186/s12913-022-08987-z,2022,BMC Health Serv Res,Identifying common patterns of health services use: a longitudinal study of older Swiss adults' care trajectories.
+59,PMC9745479,10.1002/joa3.12793,2022,J Arrhythm,"Novel ""red-bull sign"" during cavotricuspid isthmus ablation: Indication of an ablation catheter stuck in the subeustachian pouch."
+60,PMC9282843,10.1111/acel.13661,2022,Aging Cell,"Sensitivity of the S1 neuronal calcium network to insulin and Bay-K 8644 in vivo: Relationship to gait, motivation, and aging processes."
+61,PMC8623236,10.3390/healthcare9111541,2021,Healthcare (Basel),"Knowledge, Attitudes, and Practices Regarding Brucellosis among Parents in Aseer Region, Southwestern Saudi Arabia."
+62,PMC9827055,10.1016/j.ssmph.2022.101316,2023,SSM Popul Health,Worry about crime and loneliness in nine countries of the former Soviet Union.
+63,PMC2137903,10.1084/jem.20061252,2007,J Exp Med,Complex genetic control of susceptibility to malaria: positional cloning of the Char9 locus.
+64,PMC4148566,,2014,J Int Oral Health,Comparative evaluation of sealing ability of four different restorative materials used as coronal sealants: an in vitro study.
+65,PMC8279268,10.24248/eahrj.v4i1.618,2020,East Afr Health Res J,"Birth Preparedness and Complication Readiness among Women with Pregnancy and Childbirth related Complications at Kenyatta National Teaching and Referral Hospital, Kenya."
+66,PMC6676444,10.3892/ol.2019.10619,2019,Oncol Lett,MicroRNA-545 targets ZEB2 to inhibit the development of non-small cell lung cancer by inactivating Wnt/β-catenin pathway.
+67,PMC11071665,10.3389/frhs.2024.1364661,2024,Front Health Serv,"Utilization of the Integrated Management of Newborn and Childhood Illness (IMNCI) protocol and associated factors among health care workers in health centers of South Gondar Zone, Northwest Ethiopia: an institution-based mixed study."
+68,PMC11462505,10.3892/br.2024.1865,2024,Biomed Rep,Quantitative analysis of HSV‑1 shedding as a predictor of cerebral vasospasm severity in patients with subarachnoid hemorrhage.
+69,PMC12347592,10.3390/jcm14155283,2025,J Clin Med,Ultrasonographic Evaluation of Labor Patterns: A Prospective Cohort Study in Greece.
+70,PMC5260454,10.5173/ceju.2016.875,2016,Cent European J Urol,Single <i>vs.</i> double layer suturing method repair of the urethral plate in the rabbit model of hypospadias.
+71,PMC6056698,10.30773/pi.2017.12.17.e1,2018,Psychiatry Investig,Effects of Uric Acid on the Alterations of White Matter Connectivity in Patients with Major Depression.
+72,PMC8799362,10.1155/2022/9968847,2022,Mediators Inflamm,CD4<sup>+</sup> T Cells Promote IgG Production in MHC-Independent and ICAM-1-Dependent Manners in Pristane-Induced Lupus Mice.
+73,PMC6890806,10.3389/fped.2019.00495,2019,Front Pediatr,Considering the Validity of the SAIL Trial-A Navel Gazers Guide to the SAIL Trial.
+74,PMC4844605,10.3389/fgene.2016.00062,2016,Front Genet,Epigenetic Characterization of CDKN1C in Placenta Samples from Non-syndromic Intrauterine Growth Restriction.
+75,PMC8211216,10.1371/journal.pone.0253261,2021,PLoS One,Substance use is associated with worse mental health and altered resting state functional connectivity in female university athletes at baseline: A pilot study.
+76,PMC4508711,10.2176/nmc.oa.2013-0184,2014,Neurol Med Chir (Tokyo),Endovascular treatment for ruptured vertebral artery dissecting aneurysms: results from Japanese Registry of Neuroendovascular Therapy (JR-NET) 1 and 2.
+77,PMC9137065,10.1186/s12887-022-03378-z,2022,BMC Pediatr,Prevalence and risk factors of functional gastrointestinal disorders in Vietnamese infants and young children.
+78,PMC12357500,10.4317/jced.62843,2025,J Clin Exp Dent,Evaluation of Microleakage and Micromorphological Analysis of Different Self-Adhesive Restorative Systems in Class V Cavities: Laboratory Study.
+79,PMC5800515,10.4172/2161-0460.1000390,2017,J Alzheimers Dis Parkinsonism,Static and Dynamic Cognitive Reserve Proxy Measures: Interactions with Alzheimer's Disease Neuropathology and Cognition.
+80,PMC10987606,10.1038/s41598-024-58453-5,2024,Sci Rep,Impact of drainage retinotomy on surgical outcomes of retinal detachment: insights from the Japan-Retinal Detachment Registry.
+81,PMC3606964,10.1186/1129-2377-14-4,2013,J Headache Pain,Prevalence of medication overuse headache in an interdisciplinary pain clinic.
+82,PMC4645647,10.1128/jvi.01384-15,2015,J Virol,Characterizing the Diverse Mutational Pathways Associated with R5-Tropic Maraviroc Resistance: HIV-1 That Uses the Drug-Bound CCR5 Coreceptor.
+83,PMC10917272,10.1371/journal.pone.0297673,2024,PLoS One,Child support grant expansion and cognitive function among women in rural South Africa: Findings from a natural experiment in the HAALSI cohort.
+84,PMC5358264,10.14740/cr368w,2014,Cardiol Res,Clinical Long-Term Response to Cardiac Resynchronization Therapy Is Independent of Persisting Echocardiographic Markers of Dyssynchrony.
+85,PMC10290386,10.1186/s12944-023-01826-y,2023,Lipids Health Dis,A new dyslipidemia-based scoring model to predict transplant-free survival in patients with hepatitis E-triggered acute-on-chronic liver failure.
+86,PMC10011155,10.3389/fcvm.2023.1125063,2023,Front Cardiovasc Med,Identification of immune-related hub genes and analysis of infiltrated immune cells of idiopathic pulmonary artery hypertension.
+87,PMC2928189,10.1186/1297-9686-42-33,2010,Genet Sel Evol,A note on mate allocation for dominance handling in genomic selection.
+88,PMC9368831,10.3390/ijms23158764,2022,Int J Mol Sci,Altered Thermal Behavior of Blood Plasma Proteome Related to Inflammatory Cytokines in Early Pregnancy Loss.
+89,PMC4860225,10.1155/2016/6312478,2016,Int J Vasc Med,Paraoxonase-1 and Simvastatin Treatment in Patients with Stable Coronary Artery Disease.
+90,PMC1855931,10.1186/1471-2407-7-60,2007,BMC Cancer,Ovarian cancer risk and common variation in the sex hormone-binding globulin gene: a population-based case-control study.
+91,PMC4695064,10.18632/oncotarget.5117,2015,Oncotarget,MiR-23a sensitizes nasopharyngeal carcinoma to irradiation by targeting IL-8/Stat3 pathway.
+92,PMC6895274,10.1093/nar/gkz536,2019,Nucleic Acids Res,Evolutionary coupling analysis identifies the impact of disease-associated variants at less-conserved sites.
+93,PMC9730404,10.1136/rmdopen-2022-002693,2022,RMD Open,Long-term follow-up of certolizumab pegol in uveitis due to immune-mediated inflammatory diseases: multicentre study of 80 patients.
+94,PMC7118963,10.1186/s12876-020-01239-6,2020,BMC Gastroenterol,"Incidence, aetiology and related comorbidities of cirrhosis: a Swedish population-based cohort study."
+95,PMC8429166,10.1007/s00406-021-01280-w,2021,Eur Arch Psychiatry Clin Neurosci,"Treatment of major depressive disorder with bilateral theta burst stimulation: study protocol for a randomized, double-blind, placebo-controlled multicenter trial (TBS-D)."
+96,PMC5038600,10.3892/etm.2016.3687,2016,Exp Ther Med,Protective effects of dexmedetomidine combined with flurbiprofen axetil on remifentanil-induced hyperalgesia: A randomized controlled trial.
+97,PMC7698744,10.3390/ani10112146,2020,Animals (Basel),Further Examination of the Performance of Blank Cartridges Used in Captive Bolt Devices for the Pre-Slaughter Stunning of Animals.
+98,PMC11942286,10.3390/healthcare13060634,2025,Healthcare (Basel),Subjective Self-Assessment After Microneedling Radiofrequency or Platelet-Rich Plasma and Fibrin Treatments and Motivating Factors for Their Use.
+99,PMC9666512,10.1038/s41598-022-24011-0,2022,Sci Rep,Lung CCR6<sup>-</sup>CXCR3<sup>-</sup> type 2 helper T cells as an indicator of progressive fibrosing interstitial lung diseases.
+100,PMC3626641,10.1186/1471-2474-14-44,2013,BMC Musculoskelet Disord,Extracorporeal shockwave therapy shows a number of treatment related chondroprotective effect in osteoarthritis of the knee in rats.
+101,PMC11144907,10.3389/fcvm.2024.1386192,2024,Front Cardiovasc Med,"Anti-apolipoprotein A-1 IgG, incident cardiovascular events, and lipid paradox in rheumatoid arthritis."
+102,PMC1876231,10.1186/1471-2474-8-37,2007,BMC Musculoskelet Disord,Diagnostic value of anti-cyclic citrullinated peptide antibodies in Greek patients with rheumatoid arthritis.
+103,PMC10998814,10.1007/s00345-024-04899-1,2024,World J Urol,Is bulbospongiosus muscle botox injection safe and effective in treating lifelong premature ejaculation? Randomized controlled study.
+104,PMC9971470,10.31557/apjcp.2022.23.12.4307,2022,Asian Pac J Cancer Prev,Awareness about Human Papillomavirus Vaccine and Its Uptake among Women from North India: Evidence from a Cross-Sectional Study.
+105,PMC6256288,10.3389/fimmu.2018.02634,2018,Front Immunol,Microphysiologic Human Tissue Constructs Reproduce Autologous Age-Specific BCG and HBV Primary Immunization &lt;i&gt;in vitro&lt;/i&gt;.
+106,PMC7838183,10.1038/s41598-020-80855-4,2021,Sci Rep,Impact of PET data driven respiratory motion correction and BSREM reconstruction of <sup>68</sup>Ga-DOTATATE PET/CT for differentiating neuroendocrine tumors (NET) and intrapancreatic accessory spleens (IPAS).
+107,PMC3792971,10.1371/journal.pone.0075262,2013,PLoS One,Mast cell stabilization alleviates acute lung injury after orthotopic autologous liver transplantation in rats by downregulating inflammation.
+108,PMC7310382,10.1186/s12936-020-03287-5,2020,Malar J,"Parasite clearance, cure rate, post-treatment prophylaxis and safety of standard 3-day versus an extended 6-day treatment of artemether-lumefantrine and a single low-dose primaquine for uncomplicated Plasmodium falciparum malaria in Bagamoyo district, Tanzania: a randomized controlled trial."
+109,PMC4072703,10.1371/journal.pone.0100841,2014,PLoS One,"Effects of maternal nutrition, resource use and multi-predator risk on neonatal white-tailed deer survival."
+110,PMC11364689,10.1038/s42003-024-06753-x,2024,Commun Biol,Temporal regulation of BMP2 growth factor signaling in response to mechanical loading is linked to cytoskeletal and focal adhesion remodeling.
+111,PMC7407013,10.1155/2020/4691026,2020,Biomed Res Int,The Association between Hyperhomocysteinemia and Thoracoabdominal Aortic Aneurysms in Chinese Population.
+112,PMC4568372,10.1155/2015/754864,2015,Neural Plast,"An Influence of Birth Weight, Gestational Age, and Apgar Score on Pattern Visual Evoked Potentials in Children with History of Prematurity."
+113,PMC11226465,10.1007/s00432-024-05716-3,2024,J Cancer Res Clin Oncol,Gastrointestinal toxicities of proteasome inhibitor therapy.
+114,PMC5064084,10.5539/gjhs.v8n9p302,2016,Glob J Health Sci,Comparison of Dietary Intake between Polycystic Ovary Syndrome Women and Controls.
+115,PMC6589779,10.1091/mbc.e18-08-0541,2019,Mol Biol Cell,A unified model for microtubule rescue.
+116,PMC3331765,10.2337/db11-0936,2012,Diabetes,The human GLP-1 analog liraglutide and the pancreas: evidence for the absence of structural pancreatic changes in three species.
+117,PMC4492692,10.1371/journal.pone.0131744,2015,PLoS One,Disruption of White Matter Integrity in Adult Survivors of Childhood Brain Tumors: Correlates with Long-Term Intellectual Outcomes.
+118,PMC6656354,10.1371/journal.pone.0220073,2019,PLoS One,Effects of walking speed and slope on pedobarographic findings in young healthy adults.
+119,PMC10516449,10.7759/cureus.43989,2023,Cureus,"The Emotional Impact of Educational Productivity Videos on YouTube: A Global, Cross-Sectional Survey."
+120,PMC11971648,10.1111/myc.70048,2025,Mycoses,Therapeutic Outcomes in Patients With Trichophyton indotineae: A Systematic Review and Meta-Analysis of Individual Patient Data.
+121,PMC4374498,10.1186/s12887-015-0334-7,2015,BMC Pediatr,Neonatal assessment in the delivery room--Trial to Evaluate a Specified Type of Apgar (TEST-Apgar).
+122,PMC8305896,10.3390/metabo11070409,2021,Metabolites,Measurement of Pulsatile Insulin Secretion: Rationale and Methodology.
+123,PMC11665294,10.1016/j.bbih.2024.100917,2025,Brain Behav Immun Health,Clinic evaluation of cognitive impairment in post-COVID syndrome: Performance on legacy pen-and-paper and new digital cognitive tests.
+124,PMC3476883,10.2337/dc11-2351,2012,Diabetes Care,Pharmacodynamic effect of cilostazol plus standard clopidogrel versus double-dose clopidogrel in patients with type 2 diabetes undergoing percutaneous coronary intervention.
+125,PMC11637447,10.61622/rbgo/2024rbgo91,2024,Rev Bras Ginecol Obstet,"Clinical, histopathological and immunohistochemical analysis of vulvar squamous cell carcinoma."
+126,PMC7545801,10.1186/s12992-020-00627-7,2020,Global Health,Risk factors for adolescents' mental health during the COVID-19 pandemic: a comparison between Wuhan and other urban areas in China.
+127,PMC11983103,10.5946/ce.2024.097,2025,Clin Endosc,Bowel preparation for small bowel capsule endoscopy: standard regimen with 2 L polyethylene glycol versus 1 L polyethylene glycol plus ascorbate.
+128,PMC11969803,10.1186/s40813-025-00430-z,2025,Porcine Health Manag,Effects of Magnolia officinalis extract on the growth performance and immune function of weaned piglets.
+129,PMC12404861,10.1111/os.70134,2025,Orthop Surg,Risk Factors for Physiologic Radiolucent Lines Under the Tibial Base Plate After Osteoarthritis With Primary Computer-Assisted Navigation TKA-A Nested Case-Control Study.
+130,PMC3973187,10.1186/1477-7819-12-58,2014,World J Surg Oncol,Preoperative platelet lymphocyte ratio (PLR) is superior to neutrophil lymphocyte ratio (NLR) as a predictive factor in patients with esophageal squamous cell carcinoma.
+131,PMC10021346,10.1371/journal.pgph.0001219,2023,PLOS Glob Public Health,Changes in sugar-sweetened beverage consumption in the first two years (2018 - 2020) of San Francisco's tax: A prospective longitudinal study.
+132,PMC9391633,10.1186/s13063-022-06607-z,2022,Trials,"Effect of high-flow nasal therapy on patient-centred outcomes in patients at high risk of postoperative pulmonary complications after cardiac surgery: a statistical analysis plan for NOTACS, a multicentre adaptive randomised controlled trial."
+133,PMC6639356,10.1038/s41598-019-46670-2,2019,Sci Rep,"Mass screening for colorectal cancer in a population of two million older adults in Guangzhou, China."
+134,PMC8812849,10.3389/fneur.2021.812455,2021,Front Neurol,Effects of Unilateral Stimulation in Parkinson's Disease: A Randomized Double-Blind Crossover Trial.
+135,PMC3626161,10.2196/resprot.2415,2012,JMIR Res Protoc,Design and Methods for a Comparative Effectiveness Pilot Study: Virtual World vs. Face-to-Face Diabetes Self-Management.
+136,PMC11985169,10.1002/ece3.71269,2025,Ecol Evol,Impacts of Climate Change and Human Activity on the Habitat Distribution of &lt;i&gt;Metasequoia glyptostroboides&lt;/i&gt;.
+137,PMC8121360,10.1371/journal.pone.0251547,2021,PLoS One,Strengthening health systems to improve the value of tuberculosis diagnostics in South Africa: A cost and cost-effectiveness analysis.
+138,PMC4682369,10.1186/1471-2105-16-s18-s10,2015,BMC Bioinformatics,A two-layered machine learning method to identify protein O-GlcNAcylation sites with O-GlcNAc transferase substrate motifs.
+139,PMC11375854,10.1093/braincomms/fcae288,2024,Brain Commun,Comparative analysis of neurofilaments and biomarkers of muscular damage in amyotrophic lateral sclerosis.
+140,PMC7589239,10.1111/jonm.13072,2020,J Nurs Manag,Psychometric evaluation of a Patient Satisfaction Survey Questionnaire to assess advanced practice nurse ambulatory services in primary care.
+141,PMC1764421,10.1186/1471-2334-6-178,2006,BMC Infect Dis,Seroepidemiology of Toxoplasma gondii infection in psychiatric inpatients in a northern Mexican city.
+142,PMC7799813,10.1371/journal.pone.0244354,2021,PLoS One,Robust radiogenomics approach to the identification of EGFR mutations among patients with NSCLC from three different countries using topologically invariant Betti numbers.
+143,PMC10890116,10.3390/jof10020149,2024,J Fungi (Basel),"Clinical Diagnosis and Laboratory Testing of Abnormal Appearing Toenails: A Retrospective Assessment of Confirmatory Testing for Onychomycosis in the United States, 2022-2023."
+144,PMC10230054,10.3389/fpsyt.2023.1102368,2023,Front Psychiatry,Resting state connectivity in people living with HIV before and after stopping heavy drinking.
+145,PMC9445870,10.30476/ijms.2022.90791.2178,2022,Iran J Med Sci,Automated Lung Segmentation from Computed Tomography Images of Normal and COVID-19 Pneumonia Patients.
+146,PMC6831358,10.1097/md.0000000000014969,2019,Medicine (Baltimore),Experience of the management of coronary artery bypass graft only on moderate ischemic mitral regurgitation: A single-center retrospective study.
+147,PMC6188058,10.18632/oncotarget.26089,2018,Oncotarget,Estrogen receptor-beta is a potential target for triple negative breast cancer treatment.
+148,PMC8814682,10.1182/blood.2021011775,2022,Blood,Autophagy in mesenchymal progenitors protects mice against bone marrow failure after severe intermittent stress.
+149,PMC12147388,10.5152/j.aott.2025.24112,2025,Acta Orthop Traumatol Turc,Functional outcome comparison of single-radius and multi-radius femur in total knee arthroplasty.
+150,PMC4863745,10.1002/acn3.297,2016,Ann Clin Transl Neurol,"PAX6, brain structure and function in human adults: advanced MRI in aniridia."
+151,PMC10654037,10.1016/j.jbc.2023.105350,2023,J Biol Chem,ROR2 homodimerization is sufficient to activate a neuronal Wnt/calcium signaling pathway.
+152,PMC4811839,10.1007/s40121-015-0101-y,2016,Infect Dis Ther,Assessment of Adherence to Prescribed Therapy in Patients with Chronic Hepatitis B.
+153,PMC7104949,10.1016/j.anr.2017.08.005,2017,Asian Nurs Res (Korean Soc Nurs Sci),"Exploring Nursing Intention, Stress, and Professionalism in Response to Infectious Disease Emergencies: The Experience of Local Public Hospital Nurses During the 2015 MERS Outbreak in South Korea."
+154,PMC10856818,10.3390/nu16030354,2024,Nutrients,Associations between Cardiometabolic Risk Factors and Increased Consumption of Diverse Legumes: A South African Food and Nutrition Security Programme Case Study.
+155,PMC8285254,10.7759/cureus.15699,2021,Cureus,Educative Hybrid Intervention as a Strategy for Reintegration to the Clinical Courses of Undergraduate Students in COVID-19 Pandemic.
+156,PMC4641690,10.1371/journal.pone.0142059,2015,PLoS One,"Added Sugar, Macro- and Micronutrient Intakes and Anthropometry of Children in a Developing World Context."
+157,PMC8356497,10.1002/cl2.1050,2019,Campbell Syst Rev,Disorder policing to reduce crime: A systematic review.
+158,PMC8406895,10.1186/s12877-021-02411-7,2021,BMC Geriatr,Grip strength from midlife as an indicator of later-life brain health and cognition: evidence from a British birth cohort.
+159,PMC4039053,10.1186/1687-9856-2014-7,2014,Int J Pediatr Endocrinol,Significant gender difference in serum levels of fibroblast growth factor 21 in Danish children and adolescents.
+160,PMC12577118,10.1186/s12871-025-03458-4,2025,BMC Anesthesiol,Ultrasound-guided trans-perineal pudendal nerve block for post-hemorrhoidectomy voiding complications: a prospective randomized double-blinded study.
+161,PMC10001080,10.3390/cancers15051630,2023,Cancers (Basel),DNA Methylation and Prospects for Predicting the Therapeutic Effect of Neoadjuvant Chemotherapy for Triple-Negative and Luminal B Breast Cancer.
+162,PMC9478230,10.1097/md.0000000000030389,2022,Medicine (Baltimore),Association between proteinuria and the development of malignant middle cerebral artery infarction: A retrospective cohort study.
+163,PMC7527941,10.1001/jamadermatol.2020.3260,2020,JAMA Dermatol,Efficacy and Safety of Baricitinib Combined With Topical Corticosteroids for Treatment of Moderate to Severe Atopic Dermatitis: A Randomized Clinical Trial.
+164,PMC6696951,10.3389/fpsyg.2019.01732,2019,Front Psychol,Theory of Robot Mind: False Belief Attribution to Social Robots in Children With and Without Autism.
+165,PMC8638137,10.1186/s12872-021-02391-x,2021,BMC Cardiovasc Disord,U-shaped relationship between platelet-lymphocyte ratio and postoperative in-hospital mortality in patients with type A acute aortic dissection.
+166,PMC10944181,10.1016/j.nicl.2024.103582,2024,Neuroimage Clin,Neurorestorative effects of cerebellar transcranial direct current stimulation on social prediction of adolescents and young adults with congenital cerebellar malformations.
+167,PMC12230102,10.1038/s41598-025-09287-2,2025,Sci Rep,Attenuated fast heart rate recovery suggests delayed parasympathetic reactivation after cessation of exercise in uncomplicated type 1 diabetes patients.
+168,PMC9265133,10.3390/cancers14133160,2022,Cancers (Basel),Dual PI3K/mTOR Inhibitor NVP-BEZ235 Leads to a Synergistic Enhancement of Cisplatin and Radiation in Both HPV-Negative and -Positive HNSCC Cell Lines.
+169,PMC10805715,10.1038/s41598-023-50752-7,2024,Sci Rep,"Cognitive effects on experienced duration and speed of time, prospectively, retrospectively, in and out of lockdown."
+170,PMC9917721,10.3390/jcm12030770,2023,J Clin Med,CD8 Encephalitis in HIV: A Review of This Emerging Entity.
+171,PMC12521845,10.2196/73047,2025,JMIR Med Inform,Comparative Analysis of Outcomes of Influenza and COVID-19 Admissions Among Children With Asthma: A Nationwide Retrospective Cohort Study Using the US National Readmissions Database.
+172,PMC4373517,10.1186/s12904-015-0002-6,2015,BMC Palliat Care,"Palliative sedation for terminally ill cancer patients in a tertiary cancer center in Shanghai, China."
+173,PMC7928364,10.3389/fmolb.2020.599142,2020,Front Mol Biosci,Identification of Tumor Mutation Burden and Immune Infiltrates in Hepatocellular Carcinoma Based on Multi-Omics Analysis.
+174,PMC7301197,10.1016/j.optom.2019.10.001,2020,J Optom,Reading eye movements in traumatic brain injury.
+175,PMC9612570,10.1371/journal.pone.0276769,2022,PLoS One,Polypharmacy and medical intensive care unit (MICU) admission and 10-year all-cause mortality risk among hospitalized patients with and without HIV.
+176,PMC4917702,10.1155/2016/3478746,2016,Vet Med Int,"Identification of bapA in Strains of Salmonella enterica subsp. enterica Isolated from Wild Animals Kept in Captivity in Sinaloa, Mexico."
+177,PMC12102100,10.1007/s10151-025-03158-8,2025,Tech Coloproctol,Benefit of laparoscopic two-team transanal beyond total mesorectal excision for advanced and recurrent rectal cancer with invasion: a retrospective study compared with conventional laparoscopic approach.
+178,PMC11966508,10.5114/pg.2024.146213,2025,Prz Gastroenterol,Connection of vitamin D levels in blood serum with &lt;i&gt;Helicobacter pylori&lt;/i&gt; infection in paediatric patients.
+179,PMC6261004,10.4317/medoral.22624,2018,Med Oral Patol Oral Cir Bucal,Dialysis vintage time has the strongest correlation to psychosocial pattern of oral health-related quality of life - a multicentre cross-sectional study.
+180,PMC10267553,10.1186/s12889-023-16035-6,2023,BMC Public Health,"Effects of major urban redesign on sedentary behavior, physical activity, active transport and health-related quality of life in adults."
+181,PMC2970203,10.1107/s160053680903846x,2009,Acta Crystallogr Sect E Struct Rep Online,N-(2-Pyridylmeth-yl)phthalimide.
+182,PMC8551942,10.1186/s13063-021-05680-0,2021,Trials,Using motivational interviewing combined with digital shoe-fitting to improve adherence to wearing orthopedic shoes in people with diabetes at risk of foot ulceration: study protocol for a cluster-randomized controlled trial.
+183,PMC9575436,10.1177/2329048x221132639,2022,Child Neurol Open,A Retrospective Cohort Study of Combined Therapy in West Syndrome associated with Trisomy 21.
+184,PMC6718019,10.1111/1759-7714.13149,2019,Thorac Cancer,Discontinuation due to immune-related adverse events is a possible predictive factor for immune checkpoint inhibitors in patients with non-small cell lung cancer.
+185,PMC9236844,10.1155/2022/1897344,2022,J Diabetes Res,Aqueous Humor Analyses in Patients with Diabetic Retinopathy Who Had Undergone Panretinal Photocoagulation.
+186,PMC11190074,10.3389/fimmu.2024.1384411,2024,Front Immunol,A two-years real-word study with fingolimod: early predictors of efficacy and an association between EBNA-1 IgG titers and multiple sclerosis progression.
+187,PMC8458703,10.3389/fcvm.2021.732518,2021,Front Cardiovasc Med,Association Between Cardiovascular Risk Factors and the Severity of Coronavirus Disease 2019: Nationwide Epidemiological Study in Korea.
+188,PMC4739708,10.1371/journal.pone.0147642,2016,PLoS One,Role of GABAA-Mediated Inhibition and Functional Assortment of Synapses onto Individual Layer 4 Neurons in Regulating Plasticity Expression in Visual Cortex.
+189,PMC4130586,10.1371/journal.pone.0104278,2014,PLoS One,Progression of cardio-metabolic risk factors in subjects born small and large for gestational age.
+190,PMC4360972,10.1186/s12866-015-0341-8,2015,BMC Microbiol,Analysis of the complete mitochondrial genome of Pochonia chlamydosporia suggests a close relationship to the invertebrate-pathogenic fungi in Hypocreales.
+191,PMC8543468,10.15252/msb.202010141,2021,Mol Syst Biol,Metabolic memory underlying minimal residual disease in breast cancer.
+192,PMC2879846,10.5056/jnm.2010.16.2.186,2010,J Neurogastroenterol Motil,The Differences in Prevalence and Sociodemographic Characteristics of Irritable Bowel Syndrome According to Rome II and Rome III.
+193,PMC11735635,10.1038/s41467-024-55704-x,2025,Nat Commun,Long-term memory plasticity in a decade-long connectivity study post anterior temporal lobe resection.
+194,PMC11720695,10.3390/healthcare13010039,2024,Healthcare (Basel),Exploring the Relationship Between Transitional Object Attachment and Emotion Regulation in College Students.
+195,PMC12068764,10.1590/1414-431x2025e14494,2025,Braz J Med Biol Res,ESR1 overexpression is a biomarker of relapse and worse prognosis in stage I endometrioid endometrial carcinoma.
+196,PMC8790035,10.3389/fpubh.2021.799870,2021,Front Public Health,Associations of Physical Activity and Television Viewing With Depressive Symptoms of the European Adults.
+197,PMC9755654,10.1016/j.ypmed.2020.106333,2021,Prev Med,A portrait of the early and differential mental health impacts of the COVID-19 pandemic in Canada: Findings from the first wave of a nationally representative cross-sectional survey.
+198,PMC12149860,10.33393/jcb.2025.3396,2025,J Circ Biomark,Irisin and Insulin Interplay in Thyroid Disorders: A Pilot Study.
+199,PMC7291896,10.22122/ahj.v12i1.257,2020,Addict Health,Cerebrospinal Fluid and Spinal Anesthesia Parameters in Healthy Individuals versus Opium-addict Patients during Lower Limb Surgery.
+200,PMC10205470,10.1093/geroni/igad036,2023,Innov Aging,Longitudinal Dietary Trajectories With Cognitive and Psychosocial Well-Being in Chinese Adults Aged 85 Years and Older in Singapore.
+201,PMC5574595,10.2147/dddt.s141007,2017,Drug Des Devel Ther,A comparison of oral controlled-release morphine and oxycodone with transdermal formulations of buprenorphine and fentanyl in the treatment of severe pain in cancer patients.
+202,PMC4750793,10.1186/s40885-015-0031-8,2015,Clin Hypertens,Left ventricular hypertrophy and diastolic function in children and adolescents with essential hypertension.
+203,PMC8422092,10.21037/atm-21-3569,2021,Ann Transl Med,Genomic instability-associated lncRNA signature predicts prognosis and distinct immune landscape in gastric cancer.
+204,PMC6711923,10.1128/jcm.00798-19,2019,J Clin Microbiol,A Multicenter Study To Evaluate Ceftaroline Breakpoints: Performance in an Area with High Prevalence of Methicillin-Resistant Staphylococcus aureus Sequence Type 5 Lineage.
+205,PMC10080490,10.21037/tp-23-120,2023,Transl Pediatr,Analysis of mental health status before and after psychological intervention in response to public health emergencies by medical students: a prospective single-arm clinical trial.
+206,PMC10583922,10.1097/js9.0000000000000063,2023,Int J Surg,"Surgical outcomes following breast reconstruction in patients with and without a history of chest radiotherapy for Hodgkin lymphoma: a multicentre, matched cohort study."
+207,PMC5787146,10.3389/fmed.2017.00260,2017,Front Med (Lausanne),"A Randomized Placebo Controlled Clinical Trial to Determine the Impact of Digestion Resistant Starch <i>MSPrebiotic</i><sup>®</sup> on Glucose, Insulin, and Insulin Resistance in Elderly and Mid-Age Adults."
+208,PMC10741901,10.3233/adr-230086,2023,J Alzheimers Dis Rep,"Longitudinal Associations Between Mild Behavioral Impairment, Sleep Disturbance, and Progression to Dementia."
+209,PMC4590900,10.1155/2015/985283,2015,J Sports Med (Hindawi Publ Corp),Validity and Reliability of Farsi Version of Youth Sport Environment Questionnaire.
+210,PMC4133156,10.1371/journal.pcbi.1003777,2014,PLoS Comput Biol,Construction and validation of a regulatory network for pluripotency and self-renewal of mouse embryonic stem cells.
+211,PMC3994152,10.1371/journal.pone.0095829,2014,PLoS One,Acceptance of wife beating and its association with physical violence towards women in Nepal: a cross-sectional study using couple's data.
+212,PMC4543407,10.1007/s13353-015-0273-x,2015,J Appl Genet,Development of DArT-based PCR markers for selecting drought-tolerant spring barley.
+213,PMC11389281,10.1186/s12913-024-11440-y,2024,BMC Health Serv Res,"Associations among claims-based care fragmentation, self-reported gaps in care coordination, and self-reported adverse events."
+214,PMC2628659,10.1186/1472-6939-9-19,2008,BMC Med Ethics,"Termination of pregnancy due to Thalassemia major, Hemophilia, and Down's syndrome: the views of Iranian physicians."
+215,PMC5469470,10.1371/journal.pone.0178614,2017,PLoS One,Increase in insulin-like growth factor 1 (IGF-1) and insulin-like growth factor binding protein 1 after supplementation with selenium and coenzyme Q10. A prospective randomized double-blind placebo-controlled trial among elderly Swedish citizens.
+216,PMC6461604,10.1038/s41598-019-42422-4,2019,Sci Rep,Effect of attention on chewing and swallowing behaviors in healthy humans.
+217,PMC12243217,10.1186/s12905-025-03899-6,2025,BMC Womens Health,Beyond pelvic pathology: retinal microvascular rarefaction as a systemic marker in endometriosis.
+218,PMC7880993,10.1038/s41598-021-83333-7,2021,Sci Rep,Soluble urokinase-type plasminogen activator receptor (suPAR) is a risk indicator for eGFR loss in kidney transplant recipients.
+219,PMC9931580,10.1038/s41586-022-05680-3,2023,Nature,Single-cell spatial immune landscapes of primary and metastatic brain tumours.
+220,PMC9958052,10.1016/j.pmedr.2023.102154,2023,Prev Med Rep,A campaign of mass drug administration with artemisinin-piperaquine to antimalaria in Trobriand Islands.
+221,PMC4469116,10.3389/fmed.2015.00038,2015,Front Med (Lausanne),BMI as a Predictor for Potential Difficult Tracheal Intubation in Males.
+222,PMC7601255,10.3390/pharmaceutics12100943,2020,Pharmaceutics,"Pharmacokinetic Monitoring of Levetiracetam in Portuguese Refractory Epileptic Patients: Effect of Gender, Weight and Concomitant Therapy."
+223,PMC8660014,10.1371/journal.pone.0256267,2021,PLoS One,Determinants of hospital inefficiency. The case of Polish county hospitals.
+224,PMC11698005,10.26603/001c.127137,2025,Int J Sports Phys Ther,"The Relationship Between Self-Efficacy, Aerobic Fitness, and Traditional Risk Factors for Musculoskeletal Injuries in Military Training: A Prospective Cohort Study."
+225,PMC8371481,10.3390/ijms22158336,2021,Int J Mol Sci,Inflammasome Signaling Regulates the Microbial-Neuroimmune Axis and Visceral Pain in Mice.
+226,PMC6718590,10.1002/cam4.2386,2019,Cancer Med,TYK2 promotes malignant peripheral nerve sheath tumor progression through inhibition of cell death.
+227,PMC4994949,10.1371/journal.pone.0161433,2016,PLoS One,Atopy and Inhaled Corticosteroid Use Associate with Fewer IL-17+ Cells in Asthmatic Airways.
+228,PMC6265954,10.3390/toxins10110480,2018,Toxins (Basel),"A Time Series of Water Column Distributions and Sinking Particle Flux of <i>Pseudo-Nitzschia</i> and Domoic Acid in the Santa Barbara Basin, California."
+229,PMC11478400,10.3390/nu16193224,2024,Nutrients,Investigation of the Vitamin D Metabolite Ratio (VMR) as a Marker of Functional Vitamin D Deficiency: Findings from the SarcoPhAge Cohort.
+230,PMC10243793,10.1093/oncolo/oyad063,2023,Oncologist,"Survival Analysis of 1140 Patients with Biliary Cancer and Benefit from Concurrent Renin-Angiotensin Antagonists, Statins, or Aspirin with Systemic Therapy."
+231,PMC10712394,10.18295/squmj.5.2023.030,2023,Sultan Qaboos Univ Med J,Knowledge and Awareness of Emergency Medical Physicians on the Management of Traumatic Dental Avulsion at Sultan Qaboos University Hospital.
+232,PMC9748483,10.3389/fpubh.2022.1036689,2022,Front Public Health,Parental pre-pregnancy body mass index and risk of low birth weight in offspring: A prospective cohort study in central China.
+233,PMC5673644,10.3389/fphys.2017.00814,2017,Front Physiol,Prognostic Values of Long Noncoding RNA GAS5 in Various Carcinomas: An Updated Systematic Review and Meta-Analysis.
+234,PMC4614186,10.4143/crt.2014.177,2015,Cancer Res Treat,ATAD2 as a Poor Prognostic Marker for Hepatocellular Carcinoma after Curative Resection.
+235,PMC6258135,10.1016/j.pvr.2018.09.002,2019,Papillomavirus Res,Long-term survival and swallowing outcomes in advanced stage oropharyngeal squamous cell carcinomas.
+236,PMC4425575,10.1371/journal.pone.0125422,2015,PLoS One,Long-Term Burden and Respiratory Effects of Respiratory Syncytial Virus Hospitalization in Preterm Infants-The SPRING Study.
+237,PMC7188255,10.1371/journal.pone.0232215,2020,PLoS One,Combined bacterial and fungal targeted amplicon sequencing of respiratory samples: Does the DNA extraction method matter?
+238,PMC5558420,10.4274/tjod.33340,2017,Turk J Obstet Gynecol,Effect of pigtail catheter application on obstetric outcomes in in vitro fertilization/intracytoplasmic sperm injection pregnancies following hyperstimulation syndrome.
+239,PMC10831448,10.1136/lupus-2023-001125,2024,Lupus Sci Med,Novel multiclass classification machine learning approach for the early-stage classification of systemic autoimmune rheumatic diseases.
+240,PMC12470967,10.3390/jcm14186556,2025,J Clin Med,Septic Two-Stage Cementless Hip Revision Arthroplasty Is Safe but Has Higher Complication and Mortality Rates in Older Adults.
+241,PMC11032695,10.7759/cureus.56717,2024,Cureus,"Ventricular Tachycardia in Patients With Pre-eclampsia: Prevalence, Predictors, and Associated In-Hospital Adverse Events."
+242,PMC11900113,10.3390/jcm14051669,2025,J Clin Med,Fibrinogen-to-Albumin Ratio as Predictor of Mortality in Acute Aortic Syndromes.
+243,PMC12244630,10.1371/journal.ppat.1012548,2025,PLoS Pathog,Yersinia pseudotuberculosis growth arrest during type-III secretion system expression is associated with altered ribosomal protein expression and decreased gentamicin susceptibility.
+244,PMC4527766,10.1371/journal.pone.0134545,2015,PLoS One,"Khat Chewing Habits in the Population of the Jazan Region, Saudi Arabia: Prevalence and Associated Factors."
+245,PMC11747001,10.3389/fpubh.2024.1420452,2024,Front Public Health,"Burnout and its relationship with depressive symptoms in primary school teachers under the ""Double Reduction"" policy in China."
+246,PMC10049287,10.3390/ijerph20064968,2023,Int J Environ Res Public Health,Mind Sports: Exploring Motivation and Use of Cognitive Strategies in Bridge.
+247,PMC4152597,10.1186/1471-2164-15-720,2014,BMC Genomics,The utility of PacBio circular consensus sequencing for characterizing complex gene families in non-model organisms.
+248,PMC8091712,10.1186/s12893-021-01227-x,2021,BMC Surg,Does cervical facet degeneration impact surgical outcomes and sagittal balance in patients with radiculopathy?
+249,PMC8954514,10.3390/ijerph19063363,2022,Int J Environ Res Public Health,Research on Digital Inclusive Finance Promoting the Integration of Rural Three-Industry.
+250,PMC11461400,10.1007/s40617-023-00904-y,2024,Behav Anal Pract,Overlapping Training and Roles: An Exploration of the State of Interprofessional Practice between Behavior Analysts and School Psychologists.
+251,PMC3310121,10.3201/eid1801.111189,2012,Emerg Infect Dis,"Rabies in captive deer, Pennsylvania, USA, 2007-2010."
+252,PMC5005816,10.3205/dgkh000277,2016,GMS Hyg Infect Control,Impact of cold atmospheric pressure argon plasma on antibiotic sensitivity of methicillin-resistant Staphylococcus aureus strains in vitro.
+253,PMC10234130,10.1080/07853890.2023.2215537,2023,Ann Med,Endometriosis in the time of internet: how web navigation affects women with endometriosis.
+254,PMC10458076,10.3390/v15081682,2023,Viruses,Prevalence of Human Norovirus GII.4 Sydney 2012 [P31] between 2019 and 2021 among Young Children from Rural Communities in South Africa.
+255,PMC6780819,10.3390/medicina55090608,2019,Medicina (Kaunas),Surgical Treatment of Infective Endocarditis in Pulmonary Position-15 Years Single Centre Experience.
+256,PMC11579363,10.1038/s41598-024-77781-0,2024,Sci Rep,Bladder cancer detection in urine by novel methylation markers.
+257,PMC7143843,10.3390/ani10030418,2020,Animals (Basel),ACTH Stimulation Induced Self-Mutilation Behavior in the Golden Conure (<i>Guaruba guarouba</i>).
+258,PMC9697786,10.3390/nu14224930,2022,Nutrients,Polyphenol-Rich Liupao Tea Extract Prevents High-Fat Diet-Induced MAFLD by Modulating the Gut Microbiota.
+259,PMC10357735,10.1186/s44158-023-00107-5,2023,J Anesth Analg Crit Care,Effective prevention of post-dural puncture headache with insertion of an intrathecal catheter in parturients: a retrospective study and meta-analysis.
+260,PMC3079135,10.4070/kcj.2011.41.3.149,2011,Korean Circ J,Comparison of Ezetimibe/Simvastatin 10/20 mg Versus Atorvastatin 20 mg in Achieving a Target Low Density Lipoprotein-Cholesterol Goal for Patients With Very High Risk.
+261,PMC12028712,10.3390/medicina61040766,2025,Medicina (Kaunas),"Evaluation of the Electrocardiographic Tp-e, Tp-e/QT, and Tp-e/QTc Parameters in Patients with Non-Alcoholic Liver Disease."
+262,PMC3678010,10.3346/jkms.2013.28.6.915,2013,J Korean Med Sci,Toxic inhalational injury-associated interstitial lung disease in children.
+263,PMC12123122,10.1177/23779608251346651,2025,SAGE Open Nurs,Cross-Cultural Adaptation and Psychometric Evaluation of the Persian Version of the Caring Behaviors Assessment Tool Nursing Version-Short Form.
+264,PMC7407421,10.1186/s13613-020-00726-z,2020,Ann Intensive Care,Is hypoxemia explained by intracardiac or intrapulmonary shunt in COVID-19-related acute respiratory distress syndrome?
+265,PMC6280270,10.14744/anatoljcardiol.2018.02779,2018,Anatol J Cardiol,Comparison of the transradial and transfemoral approach in treatment of chronic total occlusions with similar lesion characteristics.
+266,PMC9185013,10.1177/23259671221098436,2022,Orthop J Sports Med,Return to Sports After Anterior Cruciate Ligament Reconstruction: Validity and Reliability of the SPORTS Score at 6 and 12 Months.
+267,PMC7922265,10.3390/plants10020392,2021,Plants (Basel),Evaluation of African Maize Cultivars for Resistance to Fall Armyworm <i>Spodoptera frugiperda</i> (J. E. Smith) (Lepidoptera: Noctuidae) Larvae.
+268,PMC11835818,10.3389/fmedt.2025.1485244,2025,Front Med Technol,Ultrasound-based radiomics and clinical factors-based nomogram for early intracranial hypertension detection in patients with decompressive craniotomy.
+269,PMC9024136,10.3389/fcimb.2022.860526,2022,Front Cell Infect Microbiol,Increased Cytokine Levels Assist in the Diagnosis of Respiratory Bacterial Infections or Concurrent Bacteremia in Patients With Non-Hodgkin's Lymphoma.
+270,PMC9846167,10.3389/fphar.2022.1096472,2022,Front Pharmacol,An anoikis-based signature for predicting prognosis in hepatocellular carcinoma with machine learning.
+271,PMC8203354,10.1155/2021/5538323,2021,Biomed Res Int,The Impact of Study Setting on Clinical Characteristics in Older Chinese Adults with Subjective Cognitive Decline: Baseline Investigation of Convenience and Population-Based Samples.
+272,PMC6370594,10.1016/j.scog.2019.01.001,2019,Schizophr Res Cogn,The continuing story of schizophrenia and schizoaffective disorder: One condition or two?
+273,PMC8169134,10.25122/jml-2020-0032,2021,J Med Life,"Interplay of occupational stress, sense of humor, and health status among nurses working at hospitals in Ahvaz."
+274,PMC6702729,10.1186/s12917-019-2046-y,2019,BMC Vet Res,"Immune-complex glomerulonephritis in cats: a retrospective study based on clinico-pathological data, histopathology and ultrastructural features."
+275,PMC10273357,10.1093/pubmed/fdac042,2023,J Public Health (Oxf),Tobacco and alcohol as factors for male infertility-a public health approach.
+276,PMC5681942,10.3389/fpsyg.2017.01942,2017,Front Psychol,"Intuitive Choices Lead to Intensified Positive Emotions: An Overlooked Reason for ""Intuition Bias""?"
+277,PMC8281666,10.1186/s12968-021-00787-4,2021,J Cardiovasc Magn Reson,Assessment of intramyocardial hemorrhage with dark-blood T2*-weighted cardiovascular magnetic resonance.
+278,PMC12329915,10.1186/s12876-025-04117-1,2025,BMC Gastroenterol,Prognostic value of ALBI score for all-cause mortality in metabolic associated fatty liver disease patients: a cohort study from NHANES 2003-2018.
+279,PMC8591015,10.1245/s10434-021-10233-5,2021,Ann Surg Oncol,Ureteroscopic Cryoablation for Patients with Upper Tract Urothelial Carcinoma of a Solitary Kidney: A Porcine Model and Our Pilot Clinical Experience.
+280,PMC12293397,10.3390/diseases13070190,2025,Diseases,Profile of Users and Adequacy of Hospital Emergency Services in Response to Healthcare Demand Among Population Aged 65 Years and over.
+281,PMC9178799,10.1186/s40352-022-00182-w,2022,Health Justice,Assessing the reliability and validity of the Risk-Need-Responsivity (RNR) program tool.
+282,PMC11338772,10.3389/fphar.2024.1378081,2024,Front Pharmacol,"Efficacy and safety of fospropofol disodium sedation for same-day bidirectional endoscopy in elderly patients: protocol for a prospective, single-center, randomized, double-blind, non-inferiority trial."
+283,PMC5648739,10.1007/s00403-017-1778-4,2017,Arch Dermatol Res,Incidence of bullous pemphigoid in Sweden 2005-2012: a nationwide population-based cohort study of 3761 patients.
+284,PMC5492651,10.1590/1518-8345.1775.2904,2017,Rev Lat Am Enfermagem,Factors associated with the risk of fall in adults in the postoperative period: a cross-sectional study.
+285,PMC10063449,10.1038/s41590-023-01444-x,2023,Nat Immunol,"A single-amino acid substitution in the adaptor LAT accelerates TCR proofreading kinetics and alters T-cell selection, maintenance and function."
+286,PMC2682674,10.2337/db08-1378,2009,Diabetes,Interrogating type 2 diabetes genome-wide association data using a biological pathway-based approach.
+287,PMC10164589,10.1093/nar/gkad157,2023,Nucleic Acids Res,Multi-task learning from multimodal single-cell omics with Matilda.
+288,PMC10306211,10.1371/journal.pone.0285748,2023,PLoS One,Timing of invasive mechanical ventilation and death in critically ill adults with COVID-19: A multicenter cohort study.
+289,PMC3941421,,2013,Iran J Reprod Med,Comparison of developmental status of 5-year-old singleton children born through assisted and natural conceptions.
+290,PMC8978347,10.1186/s40795-022-00522-x,2022,BMC Nutr,Empirically derived dietary patterns and their association with mental health: a cross-sectional sample of Iranian migraine patients (2019-2020).
+291,PMC4075189,10.1155/2014/634945,2014,Biomed Res Int,Evaluation of correlation of cell cycle proteins and Ki-67 interaction in paranasal sinus inverted papilloma prognosis and squamous cell carcinoma transformation.
+292,PMC9196859,10.1038/s41598-022-13482-w,2022,Sci Rep,Bacterial and fungal communities in tracheal aspirates of intubated COVID-19 patients: a pilot study.
+293,PMC10267918,10.21037/jtd-23-383,2023,J Thorac Dis,Differentiating between tuberculous and non-tuberculous pleural effusions using the pleural fluid ratio of 10× adenosine deaminase/lactate dehydrogenase.
+294,PMC8087076,10.1371/journal.pone.0251084,2021,PLoS One,Hepatitis B virus infection and its determinants among HIV positive pregnant women: Multicenter unmatched case-control study.
+295,PMC9006773,10.3389/fpubh.2022.808148,2022,Front Public Health,Differences in the Awareness and Knowledge of Radiological and Nuclear Events Among Medical Workers in Japan.
+296,PMC2971102,10.1107/s160053680904046x,2009,Acta Crystallogr Sect E Struct Rep Online,"Bis[4'-(4-cyano-phen-yl)-2,2':6',2''-terpyridine]cobalt(II) dichloride."
+297,PMC12450011,10.1161/jaha.124.040490,2025,J Am Heart Assoc,Association Between Size of Left Ventricle and Long-Term Cardiovascular Events.
+298,PMC11308389,10.1186/s12877-024-05269-7,2024,BMC Geriatr,Moving the needle on implementing fall prevention programs in Saudi Arabia: assessing knowledge and perceptions of fall risk among community-dwelling older women.
+299,PMC8836915,10.3390/jcm11030704,2022,J Clin Med,"""Heart in DRESS"": Cardiac Manifestations, Treatment and Outcome of Patients with Drug Reaction with Eosinophilia and Systemic Symptoms Syndrome: A Systematic Review."
+300,PMC7247265,10.1186/s12903-020-01141-3,2020,BMC Oral Health,Effect of silver diammine fluoride on micro-ecology of plaque from extensive caries of deciduous teeth - in vitro study.
+301,PMC10339249,10.1016/j.jhepr.2023.100791,2023,JHEP Rep,A machine learning-based classification of adult-onset diabetes identifies patients at risk of liver-related complications.
+302,PMC11300585,10.1038/s41467-024-51023-3,2024,Nat Commun,Hif1α-dependent mitochondrial acute O&lt;sub&gt;2&lt;/sub&gt; sensing and signaling to myocyte Ca&lt;sup&gt;2+&lt;/sup&gt; channels mediate arterial hypoxic vasodilation.
+303,PMC7581726,10.3389/fonc.2020.581729,2020,Front Oncol,Treatment Patterns and Survival Outcomes of Non-Small Cell Lung Cancer Patients Initially Diagnosed With Brain Metastases in Real-World Clinical Practice.
+304,PMC10901645,10.1055/a-2248-5110,2024,Endosc Int Open,Interactive training with a novel simulation model for upper gastrointestinal endoscopic hemostasis improves trainee technique and confidence.
+305,PMC12076968,10.1186/s12912-025-03142-5,2025,BMC Nurs,Impact of nurse staffing coverage and care complexity factors on health outcomes in hospitalized COVID-19 patients: a cross-sectional study.
+306,PMC12296102,10.3390/jcm14145065,2025,J Clin Med,Association Between Sarcopenia Measured by Computed Tomography at the Third Lumbar Vertebra and Mortality in Inpatients with Delirium Referred to a Liaison Psychiatry Team: A Follow-Up Study.
+307,PMC8387360,10.1038/s41598-021-96765-y,2021,Sci Rep,"Relationship between Charlson comorbidity index, early recovery and 2-year mortality in elderly patients undergoing surgical treatment of inter-trochanteric fractures: a retrospective analysis."
+308,PMC5701086,10.2196/resprot.7755,2017,JMIR Res Protoc,The Effect of the Move More Pack on the Physical Activity of Cancer Survivors: Protocol for a Randomized Waiting List Control Trial with Process Evaluation.
+309,PMC4227104,10.1186/1471-2393-14-217,2014,BMC Pregnancy Childbirth,Caesarean section--an appraisal of some predictive factors in Lagos Nigeria.
+310,PMC5301375,10.1186/s12877-017-0435-2,2017,BMC Geriatr,Language background in early life may be related to neuropsychiatry symptoms in patients with Alzheimer disease.
+311,PMC5330147,10.1186/s40696-016-0012-9,2016,Disaster Mil Med,Evaluating emergency preparedness and impact of a hurricane sandy in pediatric patients with diabetes.
+312,PMC4521555,10.1136/bmjopen-2015-007947,2015,BMJ Open,Factors associated with induced abortion among female entertainment workers: a cross-sectional study in Cambodia.
+313,PMC8383377,10.1186/s12931-021-01828-3,2021,Respir Res,Upregulation of leukocyte immunoglobulin-like receptor B4 on interstitial macrophages in COPD; their possible protective role against emphysema formation.
+314,PMC5776136,10.3389/fpsyg.2017.02365,2017,Front Psychol,How Team-Level and Individual-Level Conflict Influences Team Commitment: A Multilevel Investigation.
+315,PMC10858723,10.1002/brb3.3391,2024,Brain Behav,Correlation analysis between cerebral microangiopathy and autonomic nervous dysfunction.
+316,PMC7517694,10.1186/s13075-020-02291-z,2020,Arthritis Res Ther,Hydroxychloroquine levels in patients with systemic lupus erythematosus: whole blood is preferable but serum levels also detect non-adherence.
+317,PMC11756147,10.1186/s12873-024-01164-x,2025,BMC Emerg Med,Predictors of specialist care referrals (SCR) following emergency department review or hospital admission in adults with previous acute COVID-19: a prospective UK cohort study.
+318,PMC6414796,10.3389/fnbeh.2019.00037,2019,Front Behav Neurosci,Differential of Frequency and Duration Mismatch Negativity and Theta Power Deficits in First-Episode and Chronic Schizophrenia.
+319,PMC8291975,10.7554/elife.65835,2021,Elife,Cortico-autonomic local arousals and heightened somatosensory arousability during NREMS of mice in neuropathic pain.
+320,PMC6331406,10.3389/fpls.2018.01921,2018,Front Plant Sci,Genetic Mapping and Evolutionary Analyses of the Black Grain Trait in Barley.
+321,PMC9535152,10.1136/bmjopen-2022-067265,2022,BMJ Open,"METRIC-EF: magnetic resonance enterography to predict disabling disease in newly diagnosed Crohn's disease-protocol for a multicentre, non-randomised, single-arm, prospective study."
+322,PMC9940561,10.4103/ijo.ijo_1330_22,2022,Indian J Ophthalmol,Long-term real-world outcomes in retinal vein occlusions: How close are we to the trials?
+323,PMC12108344,10.3390/ani15101469,2025,Animals (Basel),"Retrospective Analysis of Feline Leukemia Virus (FeLV) Frequency in Domestic Cats in Quito, Ecuador (2021-2024)."
+324,PMC12355511,10.1016/j.identj.2025.100932,2025,Int Dent J,Effect of Orthodontic Force on Gingival Blood Flow Measured by Laser Speckle Contrast Imaging: A Randomised Controlled Trial.
+325,PMC3637891,10.1007/s10103-012-1142-z,2013,Lasers Med Sci,Effect of the intravascular low energy laser illumination during percutaneous coronary intervention on the inflammatory process in vascular wall.
+326,PMC6490907,10.1371/journal.pone.0215219,2019,PLoS One,Cardiovascular disease risk factor prevalence and estimated 10-year cardiovascular risk scores in Indonesia: The SMARThealth Extend study.
+327,PMC8204481,10.1177/1073274821997497,2021,Cancer Control,The Prevalence and Associated Factors of Cancer Screening Uptake Among a National Population-Based Sample of Adults in Marshall Islands.
+328,PMC12276717,10.7759/cureus.86425,2025,Cureus,Efficacy of Statins in Postmenopausal Osteoporosis: A Systematic Review and Meta-Analysis.
+329,PMC6048720,10.1186/s13063-018-2778-1,2018,Trials,SEALIVE: the use of technical vessel-sealing devices for recipient hepatectomy in liver transplantation: study protocol for a randomized controlled trial.
+330,PMC7697388,10.3390/ijerph17228406,2020,Int J Environ Res Public Health,Modification of Pronated Foot Posture after a Program of Therapeutic Exercises.
+331,PMC2949832,10.1186/1743-422x-7-227,2010,Virol J,No observed effect of homologous recombination on influenza C virus evolution.
+332,PMC3386960,10.1371/journal.pone.0040261,2012,PLoS One,Use of intravenous peramivir for treatment of severe influenza A(H1N1)pdm09.
+333,PMC11676013,10.4103/jwas.jwas_188_23,2025,J West Afr Coll Surg,Comparative Analysis of Traumatic Brain Injury Severity in Motorcycle and Car Accident Victims Treated at Korle-Bu Teaching Hospital.
+334,PMC6257531,10.21470/1678-9741-2018-0086,2018,Braz J Cardiovasc Surg,Consequence of Ischemic Stroke after Coronary Surgery with Cardiopulmonary Bypass According to Stroke Subtypes.
+335,PMC7433177,10.1186/s12885-020-07266-6,2020,BMC Cancer,"The efficacy of a leukotriene receptor antagonist in the treatment of human rectal aberrant crypt foci: a nonrandomized, open-label, controlled trial."
+336,PMC9344250,10.5217/ir.2021.00018,2022,Intest Res,Factors associated with anti-tumor necrosis factor effectiveness to prevent postoperative recurrence in Crohn's disease.
+337,PMC12053143,10.3389/frobt.2025.1305685,2025,Front Robot AI,Effects of gentle and rude vitality forms in social robots on humans during cognitive multitasking.
+338,PMC4534680,10.1016/j.ebiom.2015.05.024,2015,EBioMedicine,Ocular pseudoexfoliation syndrome and life span.
+339,PMC5439315,10.4103/0019-5413.205674,2017,Indian J Orthop,A comparative study of intramedullary interlocking nailing and minimally invasive plate osteosynthesis in extra articular distal tibial fractures.
+340,PMC11480058,10.3389/fpsyg.2024.1466905,2024,Front Psychol,Validation and psychometric evaluation of the French version of the recovery experience questionnaire: internal consistency and validity assessment.
+341,PMC10031726,10.3892/ol.2023.13759,2023,Oncol Lett,Urinary endogenous peptides as biomarkers for prostate cancer.
+342,PMC10393040,10.3389/fbioe.2023.1217919,2023,Front Bioeng Biotechnol,Chirality-biased protein expression profile during early stages of bone regeneration.
+343,PMC8408995,10.1186/s40885-021-00174-2,2021,Clin Hypertens,"Prevalence, awareness, and control of hypertension among Bangladeshi adults: an analysis of demographic and health survey 2017-18."
+344,PMC11534143,10.1093/rheumatology/keae454,2024,Rheumatology (Oxford),Placental lesions in systemic lupus erythematosus pregnancies associated with small for gestational age infants.
+345,PMC11914084,10.1038/s44318-025-00376-6,2025,EMBO J,Organoid modeling reveals the tumorigenic potential of the alveolar progenitor cell state.
+346,PMC12542137,10.1186/s12876-025-04370-4,2025,BMC Gastroenterol,"Diagnostic value of neutrophil/lymphocyte ratio, platelet/lymphocyte ratio and systemic immune-inflammation index for predicting the severity of acute pancreatitis."
+347,PMC8107687,10.3389/fonc.2021.603349,2021,Front Oncol,"Clinical Characteristics, Prognosis, and Nomogram for Esophageal Cancer Based on Adenosquamous Carcinoma: A SEER Database Analysis."
+348,PMC11937049,10.3389/fpubh.2025.1490846,2025,Front Public Health,Public interest and engagement in care for brain health in Slovenia: the role of education.
+349,PMC11401862,10.1038/s41598-024-72695-3,2024,Sci Rep,Optimal fasting duration for mice as assessed by metabolic status.
+350,PMC11128960,10.52312/jdrs.2024.1513,2024,Jt Dis Relat Surg,Effects of hexagonal boron nitride on mechanical properties of bone cement (Polymethylmethacrylate).
+351,PMC10844165,10.1186/s41155-024-00287-1,2024,Psicol Reflex Crit,Family functioning in students of health sciences in four Latin American countries: a study of the structure and factorial invariance of the FACES III scale. A cross-sectional study.
+352,PMC9629341,10.1093/rheumatology/keac120,2022,Rheumatology (Oxford),The performance of different classification criteria for systemic lupus erythematosus in a real-world rheumatology department.
+353,PMC10724499,10.1002/mgg3.2267,2023,Mol Genet Genomic Med,Congenital central hypoventilation syndrome in Chinese population: Analysis of three new cases and review of the literature.
+354,PMC9938717,10.7759/cureus.33968,2023,Cureus,"Incidence and Risk Factors for Retinal Detachment Following Cataract Surgery at a Tertiary Center in Jeddah, Saudi Arabia."
+355,PMC9251617,10.1265/ehpm.21-00020,2022,Environ Health Prev Med,The association of family history of herpes zoster and the risk of incident herpes zoster: the SHEZ Study.
+356,PMC4917738,10.2196/resprot.5122,2016,JMIR Res Protoc,Consumers' Patient Portal Preferences and Health Literacy: A Survey Using Crowdsourcing.
+357,PMC8619241,10.3390/ijerph182212198,2021,Int J Environ Res Public Health,Remotely Supervised Exercise during the COVID-19 Pandemic versus in-Person-Supervised Exercise in Achieving Long-Term Adherence to a Healthy Lifestyle.
+358,PMC3151809,10.1107/s1600536811023063,2011,Acta Crystallogr Sect E Struct Rep Online,"2-[(E)-(2,4-Dichloro-benzyl-idene)amino]-isoindoline-1,3-dione."
+359,PMC3118109,10.1186/1749-8090-6-70,2011,J Cardiothorac Surg,Estimation of lung vital capacity before and after coronary artery bypass grafting surgery: a comparison of incentive spirometer and ventilometry.
+360,PMC7337514,10.1097/md.0000000000020701,2020,Medicine (Baltimore),Acupuncture for breathlessness in COVID-19: A protocol for systematic review and meta-analysis.
+361,PMC9521848,10.3389/fneur.2022.969786,2022,Front Neurol,Alteration of network connectivity in stroke patients with apraxia of speech after tDCS: A randomized controlled study.
+362,PMC5111348,10.1186/s12955-016-0560-1,2016,Health Qual Life Outcomes,Comorbidities and characteristics of coronary heart disease patients: their impact on health-related quality of life.
+363,PMC8399078,10.3390/membranes11080603,2021,Membranes (Basel),Effects of Steroids and Tocilizumab on the Immune Response Profile of Patients with COVID-19-Associated ARDS Requiring or Not Veno-Venous Extracorporeal Membrane Oxygenation.
+364,PMC9468703,10.3389/fnut.2022.997975,2022,Front Nutr,"Olive oil consumption and all-cause, cardiovascular and cancer mortality in an adult mediterranean population in Spain."
+365,PMC12419755,10.1371/journal.pcbi.1012983,2025,PLoS Comput Biol,Deep learning approach for automatic assessment of schizophrenia and bipolar disorder in patients using R-R intervals.
+366,PMC12520358,10.1371/journal.pone.0334016,2025,PLoS One,The association of race with time to severe liver disease diagnoses.
+367,PMC11157069,10.3389/fmicb.2024.1388489,2024,Front Microbiol,"Characterization of the preweaned Holstein calf fecal microbiota prior to, during, and following resolution of uncomplicated gastrointestinal disease."
+368,PMC10536630,10.3390/medicina59091556,2023,Medicina (Kaunas),Changes in Antithrombotic Therapy Prescription in Patients with a Combination of Atrial Fibrillation and Myocardial Infarction in a Specialised Inpatient Department from 2016-2019 and Associations with Prognosis.
+369,PMC10715487,10.1136/jnis-2022-019134,2023,J Neurointerv Surg,Thrombus imaging characteristics within acute ischemic stroke: similarities and interdependence.
+370,PMC2684072,10.1186/1471-2296-10-33,2009,BMC Fam Pract,Research activity and capacity in primary healthcare: the REACH study: a survey.
+371,PMC10894361,10.21037/jtd-23-1696,2024,J Thorac Dis,Clinical value of the red blood cell distribution width to albumin ratio in the assessment of prognosis in critically ill patients with sepsis: a retrospective analysis.
+372,PMC5734081,10.1590/s1677-5538.ibju.2016.0546,2017,Int Braz J Urol,Medical ozone therapy reduces oxidative stress and testicular damage in an experimental model of testicular torsion in rats.
+373,PMC8335561,10.3389/fpsyt.2021.703118,2021,Front Psychiatry,Online Gambling's Associations With Gambling Disorder and Related Problems in a Representative Sample of Young Swiss Men.
+374,PMC5713406,10.3390/ijms18112439,2017,Int J Mol Sci,Changes of Cerebral and/or Peripheral Adenosine A₁ Receptor and IGF-I Concentrations under Extended Sleep Duration in Rats.
+375,PMC9537496,10.1177/20406223221127237,2022,Ther Adv Chronic Dis,Risk factors of aortic regurgitation progression in Chinese patients with Takayasu's arteritis: a prospective cohort study.
+376,PMC11157049,10.3389/fonc.2024.1378135,2024,Front Oncol,Prognostic factors and predictive model construction in patients with non-small cell lung cancer: a retrospective study.
+377,PMC3945130,10.3346/jkms.2014.29.3.357,2014,J Korean Med Sci,Non-spine bone metastasis as an initial manifestation of cancer in Korea.
+378,PMC2691734,10.1186/1756-9966-28-65,2009,J Exp Clin Cancer Res,Expression of phospho-ERK1/2 and PI3-K in benign and malignant gallbladder lesions and its clinical and pathological correlations.
+379,PMC6786604,10.1371/journal.pone.0223102,2019,PLoS One,Recovery when you are on your own: Slow population responses in an isolated marine reserve.
+380,PMC9142712,10.1016/j.amsu.2022.103716,2022,Ann Med Surg (Lond),CT scan findings impact on hearing thresholds in otosclerosis: A study of 108 patients.
+381,PMC6906916,10.4103/jrms.jrms_66_19,2019,J Res Med Sci,"Effect of a Persian medicine preparation, <i>Ma'aljobon</i>, on constipation in patients with hypertension."
+382,PMC12174219,10.1007/s00784-025-06418-x,2025,Clin Oral Investig,Effectiveness of CAD/CAM titanium fixed lingual retainer versus conventional stainless steel fixed retainer (randomized controlled clinical trial).
+383,PMC5791662,10.1016/j.devcel.2017.11.021,2018,Dev Cell,Long-Range Signaling Activation and Local Inhibition Separate the Mesoderm and Endoderm Lineages.
+384,PMC12537068,10.1097/og9.0000000000000126,2025,O G Open,Evaluation of a Quality-Improvement Initiative to Address Nutritional Anemia in Gynecologic Oncology.
+385,PMC3633008,10.1186/1471-2105-14-s7-s10,2013,BMC Bioinformatics,NGS-Trex: Next Generation Sequencing Transcriptome profile explorer.
+386,PMC5431114,10.1038/s41598-017-01347-6,2017,Sci Rep,Impact of platinum/pemetrexed combination versus other platinum-based regimens on adjuvant chemotherapy in resected lung adenocarcinoma.
+387,PMC4778872,10.1371/journal.pone.0150406,2016,PLoS One,Visceral Leishmaniasis in Southwestern Iran: A Retrospective Clinico-Hematological Analysis of 380 Consecutive Hospitalized Cases (1999-2014).
+388,PMC11766550,10.3390/medicina61010142,2025,Medicina (Kaunas),Three-Dimensional Evaluation of the Effects of Different Treatment Methods on Pharyngeal Airways in Patients with Skeletal Class III Malocclusion.
+389,PMC4360666,10.1002/psp4.15,2015,CPT Pharmacometrics Syst Pharmacol,Target Mediated Drug Disposition Model of CPHPC in Patients with Systemic Amyloidosis.
+390,PMC3978694,10.1186/ar4456,2014,Arthritis Res Ther,"Fucosyltransferase 1 mediates angiogenesis, cell adhesion and rheumatoid arthritis synovial tissue fibroblast proliferation."
+391,PMC9328139,10.1111/1468-4446.12945,2022,Br J Sociol,Who you know: The classed structure of social capital.
+392,PMC4596623,10.1371/journal.pone.0139852,2015,PLoS One,Spatial Niche Segregation of Sympatric Stone Marten and Pine Marten--Avoidance of Competition or Selection of Optimal Habitat?
+393,PMC4133353,10.1371/journal.pone.0105104,2014,PLoS One,Global gene expression profiling in three tumor cell lines subjected to experimental cycling and chronic hypoxia.
+394,PMC8054194,10.1136/bmjopen-2020-043853,2021,BMJ Open,"Residential area and screening venue location features associated with spatial variation in breast cancer screening invitation response rates: an observational study in Greater Sydney, Australia."
+395,PMC8045943,10.1002/acn3.51342,2021,Ann Clin Transl Neurol,"Multiple sclerosis, rituximab, and COVID-19."
+396,PMC8742091,10.1038/s41598-021-03272-1,2022,Sci Rep,Regression of liver fibrosis and hepatocellular carcinoma development after HCV eradication with oral antiviral agents.
+397,PMC8429730,10.1038/s41598-021-97310-7,2021,Sci Rep,Assessing outcomes of ear molding therapy by health care providers and convolutional neural network.
+398,PMC11630989,10.1097/md.0000000000040868,2024,Medicine (Baltimore),Influence of sarcopenia as determined by bioelectrical impedance analysis in acute pancreatitis.
+399,PMC8494997,10.1016/j.heliyon.2021.e08140,2021,Heliyon,Dynamics of SARS-CoV-2-specific antibodies among COVID19 biobank donors in Argentina.
+400,PMC11489092,10.3332/ecancer.2024.1757,2024,Ecancermedicalscience,Primary thoracic synovial sarcomas: clinical profile and treatment outcomes of a rare entity managed at a tertiary care centre.

@@ -1,0 +1,3 @@
+audit,doi,test_reported,reason
+medicine,10.1136/bmjopen-2025-104310,"Mann-Whitney on Likert items (16 items)",only medians and IQR reported
+economics,10.1038/s41598-026-56788-9,"chi-square GOF vs uniform, Monte Carlo p (dice reports)",counts only in the supplement (not retrieved)
