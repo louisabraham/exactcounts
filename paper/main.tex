@@ -118,7 +118,7 @@ Table~\ref{tab:map} lists the tests of this paper in this model.
 \label{tab:map}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{2.1cm}>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{2.0cm}>{\raggedright\arraybackslash}p{2.7cm}l}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.9cm}}
 \toprule
 Test & Cells & Law given the total & Statistic & Existing exact tool & Ours \\
 \midrule
@@ -348,7 +348,7 @@ For KS, both tools are polynomial; our chain is cheaper by a factor of about $n$
 
 Table~\ref{tab:frontier} gives, for each test and shape, the largest $n$ that each tool solves in $1$~s (doubling $n$, then bisection; ``+'': not reached at $n = 2^{23}$).
 For goodness of fit with $k = 6$ to $12$, our package solves $11$ to $31$ times larger samples than ExactMultinom, and ExactMultinom does not finish $n = 16$ in $1$~s for $k \ge 16$.
-For $2 \times k$ tables, the gain over \texttt{fisher.test} is largest for $k = 3$ to $6$ (a factor $33$ to more than $99$), and is $1.8$ to $4$ for $k = 10$ to $20$; for $r \times c$ tables it is $7$ to $9$ for $3 \times 3$ and $3 \times 4$, and $1.6$ to $4$ for larger tables. For rank tests, it is $3.5$ to $5$ from $7$ levels, and much larger for fewer levels.
+For $2 \times k$ tables, the gain over \texttt{fisher.test} is largest for $k = 3$ to $6$ (a factor $33$ to more than $99$), and is $1.9$ to $6$ for $k = 10$ to $20$; for $r \times c$ tables it is $9$ to $13$ for $3 \times 3$ and $3 \times 4$, and $1.6$ to $5$ for larger tables. For rank tests, it is $3.5$ to $5$ from $7$ levels, and much larger for fewer levels.
 For KS, our package solves $40$ to more than $800$ times larger samples than \texttt{KSgeneral} and \texttt{ks.test}.
 The lines of Figure~\ref{fig:hero} come from the same search with a limit of $10$~s, the time a user waits for one test; the published tests are discussed in Section~\ref{sec:review-sizes}.
 Our p-values agree with those of the existing tools to within \AgreeRanks{} (rank tests), \AgreeKsTwo{} and \AgreeKsOne{} (KS), and \AgreeGof{} (goodness of fit and tables, at the largest $n$, where the existing tools lose digits and full enumeration is not possible).
@@ -420,7 +420,7 @@ Figure~\ref{fig:pvalues} compares the two p-values for every published test with
 \begin{itemize}[nosep]
   \item \emph{Reporting errors} are more frequent than wrong approximations. In the random sample, \RvRsErrorPapers{} of \RvRsTestPapers{} papers (\RvRsErrorPct\%, $95\%$ interval \RvRsErrorLo--\RvRsErrorHi\%) print at least one statistic or p-value that does not agree with their own counts under any usual variant of the test; in the field audits, the check flags \RvFieldErrors{} tests in \RvFieldErrorPapers{} papers. For example, \citet{singh2024} print $X^2 = 1.81$, $p = 0.03$, but their counts give $X^2 = 1.18$, $p = 0.56$. An exact method does not prevent these errors, but a p-value that software computes from the printed counts would.
   \item \emph{Existing exact tools give wrong values.} ExactMultinom returns negative or inaccurate p-values for small p-values: \citet{bagwell2023} has $p_e = 1.4 \times 10^{-33}$, and ExactMultinom gives $3.9 \times 10^{-14}$. SciPy's \texttt{kstest}, \texttt{ks\_2samp} and \texttt{cramervonmises} assume continuous data: on discrete data their p-values are wrong, and \texttt{kstest}'s go to $0$ for data that fit the null exactly. SciPy's \texttt{barnard\_exact} misses the maximum over the nuisance parameter for some tables (Section~\ref{sec:unconditional}).
-  \item \emph{Exact tools that stop.} R's \texttt{fisher.test} stops with an error when its workspace is too small: with the default workspace, this explains the claim of one paper that an exact test was not possible \citep{gualy2026}. For larger tables it stops at $60$~s even with a workspace of $2 \times 10^9$: \citet{gumussuyu2026} report $p = 0.052$ for a $2 \times 8$ table with $n = 4\,969$; our package gives $p_e = 0.052$ in $0.13$~s with the $X^2$ ordering, and $0.036$ with the probability ordering of \texttt{fisher.test}: the choice of the ordering decides the result. For rank tests with ties, R's exact \texttt{wilcox.test} takes $23$~s for $n = 609$ \citep{hortrakul2026}, and our package $14~\mu$s.
+  \item \emph{Exact tools that stop.} R's \texttt{fisher.test} stops with an error when its workspace is too small: with the default workspace, this explains the claim of one paper that an exact test was not possible \citep{gualy2026}. For larger tables it stops at $60$~s even with a workspace of $2 \times 10^9$: \citet{gumussuyu2026} report $p = 0.052$ for a $2 \times 8$ table with $n = 4\,969$; our package gives $p_e = 0.052$ in $0.18$~s with the $X^2$ ordering, and $0.036$ with the probability ordering of \texttt{fisher.test}: the choice of the ordering decides the result. For rank tests with ties, R's exact \texttt{wilcox.test} takes $23$~s for $n = 609$ \citep{hortrakul2026}, and our package $14~\mu$s.
 \end{itemize}
 
 % ============================================================================
