@@ -1,7 +1,8 @@
 // multinomial.hpp: exact p-values, distribution, critical values and power
 // of separable convex test statistics of the multinomial distribution
 // (Pearson X^2, log-likelihood ratio G, Cressie-Read, probability), by
-// binomial row sums ("rows") and meet in the middle ("mitm"). Part of the
+// binomial row sums ("rows") and meet in the middle ("mitm"), and certified
+// bounds for large n by a chain over the cells ("chain"). Part of the
 // header-only library exactcounts (Python package `exactcounts`, R package
 // `ExactCounts`).
 //
@@ -14,6 +15,8 @@
 #pragma once
 
 #include <algorithm>
+#include <chrono>
+#include <climits>
 #include <cmath>
 #include <cstdint>
 #include <cstring>
@@ -22,7 +25,10 @@
 #include <memory>
 #include <stdexcept>
 #include <string>
+#include <utility>
 #include <vector>
+
+#include "ordered.hpp"
 
 #ifdef _MSC_VER
 #define FM_NOINLINE __declspec(noinline)
@@ -170,6 +176,33 @@ static LogTables &cached_tables() {
   return tables;
 }
 
+// ─── Time limits ────────────────────────────────────────────────────
+
+struct ExactStop {};  // the exact search reached its deadline
+struct ChainStop {};  // a run of the chain reached its deadline or memory limit
+
+struct Deadline {
+  bool active = false;
+  std::chrono::steady_clock::time_point end;
+  void set(double seconds) {
+    active = seconds > 0.0;
+    if (active)
+      end = std::chrono::steady_clock::now() +
+            std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                std::chrono::duration<double>(seconds));
+  }
+  bool passed() const {
+    return active && std::chrono::steady_clock::now() > end;
+  }
+  double left() const {
+    if (!active)
+      return std::numeric_limits<double>::infinity();
+    return std::chrono::duration<double>(end -
+                                         std::chrono::steady_clock::now())
+        .count();
+  }
+};
+
 // ─── Statistics ─────────────────────────────────────────────────────
 //
 // A separable statistic T(x) = offset + sum_i g_i(x_i), with each g_i
@@ -177,11 +210,27 @@ static LogTables &cached_tables() {
 // the log-likelihood ratio G and the Cressie-Read family.
 
 struct PValueResult {
-  double pvalue;
-  bool below_theta;     // stopped early: the p-value is only below theta
-  int64_t outcomes;     // outcomes of {T < t} (rows) or nodes (branch and bound)
-  int64_t evaluations;  // evaluations of the statistic and of its bounds
+  double pvalue = 0.0;
+  bool below_theta = false;  // stopped early: the p-value is only below theta
+  int64_t outcomes = 0;      // outcomes of {T < t} (rows) or nodes (branch and bound)
+  int64_t evaluations = 0;   // evaluations of the statistic and of its bounds
+  // Set by pvalue(): exact = false for certified bounds (chain, theta),
+  // then p_lower <= p <= p_upper and pvalue = p_upper.
+  bool exact = true;
+  double p_lower = 0.0, p_upper = 0.0;
+  std::string method;   // method used: rows, mitm, bb, chain, chernoff
+  int grid = 0;         // chain: bins of the last run
 };
+
+inline PValueResult make_pvalue(double pv, bool below, int64_t outcomes,
+                                int64_t evaluations) {
+  PValueResult r;
+  r.pvalue = pv;
+  r.below_theta = below;
+  r.outcomes = outcomes;
+  r.evaluations = evaluations;
+  return r;
+}
 
 // Fill terms[i * (n + 1) + t] = g_i(t) and return the offset (used by the
 // branch and bound). The forms match the R package ExactMultinom.
@@ -765,6 +814,7 @@ struct SublevelScan {
   // windows are written.
   int len = 0;
   size_t cap = 0;  // size of GT and FT
+  size_t rt_cap = 0;  // size of RT
   std::unique_ptr<double[]> GT, FT;
   // LGT[c * len + t] = lg(c, t), in the windows of GT; RT[m] = log-prob term
   // of the cell x_0 + x_1 = m, for m in the window of F_1.
@@ -802,6 +852,8 @@ struct SublevelScan {
   }
   int64_t popped = 0, evaluated = 0;
   bool stop = false;
+  const Deadline *deadline = nullptr;  // throws ExactStop when passed
+  int64_t tick = 0;
   // Listing (high_mass): when out_x is set, rows_pair appends each outcome
   // of the set (original category order) and its probability.
   std::vector<int> cur;            // counts of the sorted categories
@@ -977,6 +1029,8 @@ struct SublevelScan {
   double RTe(int M) const { return -bd0(M, m01) - hs[M]; }
 
   void rows_pair(int M, double partT, double partLP) {
+    if (deadline && (++tick & 1023) == 0 && deadline->passed())
+      throw ExactStop();
     auto psi = [&](int y) { return g(1, y) + g(0, M - y); };
     const double lim = limit_exact - partT;
     const int ya = row_lo(M), yb = row_hi(M);
@@ -1123,8 +1177,13 @@ static void scan_setup(SublevelScan &s, std::vector<int> &order,
     s.GT.reset(new double[need]);
     s.FT.reset(new double[need]);
     s.LGT.reset(new double[need]);
-    s.RT.reset(new double[s.len]);
     s.cap = need;
+  }
+  // RT has n + 1 entries: its size does not follow from cap (a call with a
+  // smaller k and a larger n has a smaller k (n + 1) but needs a larger RT).
+  if (s.rt_cap < static_cast<size_t>(s.len)) {
+    s.RT.reset(new double[s.len]);
+    s.rt_cap = s.len;
   }
   s.glo.assign(d, 1);
   s.ghi.assign(d, 0);
@@ -1168,7 +1227,8 @@ static double rows_tail_pass(SublevelScan &s, int n) {
 static PValueResult pvalue_rows_impl(const std::vector<double> &p_in,
                                        const std::vector<int> &x_obs,
                                        const std::string &stat, double lam,
-                                       double theta, double rtol) {
+                                       double theta, double rtol,
+                                       const Deadline *dl = nullptr) {
   const int d = static_cast<int>(p_in.size());
   int n = 0;
   for (int v : x_obs)
@@ -1178,6 +1238,11 @@ static PValueResult pvalue_rows_impl(const std::vector<double> &p_in,
   static thread_local SublevelScan s;
   static thread_local std::vector<int> order, sorted_of;
   scan_setup(s, order, p_in, n, stat, lam, theta);
+  struct Reset {  // the scan is reused: remove the deadline at the end
+    SublevelScan &s;
+    ~Reset() { s.deadline = nullptr; }
+  } reset{s};
+  s.deadline = dl;
   sorted_of.resize(d);
   for (int c = 0; c < d; ++c)
     sorted_of[order[c]] = c;
@@ -1189,7 +1254,7 @@ static PValueResult pvalue_rows_impl(const std::vector<double> &p_in,
   double pv = 1.0 - (s.mass + s.mass_comp);
   if (pv < kTailSwitch && !s.stop && d <= kRowsTailMaxK)
     pv = rows_tail_pass(s, n);
-  return {pv > 0.0 ? pv : 0.0, s.stop, s.popped, s.evaluated};
+  return make_pvalue(pv > 0.0 ? pv : 0.0, s.stop, s.popped, s.evaluated);
 }
 
 // Mass of the sublevel set {T < t}, under Mult(n, q) (q = p by default; with
@@ -1509,7 +1574,7 @@ static PValueResult pvalue_bb_impl(const std::vector<double> &p_in,
   for (int i = d - 1; i >= 0; --i)
     Q[i] = Q[i + 1] + ps[i];
   if (d == 1 || n == 0)
-    return {1.0, false, 0, 0};
+    return make_pvalue(1.0, false, 0, 0);
 
   BejeranoBB s;
   s.d = d;
@@ -1544,7 +1609,7 @@ static PValueResult pvalue_bb_impl(const std::vector<double> &p_in,
   s.node(0, n, 0.0, s.lf[n]);
   double pv = s.tail;
   pv = pv < 0.0 ? 0.0 : (pv > 1.0 ? 1.0 : pv);
-  return {pv, false, s.calls, s.evals + s.adds};
+  return make_pvalue(pv, false, s.calls, s.evals + s.adds);
 }
 
 static std::vector<double> stabilize_probs(const std::vector<double> &p_raw) {
@@ -1578,6 +1643,12 @@ constexpr int kMitmMinK = 6;  // "auto" uses meet in the middle from this k
 
 struct MitmSum {
   int d = 0, n = 0, a = 0, len = 0;
+  const Deadline *deadline = nullptr;  // throws ExactStop when passed
+  mutable int64_t tick = 0;
+  void check_time() const {
+    if (deadline && (++tick & 4095) == 0 && deadline->passed())
+      throw ExactStop();
+  }
   StatTerms terms;
   double offset = 0.0, t_min = 0.0, lQA = 0.0, lQB = 0.0;
   std::vector<double> GT;    // g_c(s), sorted categories
@@ -1738,6 +1809,7 @@ struct MitmSum {
   void list_prob(int start, int c, int R, int M, double partT, double partG,
                  double partW, double limG, Out &out) const {
     if (c == start) {
+      check_time();
       if (partG + gp(c, M) <= limG)
         out(partT + g(c, M), partW * ew(c, M, R));
       return;
@@ -1848,6 +1920,7 @@ struct MitmSum {
   void list(int start, int c, int R, int M, double partT, double partW,
             double lim, Out &out) const {
     if (c == start) {
+      check_time();
       const double T = partT + g(c, M);
       if (T < lim)
         out(T, partW * ew(c, M, R));
@@ -2089,6 +2162,441 @@ inline double log_tail_bound(const std::vector<double> &p, int n, double t,
   return std::min(best, 0.0);
 }
 
+// ─── Certified bounds by a chain over the cells ────────────────────
+//
+// For large n the exact methods are slow (k = 9: about n^3.5). The chain
+// gives certified bounds p_lower <= p <= p_upper at a cost of about
+// k n G operations, G = number of bins.
+//
+// The chain. Take the cells in a fixed order (here: increasing p) and let
+// S_c = X_0 + ... + X_c. Given S_{c-1} = s, X_c ~ Bin(n - s, r_c) with
+// r_c = p_c / (p_c + ... + p_{k-1}), and X_{k-1} = n - S_{k-2}.
+//
+// The terms. T = offset + sum_c g_c(x_c). With one constant beta for all
+// cells (sum_c x_c = n, so beta x_c adds the constant beta n) and a
+// constant mu_c below the minimum of g_c(x) + beta x, the terms
+//   e_c(x) = g_c(x) + beta x - mu_c
+// are >= 0 and small near x = n p_c (beta = -2 for X^2 and G, -2 / lam for
+// Cressie-Read, -log n for the probability statistic). Then T >= t if and
+// only if T' = sum_c e_c(x_c) >= t' = t - offset + beta n - sum_c mu_c.
+//
+// The state after cell c is (S_c, b), with b = sum_{i <= c} q_i(x_i),
+// q_i(x) = floor(e_i(x) / h), h = t'_+ / G (t'_+ = t' plus a margin). So
+// b h <= sum_{i <= c} e_i(x_i) < (b + c + 1) h (plus the rounding bound).
+// This is the grid chain of the Cramer-von Mises bounds (ordered.hpp,
+// grid_bounds) with one change: the term depends on the increment
+// x_c = S_c - S_{c-1}, so each pair (source, destination) has its own shift.
+// The last cell is not rounded: its term is computed at the end.
+//
+// The mass splits into three parts:
+//   surely in the tail: b h + (lower bound of the rest) >= t'_+, during the
+//     chain, with L_c(r) = a lower bound of the smallest sum of the terms of
+//     the cells after c with r units (the terms are convex, so the smallest
+//     sum is the sum of the r smallest increments: a merge of sorted lists),
+//     or at the end, b h + e_{k-1} >= t'_+;
+//   surely below: (b + k - 1) h + e_{k-1} (plus the rounding bounds) < t'_-;
+//   uncertain: the rest, plus the mass removed by the cuts (the band of S_c
+//     of z standard deviations, with certified binomial tails; transition
+//     weights below 1e-40; cells below 1e-30; states below 1e-22).
+// Then p_lower = (surely in the tail) and p_upper = p_lower + uncertain.
+// The width is about the density of T' at t' times k h, so it decreases as
+// 1 / G; the cost increases as G. chain_bounds() runs larger grids while
+// time is left and the width is above tol * p_upper.
+//
+// Rounding: each term is computed with the formulas of StatTerms, which
+// the exact methods use, and is taken in [e - err, e + err] with
+// err = 1e-13 (size of its parts), far above the rounding error. The
+// threshold has a margin of 1e-12 (k + 4) (size of the parts of t), which
+// contains the rounding error of the statistic in the exact methods. The
+// floors use a margin of 1e-6 bins. The two bounds are widened by a
+// relative 1e-10 for the rounding of the sums of probabilities.
+
+class GofChain {
+ public:
+  static constexpr double kRel = 1e-13;    // rounding bound of a term
+  static constexpr double kCellCut = 1e-30;  // cells below: uncertain
+  static constexpr double kStateCut = 1e-22; // states below: uncertain
+
+  int k = 0, n = 0;
+  double tprime = 0.0, margin = 0.0;
+  size_t max_cells = 25000000;  // memory limit of a run: cells of the new
+                                // states (3 arrays of this size, 600 MB)
+
+  GofChain(const std::vector<double> &p, const std::vector<int> &x,
+           const std::string &stat, double lam, double rtol,
+           double z = 12.0) {
+    k = static_cast<int>(p.size());
+    for (int v : x)
+      n += v;
+    terms.init(stat, p.data(), k, n, lam);
+    switch (terms.kind) {
+    case StatTerms::PROB:
+      beta = -std::log(static_cast<double>(n));
+      break;
+    case StatTerms::CR:
+      beta = -terms.cr_c * terms.cr_e;
+      break;
+    default:
+      beta = -2.0;
+    }
+    // chain order: increasing p (the largest cell is the last one)
+    ord.resize(k);
+    for (int i = 0; i < k; ++i)
+      ord[i] = i;
+    std::stable_sort(ord.begin(), ord.end(),
+                     [&](int a, int b) { return p[a] < p[b]; });
+    r.resize(k);
+    for (int c = 0; c < k; ++c) {
+      double rem = 0.0;
+      for (int i = c; i < k; ++i)
+        rem += p[ord[i]];
+      r[c] = c == k - 1 ? 1.0 : std::min(1.0, p[ord[c]] / rem);
+    }
+    // mu_c: below the minimum of g + beta x, which is at floor(n p) or
+    // ceil(n p) (the real minimizer is n p, or in [n p - 1, n p] for the
+    // probability statistic)
+    mu.resize(k);
+    double mu_abs = 0.0;
+    for (int c = 0; c < k; ++c) {
+      const int x0 = static_cast<int>(std::floor(n * p[ord[c]]));
+      double best = std::numeric_limits<double>::infinity();
+      for (int v = std::max(0, x0 - 2); v <= std::min(n, x0 + 2); ++v) {
+        double f, mag;
+        raw(ord[c], v, f, mag);
+        best = std::min(best, f - kRel * mag);
+      }
+      mu[c] = best - kRel * std::abs(best);
+      mu_abs += std::abs(mu[c]);
+    }
+    // threshold of the exact methods: T(x) - rtol max(|T(x)|, 1), summed in
+    // the original order
+    double tobs = terms.offset, mag_obs = 0.0;
+    for (int i = 0; i < k; ++i) {
+      double f, mag;
+      raw(i, x[i], f, mag);
+      tobs += terms(i, x[i]);
+      mag_obs += mag;
+    }
+    const double t = tobs - rtol * std::max(std::abs(tobs), 1.0);
+    double summu = 0.0;
+    for (int c = 0; c < k; ++c)
+      summu += mu[c];
+    tprime = (t - terms.offset) + beta * n - summu;
+    margin = 1e-12 * (k + 4) *
+             (1.0 + std::abs(t) + std::abs(terms.offset) +
+              std::abs(beta) * n + mu_abs + 2.0 * mag_obs);
+    // bands of S_c, c < k - 1
+    blo.resize(k);
+    bhi.resize(k);
+    double P = 0.0;
+    for (int c = 0; c + 1 < k; ++c) {
+      P += p[ord[c]];
+      const double Pc = std::min(P, 1.0);
+      const double sd = std::sqrt(n * Pc * (1.0 - Pc));
+      blo[c] = static_cast<int>(std::max(0.0, std::floor(n * Pc - z * sd - 1.0)));
+      bhi[c] = static_cast<int>(std::min<double>(n, std::ceil(n * Pc + z * sd + 1.0)));
+    }
+    rest_bounds();
+  }
+
+  // Bounds (p_lower, p_upper) with G bins. Throws ChainStop at the deadline
+  // or above the memory limit.
+  std::pair<double, double> run(int G, int64_t &work, const Deadline &dl) {
+    const double thi = tprime + margin, tlo = tprime - margin;
+    if (!(thi > 0.0))
+      return {1.0, 1.0};
+    const double h = thi / G;
+    auto units = [&](double v) {  // floor(v / h), at most G, at least 0
+      const double u = v / h;
+      if (!(u < G + 1.0))
+        return G;
+      return std::max(0, static_cast<int>(std::floor(u - 1e-6)));
+    };
+    double ext = 0.0, lost = 0.0, unc = 0.0, E = 0.0;
+    std::vector<State> cur{{0, 0, 0, 0, 1.0}}, nxt;
+    std::vector<double> V{1.0}, SUF{1.0}, nV;
+    std::vector<int> gm, qarr;
+    std::vector<std::vector<Pair>> pairs;
+    Row R;
+    for (int c = 0; c + 1 < k; ++c) {
+      const int lo = blo[c], hi = bhi[c], W = hi - lo + 1;
+      // gm[j - lo] = G - 1 - L_c(n - j) in bins (< 0: surely in the tail)
+      gm.resize(W);
+      for (int j = lo; j <= hi; ++j)
+        gm[j - lo] = G - 1 - units(L[c][j - lo]);
+      int smin = n, smax = 0;
+      for (const State &st : cur) {
+        smin = std::min(smin, st.s);
+        smax = std::max(smax, st.s);
+      }
+      const int xa0 = std::max(0, lo - smax), xb0 = std::max(xa0, hi - smin);
+      qarr.resize(xb0 - xa0 + 1);
+      double emax = 0.0;
+      for (int x = xa0; x <= xb0 && x <= n; ++x) {
+        double el, eh;
+        term(c, x, el, eh);
+        qarr[x - xa0] = units(el);
+        emax = std::max(emax, eh - el);
+      }
+      E += emax;
+      pairs.resize(W);
+      for (auto &v : pairs)
+        v.clear();
+      const double rc = r[c];
+      for (size_t i = 0; i < cur.size(); ++i) {
+        const State &st = cur[i];
+        const int m = n - st.s;
+        const int xa = std::max(0, lo - st.s), xb = std::min(m, hi - st.s);
+        lost += st.mass * detail_ordered::binom_outside(m, rc, xa, xb);
+        if (xa > xb)
+          continue;
+        detail_ordered::binom_row(R, m, rc, xa, xb, detail_ordered::kPmfCut);
+        lost += st.mass * detail_ordered::kPmfCut * (m + 1.0);
+        for (int x = R.lo; x <= R.hi; ++x) {
+          const double w = R.f[x - R.lo], wm = w * st.mass;
+          if (wm < kCellCut) {
+            lost += wm;
+            continue;
+          }
+          const int j = st.s + x, q = qarr[x - xa0];
+          if (st.glo + q > gm[j - lo]) {
+            ext += wm;
+            continue;
+          }
+          pairs[j - lo].push_back({static_cast<int>(i), q, w});
+        }
+      }
+      nxt.clear();
+      nV.clear();
+      for (int j = lo; j <= hi; ++j) {
+        const auto &pl = pairs[j - lo];
+        if (pl.empty())
+          continue;
+        if (dl.passed())
+          throw ChainStop();
+        const int Gm = gm[j - lo];
+        int dlo = INT_MAX, dhi = -1;
+        for (const Pair &e : pl) {
+          dlo = std::min(dlo, cur[e.i].glo + e.q);
+          dhi = std::max(dhi, cur[e.i].ghi + e.q);
+        }
+        dhi = std::min(dhi, Gm);
+        const size_t base = nV.size(), len = dhi - dlo + 1;
+        if (base + len > max_cells)
+          throw ChainStop();
+        nV.resize(base + len, 0.0);
+        double *out = nV.data() + base;
+        for (const Pair &e : pl) {
+          const State &st = cur[e.i];
+          const int gend = std::min(st.ghi, Gm - e.q);
+          const double *src = V.data() + st.off;
+          double *dst = out + (st.glo + e.q - dlo);
+          const int cnt = gend - st.glo + 1;
+          axpy(dst, src, e.w, cnt);
+          work += cnt;
+          if (gend < st.ghi)
+            ext += e.w * SUF[st.off + (gend + 1 - st.glo)];
+        }
+        int first = 0, last = static_cast<int>(len) - 1;
+        while (first <= last && out[first] < kCellCut)
+          lost += out[first++];
+        while (last >= first && out[last] < kCellCut)
+          lost += out[last--];
+        double ms = 0.0;
+        for (int g = first; g <= last; ++g)
+          ms += out[g];
+        if (first > last || ms < kStateCut) {
+          lost += ms;
+          nV.resize(base);
+          continue;
+        }
+        nxt.push_back({j, dlo + first, dlo + last, base + first, ms});
+      }
+      // suffix sums of the new rows
+      SUF.resize(nV.size());
+      for (const State &st : nxt) {
+        double acc = 0.0;
+        for (int g = st.ghi; g >= st.glo; --g) {
+          acc += nV[st.off + (g - st.glo)];
+          SUF[st.off + (g - st.glo)] = acc;
+        }
+      }
+      std::swap(cur, nxt);
+      std::swap(V, nV);
+      if (cur.empty())
+        break;
+    }
+    // last cell: x = n - s, term computed here (not rounded)
+    const double nr = (k - 1) * (1.0 + 2e-6);
+    for (const State &st : cur) {
+      double el, eh;
+      term(k - 1, n - st.s, el, eh);
+      const double bh = std::ceil((thi - el) / h + 1e-6);
+      const double bl = std::floor((tlo - eh - E) / h - nr - 1e-6) + 1.0;
+      const int Bhi = static_cast<int>(std::min<double>(st.ghi + 1, std::max<double>(st.glo, bh)));
+      const int Blo = static_cast<int>(std::min<double>(Bhi, std::max<double>(st.glo, bl)));
+      if (Bhi <= st.ghi)
+        ext += SUF[st.off + (Bhi - st.glo)];
+      for (int g = Blo; g < Bhi; ++g)
+        unc += V[st.off + (g - st.glo)];
+    }
+    const double plo = std::min(1.0, ext * (1.0 - 1e-10));
+    const double phi = std::min(1.0, (ext + unc + lost) * (1.0 + 1e-10));
+    return {plo, phi};
+  }
+
+ private:
+  struct State {
+    int s, glo, ghi;
+    size_t off;
+    double mass;
+  };
+  struct Pair {
+    int i, q;
+    double w;
+  };
+  using Row = detail_ordered::Row;
+
+  StatTerms terms;
+  double beta = 0.0;
+  std::vector<int> ord, blo, bhi;
+  std::vector<double> r, mu;
+  std::vector<std::vector<double>> L;  // L[c][j - blo[c]]: lower bound of
+                                       // the terms after c, given S_c = j
+
+  static void axpy(double *__restrict dst, const double *__restrict src,
+                   double w, int cnt) {
+    for (int g = 0; g < cnt; ++g)
+      dst[g] += w * src[g];
+  }
+
+  // f = g_i(x) + beta x, and the size of its parts (rounding bound)
+  void raw(int i, int x, double &f, double &mag) const {
+    const double g = terms(i, x), bx = beta * x;
+    f = g + bx;
+    switch (terms.kind) {
+    case StatTerms::PROB:
+      mag = terms.lf[x] + x * std::abs(terms.coef[i]) + std::abs(bx);
+      break;
+    case StatTerms::LLR:
+      mag = 2.0 * x * (terms.li[x] + std::abs(terms.coef[i])) + std::abs(bx);
+      break;
+    default:
+      mag = std::abs(g) + std::abs(bx);
+    }
+  }
+  // e_c(x) is in [lo, hi] (c: position in the chain)
+  void term(int c, int x, double &lo, double &hi) const {
+    double f, mag;
+    raw(ord[c], x, f, mag);
+    const double e = f - mu[c], err = kRel * (mag + std::abs(mu[c]));
+    lo = e - err;
+    hi = e + err;
+  }
+
+  // L[c]: lower bounds of min sum_{i > c} e_i(x_i) over sum_{i > c} x_i = r,
+  // r = n - j. The terms are convex: the minimum is sum_i e_i(0) plus the
+  // sum of the r smallest increments of all the cells after c. Lower
+  // bounds of the increments, made nondecreasing by a running maximum (still
+  // lower bounds of a nondecreasing sequence), are merged cell by cell.
+  void rest_bounds() {
+    L.assign(k, {});
+    if (k < 2)
+      return;
+    int R = 0;  // largest r used
+    for (int c = 0; c + 1 < k; ++c)
+      R = std::max(R, n - blo[c]);
+    std::vector<double> D, D2, inc(R), el(R + 1), eh(R + 1);
+    double base = 0.0, base_abs = 0.0;
+    for (int c = k - 2; c >= 0; --c) {
+      const int i = c + 1;
+      for (int x = 0; x <= R; ++x)
+        term(i, x, el[x], eh[x]);
+      double run = -std::numeric_limits<double>::infinity();
+      for (int x = 0; x < R; ++x) {
+        run = std::max(run, el[x + 1] - eh[x]);
+        inc[x] = run;
+      }
+      base += el[0];
+      base_abs += std::abs(el[0]);
+      D2.resize(D.size() + R);
+      std::merge(D.begin(), D.end(), inc.begin(), inc.end(), D2.begin());
+      D2.resize(R);  // the R smallest
+      std::swap(D, D2);
+      const int lo = blo[c], hi = bhi[c];
+      L[c].assign(hi - lo + 1, 0.0);
+      double s = 0.0, a = 0.0;
+      int rr = 0;
+      for (int j = hi; j >= lo; --j) {  // r = n - j increasing
+        const int want = n - j;
+        for (; rr < want; ++rr) {
+          s += D[rr];
+          a += std::abs(D[rr]);
+        }
+        L[c][j - lo] =
+            base + s - 2.3e-16 * (want + k + 2.0) * (base_abs + a + std::abs(s));
+      }
+    }
+  }
+};
+
+struct ChainResult {
+  double lower = 0.0, upper = 1.0;
+  int grid = 0;      // bins of the last complete run
+  int64_t work = 0;  // multiply-adds
+};
+
+// Certified bounds on P(T >= T(x) - rtol max(|T(x)|, 1)) by the chain, for
+// normalized p. grid > 0: one run with this number of bins. grid = 0: runs
+// with G = 256, then larger grids until p_upper - p_lower <= tol p_upper.
+// The width is about proportional to 1 / G and the cost to G: the next grid
+// is the one predicted to reach the tolerance (at least 2 G, at most 16 G),
+// and with max_seconds > 0 at most the one predicted to fit in 80% of the
+// time left; the runs stop when this is less than 1.5 G. A run
+// that reaches max_seconds stops; the result is then the intersection of the
+// bounds of the complete runs ([0, 1] if there is none). z: half width of
+// the band of S_c, in standard deviations.
+inline ChainResult chain_bounds(const std::vector<double> &p,
+                                const std::vector<int> &x,
+                                const std::string &stat, double lam,
+                                double rtol, double max_seconds, double tol,
+                                int grid, double z = 12.0) {
+  Deadline dl;
+  dl.set(max_seconds);
+  GofChain ch(p, x, stat, lam, rtol, z);
+  ChainResult res;
+  int G = grid > 0 ? grid : 256;
+  for (;;) {
+    const auto t1 = std::chrono::steady_clock::now();
+    std::pair<double, double> b;
+    try {
+      b = ch.run(G, res.work, dl);
+    } catch (const ChainStop &) {
+      break;
+    }
+    const double dt = std::chrono::duration<double>(
+                          std::chrono::steady_clock::now() - t1)
+                          .count();
+    res.lower = std::max(res.lower, b.first);
+    res.upper = std::min(res.upper, b.second);
+    res.grid = G;
+    if (grid > 0 || res.upper - res.lower <= tol * res.upper ||
+        G >= (1 << 24))
+      break;
+    // next grid: the width is about proportional to 1 / G, the cost to G.
+    // Aim at the tolerance (with 30% more), at most 16 G, and at most what
+    // fits in 80% of the time left.
+    const double need = 1.3 * (res.upper - res.lower) / (tol * res.upper);
+    double f = std::min(16.0, std::max(need, 2.0));
+    if (dl.active)
+      f = std::min(f, 0.8 * dl.left() / std::max(dt, 1e-6));
+    if (f < 1.5)
+      break;
+    G = static_cast<int>(std::min<double>(G * f, 1 << 24));
+  }
+  return res;
+}
+
 // ─── Public API ─────────────────────────────────────────────────────
 
 inline std::vector<double> checked_probs(const std::vector<double> &p_raw,
@@ -2103,47 +2611,48 @@ inline std::vector<double> checked_probs(const std::vector<double> &p_raw,
   return stabilize_probs(p_raw);
 }
 
-// Exact p-value P(T(X) >= T(x) - tau) for X ~ Mult(n, p), n = sum(x),
-// tau = rtol * max(|T(x)|, 1). method "auto" (rows for k < 6, meet in the
-// middle from k = 6), "rows", "mitm", or "bb" (the branch and bound of
-// Bejerano et al., for benchmarks). With theta > 0, the rows method may stop
-// early and only report p < theta (below_theta); the other methods ignore
-// theta.
-inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
-                           const std::vector<int> &x,
-                           const std::string &stat = "chisq",
-                           double lam = 2.0 / 3.0,
-                           const std::string &method = "auto",
-                           double theta = 0.0, double rtol = 1e-8) {
-  const std::vector<double> p = checked_probs(p_raw, "p");
-  if (x.size() != p.size())
-    throw std::runtime_error("x and p must have the same length");
-  long long n = 0;
-  for (int v : x) {
-    if (v < 0)
-      throw std::runtime_error("counts must be nonnegative");
-    n += v;
-  }
-  if (n <= 0)
-    throw std::runtime_error("the counts must sum to a positive n");
-  if (n > 100000000LL)
-    throw std::runtime_error("n must be at most 1e8");
-  if (method == "bb")
-    return pvalue_bb_impl(p, x, stat, lam, rtol);
+// About log(number of outcomes y with X^2(y) < max(X^2(x), 1)): the lattice
+// points of an ellipsoid of dimension k - 1, volume
+// V_{k-1} r^(k-1) sqrt(prod_i n p_i / n), r^2 = X^2(x). The other statistics
+// have about the same sets {T < T(x)}.
+inline double log_sublevel_count(const std::vector<double> &p,
+                                 const std::vector<int> &x, int n) {
   const int d = static_cast<int>(p.size());
-  if (theta > 0.0) {  // a certified bound below theta is enough
-    StatTerms tt;
-    tt.init(stat, p.data(), d, static_cast<int>(n), lam);
-    double t_obs = tt.offset;
-    for (int i = 0; i < d; ++i)
-      t_obs += tt(i, x[i]);
-    const double lb = log_tail_bound(
-        p, static_cast<int>(n), t_obs - rtol * std::max(std::abs(t_obs), 1.0),
-        stat, lam);
-    if (lb < std::log(theta))
-      return {std::exp(lb), true, 0, 0};
+  double x2 = 0.0, lv = -0.5 * std::log(static_cast<double>(n));
+  for (int i = 0; i < d; ++i) {
+    const double m = n * p[i];
+    x2 += (x[i] - m) * (x[i] - m) / m;
+    lv += 0.5 * std::log(m);
   }
+  const double h = 0.5 * (d - 1);
+  return lv + h * std::log(3.141592653589793) - std::lgamma(h + 1.0) +
+         h * std::log(std::max(x2, 1.0));
+}
+
+// Predicted time of the meet in the middle (k >= 6), in seconds: it lists
+// about 12 N^0.6 points (N = log_sublevel_count; fit for k = 6 to 12, the
+// factor is 3.5 to 13), 5e7 points per second. 0 for k < 6 (no prediction).
+inline double predicted_exact_seconds(const std::vector<double> &p,
+                                      const std::vector<int> &x, int n) {
+  if (static_cast<int>(p.size()) < kMitmMinK)
+    return 0.0;
+  return 12.0 * std::exp(0.6 * log_sublevel_count(p, x, n)) / 5e7;
+}
+
+// The exact methods (rows, mitm), p normalized. Throws ExactStop at the
+// deadline dl (if not null).
+inline PValueResult exact_pvalue(const std::vector<double> &p,
+                                 const std::vector<int> &x, int n,
+                                 const std::string &stat, double lam,
+                                 const std::string &method, double theta,
+                                 double rtol, const Deadline *dl) {
+  const int d = static_cast<int>(p.size());
   static thread_local MitmSum m;
+  struct Reset {  // m is reused: remove the deadline at the end
+    MitmSum &m;
+    ~Reset() { m.deadline = nullptr; }
+  } reset{m};
+  m.deadline = dl;
   // threshold T(x) - tau, with T(x) summed in the original order as in
   // pvalue_rows_impl
   auto threshold = [&]() {
@@ -2163,19 +2672,19 @@ inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
   const bool mitm = use_mitm(method, d);
   double thresh = 0.0;
   if (!mitm) {
-    r = pvalue_rows_impl(p, x, stat, lam, theta, rtol);
+    r = pvalue_rows_impl(p, x, stat, lam, theta, rtol, dl);
   } else {
-    m.setup(p, nullptr, static_cast<int>(n), stat, lam);
+    m.setup(p, nullptr, n, stat, lam);
     thresh = threshold();
     int64_t size = 0;
     const double pv = 1.0 - m.mass(thresh, size, theta);
-    r = {pv > 0.0 ? pv : 0.0, m.stopped, size, size};
+    r = make_pvalue(pv > 0.0 ? pv : 0.0, m.stopped, size, size);
   }
   // p = 1 - P(S) has an absolute error of a few 1e-16: for small p, sum
   // the tail directly (full relative precision).
   if (r.pvalue < kTailSwitch && !r.below_theta && (mitm || d > kRowsTailMaxK)) {
     if (!mitm) {
-      m.setup(p, nullptr, static_cast<int>(n), stat, lam);
+      m.setup(p, nullptr, n, stat, lam);
       thresh = threshold();
     }
     int64_t size = 0;
@@ -2183,7 +2692,121 @@ inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
     r.outcomes += size;
     r.evaluations += size;
   }
+  r.method = mitm ? "mitm" : "rows";
   return r;
+}
+
+inline PValueResult chain_pvalue(const std::vector<double> &p,
+                                 const std::vector<int> &x,
+                                 const std::string &stat, double lam,
+                                 double rtol, double max_seconds, double tol) {
+  const ChainResult c =
+      chain_bounds(p, x, stat, lam, rtol, max_seconds, tol, 0);
+  PValueResult r = make_pvalue(c.upper, false, 0, c.work);
+  r.exact = false;
+  r.p_lower = c.lower;
+  r.p_upper = c.upper;
+  r.method = "chain";
+  r.grid = c.grid;
+  return r;
+}
+
+// P-value P(T(X) >= T(x) - tau) for X ~ Mult(n, p), n = sum(x),
+// tau = rtol * max(|T(x)|, 1).
+//
+// method: "rows", "mitm" (meet in the middle), "bb" (the branch and bound
+// of Bejerano et al., for benchmarks): exact. "chain": certified bounds
+// p_lower <= p <= p_upper (exact = false, pvalue = p_upper), refined until
+// p_upper - p_lower <= tol * p_upper or until max_seconds (if > 0).
+// "auto": rows for k < 6, meet in the middle from k = 6; with
+// max_seconds > 0, the rule is:
+//   1. if the predicted time of the exact method (predicted_exact_seconds,
+//      k >= 6) is above max_seconds, the chain has all the time;
+//   2. else the exact method has max_seconds / 2; if it does not end (or
+//      it needs too much memory), the chain has the time that is left.
+// With max_seconds = 0 (the default), "auto" is exact, with no time limit.
+//
+// With theta > 0, a Chernoff bound is computed first; if it is below theta
+// it is returned (below_theta, exact = false); the rows method may also
+// stop early and only report p < theta.
+inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
+                           const std::vector<int> &x,
+                           const std::string &stat = "chisq",
+                           double lam = 2.0 / 3.0,
+                           const std::string &method = "auto",
+                           double theta = 0.0, double rtol = 1e-8,
+                           double max_seconds = 0.0, double tol = 1e-3) {
+  const std::vector<double> p = checked_probs(p_raw, "p");
+  if (x.size() != p.size())
+    throw std::runtime_error("x and p must have the same length");
+  long long n = 0;
+  for (int v : x) {
+    if (v < 0)
+      throw std::runtime_error("counts must be nonnegative");
+    n += v;
+  }
+  if (n <= 0)
+    throw std::runtime_error("the counts must sum to a positive n");
+  if (n > 100000000LL)
+    throw std::runtime_error("n must be at most 1e8");
+  if (!(max_seconds >= 0.0) || !(tol > 0.0))
+    throw std::runtime_error("need max_seconds >= 0 and tol > 0");
+  auto finish = [](PValueResult r) {
+    if (r.below_theta) {  // only p < theta is known
+      r.exact = false;
+      r.p_lower = 0.0;
+      r.p_upper = r.pvalue;
+    } else if (r.exact) {
+      r.p_lower = r.p_upper = r.pvalue;
+    }
+    return r;
+  };
+  if (method == "bb") {
+    PValueResult r = pvalue_bb_impl(p, x, stat, lam, rtol);
+    r.method = "bb";
+    return finish(r);
+  }
+  if (method != "auto" && method != "rows" && method != "mitm" &&
+      method != "chain")
+    throw std::runtime_error(
+        "method must be 'auto', 'rows', 'mitm', 'chain' or 'bb'");
+  const int d = static_cast<int>(p.size());
+  const int ni = static_cast<int>(n);
+  if (theta > 0.0) {  // a certified bound below theta is enough
+    StatTerms tt;
+    tt.init(stat, p.data(), d, ni, lam);
+    double t_obs = tt.offset;
+    for (int i = 0; i < d; ++i)
+      t_obs += tt(i, x[i]);
+    const double lb = log_tail_bound(
+        p, ni, t_obs - rtol * std::max(std::abs(t_obs), 1.0), stat, lam);
+    if (lb < std::log(theta)) {
+      PValueResult r = make_pvalue(std::exp(lb), true, 0, 0);
+      r.exact = false;
+      r.p_lower = 0.0;
+      r.p_upper = r.pvalue;
+      r.method = "chernoff";
+      return r;
+    }
+  }
+  if (method == "chain")
+    return chain_pvalue(p, x, stat, lam, rtol, max_seconds, tol);
+  if (method != "auto" || max_seconds <= 0.0)
+    return finish(exact_pvalue(p, x, ni, stat, lam, method, theta, rtol,
+                               nullptr));
+  Deadline all, half;
+  all.set(max_seconds);
+  if (predicted_exact_seconds(p, x, ni) <= max_seconds) {
+    half.set(0.5 * max_seconds);
+    try {
+      return finish(
+          exact_pvalue(p, x, ni, stat, lam, method, theta, rtol, &half));
+    } catch (const ExactStop &) {
+    } catch (const std::bad_alloc &) {
+    } catch (const std::length_error &) {
+    }
+  }
+  return chain_pvalue(p, x, stat, lam, rtol, std::max(all.left(), 1e-3), tol);
 }
 
 inline PValueResult pvalue(const std::vector<double> &p_raw,
@@ -2191,16 +2814,18 @@ inline PValueResult pvalue(const std::vector<double> &p_raw,
                            const std::string &stat = "chisq",
                            double lam = 2.0 / 3.0,
                            const std::string &method = "auto",
-                           double theta = 0.0, double rtol = 1e-8) {
+                           double theta = 0.0, double rtol = 1e-8,
+                           double max_seconds = 0.0, double tol = 1e-3) {
   try {
-    return pvalue_impl(p_raw, x, stat, lam, method, theta, rtol);
+    return pvalue_impl(p_raw, x, stat, lam, method, theta, rtol, max_seconds,
+                       tol);
   } catch (const std::bad_alloc &) {
   } catch (const std::length_error &) {
   }
   throw std::runtime_error(
       "the computation needs too much memory (too many outcomes for this k, "
-      "n and threshold); for a small p-value, pass theta > 0 to get only "
-      "p < theta");
+      "n and threshold); pass max_seconds > 0 (or method = 'chain') to get "
+      "certified bounds, or theta > 0 to get only p < theta");
 }
 
 // P(T(X) < t) for X ~ Mult(n, p).

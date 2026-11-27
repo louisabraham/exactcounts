@@ -43,21 +43,27 @@ gof_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob")
   2 / (lambda * (lambda + 1)) * sum(x[pos] * ((x[pos] / m[pos])^lambda - 1))
 }
 
-#' Exact p-value of a multinomial goodness-of-fit test
+#' P-value of a multinomial goodness-of-fit test
 #'
 #' \eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
 #' \sum x}. Outcomes whose statistic equals \eqn{T(x)} up to \code{rtol *
-#' max(|T(x)|, 1)} count as extreme. The method sums binomial probabilities,
-#' one per row of the lattice of outcomes, at a cost of order
-#' \eqn{n^{(k-2)/2}} operations at a fixed level ("rows"), or splits the
-#' categories into two groups and merges sorted lists, at a cost of order
-#' \eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle).
+#' max(|T(x)|, 1)} count as extreme. The exact methods sum binomial
+#' probabilities, one per row of the lattice of outcomes, at a cost of order
+#' \eqn{n^{(k-2)/2}} operations at a fixed level ("rows"), or split the
+#' categories into two groups and merge sorted lists, at a cost of order
+#' \eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle). For
+#' large \eqn{n}, "chain" gives certified bounds: a Markov chain over the
+#' cells whose state is the cumulative count and the partial statistic in
+#' G bins (cost about \eqn{k n G}).
 #'
 #' @inheritParams gof_statistic
 #' @param method \code{"auto"} (rows for \eqn{k < 6}, meet in the middle
-#'   from \eqn{k = 6}), \code{"rows"}, \code{"mitm"}, or \code{"bb"} (the
-#'   branch and bound of Bejerano, Friedman and Tishby, 2004, for comparison;
-#'   not for \code{stat = "prob"}).
+#'   from \eqn{k = 6}; see \code{max_seconds}), \code{"rows"},
+#'   \code{"mitm"}, \code{"chain"} (certified bounds, refined with larger
+#'   grids, from G = 256 bins, until the relative width is at most
+#'   \code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
+#'   Bejerano, Friedman and Tishby, 2004, for comparison; not for
+#'   \code{stat = "prob"}).
 #' @param theta If positive, only "p < theta" is needed: a certified upper
 #'   bound on the p-value (Chernoff's inequality for the Poisson
 #'   representation, cost O(k n)) is returned if it is below \code{theta};
@@ -65,43 +71,74 @@ gof_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob")
 #'   certain. Use it for very small p-values, whose exact value can be costly
 #'   for large k.
 #' @param rtol Relative tolerance for ties with the observed statistic.
-#' @return The p-value.
+#' @param max_seconds Time limit for \code{"auto"} and \code{"chain"} (0: no
+#'   limit). With \code{max_seconds > 0}, \code{"auto"} uses the chain if the
+#'   predicted time of the exact method is above \code{max_seconds}; else the
+#'   exact method has \code{max_seconds / 2}, and if it does not end, the
+#'   chain has the time that is left. With 0, \code{"auto"} is exact.
+#' @param tol The chain stops when \eqn{p_{upper} - p_{lower} \le}
+#'   \code{tol} \eqn{p_{upper}}.
+#' @return The p-value. When it is not exact (chain or theta), it is the
+#'   upper bound, with the attributes \code{"p.bounds"} = c(lower, upper)
+#'   and \code{"method"} (\code{"chain"} or \code{"chernoff"}).
 #' @examples
 #' gof_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5))
 #' gof_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
+#' gof_pvalue(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
+#'            log10(1 + 1 / (1:9)), method = "chain", max_seconds = 5)
 #' @export
 gof_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
-                               lambda = 2 / 3, method = c("auto", "rows", "mitm", "bb"),
-                               theta = 0, rtol = 1e-8) {
+                               lambda = 2 / 3, method = c("auto", "rows", "mitm", "chain", "bb"),
+                               theta = 0, rtol = 1e-8, max_seconds = 0, tol = 1e-3) {
   stat <- match.arg(stat)
   method <- match.arg(method)
+  if (!(max_seconds >= 0)) stop("max_seconds must be >= 0")
+  if (!(tol > 0)) stop("tol must be > 0")
   r <- .Call(ec_pvalue, .probs(p), as.integer(round(x)), stat, as.numeric(lambda),
-             method, as.numeric(theta), as.numeric(rtol))
-  r[1]
+             method, as.numeric(theta), as.numeric(rtol), as.numeric(max_seconds),
+             as.numeric(tol))
+  out <- r[1]
+  if (r[5] == 0) {
+    attr(out, "p.bounds") <- c(lower = r[6], upper = r[7])
+    attr(out, "method") <- c("rows", "mitm", "bb", "chain", "chernoff")[r[8] + 1]
+  }
+  out
 }
 
-#' Exact multinomial goodness-of-fit test
+#' Multinomial goodness-of-fit test
 #'
 #' @inheritParams gof_pvalue
-#' @return An object of class \code{"htest"}.
+#' @return An object of class \code{"htest"}. When the p-value is not exact
+#'   (chain or theta), \code{p.value} is the upper bound and \code{p.bounds}
+#'   = c(lower, upper) holds the certified bounds.
 #' @examples
 #' gof_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+#' gof_test(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
+#'          log10(1 + 1 / (1:9)), max_seconds = 5)
 #' @export
 gof_test <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
-                             lambda = 2 / 3, theta = 0) {
+                             lambda = 2 / 3, theta = 0,
+                             method = c("auto", "rows", "mitm", "chain", "bb"),
+                             max_seconds = 0, tol = 1e-3) {
   stat <- match.arg(stat)
+  method <- match.arg(method)
   dname <- paste(deparse1(substitute(x)), "and", deparse1(substitute(p)))
-  pv <- gof_pvalue(x, p, stat, lambda, theta = theta)
+  pv <- gof_pvalue(x, p, stat, lambda, method = method, theta = theta,
+                   max_seconds = max_seconds, tol = tol)
   names_stat <- c(chisq = "X-squared", llr = "G", cressie_read = "CR", prob = "-log P")
   st <- gof_statistic(x, p, stat, lambda)
   names(st) <- names_stat[[stat]]
   label <- c(chisq = "Pearson's chi-square", llr = "log-likelihood ratio",
              cressie_read = paste0("Cressie-Read (lambda = ", format(lambda), ")"),
              prob = "probability")
-  structure(list(statistic = st, p.value = pv,
-                 method = paste("Exact multinomial test,", label[[stat]], "statistic"),
-                 data.name = dname),
-            class = "htest")
+  bounds <- attr(pv, "p.bounds")
+  out <- list(statistic = st, p.value = as.numeric(pv),
+              method = paste(if (is.null(bounds)) "Exact multinomial test," else
+                               "Multinomial test, certified bounds,",
+                             label[[stat]], "statistic"),
+              data.name = dname)
+  if (!is.null(bounds)) out$p.bounds <- bounds
+  structure(out, class = "htest")
 }
 
 #' Distribution function of a multinomial test statistic

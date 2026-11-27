@@ -77,7 +77,7 @@ One property of these laws does all the work: two cells merged into one keep a l
 The p-value is a sum over the outcomes at least as extreme as the observation, and the merge property gives three ways to compute it (Section~\ref{sec:sum}, Figure~\ref{fig:methods}).
 \emph{Rows}: merge two cells; for the usual statistics, the outcomes that are less extreme than the observation meet each line of the other cells in an interval, whose probability is one binomial or hypergeometric term. This costs $O(n^{(k-2)/2})$ operations, against $n^{(k-1)/2}$ for the best methods that evaluate each outcome, and no method that adds the probabilities of rows can do better.
 \emph{Two groups}: merge each of two groups of cells; given the two totals, the groups are independent, and a sorted list of one half gives the sum for each outcome of the other half, in $O(n^{\lceil k/2\rceil/2}\log n)$ operations. This also gives exact tests for $r \times c$ tables.
-\emph{Chain}: merge the cells one by one; the cumulative counts form a Markov chain, and a dynamic program over it gives the exact p-value of the KS test and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests on ordered categories.
+\emph{Chain}: merge the cells one by one; the cumulative counts form a Markov chain, and a dynamic program over it gives the exact p-value of the KS test and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, and for goodness of fit with many cells.
 
 \paragraph{A review of current practice.}
 We collected \RvAllRows{} published tests on counts from \RvAllPapers{} papers, with the counts as printed when they are public, and recomputed each one with the approximation, with the existing exact tool and with ours (Section~\ref{sec:review}). A random sample of \RvRsDrawn{} open-access biomedical papers gives rates with confidence intervals; field audits and targeted searches add other fields and difficult cases.
@@ -122,7 +122,7 @@ Table~\ref{tab:map} lists the tests of this paper in this model.
 \toprule
 Test & Cells & Law given the total & Statistic & Existing exact tool & Ours \\
 \midrule
-Goodness of fit ($X^2$, $G$, Cressie--Read, probability) & Poisson & multinomial & separable & ExactMultinom & rows, two groups \\
+Goodness of fit ($X^2$, $G$, Cressie--Read, probability) & Poisson & multinomial & separable & ExactMultinom & rows, two groups; chain (bounds) \\
 $2 \times k$ table (Fisher--Freeman--Halton, $X^2$) & binomial & hypergeometric & separable & \texttt{fisher.test} & rows ($k \le 3$); chain and two groups ($k \ge 4$) \\
 $r \times c$ table & binomial, per row & product of hypergeometric & separable & \texttt{fisher.test} & chain and two groups \\
 Mann--Whitney with ties & binomial & hypergeometric & separable (linear) & \texttt{wilcox.test} & two groups; chain and two groups \\
@@ -291,6 +291,11 @@ We round each term down (and, in a second run, up) to a multiple of $h = w/G$, a
 Rounded down, every outcome with $W \ge w$ reaches $g \ge G$; rounded up, every outcome with $g \ge G$ has $W \ge w$.
 So the two runs give certified bounds $p_- \le p \le p_+$, at a cost of $O(kn^2G)$, with a width that decreases as $1/G$ (about $10^{-3}$ for $G = 2000$).
 
+\paragraph{Goodness of fit for many cells.}
+The same rounding works for any separable statistic $T = \kappa + \sum_c g_c(x_c)$: the term of cell $c$ depends on the step $S_c - S_{c-1}$, and the state is again $(S_c, g)$.
+Only the values of $S_c$ within a few standard deviations of $n\Pi_c$ are kept; the mass outside this band is bounded by binomial tails and added to the width.
+The band has $O(\sqrt n)$ values and each step $O(\sqrt n)$ values, so the cost is about $knG$ operations, with no power of $n$ that grows with $k$; so this chain gives certified bounds for goodness of fit with $k \ge 9$ and $n$ in the thousands (Benford's law), where the exact sum of Section~\ref{sec:sum} is too slow.
+
 \subsection{Chain and two groups together}\label{sec:both}
 
 When a test has many cells, the two ideas combine: a chain lists each group, and the two groups are joined at the middle.
@@ -390,7 +395,7 @@ For \RvHeroBoth{} of the \RvHeroAll{} tests (\RvHeroBothPct\%), both tools take 
 On the published tests themselves (Figure~\ref{fig:times}), our package is a median \RvSpeedMedian{} times faster than the existing exact tool, over the \RvSpeedRows{} tests that both finish.
 In the field audits, the existing exact tool takes less than $1$~s for \RvFieldExistingInstant{} of \RvFieldTests{} tests, and ours for \RvFieldOursInstant{}: for a typical test, any exact tool is fast enough, and computation time does not explain the use of an approximation.
 The exact tools matter for the difficult tests.
-The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvRandomExbad{} tests of the random sample, \RvFieldExbad{} field tests and \RvTargetedExbad{} targeted tests; our package gives the exact p-value for \RvRandomExbadOursOk{}, \RvFieldExbadOursOk{} and \RvTargetedExbadOursOk{} of them, and the exact decision at $0.05$ (through the certified bounds) for \RvRandomExbadOursBound{}, \RvFieldExbadOursBound{} and \RvTargetedExbadOursBound{} more. For the other \RvRandomExbadOursStop{}, \RvFieldExbadOursStop{} and \RvTargetedExbadOursStop{} ($r \times c$ tables and goodness-of-fit tests with $k = 9$, all with the $X^2$ ordering), neither tool gives the decision in $60$~s.
+The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvRandomExbad{} tests of the random sample, \RvFieldExbad{} field tests and \RvTargetedExbad{} targeted tests; our package gives the exact p-value for \RvRandomExbadOursOk{}, \RvFieldExbadOursOk{} and \RvTargetedExbadOursOk{} of them, and the exact decision at $0.05$ (through the certified bounds) for \RvRandomExbadOursBound{}, \RvFieldExbadOursBound{} and \RvTargetedExbadOursBound{} more. For the other \RvRandomExbadOursStop{}, \RvFieldExbadOursStop{} and \RvTargetedExbadOursStop{} (all $r \times c$ tables with the $X^2$ ordering), neither tool gives the decision in $60$~s.
 
 \begin{figure}[t]
 \centering
@@ -499,7 +504,7 @@ Table~\ref{tab:recommend} sums up Sections~\ref{sec:exp} and~\ref{sec:review}. T
 \toprule
 Test & Use & Avoid \\
 \midrule
-Goodness of fit & \texttt{gof\_test}; for $k \ge 16$ and large $n$ with a small p-value, the certified bound & ExactMultinom for small p-values (wrong values); the $\chi^2$ law for small p-values \\
+Goodness of fit & \texttt{gof\_test}; for many cells and large $n$, \texttt{max\_seconds} (certified bounds from the chain) & ExactMultinom for small p-values (wrong values); the $\chi^2$ law for small p-values \\
 $2 \times k$, $r \times c$ tables & \texttt{table\_test} & the default workspace of \texttt{fisher.test}; Monte Carlo after a correction for multiple tests \\
 Rank tests with ties & \texttt{rank\_test} & SciPy's \texttt{mannwhitneyu(method = "exact")} with ties \\
 KS, CvM, Anderson--Darling & \texttt{ks\_test}, \texttt{cvm\_test} (certified bounds) & continuous laws; R's \texttt{ks.test} without \texttt{exact = TRUE} when there are ties \\

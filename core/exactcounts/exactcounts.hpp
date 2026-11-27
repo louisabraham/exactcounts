@@ -1,7 +1,7 @@
 // exactcounts: exact p-values for tests on counts. Header-only, C++17.
 // One header per family of tests; this one includes them all.
 //
-//   multinomial.hpp    goodness of fit: rows and meet in the middle
+//   multinomial.hpp    goodness of fit: rows, meet in the middle, chain bounds
 //   table2k.hpp        2 x k tables, conditional on the margins
 //   rxc.hpp            r x c tables
 //   ranks.hpp          Mann-Whitney / Wilcoxon with ties

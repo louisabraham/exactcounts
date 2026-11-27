@@ -6,7 +6,7 @@ current practice"** (`paper/main.pdf`).
 
 | Test | Python | R |
 |---|---|---|
-| Multinomial goodness of fit (X², G, Cressie-Read, probability) | `gof_test`, `pvalue`, `cdf`, `critical_value`, `power` | `gof_test`, `gof_pvalue`, `gof_cdf`, `gof_critical_value`, `gof_power` |
+| Multinomial goodness of fit (X², G, Cressie-Read, probability; certified bounds for large n) | `gof_test`, `pvalue`, `cdf`, `critical_value`, `power` | `gof_test`, `gof_pvalue`, `gof_cdf`, `gof_critical_value`, `gof_power` |
 | 2 x k and r x c tables (Fisher-Freeman-Halton, X²; certified bounds after a time limit) | `table_test` | `table_test` |
 | Mann-Whitney with ties | `rank_test` | `rank_test` |
 | Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | `barnard_test`, `boschloo_test` |
@@ -40,7 +40,9 @@ cells: multivariate hypergeometric). Merging cells keeps this structure, and
 gives three ways to sum over the outcomes: **rows** (one binomial or
 hypergeometric term per line of outcomes, O(n^((k-2)/2)); also 2 x 2 and
 2 x 3 tables), **two groups** (meet in the middle, O(n^(ceil(k/2)/2) log n))
-and a **chain** over the cumulative counts (KS, Cramér-von Mises, boxes).
+and a **chain** over the cumulative counts (KS, Cramér-von Mises, boxes;
+goodness of fit for large n, with the partial statistic in bins: certified
+bounds, `method="chain"`, or `max_seconds` with `method="auto"`).
 r x c tables and rank tests with ties use the chain from both ends, joined in
 the middle (rank tests: about n^3, against n^4 for `wilcox.test`).
 

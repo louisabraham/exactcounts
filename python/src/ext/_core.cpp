@@ -30,17 +30,25 @@ NB_MODULE(_core, m) {
   m.def(
       "pvalue",
       [](const DVec &p, const IVec &x, const std::string &stat, double lam,
-         const std::string &method, double theta, double rtol) {
-        mn::PValueResult r = mn::pvalue(p, x, stat, lam, method, theta, rtol);
+         const std::string &method, double theta, double rtol,
+         double max_seconds, double tol) {
+        mn::PValueResult r = mn::pvalue(p, x, stat, lam, method, theta,
+                                        rtol, max_seconds, tol);
         nb::dict d;
         d["pvalue"] = r.pvalue;
         d["below_theta"] = r.below_theta;
         d["outcomes"] = r.outcomes;
         d["evaluations"] = r.evaluations;
+        d["exact"] = r.exact;
+        d["p_lower"] = r.p_lower;
+        d["p_upper"] = r.p_upper;
+        d["method"] = r.method;
+        d["grid"] = r.grid;
         return d;
       },
       nb::arg("p"), nb::arg("x"), nb::arg("stat"), nb::arg("lam"),
-      nb::arg("method"), nb::arg("theta"), nb::arg("rtol"));
+      nb::arg("method"), nb::arg("theta"), nb::arg("rtol"),
+      nb::arg("max_seconds") = 0.0, nb::arg("tol") = 1e-3);
   m.def("cdf", &mn::cdf, nb::arg("p"), nb::arg("n"), nb::arg("t"),
         nb::arg("stat"), nb::arg("lam"), nb::arg("method") = "auto");
   m.def("critical_value", &mn::critical_value, nb::arg("p"), nb::arg("n"),

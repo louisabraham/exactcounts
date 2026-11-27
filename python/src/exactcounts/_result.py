@@ -10,7 +10,7 @@ class TestResult:
 
     pvalue: the p-value. For an exact method p_lower == p_upper == pvalue.
     For a method that gives certified bounds (CvM, Anderson-Darling,
-    Watson), p_lower <= true p-value <= p_upper and pvalue == p_upper, which
+    Watson, the chain of the goodness-of-fit tests, tables with a time limit), p_lower <= true p-value <= p_upper and pvalue == p_upper, which
     is a valid (conservative) p-value; exact is then False.
     """
 

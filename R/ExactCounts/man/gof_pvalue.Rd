@@ -2,16 +2,18 @@
 % Please edit documentation in R/gof.R
 \name{gof_pvalue}
 \alias{gof_pvalue}
-\title{Exact p-value of a multinomial goodness-of-fit test}
+\title{P-value of a multinomial goodness-of-fit test}
 \usage{
 gof_pvalue(
   x,
   p,
   stat = c("chisq", "llr", "cressie_read", "prob"),
   lambda = 2/3,
-  method = c("auto", "rows", "mitm", "bb"),
+  method = c("auto", "rows", "mitm", "chain", "bb"),
   theta = 0,
-  rtol = 1e-08
+  rtol = 1e-08,
+  max_seconds = 0,
+  tol = 0.001
 )
 }
 \arguments{
@@ -28,9 +30,12 @@ extreme).}
 \item{lambda}{Parameter of the Cressie-Read statistic (\code{lambda > -1}).}
 
 \item{method}{\code{"auto"} (rows for \eqn{k < 6}, meet in the middle
-from \eqn{k = 6}), \code{"rows"}, \code{"mitm"}, or \code{"bb"} (the
-branch and bound of Bejerano, Friedman and Tishby, 2004, for comparison;
-not for \code{stat = "prob"}).}
+from \eqn{k = 6}; see \code{max_seconds}), \code{"rows"},
+\code{"mitm"}, \code{"chain"} (certified bounds, refined with larger
+grids, from G = 256 bins, until the relative width is at most
+\code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
+Bejerano, Friedman and Tishby, 2004, for comparison; not for
+\code{stat = "prob"}).}
 
 \item{theta}{If positive, only "p < theta" is needed: a certified upper
 bound on the p-value (Chernoff's inequality for the Poisson
@@ -40,20 +45,36 @@ certain. Use it for very small p-values, whose exact value can be costly
 for large k.}
 
 \item{rtol}{Relative tolerance for ties with the observed statistic.}
+
+\item{max_seconds}{Time limit for \code{"auto"} and \code{"chain"} (0: no
+limit). With \code{max_seconds > 0}, \code{"auto"} uses the chain if the
+predicted time of the exact method is above \code{max_seconds}; else the
+exact method has \code{max_seconds / 2}, and if it does not end, the
+chain has the time that is left. With 0, \code{"auto"} is exact.}
+
+\item{tol}{The chain stops when \eqn{p_{upper} - p_{lower} \le}
+\code{tol} \eqn{p_{upper}}.}
 }
 \value{
-The p-value.
+The p-value. When it is not exact (chain or theta), it is the
+  upper bound, with the attributes \code{"p.bounds"} = c(lower, upper)
+  and \code{"method"} (\code{"chain"} or \code{"chernoff"}).
 }
 \description{
 \eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
 \sum x}. Outcomes whose statistic equals \eqn{T(x)} up to \code{rtol *
-max(|T(x)|, 1)} count as extreme. The method sums binomial probabilities,
-one per row of the lattice of outcomes, at a cost of order
-\eqn{n^{(k-2)/2}} operations at a fixed level ("rows"), or splits the
-categories into two groups and merges sorted lists, at a cost of order
-\eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle).
+max(|T(x)|, 1)} count as extreme. The exact methods sum binomial
+probabilities, one per row of the lattice of outcomes, at a cost of order
+\eqn{n^{(k-2)/2}} operations at a fixed level ("rows"), or split the
+categories into two groups and merge sorted lists, at a cost of order
+\eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle). For
+large \eqn{n}, "chain" gives certified bounds: a Markov chain over the
+cells whose state is the cumulative count and the partial statistic in
+G bins (cost about \eqn{k n G}).
 }
 \examples{
 gof_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5))
 gof_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
+gof_pvalue(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
+           log10(1 + 1 / (1:9)), method = "chain", max_seconds = 5)
 }

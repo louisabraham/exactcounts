@@ -2,14 +2,17 @@
 % Please edit documentation in R/gof.R
 \name{gof_test}
 \alias{gof_test}
-\title{Exact multinomial goodness-of-fit test}
+\title{Multinomial goodness-of-fit test}
 \usage{
 gof_test(
   x,
   p,
   stat = c("chisq", "llr", "cressie_read", "prob"),
   lambda = 2/3,
-  theta = 0
+  theta = 0,
+  method = c("auto", "rows", "mitm", "chain", "bb"),
+  max_seconds = 0,
+  tol = 0.001
 )
 }
 \arguments{
@@ -31,13 +34,34 @@ representation, cost O(k n)) is returned if it is below \code{theta};
 otherwise the computation may still stop as soon as p < theta is
 certain. Use it for very small p-values, whose exact value can be costly
 for large k.}
+
+\item{method}{\code{"auto"} (rows for \eqn{k < 6}, meet in the middle
+from \eqn{k = 6}; see \code{max_seconds}), \code{"rows"},
+\code{"mitm"}, \code{"chain"} (certified bounds, refined with larger
+grids, from G = 256 bins, until the relative width is at most
+\code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
+Bejerano, Friedman and Tishby, 2004, for comparison; not for
+\code{stat = "prob"}).}
+
+\item{max_seconds}{Time limit for \code{"auto"} and \code{"chain"} (0: no
+limit). With \code{max_seconds > 0}, \code{"auto"} uses the chain if the
+predicted time of the exact method is above \code{max_seconds}; else the
+exact method has \code{max_seconds / 2}, and if it does not end, the
+chain has the time that is left. With 0, \code{"auto"} is exact.}
+
+\item{tol}{The chain stops when \eqn{p_{upper} - p_{lower} \le}
+\code{tol} \eqn{p_{upper}}.}
 }
 \value{
-An object of class \code{"htest"}.
+An object of class \code{"htest"}. When the p-value is not exact
+  (chain or theta), \code{p.value} is the upper bound and \code{p.bounds}
+  = c(lower, upper) holds the certified bounds.
 }
 \description{
-Exact multinomial goodness-of-fit test
+Multinomial goodness-of-fit test
 }
 \examples{
 gof_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+gof_test(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
+         log10(1 + 1 / (1:9)), max_seconds = 5)
 }

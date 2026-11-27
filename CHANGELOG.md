@@ -16,6 +16,21 @@
   For r x c tables, the exact search has 0.7 of the time; then a forward
   bound search gives p_lower (mass found in the tail) and p_upper (1 - mass
   found out of the tail), valid at each stop.
+- Goodness of fit: certified bounds for large n (`method="chain"`), for X²,
+  G, Cressie-Read and the probability statistic. A Markov chain over the
+  cells; the state is the cumulative count and the partial statistic in G
+  bins, with the mass split into "surely in the tail", "surely below" and
+  "uncertain"; a lower bound of the terms of the other cells moves states
+  into the tail early. The grid grows until `p_upper - p_lower <= tol *
+  p_upper` (`tol = 1e-3`) or until `max_seconds`. k = 9, n = 7683: width
+  below 1e-4 in about 1 s. New `max_seconds` for `method="auto"`: if the
+  predicted time of the exact method is above `max_seconds`, the chain has
+  all the time; else the exact method has `max_seconds / 2`, then the chain
+  the time that is left. `max_seconds = 0` (default) keeps the exact
+  methods with no time limit. Python: `pvalue(..., full=True)` and
+  `gof_test` give `exact`, `p_lower`, `p_upper` and the method used; R:
+  `gof_pvalue` gives the attribute `p.bounds` and `gof_test` the element
+  `p.bounds` when the p-value is not exact.
 - KS: the mass that leaves the band is summed directly, so small p-values have
   full relative precision.
 - Barnard / Boschloo: maximization on a grid with golden-section refinement;

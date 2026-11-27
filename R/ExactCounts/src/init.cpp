@@ -59,17 +59,29 @@ template <typename F> static SEXP guard(F f) {
 
 extern "C" {
 
+// p-value, below_theta, outcomes, evaluations, exact (1/0), lower, upper,
+// method (0 rows, 1 mitm, 2 bb, 3 chain, 4 chernoff), grid
 SEXP ec_pvalue(SEXP p, SEXP x, SEXP stat, SEXP lam, SEXP method, SEXP theta,
-               SEXP rtol) {
+               SEXP rtol, SEXP max_seconds, SEXP tol) {
   return guard([&] {
     fm::PValueResult r =
         fm::pvalue(dvec(p), ivec(x), str(stat), Rf_asReal(lam), str(method),
-                   Rf_asReal(theta), Rf_asReal(rtol));
-    SEXP out = PROTECT(Rf_allocVector(REALSXP, 4));
+                   Rf_asReal(theta), Rf_asReal(rtol), Rf_asReal(max_seconds),
+                   Rf_asReal(tol));
+    const char *names[] = {"rows", "mitm", "bb", "chain", "chernoff"};
+    double code = -1.0;
+    for (int i = 0; i < 5; ++i)
+      if (r.method == names[i]) code = i;
+    SEXP out = PROTECT(Rf_allocVector(REALSXP, 9));
     REAL(out)[0] = r.pvalue;
     REAL(out)[1] = r.below_theta ? 1.0 : 0.0;
     REAL(out)[2] = static_cast<double>(r.outcomes);
     REAL(out)[3] = static_cast<double>(r.evaluations);
+    REAL(out)[4] = r.exact ? 1.0 : 0.0;
+    REAL(out)[5] = r.p_lower;
+    REAL(out)[6] = r.p_upper;
+    REAL(out)[7] = code;
+    REAL(out)[8] = r.grid;
     UNPROTECT(1);
     return out;
   });
@@ -171,7 +183,7 @@ SEXP ec_box_hypergeometric(SEXP b, SEXP K, SEXP n) {
 }
 
 static const R_CallMethodDef call_methods[] = {
-    {"ec_pvalue", (DL_FUNC)&ec_pvalue, 7},
+    {"ec_pvalue", (DL_FUNC)&ec_pvalue, 9},
     {"ec_cdf", (DL_FUNC)&ec_cdf, 6},
     {"ec_critical_value", (DL_FUNC)&ec_critical_value, 6},
     {"ec_power", (DL_FUNC)&ec_power, 7},

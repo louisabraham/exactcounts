@@ -447,6 +447,16 @@ def do_gof(r, x, p, stat):
             extra["bound_method"] = "bound also stopped at 60 s"
         except RuntimeError as e:
             extra["bound_method"] = f"bound failed: {e}"
+        try:   # certified bounds from the chain over the cells (binned statistic)
+            res = limited(lambda: ec.gof_test(x, p, stat, method="chain", max_seconds=LIMIT), lim=LIMIT + 15)[0]
+            extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
+            extra["bound_method"] = (extra.get("bound_method", "") + f"; exactcounts.gof_test(stat='{stat}', method='chain', "
+                                     f"max_seconds={LIMIT:.0f}): certified bounds (chain over the cells, binned statistic)")
+            out["bound_p"] = min(out.get("bound_p") or 1.0, extra["bounds"][1])
+        except CallTimeout:
+            extra["bound_method"] = extra.get("bound_method", "") + "; chain also stopped"
+        except RuntimeError as e:
+            extra["bound_method"] = extra.get("bound_method", "") + f"; chain failed: {e}"
     if stat == "prob":
         out["statistic_name"] = "Pearson X2 (exact p uses probability ordering)"
     if ARGS.existing:

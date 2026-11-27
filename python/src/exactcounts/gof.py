@@ -6,6 +6,9 @@ the exact multinomial test). method="rows" sums one binomial probability per
 row of outcomes, O(n^((k-2)/2)); "mitm" (meet in the middle) splits the
 categories in two groups, O(n^(ceil(k/2)/2) log n); "auto" uses rows for
 k < 6; "bb" is the branch and bound of Bejerano et al. (2004), for comparison.
+method="chain" gives certified bounds p_lower <= p <= p_upper for large n (a
+chain over the cells with a binned partial statistic, cost about k n G for G
+bins); "auto" uses it when max_seconds > 0 and the exact method is too slow.
 """
 
 from __future__ import annotations
@@ -59,8 +62,8 @@ def statistic(x, p, stat="chisq", lam=2.0 / 3.0):
 
 
 def pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
-           rtol=1e-8, full=False):
-    """Exact p-value of the counts x for the null hypothesis p.
+           rtol=1e-8, max_seconds=0.0, tol=1e-3, full=False):
+    """P-value of the counts x for the null hypothesis p.
 
     p(x) = P(T(X) >= T(x)) for X ~ Mult(n, p), n = sum(x). Outcomes whose
     statistic equals T(x) up to rtol * max(|T(x)|, 1) count as extreme.
@@ -74,10 +77,22 @@ def pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
     stat : {"chisq", "llr", "cressie_read", "prob"}
     lam : float
         Parameter of the Cressie-Read statistic (lam > -1).
-    method : {"auto", "rows", "mitm", "bb"}
-        "auto" (default) uses "rows" for k < 6 and "mitm" (meet in the
-        middle) from k = 6. "bb" is the branch and bound of Bejerano,
-        Friedman and Tishby (2004), for comparison (not for stat="prob").
+    method : {"auto", "rows", "mitm", "chain", "bb"}
+        "rows", "mitm" (meet in the middle) and "bb" (the branch and bound of
+        Bejerano, Friedman and Tishby (2004), for comparison, not for
+        stat="prob") are exact. "chain" gives certified bounds
+        p_lower <= p <= p_upper (full=True; the float result is p_upper):
+        a Markov chain over the cells whose state is the cumulative count
+        and the partial statistic in G bins. The bounds are refined
+        (G = 256, then larger grids; the width is about proportional to
+        1 / G) until p_upper - p_lower <= tol * p_upper or until
+        max_seconds. For k = 9 and n = 7683 this takes about 1 s.
+        "auto" (default) uses "rows" for k < 6 and "mitm" from k = 6. With
+        max_seconds > 0, if the predicted time of the exact method is above
+        max_seconds, "auto" uses the chain; else the exact method has
+        max_seconds / 2, and if it does not end, the chain has the time that
+        is left. With max_seconds = 0 (default), "auto" is exact, with no
+        time limit.
     theta : float
         If > 0, only "p < theta" is needed: a certified upper bound on the
         p-value (Chernoff's inequality for the Poisson representation, cost
@@ -85,28 +100,44 @@ def pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
         (full=True reports it in "below_theta"); otherwise the computation
         may still stop as soon as p < theta is certain. Use it for very small
         p-values, whose exact value can be costly for large k.
+    max_seconds : float
+        Time limit for "auto" and "chain" (0: no limit).
+    tol : float
+        Relative width at which the chain stops: p_upper - p_lower <=
+        tol * p_upper.
     full : bool
-        Return a dict with the p-value and counters instead of a float.
+        Return a dict instead of a float: "pvalue", "exact", "p_lower",
+        "p_upper", "method" (the method used: rows, mitm, chain, chernoff or
+        bb), "grid" (chain: bins of the last run), "below_theta" and counters.
     """
+    if method not in ("auto", "rows", "mitm", "chain", "bb"):
+        raise ValueError("method must be 'auto', 'rows', 'mitm', 'chain' or 'bb'")
+    if not max_seconds >= 0:
+        raise ValueError("max_seconds must be >= 0")
+    if not tol > 0:
+        raise ValueError("tol must be > 0")
     r = _core.pvalue(_probs(p), [int(v) for v in x], _stat(stat), float(lam),
-                     method, float(theta), float(rtol))
+                     method, float(theta), float(rtol), float(max_seconds),
+                     float(tol))
     return r if full else r["pvalue"]
 
 
 def gof_test(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
-             rtol=1e-8):
-    """Exact multinomial goodness-of-fit test of the counts x against p.
+             rtol=1e-8, max_seconds=0.0, tol=1e-3):
+    """Multinomial goodness-of-fit test of the counts x against p.
 
-    Returns a TestResult (statistic, exact p-value). See pvalue for the
-    parameters; with theta > 0 the p-value may be a certified upper bound
-    below theta (then exact is False).
+    Returns a TestResult. With an exact method, exact is True and
+    p_lower == p_upper == pvalue. With the chain (method="chain", or "auto"
+    with max_seconds > 0 when the exact method is too slow), exact is False,
+    p_lower <= p <= p_upper and pvalue == p_upper. With theta > 0 the p-value
+    may be a certified upper bound below theta (exact is False, p_lower = 0).
+    TestResult.method is the method used. See pvalue for the parameters.
     """
-    r = pvalue(x, p, stat, lam, method=method, theta=theta, rtol=rtol, full=True)
+    r = pvalue(x, p, stat, lam, method=method, theta=theta, rtol=rtol,
+               max_seconds=max_seconds, tol=tol, full=True)
     st = statistic(x, p, stat, lam)
-    m = method if method != "auto" else ("mitm" if len(p) >= 6 else "rows")
-    if r["below_theta"]:
-        return TestResult(st, r["pvalue"], 0.0, r["pvalue"], False, m)
-    return TestResult(st, r["pvalue"], r["pvalue"], r["pvalue"], True, m)
+    return TestResult(st, r["pvalue"], r["p_lower"], r["p_upper"],
+                      bool(r["exact"]), r["method"])
 
 
 def _method(method):

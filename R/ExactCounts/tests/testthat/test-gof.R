@@ -95,3 +95,30 @@ test_that("expectation brackets non-convex events", {
     }
   }
 })
+
+test_that("chain bounds contain the exact p-value", {
+  for (cs in cases) for (st in stats) {
+    stat <- st[1]; lam <- as.numeric(st[2])
+    X <- outcomes(length(cs$p), cs$n)
+    for (i in seq(1, nrow(X), length.out = 6)) {
+      ex <- gof_pvalue(X[i, ], cs$p, stat, lam)
+      r <- gof_pvalue(X[i, ], cs$p, stat, lam, method = "chain", max_seconds = 0.02)
+      b <- attr(r, "p.bounds")
+      expect_equal(attr(r, "method"), "chain")
+      expect_true(b[["lower"]] <= ex * (1 + 1e-9) + 1e-15)
+      expect_true(ex <= b[["upper"]] * (1 + 1e-9) + 1e-15)
+      expect_equal(as.numeric(r), b[["upper"]])
+    }
+  }
+})
+
+test_that("auto uses the chain for k = 9, n = 7683 and stays exact when fast", {
+  x <- c(1146, 612, 457, 393, 274, 259, 216, 199, 175)
+  r <- gof_test(x, log10(1 + 1 / (1:9)), max_seconds = 10)
+  expect_true(r$p.bounds[["lower"]] > 0.3 && r$p.bounds[["upper"]] < 0.4)
+  expect_true(r$p.bounds[["upper"]] - r$p.bounds[["lower"]] < 1e-3)
+  expect_equal(r$p.value, r$p.bounds[["upper"]])
+  r2 <- gof_test(c(3, 9, 8), c(0.2, 0.3, 0.5), max_seconds = 10)
+  expect_null(r2$p.bounds)
+  expect_error(gof_pvalue(c(1, 2), c(0.5, 0.5), max_seconds = -1))
+})

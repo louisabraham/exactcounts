@@ -5,8 +5,8 @@ import math
 
 import pytest
 
-from exactcounts import (cdf, critical_value, expectation, high_mass_outcomes, power,
-                         pvalue, statistic)
+from exactcounts import (cdf, critical_value, expectation, gof_test, high_mass_outcomes,
+                         power, pvalue, statistic)
 
 CASES = [
     ([0.5, 0.5], 12),
@@ -277,3 +277,86 @@ def test_errors():
         high_mass_outcomes([0.5, 0.5], 10, eps=0)
     with pytest.raises(ValueError):
         expectation(lambda x: 2.0, [0.5, 0.5], 10)
+
+
+# ---- certified bounds by the chain over the cells
+
+BENFORD = [math.log10(1 + 1 / d) for d in range(1, 10)]
+
+
+@pytest.mark.parametrize("p,n", CASES)
+@pytest.mark.parametrize("stat,lam", STATS)
+def test_chain_bounds_contain_the_exact_pvalue(p, n, stat, lam):
+    tab = table(p, n, stat, lam)
+    for x, t, _ in tab[:: max(1, len(tab) // 10)]:
+        tau = 1e-8 * max(abs(t), 1.0)
+        ref = sum(pr for _, ty, pr in tab if ty >= t - tau)
+        r = pvalue(x, p, stat, lam, method="chain", max_seconds=0.02, full=True)
+        assert not r["exact"] and r["method"] == "chain"
+        assert r["pvalue"] == r["p_upper"]
+        assert r["p_lower"] <= ref * (1 + 1e-9) + 1e-15
+        assert ref <= r["p_upper"] * (1 + 1e-9) + 1e-15
+
+
+@pytest.mark.parametrize("stat,lam", STATS)
+def test_chain_large_n_against_exact(stat, lam):
+    import random
+    rng = random.Random(3)
+    p = [0.1, 0.15, 0.2, 0.25, 0.3]
+    for n in (500, 2000):
+        x = [0] * 5
+        for _ in range(n):
+            x[rng.choices(range(5), p)[0]] += 1
+        exact = pvalue(x, p, stat, lam)
+        r = pvalue(x, p, stat, lam, method="chain", full=True)
+        assert r["p_lower"] <= exact * (1 + 1e-9) <= r["p_upper"] * (1 + 2e-9)
+        assert r["p_upper"] - r["p_lower"] <= 1e-3 * r["p_upper"]
+
+
+def test_chain_benford_k9_large_n():
+    import time
+    x = [1146, 612, 457, 393, 274, 259, 216, 199, 175]
+    t0 = time.perf_counter()
+    r = gof_test(x, BENFORD, max_seconds=10)
+    assert time.perf_counter() - t0 < 12
+    assert not r.exact and r.method == "chain"
+    assert 0.3 < r.p_lower <= r.p_upper < 0.4 and r.p_upper - r.p_lower < 1e-3
+    assert r.pvalue == r.p_upper
+    # a small p-value with full relative precision; the Chernoff bound is 0.05
+    r = gof_test([1060, 596, 383, 257, 238, 199, 153, 138, 59], BENFORD,
+                 method="chain", max_seconds=10)
+    assert 1e-14 < r.p_lower <= r.p_upper < 1e-13
+    assert r.p_upper - r.p_lower < 0.05 * r.p_upper
+
+
+def test_auto_stays_exact_when_fast():
+    r = gof_test([3, 9, 8], [0.2, 0.3, 0.5], max_seconds=10)
+    assert r.exact and r.method == "rows" and r.p_lower == r.pvalue == r.p_upper
+    r = gof_test([30, 41, 25, 22, 50, 32], [1 / 6] * 6, max_seconds=10)
+    assert r.exact and r.method == "mitm"
+
+
+def test_chain_errors():
+    with pytest.raises(ValueError):
+        pvalue([1, 2], [0.5, 0.5], max_seconds=-1)
+    with pytest.raises(ValueError):
+        pvalue([1, 2], [0.5, 0.5], method="chain", tol=0)
+
+
+def test_rows_buffers_after_larger_k():
+    """A rows call with a smaller k and a larger n after a call with a larger
+    k (n + 1) must not read past the buffers of the first call (new process,
+    so that no earlier call has made the buffers larger)."""
+    import subprocess
+    import sys
+    code = (
+        "from exactcounts import pvalue\n"
+        "p1 = [0.0050985368338073147, 0.33678225967701769, 0.21323680292988006, 0.25684416463039184, 0.18803823592890317]\n"
+        "pvalue([1, 30, 21, 20, 17], p1, stat='cressie_read', method='rows')\n"
+        "p2 = [0.0012481432892214822, 0.67354355845800173, 0.32520829825277681]\n"
+        "a = pvalue([0, 17, 96], p2, stat='prob', method='rows')\n"
+        "b = pvalue([0, 17, 96], p2, stat='prob', method='mitm')\n"
+        "assert abs(a - b) <= 1e-9 * b, (a, b)\n"
+    )
+    for _ in range(3):
+        subprocess.run([sys.executable, "-c", code], check=True)
