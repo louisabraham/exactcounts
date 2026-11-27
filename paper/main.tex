@@ -305,7 +305,7 @@ For few cells, two groups alone are faster, and the packages choose the method w
 \begin{itemize}[nosep]
   \item \emph{Distribution function, critical values, power.} The algorithms compute $P(\{T < t\})$ for any threshold $t$. The critical value of level $\alpha$ is found by a search on $t$ (secant steps and bisection from the chi-square quantile), and the power at an alternative $q$ uses the rows of $\{T_\pi < t_\alpha\}$ with the probabilities of $q$: the cost does not depend on $q$.
   \item \emph{Small p-values.} $1 - P(S)$ has an absolute error of a few $10^{-16}$. When it is below $10^{-3}$, we sum the tail $\Pr(T \ge t)$ directly, with the same loops; the relative error is then at most $5.3 \times 10^{-14}$ down to $10^{-41}$. All probabilities use the form of \citet{loader2000} ($\log\Pr(X = x)$ as a sum of small terms), not differences of log-factorials.
-  \item \emph{A certified bound.} When only ``$p < \alpha$?'' matters, Chernoff's inequality for the Poisson cells gives an upper bound on the p-value in $O(kn)$ operations; if it is below $\alpha$, the decision is exact without the exact value.
+  \item \emph{A certified bound.} When only ``$p < \alpha$?'' matters, Chernoff's inequality for the Poisson cells gives an upper bound on the p-value in $O(kn)$ operations; if it is below $\alpha$, the decision is exact without the exact value. For $r \times c$ tables, when the search stops at a time limit, a second pass along the chain, from the states of largest mass, puts each mass in the tail, out of it, or in a list still open; at any time, the mass in the tail and that mass plus the open mass are certified bounds $p_- \le p \le p_+$.
 \end{itemize}
 
 % ============================================================================
@@ -390,7 +390,7 @@ For \RvHeroBoth{} of the \RvHeroAll{} tests (\RvHeroBothPct\%), both tools take 
 On the published tests themselves (Figure~\ref{fig:times}), our package is a median \RvSpeedMedian{} times faster than the existing exact tool, over the \RvSpeedRows{} tests that both finish.
 In the field audits, the existing exact tool takes less than $1$~s for \RvFieldExistingInstant{} of \RvFieldTests{} tests, and ours for \RvFieldOursInstant{}: for a typical test, any exact tool is fast enough, and computation time does not explain the use of an approximation.
 The exact tools matter for the difficult tests.
-The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvFieldExbad{} field tests and \RvTargetedExbad{} targeted tests; our package gives the exact p-value for \RvFieldExbadOursOk{} and \RvTargetedExbadOursOk{} of them, and the exact decision (through the certified bound) for \RvFieldExbadOursBound{} and \RvTargetedExbadOursBound{} more.
+The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvRandomExbad{} tests of the random sample, \RvFieldExbad{} field tests and \RvTargetedExbad{} targeted tests; our package gives the exact p-value for \RvRandomExbadOursOk{}, \RvFieldExbadOursOk{} and \RvTargetedExbadOursOk{} of them, and the exact decision at $0.05$ (through the certified bounds) for \RvRandomExbadOursBound{}, \RvFieldExbadOursBound{} and \RvTargetedExbadOursBound{} more. For the other \RvRandomExbadOursStop{}, \RvFieldExbadOursStop{} and \RvTargetedExbadOursStop{} ($r \times c$ tables and goodness-of-fit tests with $k = 9$, all with the $X^2$ ordering), neither tool gives the decision in $60$~s.
 
 \begin{figure}[t]
 \centering

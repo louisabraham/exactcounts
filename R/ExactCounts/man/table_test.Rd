@@ -13,10 +13,11 @@ table_test(table, stat = c("prob", "chisq"), threads = 1, max_seconds = 0)
 
 \item{threads}{Threads for tables with at least 3 rows and 3 columns.}
 
-\item{max_seconds}{If positive, the exact search stops after this time
-(after 1 s when a certified bound below 1e-10 is known) and the result
-gives certified bounds \code{p.bounds} (lower, upper); \code{p.value} is
-the upper bound.}
+\item{max_seconds}{If positive, the call stops after this time. The
+exact search has 0.7 \code{max_seconds}; when it does not finish, a
+bound search uses the rest of the time (after 1 s when a certified bound
+below 1e-10 is known), and the result gives certified bounds
+\code{p.bounds} (lower, upper); \code{p.value} is the upper bound.}
 }
 \value{
 An object of class \code{"htest"}.

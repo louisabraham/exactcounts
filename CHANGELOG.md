@@ -13,6 +13,9 @@
   the network. A time limit (`max_seconds`) now gives a certified bound
   (`exact = False`, `p_lower <= p <= p_upper`) instead of an error; when a
   bound below 1e-10 is known before the search, the search stops after 1 s.
+  For r x c tables, the exact search has 0.7 of the time; then a forward
+  bound search gives p_lower (mass found in the tail) and p_upper (1 - mass
+  found out of the tail), valid at each stop.
 - KS: the mass that leaves the band is summed directly, so small p-values have
   full relative precision.
 - Barnard / Boschloo: maximization on a grid with golden-section refinement;

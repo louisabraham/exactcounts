@@ -116,7 +116,7 @@
     "duplicate_of": "ranks_h-psoter-1"
    }
   ],
-  "generated": "2026-11-27T01:05:10",
+  "generated": "2026-11-27T01:30:05",
   "licence": "CC BY 4.0"
  },
  "rows": [
@@ -9514,7 +9514,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): exact conditional test (multivariate hypergeometric); closed form for 2 x 2 and 2 x 3, else chain and two groups (network with meet in the middle)",
    "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 0]",
-   "bound_p": null,
+   "bound_p": 0.0,
    "exact_over_approx": null,
    "time_ours_s": null,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -9525,16 +9525,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": null,
    "reporting_error_note": null,
    "notes": "Table 1 prints χ2 = 55097.419; rows: participants / non-participants; ~18 tests on counts, first 6 in text order | second check (other_test): Table 1 chi2 55097.419 is reproduced exactly by chi-square on [participants; all eligible invitees] (overlapping rows), not participants vs non-participants",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     0.0
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "exact_p_prob": null,
     "min_expected": 35472.46233598778,
     "time_ours_protocol": "",
@@ -9542,7 +9548,7 @@
     "variant_stat_g": 75119.63926589045
    },
    "input_hash": "b34bc511ee0f2b06",
-   "computed_at": "2026-11-27T00:04:47"
+   "computed_at": "2026-11-27T01:21:32"
   },
   {
    "id": "random_pmc-133-2",
@@ -9763,7 +9769,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): exact conditional test (multivariate hypergeometric); closed form for 2 x 2 and 2 x 3, else chain and two groups (network with meet in the middle)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 2.9549700092764526e-55,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -9774,16 +9780,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "~18 tests on counts, first 6 in text order",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     2.9549700092764526e-55
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "exact_p_prob": null,
     "min_expected": 1482.3198983881643,
     "time_ours_protocol": "stopped at 60 s",
@@ -9791,7 +9803,7 @@
     "variant_stat_g": 473.50214250283057
    },
    "input_hash": "19db6bad27931d22",
-   "computed_at": "2026-11-27T00:07:46"
+   "computed_at": "2026-11-27T01:23:40"
   },
   {
    "id": "random_pmc-133-5",
@@ -19834,13 +19846,13 @@
    "exact_status": "ok",
    "bound_p": null,
    "exact_over_approx": 1.2352836977697315,
-   "time_ours_s": 3.0053195626181565e-06,
+   "time_ours_s": 2.9501621682099597e-06,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": 0.6674131270981454,
    "existing_exact_status": "ok",
-   "time_existing_exact_s": 0.000144043,
+   "time_existing_exact_s": 0.000128906,
    "existing_exact_setting": "workspace=2e5 (smallest of 2e5..2e9 that works); median of 5 x mean of 2048",
-   "speedup_existing_over_ours": 47.92934561491806,
+   "speedup_existing_over_ours": 43.69454716389879,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
    "decision_exact": false,
@@ -19855,7 +19867,7 @@
    "extra": {
     "exact_p_prob": 0.6674131270981447,
     "min_expected": 2.6666666666666665,
-    "time_ours_protocol": "median of 5 x mean of 1308",
+    "time_ours_protocol": "median of 5 x mean of 1647",
     "variant_p_chisq_one_sided": 0.2701456873037099,
     "variant_p_fisher_one_sided": 0.4468075559743349,
     "variant_p_g": 0.5347834306476102,
@@ -19864,7 +19876,7 @@
     "variant_stat_yates": 0.023437500000000003
    },
    "input_hash": "0785005f11e66c06",
-   "computed_at": "2026-11-27T00:05:54"
+   "computed_at": "2026-11-27T01:30:05"
   },
   {
    "id": "random_pmc-186-2",
@@ -31581,7 +31593,7 @@
    "exact_stat_used": "prob",
    "exact_method": "exactcounts.table_test(stat='prob'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 7.285166963673265e-15,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -31592,16 +31604,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "columns: IHCCA / HCCA / DCCA / GBCA / CCA-HCC. ",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='prob', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     7.285166963673265e-15
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 6.1535087719298245,
     "rows": 3,
     "time_ours_protocol": "stopped at 60 s",
@@ -31609,7 +31627,7 @@
     "variant_stat_g": 103.27107604071401
    },
    "input_hash": "8035a191d680c037",
-   "computed_at": "2026-11-27T00:09:52"
+   "computed_at": "2026-11-27T01:22:39"
   },
   {
    "id": "random_pmc-230-5",
@@ -32334,10 +32352,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 5.84e-55]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 5.841591157199551e-55,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 5. The hash table key cannot be computed because the largest key is larger than the largest representable i",
@@ -32346,24 +32364,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     5.841591157199551e-55
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 47.980442176870746,
     "rows": 4,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 5.3118643631424604e-201,
     "variant_stat_g": 960.6275219047344
    },
    "input_hash": "5fc7c02ea1dee881",
-   "computed_at": "2026-11-27T00:08:47"
+   "computed_at": "2026-11-27T01:21:31"
   },
   {
    "id": "random_pmc-232-2",
@@ -32510,10 +32534,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.0,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 5. The hash table key cannot be computed because the largest key is larger than the largest representable i",
@@ -32532,14 +32556,19 @@
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     6.714254939748447e-254,
+     1.0
+    ],
     "min_expected": 69.08207248416608,
     "rows": 4,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 1.1824243621148e-62,
     "variant_stat_g": 315.7552328261718
    },
    "input_hash": "d092e43f090abaa7",
-   "computed_at": "2026-11-27T00:08:49"
+   "computed_at": "2026-11-27T01:22:17"
   },
   {
    "id": "random_pmc-232-4",
@@ -51482,10 +51511,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 0.35166571893293397,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT[f3xact()] error: hash key 7e+09 > INT MAX, kyy=360, it[i (= nco = 5)]= 0. Rather set 'simulate.p.value=TRUE' ",
@@ -51504,14 +51533,19 @@
    "reporting_error_note": null,
    "notes": "rows: no / occasionally / 1-3 units/day / >3 units/day; columns: clusters",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0010227099147336,
+     0.35166571893293397
+    ],
     "min_expected": 5.070224719101123,
     "rows": 4,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 0.034314712748829336,
     "variant_stat_g": 22.297789760155695
    },
    "input_hash": "6d69b6c03447c6e0",
-   "computed_at": "2026-11-27T00:11:18"
+   "computed_at": "2026-11-27T01:22:29"
   },
   {
    "id": "random_pmc-301-3",
@@ -58493,10 +58527,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.0,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -58515,14 +58549,19 @@
    "reporting_error_note": null,
    "notes": "rows: age classes; columns: areas",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     7.571467311211708e-16,
+     1.0
+    ],
     "min_expected": 209.93599782736612,
     "rows": 8,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 0.0034504945929132095,
     "variant_stat_g": 32.45461729395362
    },
    "input_hash": "786b61876dbf8717",
-   "computed_at": "2026-11-27T00:12:26"
+   "computed_at": "2026-11-27T01:23:32"
   },
   {
    "id": "random_pmc-326-2",
@@ -58659,7 +58698,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 6.97251959872032e-251,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -58670,16 +58709,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: education; columns: areas; semi-urban and rural columns sum below area n (missing)",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     6.97251959872032e-251
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 258.7607128281866,
     "rows": 3,
     "time_ours_protocol": "stopped at 60 s",
@@ -58687,7 +58732,7 @@
     "variant_stat_g": 2262.391760407286
    },
    "input_hash": "a15b4063af584ae6",
-   "computed_at": "2026-11-27T00:13:20"
+   "computed_at": "2026-11-27T01:22:34"
   },
   {
    "id": "random_pmc-326-4",
@@ -58748,10 +58793,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 0.00044247816346067333,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -58760,24 +58805,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: marital status; columns: areas",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     3.7593845655658707e-10,
+     0.00044247816346067333
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 67.30022696323195,
     "rows": 4,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 3.657645158765801e-10,
     "variant_stat_g": 55.509390061996896
    },
    "input_hash": "1e1ef7e95fa465ce",
-   "computed_at": "2026-11-27T00:12:35"
+   "computed_at": "2026-11-27T01:24:18"
   },
   {
    "id": "random_pmc-326-5",
@@ -58843,10 +58894,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1.35e-219]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.3483604926020702e-219,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -58855,24 +58906,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: employment; columns: areas",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     1.3483604926020702e-219
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 149.4741917957077,
     "rows": 5,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 0.0,
     "variant_stat_g": 2276.146396753859
    },
    "input_hash": "60da5db6d72458a3",
-   "computed_at": "2026-11-27T00:12:35"
+   "computed_at": "2026-11-27T01:23:31"
   },
   {
    "id": "random_pmc-326-6",
@@ -59103,7 +59160,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 0.5014034355731667,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -59114,16 +59171,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: control, low, high; columns: 20-29 ... 70-74; groups: control (n=477), low exposure (n=1403), high exposure (n=1428); 12 chi-square tests on counts (8 in Table 1, 4 in Table 2; Mantel-Haenszel trend tests not counted), first 6 recorded",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.24440355449216433,
+     0.5014034355731667
+    ],
+    "decision_exact_from": "lower bound >= alpha (certified)",
     "min_expected": 38.64449818621524,
     "rows": 3,
     "time_ours_protocol": "stopped at 60 s",
@@ -59131,7 +59194,7 @@
     "variant_stat_g": 10.314910088747606
    },
    "input_hash": "f31b0c358e5213f6",
-   "computed_at": "2026-11-27T00:15:14"
+   "computed_at": "2026-11-27T01:26:13"
   },
   {
    "id": "random_pmc-33-3",
@@ -59193,10 +59256,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 0.00015283768996786836,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "timeout > 60 s",
@@ -59205,24 +59268,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: control, low, high; groups: control (n=477), low exposure (n=1403), high exposure (n=1428); 12 chi-square tests on counts (8 in Table 1, 4 in Table 2; Mantel-Haenszel trend tests not counted), first 6 recorded",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     8.893176263713352e-10,
+     0.00015283768996786836
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 11.103083434099153,
     "rows": 3,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 2.1449287139836153e-10,
     "variant_stat_g": 61.715699564782824
    },
    "input_hash": "fc9170a0b6432d05",
-   "computed_at": "2026-11-27T00:14:15"
+   "computed_at": "2026-11-27T01:26:08"
   },
   {
    "id": "random_pmc-33-4",
@@ -109724,10 +109793,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.0,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -109746,14 +109815,19 @@
    "reporting_error_note": null,
    "notes": "Farwaniya 3+ cell printed as '17b.5)' (footnote mark inside the cell); 17 (8.5%) agrees with the row total 201; text says governorate was the only significant demographic, but the table prints 0.127",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     3.2800437756168566e-08,
+     1.0
+    ],
     "min_expected": 7.884297520661157,
     "rows": 6,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 0.13513833469667816,
     "variant_stat_g": 21.053194361441356
    },
    "input_hash": "a454985ea9d625b1",
-   "computed_at": "2026-11-27T00:23:06"
+   "computed_at": "2026-11-27T01:25:33"
   },
   {
    "id": "medicine_h-akhtar-nation",
@@ -131308,7 +131382,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): exact conditional test (multivariate hypergeometric); closed form for 2 x 2 and 2 x 3, else chain and two groups (network with meet in the middle)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 1.0366855201632696e-11,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -131319,16 +131393,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": null,
    "reporting_error_note": "mismatch with rebuilt counts: cannot tell reporting error from reconstruction error",
    "notes": "Table 2 sums (749 applied, 470 auditioned) differ from the text (756 respondents, 474 auditioned), so the rebuilt X2 (125.8) differs from the printed 133.2; a Mantel-Haenszel chi-square (1) = 16.91 is also given",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     4.082295537393051e-21,
+     1.0366855201632696e-11
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "exact_p_prob": null,
     "min_expected": 1.8624833110814418,
     "time_ours_protocol": "stopped at 60 s",
@@ -131336,7 +131416,7 @@
     "variant_stat_g": 149.57100521651415
    },
    "input_hash": "9f30e16266a3bdca",
-   "computed_at": "2026-11-27T00:30:01"
+   "computed_at": "2026-11-27T01:27:52"
   },
   {
    "id": "psych_h-higgins16_s1",
@@ -143697,10 +143777,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 0.5259788774016926,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "timeout > 60 s",
@@ -143719,14 +143799,19 @@
    "reporting_error_note": null,
    "notes": "decimal comma in the statistic (76.469)",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     1.1204578741744554e-30,
+     0.5259788774016926
+    ],
     "min_expected": 8.562691131498472,
     "rows": 5,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 1.7953613969190526e-11,
     "variant_stat_g": 76.6427430943353
    },
    "input_hash": "c1560f510de2f616",
-   "computed_at": "2026-11-27T00:32:35"
+   "computed_at": "2026-11-27T01:26:59"
   },
   {
    "id": "econ_h-dams-1",
@@ -182457,7 +182542,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): exact conditional test (multivariate hypergeometric); closed form for 2 x 2 and 2 x 3, else chain and two groups (network with meet in the middle)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 2.8430957203336563e-08,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -182468,16 +182553,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "how the p is used: Bonferroni over 23 categories (0.05/23); threshold: 2.17e-3",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     4.445999255663416e-09,
+     2.8430957203336563e-08
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "exact_p_prob": null,
     "min_expected": 1.031488297130211,
     "time_ours_protocol": "stopped at 60 s",
@@ -182485,7 +182576,7 @@
     "variant_stat_g": 74.20463862188745
    },
    "input_hash": "74928da32cf49fa4",
-   "computed_at": "2026-11-27T00:51:37"
+   "computed_at": "2026-11-27T01:28:24"
   },
   {
    "id": "ext_smallp-hh_iron",
@@ -206293,7 +206384,7 @@
    "exact_stat_used": "prob",
    "exact_method": "exactcounts.table_test(stat='prob'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": null,
+   "bound_p": 2.8344395293277474e-31,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -206304,16 +206395,22 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "columns n = 81, 103, 303; group 1 has only F00-F99; the education 3 x 3 row (p = 0.679) has no test label (methods give Kruskal-Wallis / trend tests for 3 groups) and is not recorded",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='prob', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     2.8344395293277474e-31
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 2.4897540983606556,
     "rows": 10,
     "time_ours_protocol": "stopped at 60 s",
@@ -206321,7 +206418,7 @@
     "variant_stat_g": 233.9208441725301
    },
    "input_hash": "a3c82ed008af1a02",
-   "computed_at": "2026-11-27T01:03:36"
+   "computed_at": "2026-11-27T01:27:48"
   },
   {
    "id": "rxc_h-hein-1",
@@ -206392,10 +206489,10 @@
    "exact_p": null,
    "exact_stat_used": "prob",
    "exact_method": "exactcounts.table_test(stat='prob'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 0.000118]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 0.00011772192063391164,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "timeout > 60 s",
@@ -206404,24 +206501,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "methods call it a 4 x 6 cross table but table 4 has 5 answer levels x 4 knowledge levels; the printed statistic is chi-square, the methods name Fisher-Freeman-Halton (Monte Carlo); first column 54.4% printed for 6/11 = 54.5%",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='prob', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     3.5523138777618697e-10,
+     0.00011772192063391164
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 0.012401352874859075,
     "rows": 5,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 2.6345360215387644e-07,
     "variant_stat_g": 54.088910619763496
    },
    "input_hash": "3300a52b195c5959",
-   "computed_at": "2026-11-27T01:02:48"
+   "computed_at": "2026-11-27T01:29:14"
   },
   {
    "id": "rxc_h-immo-1",
@@ -210265,10 +210368,10 @@
    "exact_p": null,
    "exact_stat_used": "prob",
    "exact_method": "exactcounts.table_test(stat='prob'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1.08e-262]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.0816773096676002e-262,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -210277,24 +210380,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "p printed only as a footnote star (p<0.001); n = 1987; if the test was run on the 8 sites the table is 6 x 8",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='prob', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     1.0816773096676002e-262
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 10.806240563663815,
     "rows": 6,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 1.1860975872900275e-267,
     "variant_stat_g": 1298.3748476364888
    },
    "input_hash": "49b44981c8ef943d",
-   "computed_at": "2026-11-27T01:03:16"
+   "computed_at": "2026-11-27T01:27:16"
   },
   {
    "id": "rxc_h-taha-2",
@@ -210359,10 +210468,10 @@
    "exact_p": null,
    "exact_stat_used": "prob",
    "exact_method": "exactcounts.table_test(stat='prob'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0, 1.27e-92]",
-   "bound_p": null,
+   "exact_status": "timeout > 60 s",
+   "bound_p": 1.2654505596238341e-92,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
    "existing_exact_p": null,
    "existing_exact_status": "failed at workspace 2e9: FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable",
@@ -210371,24 +210480,30 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "2 participants missing; n = 1985",
    "extra": {
+    "bound_method": "exactcounts.table_test(stat='prob', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bounds": [
+     0.0,
+     1.2654505596238341e-92
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 25.53551637279597,
     "rows": 4,
-    "time_ours_protocol": "",
+    "time_ours_protocol": "stopped at 60 s",
     "variant_p_g": 1.351289875251993e-97,
     "variant_stat_g": 479.5795367950337
    },
    "input_hash": "b2e07fc9ee90fa71",
-   "computed_at": "2026-11-27T01:03:21"
+   "computed_at": "2026-11-27T01:28:01"
   },
   {
    "id": "rxc_h-tyak-1",

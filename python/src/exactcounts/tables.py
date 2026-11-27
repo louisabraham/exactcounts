@@ -30,10 +30,14 @@ def table_test(table, stat="prob", *, threads=1, max_seconds=0.0):
     stat="chisq" by Pearson's X^2. 2 x 2 and 2 x 3 tables use a closed form
     of the last two columns (sums of hypergeometric tails); larger tables use
     a network algorithm (threads > 1 splits the list steps).
-    max_seconds > 0: the exact search stops after this time (after 1 s when a
-    certified upper bound below 1e-10 is already known); the result is then
-    a certified bound: exact is False, p_lower <= p <= p_upper, and pvalue is
-    p_upper.
+    max_seconds > 0: the call stops after this time. For tables with 3 rows
+    and 3 columns or more, the exact search has 0.7 max_seconds; when it does
+    not finish, a bound search uses the rest of the time. The result is then
+    a certified bound: exact is False, p_lower <= p <= p_upper (mass found in
+    the tail, and 1 - mass found out of the tail, also at most a bound from
+    the counts of tables), and pvalue is p_upper. When a certified upper
+    bound below 1e-10 is known before the search, the search stops after 1 s
+    and p_lower is 0.
     """
     if stat not in _TABLE_STATS:
         raise ValueError("stat must be 'prob' or 'chisq'")

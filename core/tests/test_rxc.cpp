@@ -246,6 +246,28 @@ int main(int argc, char** argv) {
     }
   }
 
+  // 2f. the bound search stopped at many points (cap on its work):
+  //     p_lower <= p <= p_upper; with no cap the bounds are close to p
+  for (int cs = 0; cs < ncases / 2; ++cs) {
+    const int r = 2 + rng() % 3, c = 2 + rng() % 4, n = 5 + rng() % 60;
+    Table t(r, std::vector<int>(c, 0));
+    for (int q = 0; q < n; ++q) {
+      const int i = rng() % r;
+      t[i][(rng() % 3) ? i % c : rng() % c]++;
+    }
+    for (const char* stat : {"prob", "chisq"}) {
+      const double p = table_rxc(t, stat).pvalue;
+      for (long long cap : {1LL, 2LL, 4LL, 8LL, 16LL, 32LL, 64LL, 128LL, 256LL, 1024LL, 4096LL, 0LL}) {
+        const auto b = detail_rxc::bound_search_capped(t, stat, cap);
+        char msg[300];
+        std::snprintf(msg, sizeof msg, "bound search cap %lld %s [%.17g, %.17g] p %.17g %s", cap, stat, b.first,
+                      b.second, p, show(t).c_str());
+        check(b.first <= p * (1 + 1e-12) && p <= b.second * (1 + 1e-12) && b.first <= b.second, msg);
+        if (cap == 0) check(b.second - b.first <= 1e-9 * p + 1e-12, std::string("bound search complete: ") + msg);
+      }
+    }
+  }
+
   // 3. degenerate tables: one row or one column left after dropping the zeros
   for (const Table& t : std::vector<Table>{{{0, 0, 0}, {1, 2, 3}}, {{0, 4}, {0, 5}, {0, 1}}, {{0, 0}, {0, 0}}}) {
     for (const char* stat : {"prob", "chisq"}) {

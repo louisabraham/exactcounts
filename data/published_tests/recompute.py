@@ -401,6 +401,25 @@ def table_p(T, stat):
     return res.pvalue
 
 
+
+def table_bounds(T, stat, out, extra):
+    """After a stopped exact search: certified bounds of exactcounts.table_test(max_seconds=LIMIT)."""
+    try:
+        res = limited(lambda: ec.table_test(T, stat, max_seconds=LIMIT), lim=LIMIT + 15)[0]
+    except CallTimeout:
+        extra["bound_method"] = "bound also stopped"; return
+    except RuntimeError as e:
+        extra["bound_method"] = f"bound failed: {e}"; return
+    if res.exact:   # the search finished within the limit this time
+        extra["bound_method"] = "table_test(max_seconds) finished exactly on a second run"
+        extra["bounds"] = [float(res.pvalue), float(res.pvalue)]
+    else:
+        extra["bound_method"] = (f"exactcounts.table_test(stat='{stat}', max_seconds={LIMIT:.0f}): certified bounds "
+                                 "(exact search, then a forward bound search; Stirling bound)")
+        extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
+    out["bound_p"] = extra["bounds"][1]
+
+
 def do_gof(r, x, p, stat):
     from exactcounts import pvalue
     x = ints(x); p = list(np.array(p, float) / sum(p)); n = sum(x)
@@ -499,6 +518,8 @@ def do_contingency(r, x, y, stat, alternative):
                    time_ours_s=t)
         other = "chisq" if stat == "prob" else "prob"
         extra[f"exact_p_{other}"] = lim_val(lambda: table_p([x, y], other))
+        if est != "ok":
+            table_bounds([x, y], stat, out, extra)
     extra["time_ours_protocol"] = how
     if ARGS.existing:
         ex = r_fisher(x, y)
@@ -778,6 +799,8 @@ def do_rxc(r, counts):
     pe, t, how, est = ours_py(lambda: table_p(TL, st))
     out.update(exact_p=fl(pe), exact_status=est, time_ours_s=t, exact_stat_used=st,
                exact_method=f"exactcounts.table_test(stat='{st}'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)")
+    if est != "ok":
+        table_bounds(TL, st, out, extra)
     extra["time_ours_protocol"] = how
     if est == "ok" and t is not None and t < 5:
         extra[f"exact_p_{other}"] = lim_val(lambda: table_p(TL, other))
@@ -987,7 +1010,8 @@ def finish(res, extra):
         if op == "<" and v <= alpha + 1e-12: dr = True
         elif op == ">" and v >= alpha - 1e-12: dr = False
         elif op == "=": dr = v < alpha
-    rsig = str(res.get("reported_significant") or "").strip().lower()
+    rsig = res.get("reported_significant")
+    rsig = "" if rsig is None else str(rsig).strip().lower()   # a bool when the row is reused from the JSON
     if rsig in ("true", "false"): dr = rsig == "true"
     res["decision_reported"] = dr
     # consistency of reported statistic and p with the counts

@@ -34,10 +34,11 @@
 #' @param table A matrix of counts.
 #' @param stat \code{"prob"} or \code{"chisq"}.
 #' @param threads Threads for tables with at least 3 rows and 3 columns.
-#' @param max_seconds If positive, the exact search stops after this time
-#'   (after 1 s when a certified bound below 1e-10 is known) and the result
-#'   gives certified bounds \code{p.bounds} (lower, upper); \code{p.value} is
-#'   the upper bound.
+#' @param max_seconds If positive, the call stops after this time. The
+#'   exact search has 0.7 \code{max_seconds}; when it does not finish, a
+#'   bound search uses the rest of the time (after 1 s when a certified bound
+#'   below 1e-10 is known), and the result gives certified bounds
+#'   \code{p.bounds} (lower, upper); \code{p.value} is the upper bound.
 #' @return An object of class \code{"htest"}.
 #' @examples
 #' table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
