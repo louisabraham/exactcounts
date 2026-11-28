@@ -775,85 +775,131 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
   }
 }
 
-// ---------------------------------------------------------------- interval lists (CvM, AD)
+// ---------------------------------------------------------------- interval lists
 
-constexpr int kListBuckets = 2;  // a merge that does not fit uses kListBuckets * B buckets
+constexpr int kListBuckets = 2;  // a union of T values uses kListBuckets * min(T, B) buckets
+constexpr int kListSmall = 64;   // a union of at most kListSmall values is sorted
 constexpr int kListSort = 4;     // an exact run sorts up to kListSort * B values of shared buckets
-constexpr int kListDense = 8;    // "auto": at the last lists, the grid from kListDense * B values
+constexpr int kListDense = 8;    // stop rule 1: at the last lists, stop from kListDense * B values
 
 struct Interval {
   double lo, hi, m;
 };
 
+struct ListOpts {
+  int B = 2000;              // intervals of a state, at most
+  double thi = 0, tlo = 0;   // a sum >= thi is in the tail; a sum < tlo is not (tlo <= thi)
+  double tol = 0;            // values closer than tol are one value
+  double wtol = -1;          // an interval wider than wtol is a merge (default: tol)
+  double drop = kDrop;       // states below this mass are removed (mass -> upper bound)
+  bool widths = false;       // the terms are intervals, or tlo < thi
+  int stop = 0;              // 0: no stop; 1: when the grid is the better method from there
+                             // (see interval_bounds); 2: at the first merge
+  std::int64_t max_work = 0; // with stop: stop above this work (0: no limit)
+  std::size_t max_items = 0; // with stop: stop above this number of intervals of a step
+  ChainStart *start = nullptr;  // gets the states at the stop
+};
+
 struct ListOut {
   double lo = 0, hi = 1;
   bool exact = false;    // no two different values were merged
-  bool stopped = false;  // the run stopped (lo, hi not set): `start` has its states
+  bool stopped = false;  // the run stopped (lo, hi not set)
 };
 
 // The same chain as grid_bounds, with no grid.  Each state s keeps the law of the partial
 // sum as a list of at most B intervals [lo, hi] with their mass, sorted by lo: the partial
-// sums of this mass are in [lo, hi].  A step to the state j takes the union of the lists of
-// its sources, then adds the term of j to all endpoints (no rounding).  While the union has
-// at most B different values, it is kept as it is (lo == hi): the result is exact.  Else
-// the intervals go (by lo) to kListBuckets * B buckets of equal width between the smallest and the
-// largest one; a bucket keeps its mass and the smallest lo and largest hi it received, and
-// buckets b0 .. b0 + r - 1 (b0 not empty, r the smallest width that gives at most B groups)
-// form one interval.  So the intervals follow the values: empty ranges cost nothing and the
-// width of an interval is the range of the values of this state, not of all states, over B.
-// Mass with lo >= wt is final.  The last step builds no list: for each source and each j,
-// the mass with lo >= wt - term is in the tail and the mass with lo < wt - term <= hi is
-// uncertain.  tfn(c, j) = term of state j at step c.  Values closer than 1e-12 wt are one
-// value (rounding of the sums; the tolerance of ties is 1e-9).
-// With `start`, the run stops when the grid is the better method from there, and `start`
-// gets the states before the step, all exact: when values must be merged before the last
-// step that builds lists (all later lists would then be full), or at this last step when a
-// state receives more than kListDense * B values.
-template <class RowFn, class TFn>
-inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, RowFn rowfn,
-                               TFn tfn, ChainStart *start, std::int64_t &work) {
-  const std::size_t B = static_cast<std::size_t>(B_);
-  const std::size_t M = B * kListBuckets;
-  const double tol = 1e-12 * wt;  // values closer than this are one value
-  const double inf = HUGE_VAL;
+// sums of this mass are in [lo, hi].  A step to the state j adds to the list of each source
+// s the term of the step from s to j (an interval [dlo, dhi]; no rounding), then takes the
+// union of these lists.  While the union has at most B different values, it is kept as it
+// is: the result is exact.  The T intervals of a union go (by lo) to kListBuckets *
+// min(T, B) buckets of equal width between the smallest and the largest one; a bucket keeps
+// its mass and the smallest lo and largest hi it received.  Buckets with one value are
+// exact; while the run is exact, the values of the other buckets are sorted.  If there are
+// more than B values, buckets b0 .. b0 + r - 1 (b0 not empty, r the smallest width that
+// gives at most B groups) form one interval.  So the intervals follow
+// the values: empty ranges cost nothing and the width of an interval is the range of the
+// values of this state, not of all states, over B.  Mass with lo + term + rest >= thi is
+// final and enters no list, with rest(c, j) a lower bound of the terms after step c from
+// the state j.  The last step
+// builds no list: for each source and each j, the mass with lo + dlo >= thi is in the tail
+// and the mass with lo + dlo < thi and hi + dhi >= tlo is uncertain.
+//
+// rowfn(c, s, row): transition row of the state s at step c (absolute destinations);
+// returns the part of the mass of s that the row leaves out (-> upper bound).
+// shift(c, s, j, dlo, dhi): the term.  tick(): called once per destination (may throw).
+//
+// Stop rule 1 stops when values must be merged before the last step that builds lists (all
+// later lists would then be full), or at this last step when a state receives more than
+// kListDense * B values; rule 2 at the first merge.  `start` then gets the states before
+// the step, all exact.
+template <class RowFn, class ShiftFn, class RestFn, class Tick>
+inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftFn shift,
+                               RestFn rest, Tick tick, std::int64_t &work) {
+  const std::size_t B = static_cast<std::size_t>(o.B);
+  const std::size_t Mmax = B * kListBuckets;
+  const double tol = o.tol, wtol = o.wtol >= 0 ? o.wtol : o.tol, inf = HUGE_VAL;
   ListOut out;
   // state i: source src[i], intervals off[i] .. off[i + 1] - 1 of (LO, HI, MS)
   std::vector<int> src{0}, nsrc;
   std::vector<std::size_t> off{0, 1}, noff;
   std::vector<double> LO{0.0}, HI{0.0}, MS{1.0}, mass{1.0}, nLO, nHI, nMS, nmass;
+  std::vector<double> SUF{1.0};  // SUF[e]: mass of the intervals e, e + 1, ... of the state
   double ext = 0, unc = 0, lost = 0;
   bool merged = false;
+  struct In {  // a source of a destination: state, weight, term, end of its intervals
+    std::size_t i;
+    double w, dlo, dhi;
+    std::size_t e1;
+  };
   std::vector<Row> rows;
-  std::vector<std::pair<std::size_t, double>> in;  // (source, weight) of a destination
-  std::vector<Interval> cand, split;               // its intervals, sorted by lo
+  std::vector<In> in;
+  std::vector<Interval> cand, split;  // intervals of a destination, sorted by lo
   std::vector<double> bm, blo, bhi;
   std::vector<int> ids;
+  const std::int64_t work0 = work;
   const auto by_lo = [](const Interval &a, const Interval &b) {
     return a.lo < b.lo || (a.lo == b.lo && a.hi < b.hi);
   };
-  // exact union: sort, then add the masses of equal intervals
-  const auto unite = [&](std::vector<Interval> &v) {
+  // adds the masses of equal intervals of a sorted list
+  const auto unite_sorted = [&](std::vector<Interval> &v) {
     if (v.empty()) return;
-    std::sort(v.begin(), v.end(), by_lo);
-    std::size_t o = 0;
+    std::size_t e0 = 0;
     for (std::size_t e = 1; e < v.size(); ++e) {
-      if (v[e].lo - v[o].lo <= tol && std::fabs(v[e].hi - v[o].hi) <= tol) {
-        v[o].hi = std::max(v[o].hi, v[e].hi);
-        v[o].m += v[e].m;
+      if (v[e].lo - v[e0].lo <= tol && std::fabs(v[e].hi - v[e0].hi) <= tol) {
+        v[e0].hi = std::max(v[e0].hi, v[e].hi);
+        v[e0].m += v[e].m;
       } else {
-        v[++o] = v[e];
+        v[++e0] = v[e];
       }
     }
-    v.resize(o + 1);
+    v.resize(e0 + 1);
+  };
+  // exact union
+  const auto unite = [&](std::vector<Interval> &v) {
+    std::sort(v.begin(), v.end(), by_lo);
+    unite_sorted(v);
   };
   for (int c = 0; c + 1 < steps && !src.empty(); ++c) {
     const std::size_t nr = src.size();
     const double ext0 = ext, lost0 = lost;
+    const auto stop_here = [&]() {
+      if (o.start) {
+        o.start->c = c;
+        o.start->ext = ext0;
+        o.start->lost = lost0;
+        o.start->src.swap(src);
+        o.start->off.swap(off);
+        o.start->lo.swap(LO);
+        o.start->m.swap(MS);
+        o.start->mass.swap(mass);
+      }
+      out.stopped = true;
+      return out;
+    };
     rows.resize(nr);
     int jlo = INT_MAX, jhi = INT_MIN;
     for (std::size_t i = 0; i < nr; ++i) {
-      rowfn(c, src[i], rows[i]);
-      lost += cutmass * mass[i];
+      lost += mass[i] * rowfn(c, src[i], rows[i]);
       if (rows[i].lo <= rows[i].hi) {
         jlo = std::min(jlo, rows[i].lo);
         jhi = std::max(jhi, rows[i].hi);
@@ -864,6 +910,7 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
       in.clear();
       std::size_t T = 0;
       double vmin = inf, vmax = -inf;
+      const double thr = o.thi - rest(c, j);
       for (std::size_t i = 0; i < nr; ++i) {
         const Row &R = rows[i];
         if (j < R.lo || j > R.hi) continue;
@@ -872,41 +919,53 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
           lost += wm;
           continue;
         }
-        in.emplace_back(i, w);
-        T += off[i + 1] - off[i];
-        vmin = std::min(vmin, LO[off[i]]);
-        vmax = std::max(vmax, LO[off[i + 1] - 1]);
+        In s{i, w, 0.0, 0.0, 0};
+        shift(c, src[i], j, s.dlo, s.dhi);
+        // the intervals with lo + term >= thr are surely in the tail: final
+        const double *l0 = LO.data() + off[i], *l1 = LO.data() + off[i + 1];
+        s.e1 = off[i] + static_cast<std::size_t>(std::lower_bound(l0, l1, thr - s.dlo) - l0);
+        if (s.e1 < off[i + 1]) ext += w * SUF[s.e1];
+        if (s.e1 == off[i]) continue;
+        in.push_back(s);
+        T += s.e1 - off[i];
+        vmin = std::min(vmin, LO[off[i]] + s.dlo);
+        vmax = std::max(vmax, LO[s.e1 - 1] + s.dlo);
       }
       if (in.empty()) continue;
+      tick();
       work += static_cast<std::int64_t>(T);
+      if (o.stop && ((o.max_work > 0 && work - work0 > o.max_work) ||
+                     (o.max_items > 0 && nLO.size() > o.max_items)))
+        return stop_here();
       bool done = false;
-      if (T <= B || !(vmax > vmin)) {
+      if (T <= kListSmall || !(vmax > vmin)) {
         cand.clear();
-        for (const auto &iw : in)
-          for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e)
-            cand.push_back(Interval{LO[e], HI[e], iw.second * MS[e]});
+        for (const In &s : in)
+          for (std::size_t e = off[s.i]; e < s.e1; ++e)
+            cand.push_back(Interval{LO[e] + s.dlo, HI[e] + s.dhi, s.w * MS[e]});
         unite(cand);
         done = true;
       }
       if (!done) {
         if (bm.empty()) {
-          bm.resize(M);
-          blo.resize(M);
-          bhi.resize(M);
+          bm.resize(Mmax);
+          blo.resize(Mmax);
+          bhi.resize(Mmax);
         }
-        std::fill(bm.begin(), bm.end(), 0.0);
-        std::fill(blo.begin(), blo.end(), inf);
-        std::fill(bhi.begin(), bhi.end(), -inf);
+        const std::size_t M = std::min(Mmax, T * kListBuckets);  // buckets of this union
+        std::fill(bm.begin(), bm.begin() + M, 0.0);
+        std::fill(blo.begin(), blo.begin() + M, inf);
+        std::fill(bhi.begin(), bhi.begin() + M, -inf);
         const double inv = static_cast<double>(M - 1) / (vmax - vmin);
-        for (const auto &iw : in) {
-          const double w = iw.second;
-          const std::size_t e0 = off[iw.first], e1 = off[iw.first + 1];
+        for (const In &s : in) {
+          const double w = s.w, base = s.dlo - vmin;
+          const std::size_t e0 = off[s.i], e1 = s.e1;
           for (std::size_t e = e0; e < e1; ++e) {
             const std::size_t b =
-                std::min(M - 1, static_cast<std::size_t>((LO[e] - vmin) * inv));
+                std::min(M - 1, static_cast<std::size_t>(std::max(0.0, (LO[e] + base) * inv)));
             bm[b] += w * MS[e];
-            blo[b] = std::min(blo[b], LO[e]);
-            bhi[b] = std::max(bhi[b], HI[e]);
+            blo[b] = std::min(blo[b], LO[e] + s.dlo);
+            bhi[b] = std::max(bhi[b], HI[e] + s.dhi);
           }
         }
         ids.clear();
@@ -914,51 +973,45 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
         for (std::size_t b = 0; b < M; ++b)
           if (bm[b] > 0) {
             ids.push_back(static_cast<int>(b));
-            if (bhi[b] - blo[b] > tol) pure = false;
+            if (bhi[b] - blo[b] > wtol) pure = false;
           }
         const std::size_t N = ids.size();
         if (N <= B && pure) {
           cand.clear();
           for (int b : ids) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
+          unite_sorted(cand);  // one value at the limit of two buckets
           done = true;
         } else if (N <= B && !merged) {
           // The run is exact and some buckets hold several values: sort the values of
           // these buckets.  If there are at most B values in all, the union is exact.
           split.clear();
-          for (const auto &iw : in) {
-            for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
+          for (const In &s : in) {
+            const double base = s.dlo - vmin;
+            for (std::size_t e = off[s.i]; e < s.e1; ++e) {
               const std::size_t b =
-                  std::min(M - 1, static_cast<std::size_t>((LO[e] - vmin) * inv));
-              if (bhi[b] - blo[b] > tol) split.push_back(Interval{LO[e], HI[e], iw.second * MS[e]});
+                  std::min(M - 1, static_cast<std::size_t>(std::max(0.0, (LO[e] + base) * inv)));
+              if (bhi[b] - blo[b] > wtol)
+                split.push_back(Interval{LO[e] + s.dlo, HI[e] + s.dhi, s.w * MS[e]});
             }
             if (split.size() > B * kListSort) break;
           }
           if (split.size() <= B * kListSort) {
             unite(split);
             std::size_t np = 0;
-            for (int b : ids) np += !(bhi[b] - blo[b] > tol);
+            for (int b : ids) np += !(bhi[b] - blo[b] > wtol);
             if (np + split.size() <= B) {
               cand.clear();
               for (int b : ids)
-                if (!(bhi[b] - blo[b] > tol)) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
+                if (!(bhi[b] - blo[b] > wtol)) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
               cand.insert(cand.end(), split.begin(), split.end());
-              std::sort(cand.begin(), cand.end(), by_lo);
+              unite(cand);
               done = true;
             }
           }
         }
-        if (!done && start && !merged && (c + 2 < steps || T > B * kListDense)) {
-          start->c = c;
-          start->ext = ext0;
-          start->lost = lost0;
-          start->src.swap(src);
-          start->off.swap(off);
-          start->lo.swap(LO);
-          start->m.swap(MS);
-          start->mass.swap(mass);
-          out.stopped = true;
-          return out;
-        }
+        if (!done && !merged &&
+            (o.stop == 2 || (o.stop == 1 && (c + 2 < steps || T > B * kListDense))))
+          return stop_here();
         if (!done) {
           cand.clear();
           // groups of buckets b0 .. b0 + r - 1: the smallest r with at most B groups
@@ -985,26 +1038,20 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
           }
         }
       }
-      // add the term; mass surely in the tail is final
-      const double t = tfn(c, j);
       const std::size_t base = nLO.size();
       double m = 0;
       for (const Interval &it : cand) {
-        if (it.lo + t >= wt) {
-          ext += it.m;
-          continue;
-        }
         if (it.m < kSkip) {
           lost += it.m;
           continue;
         }
-        if (it.hi - it.lo > tol) merged = true;
-        nLO.push_back(it.lo + t);
-        nHI.push_back(it.hi + t);
+        if (it.hi - it.lo > wtol) merged = true;
+        nLO.push_back(it.lo);
+        nHI.push_back(it.hi);
         nMS.push_back(it.m);
         m += it.m;
       }
-      if (m > kDrop) {
+      if (m > o.drop) {
         nsrc.push_back(j);
         noff.push_back(nLO.size());
         nmass.push_back(m);
@@ -1016,22 +1063,27 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
       }
     }
     src.swap(nsrc); off.swap(noff); LO.swap(nLO); HI.swap(nHI); MS.swap(nMS); mass.swap(nmass);
+    SUF.resize(MS.size());
+    for (std::size_t i = 0; i < src.size(); ++i) {
+      double acc = 0;
+      for (std::size_t e = off[i + 1]; e-- > off[i];) SUF[e] = (acc += MS[e]);
+    }
   }
   // last step
   {
     const int c = steps - 1;
+    const bool two = merged || o.widths;
     Row R;
     std::vector<double> slo, shi, his;
     std::vector<std::size_t> ord;
     for (std::size_t i = 0; i < src.size(); ++i) {
-      rowfn(c, src[i], R);
-      lost += cutmass * mass[i];
+      lost += mass[i] * rowfn(c, src[i], R);
       const std::size_t e0 = off[i], L = off[i + 1] - off[i];
       const double *lo = &LO[e0], *hi = &HI[e0], *ms = &MS[e0];
       // slo[e]: mass of the intervals e, e + 1, ... in the order of lo; shi: in the order of hi
       slo.assign(L + 1, 0.0);
       for (std::size_t e = L; e-- > 0;) slo[e] = slo[e + 1] + ms[e];
-      if (merged) {
+      if (two) {
         ord.resize(L);
         for (std::size_t e = 0; e < L; ++e) ord[e] = e;
         std::sort(ord.begin(), ord.end(), [&](std::size_t a, std::size_t b) { return hi[a] < hi[b]; });
@@ -1042,11 +1094,12 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
       }
       for (int j = R.lo; j <= R.hi; ++j) {
         const double w = R.f[j - R.lo];
-        const double thr = wt - tfn(c, j);
-        const std::size_t a = std::lower_bound(lo, lo + L, thr) - lo;
+        double dlo = 0, dhi = 0;
+        shift(c, src[i], j, dlo, dhi);
+        const std::size_t a = std::lower_bound(lo, lo + L, o.thi - dlo) - lo;
         ext += w * slo[a];
-        if (merged) {
-          const std::size_t b = std::lower_bound(his.begin(), his.end(), thr) - his.begin();
+        if (two) {
+          const std::size_t b = std::lower_bound(his.begin(), his.end(), o.tlo - dhi) - his.begin();
           unc += w * std::max(shi[b] - slo[a], 0.0);
         }
       }
@@ -1084,8 +1137,22 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
   ChainStart start;
   const bool lists = method != "grid";
   if (lists) {
-    const ListOut r = interval_bounds(steps, grid, wt, cutmass, rowfn, tfn,
-                                      method == "auto" ? &start : nullptr, work);
+    ListOpts o;
+    o.B = grid;
+    o.thi = o.tlo = wt;
+    o.tol = 1e-12 * wt;  // rounding of the sums; the tolerance of ties is 1e-9
+    if (method == "auto") {
+      o.stop = 1;
+      o.start = &start;
+    }
+    const ListOut r = interval_bounds(
+        steps, o,
+        [&](int c, int s, Row &R) {
+          rowfn(c, s, R);
+          return cutmass;
+        },
+        [&](int c, int, int j, double &dlo, double &dhi) { dlo = dhi = tfn(c, j); },
+        [](int, int) { return 0.0; }, [] {}, work);
     if (!r.stopped) {
       res.lo = r.exact ? r.hi : r.lo;
       res.hi = r.hi;
