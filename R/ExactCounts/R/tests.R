@@ -151,11 +151,12 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' partial sums of each state take at most \code{grid} values, the p-value
 #' is exact. Else near values are merged, and the p-value has certified
 #' bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
-#' \code{method = "grid"}, the partial sums are rounded to \code{grid}
-#' steps (certified bounds). \code{"auto"} uses the intervals and, from 8
-#' categories, the grid when the intervals are not exact (the grid is then
-#' faster for the same width). The width of the bounds decreases as
-#' \code{1/grid}.
+#' \code{method = "grid"}, the partial sums are rounded down to
+#' \code{grid} steps (certified bounds). \code{"auto"} uses the intervals
+#' while they are exact; when values must be merged, the grid continues from
+#' the exact states of the intervals (it gives narrower bounds for the same
+#' time when the lists are full). The width of the bounds is about
+#' \eqn{(k - 1) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.
@@ -191,17 +192,29 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
 
 #' Discrete Watson test for circular categories
 #'
+#' With \code{method = "lists"}, each state of the chain keeps the pairs of
+#' partial sums of its paths, and the p-value is exact. The cost is about
+#' that of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
+#' \code{p}), and the lists stop with an error above \code{cells / 16}
+#' pairs in one step. With \code{method = "grid"}, the p-value has
+#' certified bounds (\code{p.bounds}). \code{"auto"} uses the lists, and
+#' the grid when they stop.
+#'
 #' @inheritParams ks_test
 #' @param cells Size of the grid of states. The width of the bounds falls
 #'   as 1/cells; the default uses about 3 s and 5 GB of memory.
-#' @return An object of class \code{"htest"} with \code{p.bounds}.
+#' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @return An object of class \code{"htest"}; \code{p.bounds} is present
+#'   when the p-value is not exact.
 #' @examples
-#' watson_test(c(10, 6, 5, 9, 12, 8, 7, 4, 6, 5, 3, 6), rep(1 / 12, 12))
+#' watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
 #' @export
-watson_test <- function(x, p, cells = 1e8) {
+watson_test <- function(x, p, cells = 1e8, method = c("auto", "lists", "grid")) {
+  method <- match.arg(method)
   dname <- deparse1(substitute(x))
-  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells))
-  .htest(r, "U2", "Discrete Watson test, certified bounds", dname)
+  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells), method)
+  .htest(r, "U2", paste0("Discrete Watson test, ",
+                         if (r[[5]] != 0) "exact" else "certified bounds"), dname)
 }
 
 #' Exact test of the largest standardized count

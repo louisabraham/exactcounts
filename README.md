@@ -10,7 +10,7 @@ current practice"** (`paper/main.pdf`).
 | 2 x k and r x c tables (Fisher-Freeman-Halton, X²; certified bounds after a time limit) | `table_test` | `table_test` |
 | Mann-Whitney with ties | `rank_test` | `rank_test` |
 | Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | `barnard_test`, `boschloo_test` |
-| Ordered categories: KS (exact), Cramér-von Mises, Anderson-Darling (exact, or certified bounds), Watson (certified bounds) | `ks_test`, `cvm_test`, `watson_test` | `ks_test`, `cvm_test`, `watson_test` |
+| Ordered categories: KS (exact), Cramér-von Mises, Anderson-Darling, Watson (exact, or certified bounds for large cases) | `ks_test`, `cvm_test`, `watson_test` | `ks_test`, `cvm_test`, `watson_test` |
 | Largest standardized count, box probability | `maxz_test`, `box_probability` | `maxz_test`, `box_probability` |
 | Any bounded function, to within eps | `expectation`, `high_mass_outcomes` | `gof_expectation`, `gof_high_mass` |
 
@@ -41,10 +41,11 @@ gives three ways to sum over the outcomes: **rows** (one binomial or
 hypergeometric term per line of outcomes, O(n^((k-2)/2)); also 2 x 2 and
 2 x 3 tables), **two groups** (meet in the middle, O(n^(ceil(k/2)/2) log n))
 and a **chain** over the cumulative counts (KS, boxes; Cramér-von Mises,
-with the partial statistic of each state as a list of intervals: exact when
-its values fit in the list, certified bounds when near values are merged;
-goodness of fit for large n, with the partial statistic in bins: certified
-bounds, `method="chain"`, or `max_seconds` with `method="auto"`).
+Watson and goodness of fit for large n, where the state also holds the
+partial statistic: its values are kept in a list while a state has few of
+them, which gives the exact p-value, and are rounded to bins otherwise,
+which gives certified bounds; `method="chain"`, or `max_seconds` with
+`method="auto"`, for goodness of fit).
 r x c tables and rank tests with ties use the chain from both ends, joined in
 the middle (rank tests: about n^3, against n^4 for `wilcox.test`).
 

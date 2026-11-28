@@ -1,8 +1,8 @@
 // Tests for ordered categories (header-only, C++17).
 //
 // One sample, X ~ Mult(n, p):  discrete Kolmogorov-Smirnov (exact), Cramer-von Mises and
-// Anderson-Darling (exact or certified bounds), Watson U^2 (certified bounds), largest |z|
-// (exact).  Two samples, conditional on the pooled counts: KS (exact), CvM (exact or
+// Anderson-Darling (exact or certified bounds), Watson U^2 (exact for small cases, else
+// certified bounds), largest |z| (exact).  Two samples, conditional on the pooled counts: KS (exact), CvM (exact or
 // certified bounds).
 // Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
 //
@@ -19,6 +19,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstring>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -1519,6 +1520,170 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
   return {std::min(1.0, lo), std::min(1.0, lo + unc + lost)};
 }
 
+// ---------------------------------------------------------------- Watson U^2: lists of points
+
+// x rounded to 38 bits (0 below 1e-12); edge = +1 / -1 when x is in the upper / lower
+// quarter of its cell (the same value with another rounding can be in the next cell).
+inline std::int64_t point_key(double x, int &edge) {
+  edge = 0;
+  if (!(std::fabs(x) >= 1e-12)) return 0;
+  std::uint64_t u;
+  std::memcpy(&u, &x, sizeof u);
+  const std::uint64_t low = u & 0x3FFF;
+  edge = (low >= 0x1000 && low < 0x2000) ? 1 : ((low >= 0x2000 && low < 0x3000) ? -1 : 0);
+  return static_cast<std::int64_t>((u + 0x2000) >> 14);
+}
+
+// P(U^2 >= u), X ~ Mult(n, p), with no grid: each state of the chain keeps the points
+// (A, B) of the paths that reach it, with their mass; a step adds the terms of the new
+// state to all points, and equal points are united (a hash on the two values rounded to
+// 38 bits, far below the tolerance of ties).  The last step builds no list.  Returns
+// false when a step has more than max_points points or the work is above max_work: the
+// cost is that of a list of the outcomes, unless many paths have the same (A, B) (a
+// lattice: uniform p).  Else lo <= p <= hi, hi - lo = mass removed by the cuts.
+inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::size_t max_points,
+                          std::int64_t max_work, double &lo, double &hi, std::int64_t &work) {
+  const int k = static_cast<int>(p.size());
+  std::vector<double> P = cumsum(p), r = chain_ratios(p), t(k);
+  for (int i = 0; i < k; ++i) t[i] = (p[i] + p[(i + 1) % k]) / 2;
+  const double v = n * u * (1 - kRtol);
+  if (!(v > 0)) {
+    lo = hi = 1.0;
+    return true;
+  }
+  // state i: source src[i], points off[i] .. off[i + 1] - 1 of (PA, PB, PM)
+  std::vector<int> src{0}, nsrc;
+  std::vector<std::size_t> off{0, 1}, noff;
+  std::vector<double> PA{0.0}, PB{0.0}, PM{1.0}, mass{1.0}, nPA, nPB, nPM, nmass;
+  std::vector<std::int64_t> ka, kb;     // keys of the points of the destination
+  std::vector<std::uint32_t> table;     // open addressing: index + 1 of a point, 0 = empty
+  std::vector<Row> rows;
+  std::vector<std::pair<std::size_t, double>> in;
+  double tail = 0, lost = 0;
+  const double cutmass = kPmfCut * (n + 1.0);
+  const std::int64_t work0 = work;
+  const int steps = k - 1;
+  for (int c = 0; c < steps && !src.empty(); ++c) {
+    const std::size_t nr = src.size();
+    const bool last = c + 1 == steps;
+    rows.resize(nr);
+    int jlo = INT_MAX, jhi = INT_MIN;
+    for (std::size_t i = 0; i < nr; ++i) {
+      binom_row(rows[i], n - src[i], r[c], 0, n - src[i], kPmfCut);
+      rows[i].lo += src[i];
+      rows[i].hi += src[i];
+      lost += cutmass * mass[i];
+      if (rows[i].lo <= rows[i].hi) {
+        jlo = std::min(jlo, rows[i].lo);
+        jhi = std::max(jhi, rows[i].hi);
+      }
+    }
+    nsrc.clear(); noff.assign(1, 0); nPA.clear(); nPB.clear(); nPM.clear(); nmass.clear();
+    for (int j = jlo; j <= jhi; ++j) {
+      in.clear();
+      std::size_t T = 0;
+      for (std::size_t i = 0; i < nr; ++i) {
+        const Row &R = rows[i];
+        if (j < R.lo || j > R.hi) continue;
+        const double w = R.f[j - R.lo], wm = w * mass[i];
+        if (wm < kSkip) {
+          lost += wm;
+          continue;
+        }
+        in.emplace_back(i, w);
+        T += off[i + 1] - off[i];
+      }
+      if (in.empty()) continue;
+      work += static_cast<std::int64_t>(T);
+      if (work - work0 > max_work) return false;
+      const double Z = j - n * P[c], da = t[c] * Z, db = t[c] * (Z * Z);
+      if (last) {  // the statistic of each point
+        for (const auto &iw : in)
+          for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
+            const double a = PA[e] + da, b = PB[e] + db;
+            if (b - a * a >= v) tail += iw.second * PM[e];
+          }
+        continue;
+      }
+      if (T > 0x7FFFFFF0u) return false;
+      std::size_t cap = 16;
+      while (cap < 2 * T) cap *= 2;
+      table.assign(cap, 0);
+      const std::size_t base = nPA.size(), mask = cap - 1;
+      ka.clear();
+      kb.clear();
+      const auto slot = [&](std::int64_t xa, std::int64_t xb) {  // slot of the key, or the empty slot for it
+        std::uint64_t h = static_cast<std::uint64_t>(xa) * 0x9E3779B97F4A7C15ull;
+        h ^= (h >> 29) + static_cast<std::uint64_t>(xb) * 0xBF58476D1CE4E5B9ull;
+        h ^= h >> 32;
+        std::size_t q = static_cast<std::size_t>(h) & mask;
+        while (table[q] != 0 && (ka[table[q] - 1] != xa || kb[table[q] - 1] != xb)) q = (q + 1) & mask;
+        return q;
+      };
+      for (const auto &iw : in) {
+        const double w = iw.second;
+        for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
+          const double a = PA[e] + da, b = PB[e] + db;
+          int ea, eb;
+          const std::int64_t xa = point_key(a, ea), xb = point_key(b, eb);
+          std::size_t q = slot(xa, xb);
+          if (table[q] == 0 && (ea != 0 || eb != 0)) {
+            // the same point with another rounding: in the next cell
+            std::size_t q2 = q;
+            if (ea != 0) q2 = slot(xa + ea, xb);
+            if (table[q2] == 0 && eb != 0) q2 = slot(xa, xb + eb);
+            if (table[q2] == 0 && ea != 0 && eb != 0) q2 = slot(xa + ea, xb + eb);
+            if (table[q2] != 0) q = q2;
+          }
+          if (table[q] != 0) {
+            nPM[base + table[q] - 1] += w * PM[e];
+          } else {
+            ka.push_back(xa);
+            kb.push_back(xb);
+            table[q] = static_cast<std::uint32_t>(ka.size());
+            nPA.push_back(a);
+            nPB.push_back(b);
+            nPM.push_back(w * PM[e]);
+          }
+        }
+      }
+      // remove the points below kSkip
+      std::size_t o = base;
+      double m = 0;
+      for (std::size_t e = base; e < nPA.size(); ++e) {
+        if (nPM[e] < kSkip) {
+          lost += nPM[e];
+          continue;
+        }
+        nPA[o] = nPA[e];
+        nPB[o] = nPB[e];
+        nPM[o] = nPM[e];
+        m += nPM[e];
+        ++o;
+      }
+      if (!(m > kDrop)) {
+        lost += m;
+        o = base;
+      }
+      nPA.resize(o);
+      nPB.resize(o);
+      nPM.resize(o);
+      if (o > base) {
+        nsrc.push_back(j);
+        noff.push_back(o);
+        nmass.push_back(m);
+      }
+      if (o > max_points) return false;
+    }
+    if (last) break;
+    src.swap(nsrc); off.swap(noff); PA.swap(nPA); PB.swap(nPB); PM.swap(nPM); mass.swap(nmass);
+  }
+  if (steps == 0) tail = 0.0;  // k = 1: U^2 = 0 < u
+  lo = std::min(1.0, tail);
+  hi = std::min(1.0, tail + lost);
+  return true;
+}
+
 // ---------------------------------------------------------------- boxes
 
 // A polynomial with nonzero coefficients f[d - lo], d in [lo, lo + f.size() - 1].
@@ -1605,9 +1770,10 @@ inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &
 // Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
 // ("p").  method "intervals": each state of the chain keeps at most `grid` intervals of the
 // partial sum; the p-value is exact when the partial sums of each state take at most `grid`
-// values, else the result gives certified bounds.  "grid": partial sums rounded to `grid`
-// steps, certified bounds.  "auto": the intervals; from 10 categories, the grid when the
-// intervals are not exact.  The width of the bounds decreases as 1 / grid.
+// values, else the result gives certified bounds.  "grid": partial sums rounded down to
+// `grid` steps, certified bounds.  "auto": the intervals while they are exact (and with
+// merges at the last lists only); else the grid, from the exact states of the intervals.
+// The width of the bounds decreases as 1 / grid.
 inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
                               const std::string &stat = "cvm", const std::string &weights = "t",
                               int grid = 2000, const std::string &method = "auto") {
@@ -1646,17 +1812,34 @@ inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> 
                  : bounds_result(w, b.lo, b.hi, work, b.method);
 }
 
-// Watson U^2 of Choulakian et al. (1994), one sample.  Certified bounds; `cells` is the
-// number of grid cells of the state (memory: about 8 bytes x cells x 2).
+// Watson U^2 of Choulakian et al. (1994), one sample.  method "lists": each state keeps
+// the pairs (A, B) of its paths (watson1_lists); the p-value is exact, at about the cost
+// of a list of the outcomes (less when many paths have the same pair: uniform p); stops
+// with an error above cells / 16 pairs in one step or 2 * cells operations.  "grid":
+// certified bounds; `cells` is the number of grid cells of the state (memory: about
+// 8 bytes x cells x 2).  "auto": the lists, and the grid when they stop.
 inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<double> &p,
-                                 double cells = 1e8) {
+                                 double cells = 1e8, const std::string &method = "auto") {
   namespace d = detail_ordered;
   if (!(cells >= 1e3) || !std::isfinite(cells))
     throw std::invalid_argument("watson_1sample: cells must be >= 1000");
+  if (method != "auto" && method != "lists" && method != "grid")
+    throw std::invalid_argument("watson_1sample: method must be \"auto\", \"lists\" or \"grid\"");
   const int n = d::total(x, "watson_1sample");
   const std::vector<double> q = d::normalized(p, x.size(), "watson_1sample");
   const double u = d::watson_stat(x, q);
   std::int64_t work = 0;
+  if (method != "grid") {
+    double lo = 0, hi = 1;
+    const double pts = std::min(cells / 16, 4e9), ops = std::min(2 * cells, 4e18);
+    if (d::watson1_lists(u, q, n, static_cast<std::size_t>(pts), static_cast<std::int64_t>(ops),
+                         lo, hi, work))
+      return hi - lo <= 1e-12 * lo ? exact_result(u, hi, work, "markov-chain-list-dp")
+                                   : bounds_result(u, lo, hi, work, "markov-chain-list-dp");
+    if (method == "lists")
+      throw std::runtime_error("watson_1sample: too many pairs for the lists; use a larger "
+                               "`cells` or method = \"auto\"");
+  }
   auto b = d::watson1_bounds(u, q, n, cells, work);
   return bounds_result(u, b.first, b.second, work, "markov-chain-grid-dp");
 }

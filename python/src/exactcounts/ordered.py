@@ -2,9 +2,8 @@
 
 The statistics depend on the counts through the cumulative counts, which
 form a Markov chain; a dynamic program over this chain gives the exact
-p-value of the Kolmogorov-Smirnov test, the exact p-value or certified
-bounds for the Cramer-von Mises and Anderson-Darling tests, and certified
-bounds for the Watson test.
+p-value of the Kolmogorov-Smirnov test, and the exact p-value or certified
+bounds for the Cramer-von Mises, Anderson-Darling and Watson tests.
 """
 from __future__ import annotations
 
@@ -55,11 +54,12 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     the statistic as at most `grid` intervals. When the partial sums of each
     state take at most `grid` values, the p-value is exact (exact is True);
     else near values are merged and the result gives certified bounds
-    p_lower <= p <= p_upper. method="grid": the partial sums are rounded to
-    `grid` steps; certified bounds. method="auto" (default): the intervals;
-    from 8 categories, the grid when the intervals are not exact (the grid is
-    then faster for the same width). The width of the bounds decreases as
-    1 / grid.
+    p_lower <= p <= p_upper. method="grid": the partial sums are rounded down
+    to `grid` steps; certified bounds. method="auto" (default): the intervals
+    while they are exact; when values must be merged, the grid continues from
+    the exact states of the intervals (it gives narrower bounds for the same
+    time when the lists are full). The width of the bounds is about
+    (k - 1) p log(1 / p) / grid for a small p-value p.
     """
     _one_or_two(p, y)
     if stat not in ("cvm", "ad") or weights not in ("t", "p"):
@@ -74,14 +74,25 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     return TestResult._from_core(_core.cvm_2sample(_ints(x), _ints(y, "y"), int(grid), method))
 
 
-def watson_test(x, p, *, cells=1e8):
+def watson_test(x, p, *, cells=1e8, method="auto"):
     """Discrete Watson U^2 test for circular categories (months, directions).
 
-    Certified bounds on the p-value; the width falls as 1 / cells (about 0.015
-    for k = 12, n = 73 with the default). The default uses about 3 s and 5 GB
-    of memory; use cells=2e7 (1 GB) for a quick, wider result.
+    method="lists": each state of the chain keeps the pairs of partial sums
+    of its paths; the p-value is exact. The cost is about that of a list of
+    the outcomes (k = 6, n = 100: 0.4 s; less for a uniform p), and the lists
+    stop (ValueError) above cells / 16 pairs in one step. method="grid":
+    certified bounds; the width falls as 1 / cells (about 0.015 for k = 12,
+    n = 73 with the default, which uses about 3 s and 5 GB of memory; use
+    cells=2e7, 1 GB, for a quick, wider result). method="auto" (default):
+    the lists, and the grid when they stop.
     """
-    return TestResult._from_core(_core.watson_1sample(_ints(x), _probs(p), float(cells)))
+    if method not in ("auto", "lists", "grid"):
+        raise ValueError("method must be 'auto', 'lists' or 'grid'")
+    try:
+        return TestResult._from_core(
+            _core.watson_1sample(_ints(x), _probs(p), float(cells), method))
+    except RuntimeError as e:
+        raise ValueError(str(e)) from None
 
 
 def maxz_test(x, p, *, continuity=True):

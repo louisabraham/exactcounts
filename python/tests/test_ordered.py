@@ -110,10 +110,23 @@ def test_watson_bounds_contain_exact():
     p = np.full(k, 1 / k)
     for x in ([8, 2, 4, 6], [5, 5, 5, 5], [0, 3, 9, 8]):
         x = np.array(x)
-        r = watson_test(x.tolist(), p.tolist())
+        r = watson_test(x.tolist(), p.tolist(), cells=2e6, method="grid")
         assert r.statistic == pytest.approx(watson(x, p), rel=1e-10, abs=1e-12)
         e = enum_p(lambda y: watson(y, p), k, n, p, r.statistic)
         assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
+        assert not r.exact and r.method == "markov-chain-grid-dp"
+        # lists of pairs: exact
+        r = watson_test(x.tolist(), p.tolist())
+        assert r.exact and r.method == "markov-chain-list-dp"
+        assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
+    # too many pairs for the lists
+    x, p = [12, 9, 25, 30, 14, 10], [0.1, 0.15, 0.2, 0.25, 0.2, 0.1]
+    with pytest.raises(ValueError):
+        watson_test(x, p, cells=1e4, method="lists")
+    g = watson_test(x, p, cells=1e6)
+    assert not g.exact and g.method == "markov-chain-grid-dp"
+    e = watson_test(x, p, method="lists")
+    assert e.exact and g.p_lower <= e.pvalue <= g.p_upper
 
 
 def tables_2row(c, n1):
