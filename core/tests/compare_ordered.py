@@ -7,6 +7,9 @@ families: ks1 ks2 cvm1 cvm2 watson box maxz (default: all).
 A small C++ driver (embedded below) is compiled into a temporary folder; it reads one case
 per line on stdin and prints "statistic lo hi seconds".  For each family the script prints
 the largest differences with dp.py and the time ratio C++ / Python.
+
+cvm1, cvm2: the C++ grid (method "grid") does one run where dp.py does two.  Its lower
+bound is that of dp.py; its upper bound is smaller by about one cell of the grid.
 """
 import os
 import subprocess
@@ -51,7 +54,7 @@ int main() {
       else if (f == "ks2") r = ks_2sample(x, y);
       else if (f == "cvm1") r = cvm_1sample(x, p, s1, s2, (int)a1, "grid");
       else if (f == "cvm2") r = cvm_2sample(x, y, (int)a1, "grid");
-      else if (f == "watson") r = watson_1sample(x, p, a1);
+      else if (f == "watson") r = watson_1sample(x, p, a1, "grid");
       else if (f == "boxm") { double v = box_multinomial(x, p, (int)a1); r = exact_result(0, v, 0, ""); }
       else if (f == "boxh") { double v = box_hypergeometric(x, y, (int)a1); r = exact_result(0, v, 0, ""); }
       else if (f == "maxz") r = maxz_1sample(x, p, a1 != 0);

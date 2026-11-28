@@ -49,7 +49,7 @@ Tests on counts (goodness of fit, contingency tables, rank tests with ties, test
 We show that all these tests share one null model, independent cells conditioned on their total, and that one property of this model, merging cells, gives three ways to compute exact p-values.
 \emph{Rows} sum one binomial or hypergeometric term per line of outcomes, in $O(n^{(k-2)/2})$ operations for $n$ observations in $k$ categories, against $n^{(k-1)/2}$ for the best methods that evaluate each outcome; no method that adds the probabilities of rows can do better.
 \emph{Two groups} merge each of two groups of cells, in $O(n^{\lceil k/2\rceil/2}\log n)$ operations, and extend to $r \times c$ tables.
-A \emph{chain} over the cumulative counts gives exact Kolmogorov--Smirnov p-values and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests.
+A \emph{chain} over the cumulative counts gives exact Kolmogorov--Smirnov p-values, and exact p-values or certified bounds for the Cram\'er--von Mises and Anderson--Darling tests.
 With one benchmark protocol for seven tests and $48$ shapes, our package solves in one second larger samples than the exact tool in use for every shape where the tools do not both reach the largest $n$ tried: $1.6$ to $100$ times larger for most shapes, up to $800$ times for KS, and $25\,000$ times for rank tests with $3$ levels.
 We then recompute \RvAllRows{} published tests from \RvAllPapers{} papers, among them a random sample of \RvRsDrawn{} biomedical papers.
 For \RvHeroBothPct\% of the tests whose size we know, every exact tool is fast enough. In the random sample, the approximation and the exact p-value give different decisions in \RvRsApproxPct\% of the papers with tests on counts, and \RvRsErrorPct\% print a value that does not agree with their own counts.
@@ -77,7 +77,7 @@ One property of these laws does all the work: two cells merged into one keep a l
 The p-value is a sum over the outcomes at least as extreme as the observation, and the merge property gives three ways to compute it (Section~\ref{sec:sum}, Figure~\ref{fig:methods}).
 \emph{Rows}: merge two cells; for the usual statistics, the outcomes that are less extreme than the observation meet each line of the other cells in an interval, whose probability is one binomial or hypergeometric term. This costs $O(n^{(k-2)/2})$ operations, against $n^{(k-1)/2}$ for the best methods that evaluate each outcome, and no method that adds the probabilities of rows can do better.
 \emph{Two groups}: merge each of two groups of cells; given the two totals, the groups are independent, and a sorted list of one half gives the sum for each outcome of the other half, in $O(n^{\lceil k/2\rceil/2}\log n)$ operations. This also gives exact tests for $r \times c$ tables.
-\emph{Chain}: merge the cells one by one; the cumulative counts form a Markov chain, and a dynamic program over it gives the exact p-value of the KS test and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, and for goodness of fit with many cells.
+\emph{Chain}: merge the cells one by one; the cumulative counts form a Markov chain, and a dynamic program over it gives the exact p-value of the KS test, and the exact p-value or certified bounds for the Cram\'er--von Mises and Anderson--Darling tests on ordered categories and for goodness of fit with many cells.
 
 \paragraph{A review of current practice.}
 We collected \RvAllRows{} published tests on counts from \RvAllPapers{} papers, with the counts as printed when they are public, and recomputed each one with the approximation, with the existing exact tool and with ours (Section~\ref{sec:review}). A random sample of \RvRsDrawn{} open-access biomedical papers gives rates with confidence intervals; field audits and targeted searches add other fields and difficult cases.
@@ -128,7 +128,7 @@ $r \times c$ table & binomial, per row & product of hypergeometric & separable &
 Mann--Whitney with ties & binomial & hypergeometric & separable (linear) & \texttt{wilcox.test} & two groups; chain and two groups \\
 KS, one sample & Poisson & multinomial & cumulative & \texttt{KSgeneral} & chain \\
 KS, two samples & binomial & hypergeometric & cumulative & \texttt{ks.test} & chain \\
-Cram\'er--von Mises, Anderson--Darling & Poisson or binomial & either & cumulative & none (asymptotic) & chain (bounds) \\
+Cram\'er--von Mises, Anderson--Darling & Poisson or binomial & either & cumulative & none (asymptotic) & chain (exact, or bounds) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -287,14 +287,29 @@ The same recursion with $B_c = \{j \le b_c\}$ gives the probability of a box, $\
 
 \paragraph{Cram\'er--von Mises and Anderson--Darling.}
 $W = \sum_c a_c(S_c - n\Pi_c)^2/n$ is a sum along the chain, so the state must also hold the partial sum.
-We round each term down (and, in a second run, up) to a multiple of $h = w/G$, and keep the state $(S_c, g)$, with $g$ the rounded partial sum in units of $h$; mass with $g \ge G$ is final.
-Rounded down, every outcome with $W \ge w$ reaches $g \ge G$; rounded up, every outcome with $g \ge G$ has $W \ge w$.
-So the two runs give certified bounds $p_- \le p \le p_+$, at a cost of $O(kn^2G)$, with a width that decreases as $1/G$ (about $10^{-3}$ for $G = 2000$).
+
+\emph{Lists.} Each state $S_c = s$ keeps the values of the partial sum of the paths that reach it, with their mass.
+A step adds the term of the new state to each value, with no rounding, and takes the union of the lists of its sources; mass with a partial sum of at least $w$ is final.
+While each state has at most $G$ values, nothing is lost, and the p-value is exact.
+A state has few values when the problem is small ($k = 5$ and $n = 200$ for $G = 2000$) or when the terms are on a lattice (two samples of equal size).
+
+\emph{Bins.} When a list is full, we round each term down to a multiple of $h = w/G$ and keep the state $(S_c, g)$, with $g$ the rounded partial sum in units of $h$, starting from the states of the lists, which are exact.
+Mass with $g \ge G$ is final: it is a lower bound $p_-$.
+The chain has $k - 1$ terms; each of the first $k - 2$ loses less than $h$, and the last one needs no rounding, so every outcome with $W \ge w$ ends with $g \ge G - (k - 2)$.
+The mass of these last cells, added to $p_-$, is an upper bound $p_+$: one run gives certified bounds $p_- \le p \le p_+$, at a cost of $O(kn^2G)$.
+Their width is the probability that $W$ is in an interval of length $(k - 2)h$ at $w$: about $(k - 2)\, w f(w)/G$ with $f$ the density of $W$, or $(k - 2)\, p \log(1/p)/G$ for a small p-value $p$ (about $10^{-3}$ for $G = 2000$ and $k = 9$), so the $G$ needed for a given width is known from a first run.
+The bins put the outcomes with $W = w$ in $p_+$ only, so the width is at least their probability; the lists do not have this limit.
+
+A list can also merge its nearest values into intervals when it is full, which again gives certified bounds, with bins that follow the values of each state.
+But the bins of a grid are the same for all states, so a step is a sum of aligned rows; for the same time, the grid has narrower bounds than full lists.
+We merge values only in the last lists, and use the grid before.
 
 \paragraph{Goodness of fit for many cells.}
 The same rounding works for any separable statistic $T = \kappa + \sum_c g_c(x_c)$: the term of cell $c$ depends on the step $S_c - S_{c-1}$, and the state is again $(S_c, g)$.
 Only the values of $S_c$ within a few standard deviations of $n\Pi_c$ are kept; the mass outside this band is bounded by binomial tails and added to the width.
 The band has $O(\sqrt n)$ values and each step $O(\sqrt n)$ values, so the cost is about $knG$ operations, with no power of $n$ that grows with $k$; so this chain gives certified bounds for goodness of fit with $k \ge 9$ and $n$ in the thousands (Benford's law), where the exact sum of Section~\ref{sec:sum} is too slow.
+The lists come first here too.
+For $X^2$ with a uniform null, the partial sums of all states are on one lattice, and a state has a number of values of the order of $n$: the chain then gives the exact p-value for many cells ($k = 37$, $n = 1000$ in about $1$~s), where the sums of Section~\ref{sec:sum} are too slow.
 
 \subsection{Chain and two groups together}\label{sec:both}
 
@@ -323,7 +338,7 @@ All experiments use one protocol, for our package and for the exact tool that an
   \item \emph{Cases.} A case is a test, a shape ($k$ categories, or $r \times c$) and a size $n$. The null law has $\pi_c \propto 1 + c/k$ (goodness of fit, one-sample KS) or equal samples with these column probabilities (tables, ranks, two-sample KS). Of 9 draws under the null, we keep the one with the median statistic, so that $p$ is near $0.5$: a typical test, not an extreme one. Each point of a curve is the median over 3 such cases, and every tool gets the same cases.
   \item \emph{Time.} One call runs in its own process and is stopped after $10$~s. If a call takes more than $0.5$~s, its time is the result; otherwise the call is repeated until the repeats take $0.2$~s, and the result is the median of 3 such means. R tools are timed inside R, so the start of R is not counted, but its call overhead is. One thread on an Apple M4 Max; six runs at the same time.
 \end{itemize}
-Table~\ref{tab:correct} compares each test of the package with full enumeration in exact rational arithmetic, on random small cases: the largest error is $10^{-14}$, and the bounds of the Cram\'er--von Mises test always contain the exact value.
+Table~\ref{tab:correct} compares each test of the package with full enumeration in exact rational arithmetic, on random small cases: the largest error is $10^{-14}$ (for these cases, the lists of the Cram\'er--von Mises and Watson tests are exact).
 On the larger cases of the benchmark, where enumeration is not possible, we compare with the existing tools (Section~\ref{sec:frontier}).
 
 \begin{table}[t]
@@ -440,6 +455,7 @@ $U^2$ is not a sum of one term per cell, so the state of the chain must hold bot
 $B$ is rounded to a grid, with an error of at most $mh/2$ after $m$ terms.
 When $\lambda t_c$ is an integer for all $c$ (for example $\lambda = k$ for a uniform null), $A$ moves on the exact lattice of step $1/\lambda$; otherwise it is also rounded.
 At the end, a state is surely extreme, surely not extreme, or uncertain, given the error box of $(A, B)$; this gives certified bounds.
+For small cases, the chain keeps the pairs $(A, B)$ of the paths of each state, with no grid, and unites equal pairs: the p-value is then exact, at about the cost of a list of the outcomes ($k = 6$, $n = 100$ in less than $1$~s).
 With $10^8$ states in all ($2$--$3$~s), the width is below $0.01$ for a uniform null, and about $0.025$ for the Benford null.
 In the searches of Section~\ref{sec:review}, one paper reports $p < 0.05$ by Monte Carlo for uniformity over $12$ months \citep{yamada2022}; the certified exact p-value is between $0.066$ and $0.073$, not significant.
 
@@ -507,7 +523,7 @@ Test & Use & Avoid \\
 Goodness of fit & \texttt{gof\_test}; for many cells and large $n$, \texttt{max\_seconds} (certified bounds from the chain) & ExactMultinom for small p-values (wrong values); the $\chi^2$ law for small p-values \\
 $2 \times k$, $r \times c$ tables & \texttt{table\_test} & the default workspace of \texttt{fisher.test}; Monte Carlo after a correction for multiple tests \\
 Rank tests with ties & \texttt{rank\_test} & SciPy's \texttt{mannwhitneyu(method = "exact")} with ties \\
-KS, CvM, Anderson--Darling & \texttt{ks\_test}, \texttt{cvm\_test} (certified bounds) & continuous laws; R's \texttt{ks.test} without \texttt{exact = TRUE} when there are ties \\
+KS, CvM, Anderson--Darling & \texttt{ks\_test}, \texttt{cvm\_test} (exact; certified bounds for large cases) & continuous laws; R's \texttt{ks.test} without \texttt{exact = TRUE} when there are ties \\
 Barnard, Boschloo & \texttt{barnard\_test}, \texttt{boschloo\_test} & SciPy (misses the maximum) \\
 Largest $|z|$ & \texttt{maxz\_test}, or Bonferroni & no correction \\
 \bottomrule

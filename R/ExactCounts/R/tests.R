@@ -156,7 +156,7 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' while they are exact; when values must be merged, the grid continues from
 #' the exact states of the intervals (it gives narrower bounds for the same
 #' time when the lists are full). The width of the bounds is about
-#' \eqn{(k - 1) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
+#' \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.

@@ -59,7 +59,7 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     while they are exact; when values must be merged, the grid continues from
     the exact states of the intervals (it gives narrower bounds for the same
     time when the lists are full). The width of the bounds is about
-    (k - 1) p log(1 / p) / grid for a small p-value p.
+    (k - 2) p log(1 / p) / grid for a small p-value p.
     """
     _one_or_two(p, y)
     if stat not in ("cvm", "ad") or weights not in ("t", "p"):
