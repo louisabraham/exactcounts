@@ -619,26 +619,63 @@ inline void block_kernel(const double *V, std::size_t stride, const std::vector<
 }
 #endif
 
-// Two runs (terms rounded down, then up) over the state (s, g); g = sum of the rounded
-// terms in units of h.  rowfn(c, s, row) fills the transition row (absolute destinations);
+// The states of the chain before a step, with the exact values of their partial sums: what
+// interval_bounds gives to grid_bounds when it stops.
+struct ChainStart {
+  int c = 0;                    // next step
+  double h = 1, ext = 0, lost = 0;
+  std::vector<int> src;         // state i: value lo[e] with mass m[e], off[i] <= e < off[i + 1]
+  std::vector<std::size_t> off;
+  std::vector<double> lo, m, mass;
+};
+
+// One run over the state (s, g); g = sum of the terms rounded down, in units of h (G h =
+// the threshold).  rowfn(c, s, row) fills the transition row (absolute destinations);
 // qfn(c, j) = term of state j at step c, divided by h.  Returns certified (lo, hi).
+// Mass with g >= G is in the tail (lower bound).  The sum of the first steps - 1 terms is
+// below (their g + steps - 1) h, and the last term needs no rounding to compare the total
+// with G h; so an outcome in the tail ends with g >= G - (steps - 1), and the mass of
+// these cells at the end is the uncertain part.  (A second run with the terms rounded up
+// gives the same upper bound with steps in place of steps - 1.)  With `start`, the run
+// starts from these states.
 template <class RowFn, class QFn>
 inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, RowFn rowfn,
-                                             QFn qfn, std::int64_t &work) {
-  double ext_run[2] = {0, 0}, lost_run[2] = {0, 0};
+                                             QFn qfn, std::int64_t &work,
+                                             const ChainStart *start = nullptr) {
   const std::size_t Gp = pad8(static_cast<std::size_t>(G));  // row stride (zero padding)
-  for (int run = 0; run < 2; ++run) {
-    const bool up = run == 1;
+  {
     std::vector<int> src{0}, glo{0}, ghi{0};
     std::vector<double> mass{1.0}, V(Gp, 0.0);
     V[0] = 1.0;
     double ext = 0, lost = 0;
+    int c0 = 0, rounded = steps - 1;  // sums rounded down: one cell each
+    if (start) {
+      // the states before step start->c with the exact values of their partial sums: each
+      // value goes to its cell (one rounding, in place of those of the steps before)
+      c0 = start->c;
+      rounded = steps - c0;
+      ext = start->ext;
+      lost = start->lost;
+      src = start->src;
+      mass = start->mass;
+      const std::size_t ns = src.size();
+      glo.assign(ns, G);
+      ghi.assign(ns, -1);
+      V.assign(ns * Gp, 0.0);
+      for (std::size_t i = 0; i < ns; ++i)
+        for (std::size_t e = start->off[i]; e < start->off[i + 1]; ++e) {
+          const int g = std::min(G - 1, std::max(0, static_cast<int>(std::floor(start->lo[e] / start->h))));
+          V[i * Gp + g] += start->m[e];
+          glo[i] = std::min(glo[i], g);
+          ghi[i] = std::max(ghi[i], g);
+        }
+    }
     std::vector<Row> rows;
     std::vector<double> acc(kJB * Gp, 0.0);
     std::vector<Contrib> cs;
     std::vector<int> nsrc, nglo, nghi;
     std::vector<double> nmass, nV;
-    for (int c = 0; c < steps; ++c) {
+    for (int c = c0; c < steps && !src.empty(); ++c) {
       const std::size_t nr = src.size();
       rows.resize(nr);
       int jlo = INT_MAX, jhi = INT_MIN;
@@ -693,7 +730,7 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
           if (ahi < 0) continue;
           const double *a = &acc[t * Gp];
           double qd = qfn(c, j);
-          qd = up ? std::ceil(qd) : std::floor(qd);
+          qd = std::floor(qd);
           if (!(qd < G)) {
             ext += sum_range(a + alo, ahi - alo + 1);
             continue;
@@ -731,17 +768,18 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
       std::swap(mass, nmass); std::swap(V, nV);
       if (src.empty()) break;
     }
-    ext_run[run] = ext;
-    lost_run[run] = lost;
+    double unc = 0;
+    for (std::size_t i = 0; i < src.size(); ++i)
+      for (int g = std::max(glo[i], G - rounded); g <= ghi[i]; ++g) unc += V[i * Gp + g];
+    return {std::min(1.0, ext), std::min(1.0, ext + unc + lost)};
   }
-  return {std::min(1.0, ext_run[0]), std::min(1.0, ext_run[1] + lost_run[1])};
 }
 
 // ---------------------------------------------------------------- interval lists (CvM, AD)
 
 constexpr int kListBuckets = 2;  // a merge that does not fit uses kListBuckets * B buckets
 constexpr int kListSort = 4;     // an exact run sorts up to kListSort * B values of shared buckets
-constexpr int kListSteps = 6;    // "auto": with more steps, the grid is used when the lists do not fit
+constexpr int kListDense = 8;    // "auto": at the last lists, the grid from kListDense * B values
 
 struct Interval {
   double lo, hi, m;
@@ -750,7 +788,7 @@ struct Interval {
 struct ListOut {
   double lo = 0, hi = 1;
   bool exact = false;    // no two different values were merged
-  bool stopped = false;  // stop_on_merge: the run stopped at the first merge (lo, hi not set)
+  bool stopped = false;  // the run stopped (lo, hi not set): `start` has its states
 };
 
 // The same chain as grid_bounds, with no grid.  Each state s keeps the law of the partial
@@ -767,9 +805,13 @@ struct ListOut {
 // the mass with lo >= wt - term is in the tail and the mass with lo < wt - term <= hi is
 // uncertain.  tfn(c, j) = term of state j at step c.  Values closer than 1e-12 wt are one
 // value (rounding of the sums; the tolerance of ties is 1e-9).
+// With `start`, the run stops when the grid is the better method from there, and `start`
+// gets the states before the step, all exact: when values must be merged before the last
+// step that builds lists (all later lists would then be full), or at this last step when a
+// state receives more than kListDense * B values.
 template <class RowFn, class TFn>
 inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, RowFn rowfn,
-                               TFn tfn, bool stop_on_merge, std::int64_t &work) {
+                               TFn tfn, ChainStart *start, std::int64_t &work) {
   const std::size_t B = static_cast<std::size_t>(B_);
   const std::size_t M = B * kListBuckets;
   const double tol = 1e-12 * wt;  // values closer than this are one value
@@ -806,6 +848,7 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
   };
   for (int c = 0; c + 1 < steps && !src.empty(); ++c) {
     const std::size_t nr = src.size();
+    const double ext0 = ext, lost0 = lost;
     rows.resize(nr);
     int jlo = INT_MAX, jhi = INT_MIN;
     for (std::size_t i = 0; i < nr; ++i) {
@@ -904,6 +947,18 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
             }
           }
         }
+        if (!done && start && !merged && (c + 2 < steps || T > B * kListDense)) {
+          start->c = c;
+          start->ext = ext0;
+          start->lost = lost0;
+          start->src.swap(src);
+          start->off.swap(off);
+          start->lo.swap(LO);
+          start->m.swap(MS);
+          start->mass.swap(mass);
+          out.stopped = true;
+          return out;
+        }
         if (!done) {
           cand.clear();
           // groups of buckets b0 .. b0 + r - 1: the smallest r with at most B groups
@@ -948,10 +1003,6 @@ inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, Row
         nHI.push_back(it.hi + t);
         nMS.push_back(it.m);
         m += it.m;
-      }
-      if (merged && stop_on_merge) {
-        out.stopped = true;
-        return out;
       }
       if (m > kDrop) {
         nsrc.push_back(j);
@@ -1021,17 +1072,20 @@ inline void check_sum_method(const std::string &method, const char *fn) {
 }
 
 // P(sum of the terms >= wt) along the chain.  "intervals": interval_bounds with B = grid.
-// "grid": grid_bounds with G = grid.  "auto": the intervals; with more than kListSteps
-// steps, the grid when the intervals are not exact (there the grid has smaller bounds for
-// the same time: its inner loop is a sum of aligned rows).
+// "grid": grid_bounds with G = grid.  "auto": the intervals while they are exact, and with
+// merges at the last lists only; else the grid, from the exact states of the intervals (the
+// inner loop of the grid is a sum of aligned rows: narrower bounds for the same time when
+// the lists are full).
 template <class RowFn, class TFn>
 inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowFn rowfn, TFn tfn,
                             const std::string &method, std::int64_t &work) {
   SumBounds res;
   if (!(wt > 0)) return res;
-  if (method != "grid") {
-    const bool stop = method == "auto" && steps > kListSteps;
-    const ListOut r = interval_bounds(steps, grid, wt, cutmass, rowfn, tfn, stop, work);
+  ChainStart start;
+  const bool lists = method != "grid";
+  if (lists) {
+    const ListOut r = interval_bounds(steps, grid, wt, cutmass, rowfn, tfn,
+                                      method == "auto" ? &start : nullptr, work);
     if (!r.stopped) {
       res.lo = r.exact ? r.hi : r.lo;
       res.hi = r.hi;
@@ -1040,8 +1094,9 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     }
   }
   const double h = wt / grid;
+  start.h = h;
   auto qfn = [&](int c, int j) { return tfn(c, j) / h; };
-  const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work);
+  const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work, lists ? &start : nullptr);
   res.lo = b.first;
   res.hi = b.second;
   res.exact = false;
