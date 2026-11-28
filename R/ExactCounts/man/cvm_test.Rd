@@ -46,11 +46,12 @@ partial sums of the statistic as at most \code{grid} intervals. When the
 partial sums of each state take at most \code{grid} values, the p-value
 is exact. Else near values are merged, and the p-value has certified
 bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
-\code{method = "grid"}, the partial sums are rounded to \code{grid}
-steps (certified bounds). \code{"auto"} uses the intervals and, from 8
-categories, the grid when the intervals are not exact (the grid is then
-faster for the same width). The width of the bounds decreases as
-\code{1/grid}.
+\code{method = "grid"}, the partial sums are rounded down to
+\code{grid} steps (certified bounds). \code{"auto"} uses the intervals
+while they are exact; when values must be merged, the grid continues from
+the exact states of the intervals (it gives narrower bounds for the same
+time when the lists are full). The width of the bounds is about
+\eqn{(k - 1) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
 }
 \examples{
 cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

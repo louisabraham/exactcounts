@@ -36,6 +36,16 @@ test_that("bounds are ordered and box probability is a probability", {
   g2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9), method = "grid")
   expect_null(t2$p.bounds)
   expect_true(g2$p.bounds[["lower"]] <= t2$p.value && t2$p.value <= g2$p.bounds[["upper"]])
+  w <- watson_test(c(8, 2, 4, 6), rep(0.25, 4))
+  wg <- watson_test(c(8, 2, 4, 6), rep(0.25, 4), cells = 2e6, method = "grid")
+  expect_null(w$p.bounds)
+  expect_true(wg$p.bounds[["lower"]] <= w$p.value && w$p.value <= wg$p.bounds[["upper"]])
+  expect_error(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
+                           cells = 1e4, method = "lists"))
+  u <- gof_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8), method = "chain")
+  expect_null(u$p.bounds)
+  expect_lt(abs(u$p.value - gof_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
+                                       method = "mitm")), 1e-9)
   b <- box_probability(c(4, 5, 6), 12, p = c(0.3, 0.3, 0.4))
   expect_true(b > 0 && b < 1)
   expect_error(ks_test(c(1, 2, 3)))

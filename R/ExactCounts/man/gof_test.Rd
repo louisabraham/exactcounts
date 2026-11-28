@@ -37,7 +37,8 @@ for large k.}
 
 \item{method}{\code{"auto"} (rows for \eqn{k < 6}, meet in the middle
 from \eqn{k = 6}; see \code{max_seconds}), \code{"rows"},
-\code{"mitm"}, \code{"chain"} (certified bounds, refined with larger
+\code{"mitm"}, \code{"chain"} (exact when it can keep all values of
+the partial statistic, else certified bounds, refined with larger
 grids, from G = 256 bins, until the relative width is at most
 \code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
 Bejerano, Friedman and Tishby, 2004, for comparison; not for

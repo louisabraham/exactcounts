@@ -110,9 +110,9 @@ NB_MODULE(_core, m) {
   m.def("cvm_2sample", [](const IVec &x, const IVec &y, int grid, const std::string &method) {
     return to_dict(ec::cvm_2sample(x, y, grid, method));
   }, nb::arg("x"), nb::arg("y"), nb::arg("grid"), nb::arg("method") = "auto");
-  m.def("watson_1sample", [](const IVec &x, const DVec &p, double cells) {
-    return to_dict(ec::watson_1sample(x, p, cells));
-  });
+  m.def("watson_1sample", [](const IVec &x, const DVec &p, double cells, const std::string &method) {
+    return to_dict(ec::watson_1sample(x, p, cells, method));
+  }, nb::arg("x"), nb::arg("p"), nb::arg("cells"), nb::arg("method") = "auto");
   m.def("maxz_1sample", [](const IVec &x, const DVec &p, bool cc) {
     return to_dict(ec::maxz_1sample(x, p, cc));
   });

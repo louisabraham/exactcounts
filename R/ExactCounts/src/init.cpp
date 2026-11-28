@@ -172,8 +172,10 @@ SEXP ec_cvm_2sample(SEXP x, SEXP y, SEXP grid, SEXP method) {
     return rvec(ec::cvm_2sample(ivec(x), ivec(y), Rf_asInteger(grid), str(method)));
   });
 }
-SEXP ec_watson_1sample(SEXP x, SEXP p, SEXP cells) {
-  return guard([&] { return rvec(ec::watson_1sample(ivec(x), dvec(p), Rf_asReal(cells))); });
+SEXP ec_watson_1sample(SEXP x, SEXP p, SEXP cells, SEXP method) {
+  return guard([&] {
+    return rvec(ec::watson_1sample(ivec(x), dvec(p), Rf_asReal(cells), str(method)));
+  });
 }
 SEXP ec_maxz_1sample(SEXP x, SEXP p, SEXP cc) {
   return guard([&] { return rvec(ec::maxz_1sample(ivec(x), dvec(p), Rf_asLogical(cc) == 1)); });
@@ -200,7 +202,7 @@ static const R_CallMethodDef call_methods[] = {
     {"ec_ks_2sample", (DL_FUNC)&ec_ks_2sample, 2},
     {"ec_cvm_1sample", (DL_FUNC)&ec_cvm_1sample, 6},
     {"ec_cvm_2sample", (DL_FUNC)&ec_cvm_2sample, 4},
-    {"ec_watson_1sample", (DL_FUNC)&ec_watson_1sample, 3},
+    {"ec_watson_1sample", (DL_FUNC)&ec_watson_1sample, 4},
     {"ec_maxz_1sample", (DL_FUNC)&ec_maxz_1sample, 3},
     {"ec_box_multinomial", (DL_FUNC)&ec_box_multinomial, 3},
     {"ec_box_hypergeometric", (DL_FUNC)&ec_box_hypergeometric, 3},

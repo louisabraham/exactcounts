@@ -52,14 +52,20 @@ gof_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob")
 #' \eqn{n^{(k-2)/2}} operations at a fixed level ("rows"), or split the
 #' categories into two groups and merge sorted lists, at a cost of order
 #' \eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle). For
-#' large \eqn{n}, "chain" gives certified bounds: a Markov chain over the
-#' cells whose state is the cumulative count and the partial statistic in
-#' G bins (cost about \eqn{k n G}).
+#' large \eqn{n}, "chain" is a Markov chain over the cells whose state is
+#' the cumulative count and the partial statistic. It first keeps the
+#' values of the partial statistic with no rounding, as long as a state has
+#' at most 8192 of them: this ends for \eqn{X^2} with a uniform \code{p},
+#' and the p-value is then exact, or has bounds whose width is the
+#' probability of the outcomes tied with the observed statistic. Else the
+#' partial statistic is in G bins (cost about \eqn{k n G}): certified
+#' bounds.
 #'
 #' @inheritParams gof_statistic
 #' @param method \code{"auto"} (rows for \eqn{k < 6}, meet in the middle
 #'   from \eqn{k = 6}; see \code{max_seconds}), \code{"rows"},
-#'   \code{"mitm"}, \code{"chain"} (certified bounds, refined with larger
+#'   \code{"mitm"}, \code{"chain"} (exact when it can keep all values of
+#'   the partial statistic, else certified bounds, refined with larger
 #'   grids, from G = 256 bins, until the relative width is at most
 #'   \code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
 #'   Bejerano, Friedman and Tishby, 2004, for comparison; not for

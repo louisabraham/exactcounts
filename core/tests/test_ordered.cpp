@@ -30,7 +30,15 @@ static void check(bool ok, const std::string &what) {
 
 // A result of cvm_1sample / cvm_2sample against the enumeration `ex`.
 static int n_cvm = 0, n_cvm_exact = 0;
-static double max_err_cvm = 0;
+static double max_err_cvm = 0, max_err_watson = 0;
+static bool throws_any(const std::function<void()> &f) {
+  try {
+    f();
+  } catch (const std::exception &) {
+    return true;
+  }
+  return false;
+}
 static void check_sum(const TestResult &c, double ex, const std::string &m, const std::string &tag) {
   const std::string val = " lo=" + std::to_string(c.p_lower) + " ex=" + std::to_string(ex) +
                           " hi=" + std::to_string(c.p_upper);
@@ -282,11 +290,28 @@ int main() {
           }
         // Watson
         {
-          TestResult b = watson_1sample(x, p, 2e6);
+          TestResult b = watson_1sample(x, p, 2e6, "grid");
           double ex = tail(p, n, b.statistic, [&](const IVec &z) { return st_watson(z, p); });
-          check(b.p_lower <= ex + tolb && ex <= b.p_upper + tolb,
+          check(b.p_lower <= ex + tolb && ex <= b.p_upper + tolb && !b.exact &&
+                    b.method == "markov-chain-grid-dp",
                 "watson_1sample " + tag + " lo=" + std::to_string(b.p_lower) +
                     " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
+          // lists of points: exact
+          for (std::string m : {"lists", "auto"}) {
+            TestResult l = watson_1sample(x, p, 2e6, m);
+            max_err_watson = std::max(max_err_watson, std::fabs(l.pvalue - ex));
+            check(l.exact && l.method == "markov-chain-list-dp" && l.p_lower == l.p_upper &&
+                      std::fabs(l.pvalue - ex) <= tolx,
+                  "watson_1sample " + m + " " + tag + " p=" + std::to_string(l.pvalue) +
+                      " ex=" + std::to_string(ex));
+          }
+          // too many pairs for the lists: "auto" gives the bounds of the grid
+          if (k >= 5 && n >= 15) {
+            TestResult a = watson_1sample(x, p, 1000, "auto");
+            check(a.method == "markov-chain-grid-dp" && a.p_lower <= ex + tolb && ex <= a.p_upper + tolb,
+                  "watson_1sample auto, small cells " + tag);
+            check(throws_any([&] { watson_1sample(x, p, 1000, "lists"); }), "watson lists stop " + tag);
+          }
         }
         // max z, with and without the continuity correction
         for (bool cc : {true, false}) {
@@ -370,6 +395,7 @@ int main() {
   }
 
   // ---- CvM with 10 and 12 categories: "auto" uses the grid when the intervals do not fit
+  int n_auto_grid = 0;
   for (int k : {10, 12}) {
     for (int rep = 0; rep < 4; ++rep) {
       const int n = k == 10 ? 7 : 6;
@@ -383,12 +409,12 @@ int main() {
           TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
           if (ex < 0) ex = tail(p, n, c.statistic, [&](const IVec &z) { return st_quad(z, p, a); });
           check_sum(c, ex, m, "cvm_1sample " + m + " grid=" + std::to_string(g) + " " + tag);
-          if (m == "auto")
-            check(c.exact || c.method == "markov-chain-grid-dp", "auto: grid when not exact " + tag);
+          if (m == "auto") n_auto_grid += c.method == "markov-chain-grid-dp";
           if (g == 20000 && m != "grid") check(c.exact, "exact with a large grid " + tag);
         }
     }
   }
+  check(n_auto_grid > 0, "auto: grid when the lists are full");
   // W = 0: p = 1
   {
     TestResult c = cvm_1sample({2, 2, 2, 2}, {0.25, 0.25, 0.25, 0.25});
@@ -438,6 +464,7 @@ int main() {
   check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "xx"); }), "throw: stat");
   check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "xx"); }), "throw: method");
   check(throws([] { cvm_2sample({1, 2, 3}, {3, 2, 1}, 100, "xx"); }), "throw: method (two samples)");
+  check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "xx"); }), "throw: method (Watson)");
   check(throws([] { maxz_1sample({1, 2, 3}, {1.0, 0.0, 0.0}); }), "throw: maxz p");
   check(throws([] { box_hypergeometric({1, 2}, {1, 1}, 3); }), "throw: n > N");
 
@@ -446,5 +473,6 @@ int main() {
               max_err_ks, max_err_ks2, max_err_box, max_err_hbox, max_err_maxz);
   std::printf("cvm, intervals with grid = 5000: exact in %d of %d cases; max |error| of the exact results %.2e\n",
               n_cvm_exact, n_cvm, max_err_cvm);
+  std::printf("watson, lists: max |error| %.2e\n", max_err_watson);
   return failures;
 }

@@ -6,9 +6,11 @@ the exact multinomial test). method="rows" sums one binomial probability per
 row of outcomes, O(n^((k-2)/2)); "mitm" (meet in the middle) splits the
 categories in two groups, O(n^(ceil(k/2)/2) log n); "auto" uses rows for
 k < 6; "bb" is the branch and bound of Bejerano et al. (2004), for comparison.
-method="chain" gives certified bounds p_lower <= p <= p_upper for large n (a
-chain over the cells with a binned partial statistic, cost about k n G for G
-bins); "auto" uses it when max_seconds > 0 and the exact method is too slow.
+method="chain" is a chain over the cells for large n: exact when the partial
+statistic of each state takes few values (X^2 with a uniform p), else
+certified bounds p_lower <= p <= p_upper with the partial statistic in G bins
+(cost about k n G); "auto" uses it when max_seconds > 0 and the exact method
+is too slow.
 """
 
 from __future__ import annotations
@@ -80,12 +82,17 @@ def pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
     method : {"auto", "rows", "mitm", "chain", "bb"}
         "rows", "mitm" (meet in the middle) and "bb" (the branch and bound of
         Bejerano, Friedman and Tishby (2004), for comparison, not for
-        stat="prob") are exact. "chain" gives certified bounds
-        p_lower <= p <= p_upper (full=True; the float result is p_upper):
-        a Markov chain over the cells whose state is the cumulative count
-        and the partial statistic in G bins. The bounds are refined
-        (G = 256, then larger grids; the width is about proportional to
-        1 / G) until p_upper - p_lower <= tol * p_upper or until
+        stat="prob") are exact. "chain" is a Markov chain over the cells
+        whose state is the cumulative count and the partial statistic. It
+        first keeps the values of the partial statistic of each state with
+        no rounding, as long as a state has at most 8192 of them: this ends
+        for X^2 with a uniform p (k = 37, n = 1000: 1 s), and the result is
+        exact, or has a width equal to the probability of the outcomes tied
+        with the observed statistic when the rounding bounds are above rtol.
+        Else it gives certified bounds p_lower <= p <= p_upper (full=True;
+        the float result is p_upper) with the partial statistic in G bins,
+        refined (G = 256, then larger grids; the width is about proportional
+        to 1 / G) until p_upper - p_lower <= tol * p_upper or until
         max_seconds. For k = 9 and n = 7683 this takes about 1 s.
         "auto" (default) uses "rows" for k < 6 and "mitm" from k = 6. With
         max_seconds > 0, if the predicted time of the exact method is above
@@ -108,7 +115,8 @@ def pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
     full : bool
         Return a dict instead of a float: "pvalue", "exact", "p_lower",
         "p_upper", "method" (the method used: rows, mitm, chain, chernoff or
-        bb), "grid" (chain: bins of the last run), "below_theta" and counters.
+        bb), "grid" (chain: bins of the last run, 0 when the values were kept
+        with no rounding), "below_theta" and counters.
     """
     if method not in ("auto", "rows", "mitm", "chain", "bb"):
         raise ValueError("method must be 'auto', 'rows', 'mitm', 'chain' or 'bb'")
@@ -128,7 +136,8 @@ def gof_test(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", theta=0.0,
 
     Returns a TestResult. With an exact method, exact is True and
     p_lower == p_upper == pvalue. With the chain (method="chain", or "auto"
-    with max_seconds > 0 when the exact method is too slow), exact is False,
+    with max_seconds > 0 when the exact method is too slow), exact is False
+    unless the chain could keep all values of the partial statistic,
     p_lower <= p <= p_upper and pvalue == p_upper. With theta > 0 the p-value
     may be a certified upper bound below theta (exact is False, p_lower = 0).
     TestResult.method is the method used. See pvalue for the parameters.
