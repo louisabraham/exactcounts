@@ -2,8 +2,9 @@
 
 The statistics depend on the counts through the cumulative counts, which
 form a Markov chain; a dynamic program over this chain gives the exact
-p-value of the Kolmogorov-Smirnov test, and certified bounds for the
-Cramer-von Mises, Anderson-Darling and Watson tests.
+p-value of the Kolmogorov-Smirnov test, the exact p-value or certified
+bounds for the Cramer-von Mises and Anderson-Darling tests, and certified
+bounds for the Watson test.
 """
 from __future__ import annotations
 
@@ -43,22 +44,34 @@ def ks_test(x, p=None, *, y=None):
     return TestResult._from_core(_core.ks_2sample(_ints(x), _ints(y, "y")))
 
 
-def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000):
+def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="auto"):
     """Discrete Cramer-von Mises (stat="cvm") or Anderson-Darling ("ad") test.
 
     Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
-    t_c = (p_c + p_{c+1}) / 2 (weights="t") or p_c ("p"). The result gives
-    certified bounds p_lower <= p <= p_upper, of width about 1 / grid.
+    t_c = (p_c + p_{c+1}) / 2 (weights="t") or p_c ("p").
     Two samples (y given): the two-sample CvM statistic with ties.
+
+    method="intervals": each state of the chain keeps the partial sums of
+    the statistic as at most `grid` intervals. When the partial sums of each
+    state take at most `grid` values, the p-value is exact (exact is True);
+    else near values are merged and the result gives certified bounds
+    p_lower <= p <= p_upper. method="grid": the partial sums are rounded to
+    `grid` steps; certified bounds. method="auto" (default): the intervals;
+    from 8 categories, the grid when the intervals are not exact (the grid is
+    then faster for the same width). The width of the bounds decreases as
+    1 / grid.
     """
     _one_or_two(p, y)
     if stat not in ("cvm", "ad") or weights not in ("t", "p"):
         raise ValueError("stat must be 'cvm' or 'ad', weights 't' or 'p'")
+    if method not in ("auto", "intervals", "grid"):
+        raise ValueError("method must be 'auto', 'intervals' or 'grid'")
     if y is None:
-        return TestResult._from_core(_core.cvm_1sample(_ints(x), _probs(p), stat, weights, int(grid)))
+        return TestResult._from_core(
+            _core.cvm_1sample(_ints(x), _probs(p), stat, weights, int(grid), method))
     if stat != "cvm":
         raise ValueError("the two-sample test is for stat='cvm' only")
-    return TestResult._from_core(_core.cvm_2sample(_ints(x), _ints(y, "y"), int(grid)))
+    return TestResult._from_core(_core.cvm_2sample(_ints(x), _ints(y, "y"), int(grid), method))
 
 
 def watson_test(x, p, *, cells=1e8):

@@ -33,6 +33,25 @@
   `p.bounds` when the p-value is not exact.
 - KS: the mass that leaves the band is summed directly, so small p-values have
   full relative precision.
+- Cramér-von Mises and Anderson-Darling (one and two samples): new method
+  `"intervals"`. Each state of the chain keeps the partial sums of the
+  statistic as a list of at most `grid` intervals (two endpoints and a
+  mass), in place of `grid` bins of equal width over the whole range. The
+  term of a step is added to the endpoints with no rounding, and the last
+  step builds no list. When the partial sums of each state take at most
+  `grid` values, no value is merged and the p-value is exact (`exact =
+  True`): with `grid = 2000`, 5 categories with n = 1000 (17 ms), 4
+  categories with n = 3000 (3 ms), two samples of 500 with 7 categories
+  (3 ms). Else the values of a state go to buckets between its smallest
+  and largest value, and near buckets form one interval: certified bounds.
+  For the same `grid`, they are 1.3 to 3.3 times narrower than those of
+  the grid and take 2 to 5 times longer; for the same time, the intervals
+  are narrower up to 7 categories and the grid from 8. The grid counts the
+  outcomes tied with the observed statistic in the upper bound only, so
+  its width is at least their probability for any `grid` (0.03 in a case
+  with k = 5, n = 50). New argument `method`: `"intervals"`, `"grid"` (the
+  method of before) or `"auto"` (default): the intervals; from 8
+  categories, the grid when the intervals are not exact.
 - Barnard / Boschloo: maximization on a grid with golden-section refinement;
   SciPy's shgo can miss the maximum.
 - R: `multinomial_*` functions are now `gof_*`; `high_mass` and `expectation`

@@ -1,8 +1,9 @@
 // Tests for ordered categories (header-only, C++17).
 //
 // One sample, X ~ Mult(n, p):  discrete Kolmogorov-Smirnov (exact), Cramer-von Mises and
-// Anderson-Darling (certified bounds), Watson U^2 (certified bounds), largest |z| (exact).
-// Two samples, conditional on the pooled counts: KS (exact), CvM (certified bounds).
+// Anderson-Darling (exact or certified bounds), Watson U^2 (certified bounds), largest |z|
+// (exact).  Two samples, conditional on the pooled counts: KS (exact), CvM (exact or
+// certified bounds).
 // Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
 //
 // Method (paper, Section "Ordered categories"): the cumulative counts S_c form a Markov
@@ -553,7 +554,7 @@ inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
   return comp < 1e-2 ? std::min(1.0, exit_sum) : comp;
 }
 
-// ---------------------------------------------------------------- grid DP (CvM, AD)
+// ---------------------------------------------------------------- grid DP (CvM, AD, Watson)
 
 constexpr int kJB = 4;  // destinations computed together by block_kernel
 
@@ -736,13 +737,323 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
   return {std::min(1.0, ext_run[0]), std::min(1.0, ext_run[1] + lost_run[1])};
 }
 
-// Certified bounds for P(sum_{c<k-1} a_c Z_c^2 / n >= w), X ~ Mult(n, p) (dp.cvm1_bounds).
-inline std::pair<double, double> cvm1_bounds(double w, const std::vector<double> &p,
-                                             const std::vector<double> &wgt, int n, int G,
-                                             std::int64_t &work) {
+// ---------------------------------------------------------------- interval lists (CvM, AD)
+
+constexpr int kListBuckets = 2;  // a merge that does not fit uses kListBuckets * B buckets
+constexpr int kListSort = 4;     // an exact run sorts up to kListSort * B values of shared buckets
+constexpr int kListSteps = 6;    // "auto": with more steps, the grid is used when the lists do not fit
+
+struct Interval {
+  double lo, hi, m;
+};
+
+struct ListOut {
+  double lo = 0, hi = 1;
+  bool exact = false;    // no two different values were merged
+  bool stopped = false;  // stop_on_merge: the run stopped at the first merge (lo, hi not set)
+};
+
+// The same chain as grid_bounds, with no grid.  Each state s keeps the law of the partial
+// sum as a list of at most B intervals [lo, hi] with their mass, sorted by lo: the partial
+// sums of this mass are in [lo, hi].  A step to the state j takes the union of the lists of
+// its sources, then adds the term of j to all endpoints (no rounding).  While the union has
+// at most B different values, it is kept as it is (lo == hi): the result is exact.  Else
+// the intervals go (by lo) to kListBuckets * B buckets of equal width between the smallest and the
+// largest one; a bucket keeps its mass and the smallest lo and largest hi it received, and
+// buckets b0 .. b0 + r - 1 (b0 not empty, r the smallest width that gives at most B groups)
+// form one interval.  So the intervals follow the values: empty ranges cost nothing and the
+// width of an interval is the range of the values of this state, not of all states, over B.
+// Mass with lo >= wt is final.  The last step builds no list: for each source and each j,
+// the mass with lo >= wt - term is in the tail and the mass with lo < wt - term <= hi is
+// uncertain.  tfn(c, j) = term of state j at step c.  Values closer than 1e-12 wt are one
+// value (rounding of the sums; the tolerance of ties is 1e-9).
+template <class RowFn, class TFn>
+inline ListOut interval_bounds(int steps, int B_, double wt, double cutmass, RowFn rowfn,
+                               TFn tfn, bool stop_on_merge, std::int64_t &work) {
+  const std::size_t B = static_cast<std::size_t>(B_);
+  const std::size_t M = B * kListBuckets;
+  const double tol = 1e-12 * wt;  // values closer than this are one value
+  const double inf = HUGE_VAL;
+  ListOut out;
+  // state i: source src[i], intervals off[i] .. off[i + 1] - 1 of (LO, HI, MS)
+  std::vector<int> src{0}, nsrc;
+  std::vector<std::size_t> off{0, 1}, noff;
+  std::vector<double> LO{0.0}, HI{0.0}, MS{1.0}, mass{1.0}, nLO, nHI, nMS, nmass;
+  double ext = 0, unc = 0, lost = 0;
+  bool merged = false;
+  std::vector<Row> rows;
+  std::vector<std::pair<std::size_t, double>> in;  // (source, weight) of a destination
+  std::vector<Interval> cand, split;               // its intervals, sorted by lo
+  std::vector<double> bm, blo, bhi;
+  std::vector<int> ids;
+  const auto by_lo = [](const Interval &a, const Interval &b) {
+    return a.lo < b.lo || (a.lo == b.lo && a.hi < b.hi);
+  };
+  // exact union: sort, then add the masses of equal intervals
+  const auto unite = [&](std::vector<Interval> &v) {
+    if (v.empty()) return;
+    std::sort(v.begin(), v.end(), by_lo);
+    std::size_t o = 0;
+    for (std::size_t e = 1; e < v.size(); ++e) {
+      if (v[e].lo - v[o].lo <= tol && std::fabs(v[e].hi - v[o].hi) <= tol) {
+        v[o].hi = std::max(v[o].hi, v[e].hi);
+        v[o].m += v[e].m;
+      } else {
+        v[++o] = v[e];
+      }
+    }
+    v.resize(o + 1);
+  };
+  for (int c = 0; c + 1 < steps && !src.empty(); ++c) {
+    const std::size_t nr = src.size();
+    rows.resize(nr);
+    int jlo = INT_MAX, jhi = INT_MIN;
+    for (std::size_t i = 0; i < nr; ++i) {
+      rowfn(c, src[i], rows[i]);
+      lost += cutmass * mass[i];
+      if (rows[i].lo <= rows[i].hi) {
+        jlo = std::min(jlo, rows[i].lo);
+        jhi = std::max(jhi, rows[i].hi);
+      }
+    }
+    nsrc.clear(); noff.assign(1, 0); nLO.clear(); nHI.clear(); nMS.clear(); nmass.clear();
+    for (int j = jlo; j <= jhi; ++j) {
+      in.clear();
+      std::size_t T = 0;
+      double vmin = inf, vmax = -inf;
+      for (std::size_t i = 0; i < nr; ++i) {
+        const Row &R = rows[i];
+        if (j < R.lo || j > R.hi) continue;
+        const double w = R.f[j - R.lo], wm = w * mass[i];
+        if (wm < kSkip) {
+          lost += wm;
+          continue;
+        }
+        in.emplace_back(i, w);
+        T += off[i + 1] - off[i];
+        vmin = std::min(vmin, LO[off[i]]);
+        vmax = std::max(vmax, LO[off[i + 1] - 1]);
+      }
+      if (in.empty()) continue;
+      work += static_cast<std::int64_t>(T);
+      bool done = false;
+      if (T <= B || !(vmax > vmin)) {
+        cand.clear();
+        for (const auto &iw : in)
+          for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e)
+            cand.push_back(Interval{LO[e], HI[e], iw.second * MS[e]});
+        unite(cand);
+        done = true;
+      }
+      if (!done) {
+        if (bm.empty()) {
+          bm.resize(M);
+          blo.resize(M);
+          bhi.resize(M);
+        }
+        std::fill(bm.begin(), bm.end(), 0.0);
+        std::fill(blo.begin(), blo.end(), inf);
+        std::fill(bhi.begin(), bhi.end(), -inf);
+        const double inv = static_cast<double>(M - 1) / (vmax - vmin);
+        for (const auto &iw : in) {
+          const double w = iw.second;
+          const std::size_t e0 = off[iw.first], e1 = off[iw.first + 1];
+          for (std::size_t e = e0; e < e1; ++e) {
+            const std::size_t b =
+                std::min(M - 1, static_cast<std::size_t>((LO[e] - vmin) * inv));
+            bm[b] += w * MS[e];
+            blo[b] = std::min(blo[b], LO[e]);
+            bhi[b] = std::max(bhi[b], HI[e]);
+          }
+        }
+        ids.clear();
+        bool pure = true;  // each bucket holds one value
+        for (std::size_t b = 0; b < M; ++b)
+          if (bm[b] > 0) {
+            ids.push_back(static_cast<int>(b));
+            if (bhi[b] - blo[b] > tol) pure = false;
+          }
+        const std::size_t N = ids.size();
+        if (N <= B && pure) {
+          cand.clear();
+          for (int b : ids) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
+          done = true;
+        } else if (N <= B && !merged) {
+          // The run is exact and some buckets hold several values: sort the values of
+          // these buckets.  If there are at most B values in all, the union is exact.
+          split.clear();
+          for (const auto &iw : in) {
+            for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
+              const std::size_t b =
+                  std::min(M - 1, static_cast<std::size_t>((LO[e] - vmin) * inv));
+              if (bhi[b] - blo[b] > tol) split.push_back(Interval{LO[e], HI[e], iw.second * MS[e]});
+            }
+            if (split.size() > B * kListSort) break;
+          }
+          if (split.size() <= B * kListSort) {
+            unite(split);
+            std::size_t np = 0;
+            for (int b : ids) np += !(bhi[b] - blo[b] > tol);
+            if (np + split.size() <= B) {
+              cand.clear();
+              for (int b : ids)
+                if (!(bhi[b] - blo[b] > tol)) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
+              cand.insert(cand.end(), split.begin(), split.end());
+              std::sort(cand.begin(), cand.end(), by_lo);
+              done = true;
+            }
+          }
+        }
+        if (!done) {
+          cand.clear();
+          // groups of buckets b0 .. b0 + r - 1: the smallest r with at most B groups
+          int r = static_cast<int>((N + B - 1) / B);
+          for (;; ++r) {
+            std::size_t cnt = 0;
+            int end = -1;
+            for (int b : ids)
+              if (b >= end) {
+                ++cnt;
+                end = b + r;
+              }
+            if (cnt <= B) break;
+          }
+          int end = -1;
+          for (int b : ids) {
+            if (b >= end) {
+              cand.push_back(Interval{blo[b], bhi[b], bm[b]});
+              end = b + r;
+            } else {
+              cand.back().hi = std::max(cand.back().hi, bhi[b]);
+              cand.back().m += bm[b];
+            }
+          }
+        }
+      }
+      // add the term; mass surely in the tail is final
+      const double t = tfn(c, j);
+      const std::size_t base = nLO.size();
+      double m = 0;
+      for (const Interval &it : cand) {
+        if (it.lo + t >= wt) {
+          ext += it.m;
+          continue;
+        }
+        if (it.m < kSkip) {
+          lost += it.m;
+          continue;
+        }
+        if (it.hi - it.lo > tol) merged = true;
+        nLO.push_back(it.lo + t);
+        nHI.push_back(it.hi + t);
+        nMS.push_back(it.m);
+        m += it.m;
+      }
+      if (merged && stop_on_merge) {
+        out.stopped = true;
+        return out;
+      }
+      if (m > kDrop) {
+        nsrc.push_back(j);
+        noff.push_back(nLO.size());
+        nmass.push_back(m);
+      } else {
+        lost += m;
+        nLO.resize(base);
+        nHI.resize(base);
+        nMS.resize(base);
+      }
+    }
+    src.swap(nsrc); off.swap(noff); LO.swap(nLO); HI.swap(nHI); MS.swap(nMS); mass.swap(nmass);
+  }
+  // last step
+  {
+    const int c = steps - 1;
+    Row R;
+    std::vector<double> slo, shi, his;
+    std::vector<std::size_t> ord;
+    for (std::size_t i = 0; i < src.size(); ++i) {
+      rowfn(c, src[i], R);
+      lost += cutmass * mass[i];
+      const std::size_t e0 = off[i], L = off[i + 1] - off[i];
+      const double *lo = &LO[e0], *hi = &HI[e0], *ms = &MS[e0];
+      // slo[e]: mass of the intervals e, e + 1, ... in the order of lo; shi: in the order of hi
+      slo.assign(L + 1, 0.0);
+      for (std::size_t e = L; e-- > 0;) slo[e] = slo[e + 1] + ms[e];
+      if (merged) {
+        ord.resize(L);
+        for (std::size_t e = 0; e < L; ++e) ord[e] = e;
+        std::sort(ord.begin(), ord.end(), [&](std::size_t a, std::size_t b) { return hi[a] < hi[b]; });
+        his.resize(L);
+        shi.assign(L + 1, 0.0);
+        for (std::size_t e = 0; e < L; ++e) his[e] = hi[ord[e]];
+        for (std::size_t e = L; e-- > 0;) shi[e] = shi[e + 1] + ms[ord[e]];
+      }
+      for (int j = R.lo; j <= R.hi; ++j) {
+        const double w = R.f[j - R.lo];
+        const double thr = wt - tfn(c, j);
+        const std::size_t a = std::lower_bound(lo, lo + L, thr) - lo;
+        ext += w * slo[a];
+        if (merged) {
+          const std::size_t b = std::lower_bound(his.begin(), his.end(), thr) - his.begin();
+          unc += w * std::max(shi[b] - slo[a], 0.0);
+        }
+      }
+      work += static_cast<std::int64_t>(L) + (R.hi - R.lo + 1);
+    }
+  }
+  out.lo = std::min(1.0, ext);
+  out.hi = std::min(1.0, ext + unc + lost);
+  out.exact = !merged && unc + lost <= 1e-12 * ext;
+  return out;
+}
+
+struct SumBounds {
+  double lo = 1, hi = 1;
+  bool exact = true;
+  const char *method = "markov-chain-interval-dp";
+};
+
+inline void check_sum_method(const std::string &method, const char *fn) {
+  if (method != "auto" && method != "intervals" && method != "grid")
+    throw std::invalid_argument(std::string(fn) +
+                                ": method must be \"auto\", \"intervals\" or \"grid\"");
+}
+
+// P(sum of the terms >= wt) along the chain.  "intervals": interval_bounds with B = grid.
+// "grid": grid_bounds with G = grid.  "auto": the intervals; with more than kListSteps
+// steps, the grid when the intervals are not exact (there the grid has smaller bounds for
+// the same time: its inner loop is a sum of aligned rows).
+template <class RowFn, class TFn>
+inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowFn rowfn, TFn tfn,
+                            const std::string &method, std::int64_t &work) {
+  SumBounds res;
+  if (!(wt > 0)) return res;
+  if (method != "grid") {
+    const bool stop = method == "auto" && steps > kListSteps;
+    const ListOut r = interval_bounds(steps, grid, wt, cutmass, rowfn, tfn, stop, work);
+    if (!r.stopped) {
+      res.lo = r.exact ? r.hi : r.lo;
+      res.hi = r.hi;
+      res.exact = r.exact;
+      return res;
+    }
+  }
+  const double h = wt / grid;
+  auto qfn = [&](int c, int j) { return tfn(c, j) / h; };
+  const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work);
+  res.lo = b.first;
+  res.hi = b.second;
+  res.exact = false;
+  res.method = "markov-chain-grid-dp";
+  return res;
+}
+
+// P(sum_{c<k-1} a_c Z_c^2 / n >= w), X ~ Mult(n, p) (grid: dp.cvm1_bounds).
+inline SumBounds cvm1_bounds(double w, const std::vector<double> &p,
+                             const std::vector<double> &wgt, int n, int grid,
+                             const std::string &method, std::int64_t &work) {
   const double wt = w * (1 - kRtol);
-  if (!(wt > 0)) return {1.0, 1.0};
-  const double h = wt / G;
   std::vector<double> P = cumsum(p), r = chain_ratios(p);
   const double cutmass = kPmfCut * (n + 1.0);
   auto rowfn = [&](int c, int s, Row &R) {
@@ -750,16 +1061,16 @@ inline std::pair<double, double> cvm1_bounds(double w, const std::vector<double>
     R.lo += s;
     R.hi += s;
   };
-  auto qfn = [&](int c, int j) {
+  auto tfn = [&](int c, int j) {
     double Z = j - n * P[c];
-    return wgt[c] * (Z * Z) / n / h;
+    return wgt[c] * (Z * Z) / n;
   };
-  return grid_bounds(static_cast<int>(p.size()) - 1, G, cutmass, rowfn, qfn, work);
+  return sum_bounds(static_cast<int>(p.size()) - 1, wt, grid, cutmass, rowfn, tfn, method, work);
 }
 
-// Two-sample CvM with ties (dp.cvm2_bounds).  Returns (w, lo, hi).
-inline void cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, int G,
-                        double &w, double &lo, double &hi, std::int64_t &work) {
+// Two-sample CvM with ties (grid: dp.cvm2_bounds).  Sets the statistic w.
+inline SumBounds cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, int grid,
+                             const std::string &method, double &w, std::int64_t &work) {
   const std::size_t k = x.size();
   std::vector<int> cnt(k);
   long long n1 = 0, n2 = 0;
@@ -783,11 +1094,6 @@ inline void cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, in
     w += term(S1, Cs, c);
   }
   const double wt = w * (1 - kRtol);
-  if (!(wt > 0)) {
-    lo = hi = 1.0;
-    return;
-  }
-  const double h = wt / G;
   std::vector<int> leftc(k), Cafter(k);
   {
     long long left = N, C = 0;
@@ -805,10 +1111,8 @@ inline void cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, in
     R.lo += s;
     R.hi += s;
   };
-  auto qfn = [&](int c, int j) { return term(j, Cafter[c], c) / h; };
-  auto b = grid_bounds(static_cast<int>(k) - 1, G, cutmass, rowfn, qfn, work);
-  lo = b.first;
-  hi = b.second;
+  auto tfn = [&](int c, int j) { return term(j, Cafter[c], static_cast<std::size_t>(c)); };
+  return sum_bounds(static_cast<int>(k) - 1, wt, grid, cutmass, rowfn, tfn, method, work);
 }
 
 // ---------------------------------------------------------------- Watson U^2
@@ -1177,38 +1481,47 @@ inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &
 
 // One-sample Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of Choulakian,
 // Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
-// ("p").  Certified bounds; their width decreases as 1 / grid.
+// ("p").  method "intervals": each state of the chain keeps at most `grid` intervals of the
+// partial sum; the p-value is exact when the partial sums of each state take at most `grid`
+// values, else the result gives certified bounds.  "grid": partial sums rounded to `grid`
+// steps, certified bounds.  "auto": the intervals; from 10 categories, the grid when the
+// intervals are not exact.  The width of the bounds decreases as 1 / grid.
 inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
                               const std::string &stat = "cvm", const std::string &weights = "t",
-                              int grid = 2000) {
+                              int grid = 2000, const std::string &method = "auto") {
   namespace d = detail_ordered;
   if (stat != "cvm" && stat != "ad")
     throw std::invalid_argument("cvm_1sample: stat must be \"cvm\" or \"ad\"");
   if (weights != "t" && weights != "p")
     throw std::invalid_argument("cvm_1sample: weights must be \"t\" or \"p\"");
   if (grid < 1) throw std::invalid_argument("cvm_1sample: grid must be >= 1");
+  d::check_sum_method(method, "cvm_1sample");
   const int n = d::total(x, "cvm_1sample");
   const std::vector<double> q = d::normalized(p, x.size(), "cvm_1sample");
   const std::vector<double> a = d::cls_weights(q, stat, weights);
   const double w = d::quad_stat(x, q, a);
   std::int64_t work = 0;
-  auto b = d::cvm1_bounds(w, q, a, n, grid, work);
-  return bounds_result(w, b.first, b.second, work, "markov-chain-grid-dp");
+  const d::SumBounds b = d::cvm1_bounds(w, q, a, n, grid, method, work);
+  return b.exact ? exact_result(w, b.hi, work, b.method)
+                 : bounds_result(w, b.lo, b.hi, work, b.method);
 }
 
-// Two-sample Cramer-von Mises with ties, conditional on the pooled counts.  Certified bounds.
+// Two-sample Cramer-von Mises with ties, conditional on the pooled counts.  Exact or
+// certified bounds, as cvm_1sample.
 inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> &y,
-                              int grid = 2000) {
+                              int grid = 2000, const std::string &method = "auto") {
   namespace d = detail_ordered;
   if (x.size() != y.size()) throw std::invalid_argument("cvm_2sample: x and y differ in length");
   if (grid < 1) throw std::invalid_argument("cvm_2sample: grid must be >= 1");
+  d::check_sum_method(method, "cvm_2sample");
   const int n1 = d::total(x, "cvm_2sample"), n2 = d::total(y, "cvm_2sample");
   if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
     throw std::invalid_argument("cvm_2sample: total count too large");
-  double w = 0, lo = 0, hi = 0;
+  double w = 0;
   std::int64_t work = 0;
-  d::cvm2_bounds(x, y, grid, w, lo, hi, work);
-  return bounds_result(w, lo, hi, work, "markov-chain-grid-dp");
+  const d::SumBounds b = d::cvm2_bounds(x, y, grid, method, w, work);
+  return b.exact ? exact_result(w, b.hi, work, b.method)
+                 : bounds_result(w, b.lo, b.hi, work, b.method);
 }
 
 // Watson U^2 of Choulakian et al. (1994), one sample.  Certified bounds; `cells` is the

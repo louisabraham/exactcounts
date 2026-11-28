@@ -143,33 +143,49 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #'
 #' Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 #' \eqn{t_c = (p_c + p_{c+1})/2} (\code{weights = "t"}) or \eqn{p_c}
-#' (\code{"p"}). The p-value has certified bounds (\code{p.bounds}) of width
-#' about \code{1/grid}; \code{p.value} is the upper bound. With \code{y}:
-#' the two-sample Cramer-von Mises test with ties.
+#' (\code{"p"}). With \code{y}: the two-sample Cramer-von Mises test with
+#' ties.
+#'
+#' With \code{method = "intervals"}, each state of the chain keeps the
+#' partial sums of the statistic as at most \code{grid} intervals. When the
+#' partial sums of each state take at most \code{grid} values, the p-value
+#' is exact. Else near values are merged, and the p-value has certified
+#' bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
+#' \code{method = "grid"}, the partial sums are rounded to \code{grid}
+#' steps (certified bounds). \code{"auto"} uses the intervals and, from 8
+#' categories, the grid when the intervals are not exact (the grid is then
+#' faster for the same width). The width of the bounds decreases as
+#' \code{1/grid}.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.
 #' @param weights \code{"t"} or \code{"p"}.
-#' @param grid Number of grid steps of the statistic.
-#' @return An object of class \code{"htest"}.
+#' @param grid Largest number of intervals of a state, or number of grid
+#'   steps of the statistic.
+#' @param method \code{"auto"}, \code{"intervals"} or \code{"grid"}.
+#' @return An object of class \code{"htest"}; \code{p.bounds} is present
+#'   when the p-value is not exact.
 #' @examples
 #' cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
 #' @export
 cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
-                     weights = c("t", "p"), grid = 2000) {
+                     weights = c("t", "p"), grid = 2000,
+                     method = c("auto", "intervals", "grid")) {
   stat <- match.arg(stat)
   weights <- match.arg(weights)
+  method <- match.arg(method)
   if (is.null(p) == is.null(y)) stop("give either p (one sample) or y (two samples)")
   dname <- deparse1(substitute(x))
+  kind <- function(r) if (r[[5]] != 0) "exact" else "certified bounds"
   if (is.null(y)) {
-    r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid))
+    r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid), method)
     .htest(r, if (stat == "cvm") "W2" else "A2",
-           paste("Discrete", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
-                 "test, certified bounds"), dname)
+           paste0("Discrete ", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
+                  " test, ", kind(r)), dname)
   } else {
     if (stat != "cvm") stop("the two-sample test is for stat = 'cvm' only")
-    r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid))
-    .htest(r, "W2", "Two-sample Cramer-von Mises test with ties, certified bounds", dname)
+    r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid), method)
+    .htest(r, "W2", paste0("Two-sample Cramer-von Mises test with ties, ", kind(r)), dname)
   }
 }
 
