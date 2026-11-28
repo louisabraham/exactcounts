@@ -57,8 +57,10 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     p_lower <= p <= p_upper. method="grid": the partial sums are rounded down
     to `grid` steps; certified bounds. method="auto" (default): the intervals
     while they are exact; when values must be merged, the grid continues from
-    the exact states of the intervals (it gives narrower bounds for the same
-    time when the lists are full). The width of the bounds is about
+    the exact states of the intervals. For the same time, "intervals" has
+    narrower bounds than the grid for few categories (k <= 6) and a p-value
+    that is not small, and wider bounds otherwise. The width of the grid is
+    about
     (k - 2) p log(1 / p) / grid for a small p-value p.
     """
     _one_or_two(p, y)

@@ -48,10 +48,14 @@
     the state): certified bounds. New argument `method`: `"intervals"`,
     `"grid"` or `"auto"` (default): the intervals while they are exact,
     and with merges at the last lists only; else the grid continues from
-    the exact states of the intervals. For the same time, the grid has
-    narrower bounds than full lists (its inner loop is a sum of aligned
-    rows), and the intervals with merges at the last lists have narrower
-    bounds than the grid (9 to 50 times for k = 5, n = 1000).
+    the exact states of the intervals. For the same time, intervals with
+    merges at the last lists have narrower bounds than the grid (9 to 50
+    times for k = 5, n = 1000). With merges at all steps (`"intervals"`),
+    they are narrower than the grid for few categories and a p-value that
+    is not small (up to 10 times for k <= 6) and wider for many categories
+    or a small p-value (2 to 20 times: the inner loop of the grid is a sum
+    of aligned rows); `"auto"` costs at most 1.3 times the grid and, in
+    the cases tried, at most 3.3 times the better of the two.
   - The grid of these tests does one run in place of two: the sums
     rounded down give both bounds, because an outcome in the tail ends in
     the last k - 2 cells below the threshold (the last term is not
