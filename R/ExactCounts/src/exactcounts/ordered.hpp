@@ -1127,9 +1127,12 @@ inline void check_sum_method(const std::string &method, const char *fn) {
 
 // P(sum of the terms >= wt) along the chain.  "intervals": interval_bounds with B = grid.
 // "grid": grid_bounds with G = grid.  "auto": the intervals while they are exact, and with
-// merges at the last lists only; else the grid, from the exact states of the intervals (the
-// inner loop of the grid is a sum of aligned rows: narrower bounds for the same time when
-// the lists are full).
+// merges at the last lists only; else the grid, from the exact states of the intervals.
+// The inner loop of the grid is a sum of aligned rows.  For the same time, lists with
+// merges at all steps have narrower bounds than the grid for few categories and a p-value
+// that is not small (up to 10 times for k <= 6), and wider bounds for many categories or a
+// small p-value (2 to 20 times); the p-value is not known before, and "auto" costs at most
+// 1.3 times the grid.
 template <class RowFn, class TFn>
 inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowFn rowfn, TFn tfn,
                             const std::string &method, std::int64_t &work) {

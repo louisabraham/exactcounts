@@ -301,8 +301,9 @@ Their width is the probability that $W$ is in an interval of length $(k - 2)h$ a
 The bins put the outcomes with $W = w$ in $p_+$ only, so the width is at least their probability; the lists do not have this limit.
 
 A list can also merge its nearest values into intervals when it is full, which again gives certified bounds, with bins that follow the values of each state.
-But the bins of a grid are the same for all states, so a step is a sum of aligned rows; for the same time, the grid has narrower bounds than full lists.
-We merge values only in the last lists, and use the grid before.
+But the bins of a grid are the same for all states, so a step is a sum of aligned rows.
+For the same time, lists that merge values at all steps have narrower bounds than the grid for few categories and a p-value that is not small (up to $10$ times for $k \le 6$), and wider bounds for many categories or a small p-value ($2$ to $20$ times).
+The p-value is not known before the run, so we merge values only in the last lists, and use the grid before.
 
 \paragraph{Goodness of fit for many cells.}
 The same rounding works for any separable statistic $T = \kappa + \sum_c g_c(x_c)$: the term of cell $c$ depends on the step $S_c - S_{c-1}$, and the state is again $(S_c, g)$.

@@ -49,8 +49,10 @@ bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
 \code{method = "grid"}, the partial sums are rounded down to
 \code{grid} steps (certified bounds). \code{"auto"} uses the intervals
 while they are exact; when values must be merged, the grid continues from
-the exact states of the intervals (it gives narrower bounds for the same
-time when the lists are full). The width of the bounds is about
+the exact states of the intervals. For the same time, \code{"intervals"}
+has narrower bounds than the grid for few categories (\eqn{k \le 6}) and a
+p-value that is not small, and wider bounds otherwise. The width of the
+grid is about
 \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
 }
 \examples{
