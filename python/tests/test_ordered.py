@@ -89,11 +89,20 @@ def test_cvm_bounds_contain_exact(kind, k, n):
     for _ in range(4):
         x, p = random_case(rng, k, n)
         a = cls(p, kind)
-        r = cvm_test(x.tolist(), p.tolist(), stat=kind)
+        r = cvm_test(x.tolist(), p.tolist(), stat=kind, method="grid")
         assert r.statistic == pytest.approx(quad(x, p, a), rel=1e-10, abs=1e-12)
         e = enum_p(lambda y: quad(y, p, a), k, n, p, r.statistic)
         assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
         assert r.p_upper - r.p_lower < 0.1   # small n: atoms of the statistic near w
+        assert not r.exact and r.method == "markov-chain-grid-dp"
+        # intervals: exact when the values fit, bounds when they are merged
+        r = cvm_test(x.tolist(), p.tolist(), stat=kind)
+        assert r.exact and r.p_lower == r.p_upper == r.pvalue
+        assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
+        for grid in (2, 9):
+            r = cvm_test(x.tolist(), p.tolist(), stat=kind, grid=grid, method="intervals")
+            assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
+            assert r.method == "markov-chain-interval-dp"
 
 
 def test_watson_bounds_contain_exact():

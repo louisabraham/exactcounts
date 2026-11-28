@@ -10,7 +10,8 @@ cvm_test(
   y = NULL,
   stat = c("cvm", "ad"),
   weights = c("t", "p"),
-  grid = 2000
+  grid = 2000,
+  method = c("auto", "intervals", "grid")
 )
 }
 \arguments{
@@ -24,17 +25,32 @@ cvm_test(
 
 \item{weights}{\code{"t"} or \code{"p"}.}
 
-\item{grid}{Number of grid steps of the statistic.}
+\item{grid}{Largest number of intervals of a state, or number of grid
+steps of the statistic.}
+
+\item{method}{\code{"auto"}, \code{"intervals"} or \code{"grid"}.}
 }
 \value{
-An object of class \code{"htest"}.
+An object of class \code{"htest"}; \code{p.bounds} is present
+when the p-value is not exact.
 }
 \description{
 Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 \eqn{t_c = (p_c + p_{c+1})/2} (\code{weights = "t"}) or \eqn{p_c}
-(\code{"p"}). The p-value has certified bounds (\code{p.bounds}) of width
-about \code{1/grid}; \code{p.value} is the upper bound. With \code{y}:
-the two-sample Cramer-von Mises test with ties.
+(\code{"p"}). With \code{y}: the two-sample Cramer-von Mises test with
+ties.
+}
+\details{
+With \code{method = "intervals"}, each state of the chain keeps the
+partial sums of the statistic as at most \code{grid} intervals. When the
+partial sums of each state take at most \code{grid} values, the p-value
+is exact. Else near values are merged, and the p-value has certified
+bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
+\code{method = "grid"}, the partial sums are rounded to \code{grid}
+steps (certified bounds). \code{"auto"} uses the intervals and, from 8
+categories, the grid when the intervals are not exact (the grid is then
+faster for the same width). The width of the bounds decreases as
+\code{1/grid}.
 }
 \examples{
 cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
