@@ -6,7 +6,7 @@ current practice"** (`paper/main.pdf`).
 
 | Test | Python | R |
 |---|---|---|
-| Multinomial goodness of fit (X², G, Cressie-Read, probability; certified bounds for large n) | `gof_test`, `pvalue`, `cdf`, `critical_value`, `power` | `gof_test`, `gof_pvalue`, `gof_cdf`, `gof_critical_value`, `gof_power` |
+| Multinomial goodness of fit (X², G, Cressie-Read, probability; for large n, certified bounds, or exact when the lists of the chain fit, as for X² with a uniform p) | `gof_test`, `pvalue`, `cdf`, `critical_value`, `power` | `gof_test`, `gof_pvalue`, `gof_cdf`, `gof_critical_value`, `gof_power` |
 | 2 x k and r x c tables (Fisher-Freeman-Halton, X²; certified bounds after a time limit) | `table_test` | `table_test` |
 | Mann-Whitney with ties | `rank_test` | `rank_test` |
 | Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | `barnard_test`, `boschloo_test` |
