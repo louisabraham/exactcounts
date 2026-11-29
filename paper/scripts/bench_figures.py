@@ -155,7 +155,14 @@ def table_correctness(c):
     lines = [f"{a} & {c[b]['cases']} & ${c[b]['max_abs_error']:.1e}$ \\\\".replace("e-", " \\times 10^{-").replace("$ \\\\", "}$ \\\\")
              for a, b in rows]
     cv = c["cvm"]
-    lines.append(f"Cram\\'er--von Mises (bounds) & {cv['cases']} & value outside the bounds: none; median width ${cv['median_width']:.3f}$ \\\\")
+    if cv.get("exact") == cv["cases"]:  # all exact (lists)
+        rows = [("Cram\\'er--von Mises", "cvm")]
+        if c.get("watson", {}).get("exact") == c.get("watson", {}).get("cases", -1):
+            rows.append(("Watson", "watson"))
+        lines += [f"{a} & {c[b]['cases']} & ${c[b]['max_abs_error']:.1e}$ \\\\".replace("e-", " \\times 10^{-").replace("$ \\\\", "}$ \\\\")
+                  for a, b in rows]
+    else:
+        lines.append(f"Cram\\'er--von Mises (bounds) & {cv['cases']} & value outside the bounds: none; median width ${cv['median_width']:.3f}$ \\\\")
     (GEN / "table_correctness.tex").write_text(
         "\\begin{tabular}{lrl}\n\\toprule\nTest & Cases & Largest absolute error \\\\\n\\midrule\n" + "\n".join(lines)
         + "\n\\bottomrule\n\\end{tabular}\n")

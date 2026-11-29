@@ -34,6 +34,13 @@
  "cvm": {
   "cases": 40,
   "max_outside_bounds": 4.440892098500626e-16,
-  "median_width": 0.021713225909374995
+  "median_width": 0.0,
+  "exact": 40,
+  "max_abs_error": 4.440892098500626e-16
+ },
+ "watson": {
+  "cases": 40,
+  "exact": 40,
+  "max_abs_error": 3.219646771412954e-15
  }
 }

@@ -168,17 +168,21 @@ def cum_stats(p):
     def cvm(y):
         y = np.array(y)
         return float((t * (np.cumsum(y) - y.sum() * P) ** 2).sum() / y.sum())
-    return ks, cvm
+    def watson(y):
+        y = np.array(y)
+        Z = np.cumsum(y) - y.sum() * P
+        return float(((t * Z ** 2).sum() - (t * Z).sum() ** 2) / y.sum())
+    return ks, cvm, watson
 
 
 def ordered():
-    ks_err, cvm_out, cvm_w = [], [], []
+    ks_err, cvm_out, cvm_w, cvm_err, watson_err = [], [], [], [], []
     for _ in range(40):
         k, n = RNG.randint(3, 6), RNG.randint(4, 14)
         p = rand_probs(k)
         pf = [float(v) for v in p]
         x = list(np.random.default_rng(RNG.randint(0, 10**6)).multinomial(n, pf))
-        ks, cvm = cum_stats(p)
+        ks, cvm, watson = cum_stats(p)
         out = list(compositions(k, n))
         r = ec.ks_test(x, pf)
         ks_err.append(abs(r.pvalue - tail(ks, out, lambda y: mult_prob(y, p), r.statistic)))
@@ -186,6 +190,11 @@ def ordered():
         e = tail(cvm, out, lambda y: mult_prob(y, p), q.statistic)
         cvm_out.append(max(0.0, q.p_lower - e, e - q.p_upper))
         cvm_w.append(q.p_upper - q.p_lower)
+        if q.exact:
+            cvm_err.append(abs(q.pvalue - e))
+        u = ec.watson_test(x, pf)
+        if u.exact:
+            watson_err.append(abs(u.pvalue - tail(watson, out, lambda y: mult_prob(y, p), u.statistic)))
     ks2_err = []
     for _ in range(30):
         k = RNG.randint(3, 5)
@@ -201,7 +210,7 @@ def ordered():
         ref = float(sum(Fraction(math.prod(math.comb(ci, zi) for ci, zi in zip(c, z)), tot)
                         for z in tables_2row(c, n1) if D(z) >= r.statistic * (1 - 1e-9)))
         ks2_err.append(abs(r.pvalue - ref))
-    return ks_err, ks2_err, cvm_out, cvm_w
+    return ks_err, ks2_err, cvm_out, cvm_w, cvm_err, watson_err
 
 
 def main():
@@ -215,10 +224,12 @@ def main():
     res["rxc"] = dict(cases=len(e), max_abs_error=max(e))
     e = ranks()
     res["ranks"] = dict(cases=len(e), max_abs_error=max(e))
-    ks1, ks2, out, w = ordered()
+    ks1, ks2, out, w, cvm_err, watson_err = ordered()
     res["ks1"] = dict(cases=len(ks1), max_abs_error=max(ks1))
     res["ks2"] = dict(cases=len(ks2), max_abs_error=max(ks2))
-    res["cvm"] = dict(cases=len(out), max_outside_bounds=max(out), median_width=float(np.median(w)))
+    res["cvm"] = dict(cases=len(out), max_outside_bounds=max(out), median_width=float(np.median(w)),
+                      exact=len(cvm_err), max_abs_error=max(cvm_err, default=0.0))
+    res["watson"] = dict(cases=len(ks1), exact=len(watson_err), max_abs_error=max(watson_err, default=0.0))
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     json.dump(res, open(OUT, "w"), indent=1)
     print(json.dumps(res, indent=1))
