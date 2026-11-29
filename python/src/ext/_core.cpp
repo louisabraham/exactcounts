@@ -116,6 +116,14 @@ NB_MODULE(_core, m) {
   m.def("maxz_1sample", [](const IVec &x, const DVec &p, bool cc) {
     return to_dict(ec::maxz_1sample(x, p, cc));
   });
+  // Internal: method of the tail sums ("auto", "direct" or "update"), for the
+  // tests and benchmarks (see tail_update.hpp).
+  m.def("_set_tail_method", [](const std::string &s) {
+    if (s == "auto") ec::tail_method_option = ec::TailMethod::Auto;
+    else if (s == "direct") ec::tail_method_option = ec::TailMethod::Direct;
+    else if (s == "update") ec::tail_method_option = ec::TailMethod::Update;
+    else throw std::invalid_argument("tail method must be auto, direct or update");
+  });
   m.def("box_multinomial", &ec::box_multinomial);
   m.def("box_hypergeometric", &ec::box_hypergeometric);
 }
