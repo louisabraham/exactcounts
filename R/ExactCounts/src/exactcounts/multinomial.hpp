@@ -29,6 +29,7 @@
 #include <vector>
 
 #include "ordered.hpp"
+#include "tail_update.hpp"
 
 #ifdef _MSC_VER
 #define FM_NOINLINE __declspec(noinline)
@@ -143,6 +144,24 @@ static double binom_upper(int M, double w, int e, const double *hs) {
   }
   return acc;
 }
+
+// Binomial law for TailTracker (tail_update.hpp): Y_m ~ Bin(m, w).
+struct BinomLaw {
+  double w = 0.5, odds = 1.0, q1 = 0.5;  // odds = w / (1 - w), q1 = 1 - w
+  const double *hs = nullptr;
+  void init(double w_, const double *hs_) {
+    w = w_;
+    q1 = 1.0 - w_;
+    odds = w_ / q1;
+    hs = hs_;
+  }
+  int lo(int) const { return 0; }
+  int hi(int m) const { return m; }
+  double h(int, int) const { return w; }
+  double ry(int m, int y) const { return (m - y) / (y + 1.0) * odds; }
+  double rm(int m, int y) const { return (m + 1.0) / (m + 1.0 - y) * q1; }
+  double lpmf(int m, int y) const { return binom_lpmf(m, y, w, hs); }
+};
 
 struct LogTables {
   int n = -1;
@@ -841,6 +860,19 @@ struct SublevelScan {
   bool tail_mode = false;
   double tail = 0.0, tail_comp = 0.0;
   std::vector<double> PRc;  // q_0 + ... + q_c
+  // Tails of the tail pass: summed again for each row and loop (direct), or
+  // changed from the last row or loop of the same level (update, see
+  // tail_update.hpp). trk_lo[c], trk_hi[c]: level c (c = 1: the rows).
+  bool tail_update = false;
+  std::vector<detail_tails::TailTracker<BinomLaw>> trk_lo, trk_hi;
+  int64_t tail_work = 0;
+  // P(Bin(M, w) < lo_end) + P(Bin(M, w) > hi_end), w = q_c / (q_0 + ... + q_c)
+  double tails_out(int c, int M, double w, int lo_end, int hi_end) {
+    if (!tail_update)
+      return binom_lower(M, w, lo_end, hs) + binom_upper(M, w, hi_end, hs);
+    return trk_lo[c].get(M, lo_end - 1, tail_work) +
+           trk_hi[c].get(M, hi_end + 1, tail_work);
+  }
   void add_tail(double v) {
     const double tt = tail + v;
     tail_comp += std::abs(tail) >= std::abs(v) ? (tail - tt) + v : (v - tt) + tail;
@@ -1051,9 +1083,7 @@ struct SublevelScan {
     hint_lo = lo;
     hint_hi = hi;
     if (tail_mode) {
-      const double w = binom.q;
-      add_tail(std::exp(partLP + RTe(M)) *
-               (binom_lower(M, w, lo, hs) + binom_upper(M, w, hi, hs)));
+      add_tail(std::exp(partLP + RTe(M)) * tails_out(1, M, binom.q, lo, hi));
       popped += hi - lo + 1;
       return;
     }
@@ -1122,9 +1152,7 @@ struct SublevelScan {
       if (up_end < x0) {
         add_tail(nm);
       } else {
-        const double w = pr[c] / PRc[c];
-        add_tail(nm * (binom_lower(M, w, dn_end, hs) +
-                       binom_upper(M, w, up_end, hs)));
+        add_tail(nm * tails_out(c, M, pr[c] / PRc[c], dn_end, up_end));
       }
     }
   }
@@ -1214,11 +1242,37 @@ static void scan_set_threshold(SublevelScan &s, double thresh) {
   s.prepare(s.limit_exact + s.margin);
 }
 
+// Method of the tails of the tail pass (see SublevelScan::tails_out).
+static bool rows_tail_update(int n, int d) {
+  (void)n;
+  (void)d;
+  switch (tail_method_option) {
+  case TailMethod::Direct:
+    return false;
+  case TailMethod::Update:
+    return true;
+  default:
+    return false;
+  }
+}
+
 // Second pass at the same threshold, in tail mode: returns P(T >= t).
 static double rows_tail_pass(SublevelScan &s, int n) {
   s.tail_mode = true;
   s.tail = s.tail_comp = 0.0;
   s.hint_lo = s.hint_hi = -1;
+  s.tail_update = rows_tail_update(n, s.d);
+  if (s.tail_update) {
+    s.trk_lo.resize(s.d);
+    s.trk_hi.resize(s.d);
+    for (int c = 1; c < s.d; ++c) {
+      for (auto *t : {&s.trk_lo[c], &s.trk_hi[c]}) {
+        t->law.init(s.pr[c] / s.PRc[c], s.hs);
+        t->reset();
+      }
+      s.trk_hi[c].upper = true;
+    }
+  }
   s.rec(s.d - 1, n, 0.0, cached_tables().h[n]);
   s.tail_mode = false;
   return s.tail + s.tail_comp;

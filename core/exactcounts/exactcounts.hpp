@@ -7,6 +7,7 @@
 //   ranks.hpp          Mann-Whitney / Wilcoxon with ties
 //   unconditional.hpp  Barnard and Boschloo 2 x 2 tests
 //   ordered.hpp        KS, CvM, Anderson-Darling, Watson, boxes
+//   tail_update.hpp    binomial and hypergeometric tails updated step by step
 //
 // Copyright (c) 2026 Louis Abraham. MIT license.
 #pragma once
