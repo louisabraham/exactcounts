@@ -2342,16 +2342,9 @@ class GofChain {
       pairs.resize(W);
       for (auto &v : pairs)
         v.clear();
-      const double rc = r[c];
       for (size_t i = 0; i < cur.size(); ++i) {
         const State &st = cur[i];
-        const int m = n - st.s;
-        const int xa = std::max(0, lo - st.s), xb = std::min(m, hi - st.s);
-        lost += st.mass * detail_ordered::binom_outside(m, rc, xa, xb);
-        if (xa > xb)
-          continue;
-        detail_ordered::binom_row(R, m, rc, xa, xb, detail_ordered::kPmfCut);
-        lost += st.mass * detail_ordered::kPmfCut * (m + 1.0);
+        lost += st.mass * row(c, st.s, R);
         for (int x = R.lo; x <= R.hi; ++x) {
           const double w = R.f[x - R.lo], wm = w * st.mass;
           if (wm < kCellCut) {
@@ -2516,19 +2509,10 @@ class GofChain {
               R.f.assign(1, 1.0);
               return 0.0;
             }
-            const int m = n - s;
-            const int xa = std::max(0, blo[c] - s), xb = std::min(m, bhi[c] - s);
-            const double out = d::binom_outside(m, r[c], xa, xb);
-            if (xa > xb) {
-              R.lo = 0;
-              R.hi = -1;
-              R.f.clear();
-              return std::min(1.0, out);
-            }
-            d::binom_row(R, m, r[c], xa, xb, d::kPmfCut);
-            R.lo += s;
+            const double out = row(c, s, R);
+            R.lo += s;  // destinations S_c = s + x
             R.hi += s;
-            return out + d::kPmfCut * (m + 1.0);
+            return out;
           },
           [&](int c, int s, int j, double &dlo, double &dhi) {
             const int x = j - s - x0[c];
@@ -2565,6 +2549,23 @@ class GofChain {
   std::vector<double> r, mu;
   std::vector<std::vector<double>> L;  // L[c][j - blo[c]]: lower bound of
                                        // the terms after c, given S_c = j
+
+  // Row of X_c given S_{c-1} = s, inside the band of S_c (R.lo .. R.hi: values
+  // of X_c; empty when the band is out of reach). Returns the part of the mass
+  // that the row leaves out: out of the band, or cut (kPmfCut).
+  double row(int c, int s, Row &R) const {
+    const int m = n - s;
+    const int xa = std::max(0, blo[c] - s), xb = std::min(m, bhi[c] - s);
+    const double out = detail_ordered::binom_outside(m, r[c], xa, xb);
+    if (xa > xb) {
+      R.lo = 0;
+      R.hi = -1;
+      R.f.clear();
+      return std::min(1.0, out);
+    }
+    detail_ordered::binom_row(R, m, r[c], xa, xb, detail_ordered::kPmfCut);
+    return out + detail_ordered::kPmfCut * (m + 1.0);
+  }
 
   static void axpy(double *__restrict dst, const double *__restrict src,
                    double w, int cnt) {
