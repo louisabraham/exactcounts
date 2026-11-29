@@ -336,6 +336,16 @@ def unified():
     M["u_exbad_ours_ok"] = sum((r.get("exact_status") == "ok") for r in bad)
     M["u_exbad_ours_bound"] = sum((r.get("exact_status") != "ok" and r.get("decision_exact") is not None) for r in bad)
     M["u_exbad_ours_stop"] = M["u_exbad"] - M["u_exbad_ours_ok"] - M["u_exbad_ours_bound"]
+    stop = [r for r in WITH if (r.get("exact_status") or "") not in ("ok", "out of scope", "")]
+    M["u_stop"] = len(stop)
+    M["u_stop_median_n"] = int(statistics.median([r["n"] for r in stop if r.get("n")]))
+    M["u_stop_bound"] = sum(r.get("decision_exact") is not None for r in stop)
+    nk = [r for r in big if not is_ks(r) and r.get("n")]
+    for name, lo, hi in (("small", 0, 30), ("mid", 100, 1000), ("large", 1000, 10**12)):
+        v = [abs(r["approx_p"] - p_exact(r)) for r in nk if lo <= r["n"] < hi]
+        M[f"u_err_{name}"] = round(statistics.median(v), 3)
+        M[f"u_change_{name}"] = sum(bool(r.get("decision_change")) for r in nk if lo <= r["n"] < hi)
+        M[f"u_tests_{name}"] = len(v)
     M["u_method_approx_pct"] = 100 * sum(r.get("method_reported") in ("asymptotic", "monte_carlo") for r in WITH) / len(WITH)
 
 
@@ -355,9 +365,21 @@ def montecarlo():
         except ValueError:
             continue
         errs.append((pmc, pe, float(r["B_used"])))
+        r["_ps"] = float(r["mc_scipy_p"])
+    ok = [r for r in rows if r.get("_ps") is not None]
+    M["mc_paper_change"] = sum((float(r["mc_paper_p"]) <= 0.05) != (float(r["exact_p"]) <= 0.05) for r in ok)
+    M["mc_scipy_change"] = sum((r["_ps"] <= 0.05) != (float(r["exact_p"]) <= 0.05) for r in ok)
+    M["mc_max_se"] = max((float(r["mc_paper_se"]) for r in ok), default=None)
+    t_ours = {r["id"]: r.get("time_ours_s") for r in WITH}
+    timed = [r for r in ok if t_ours.get(r["id"])]
+    M["mc_timed"] = len(timed)
+    tt = [t_ours[r["id"]] for r in timed]
+    M["mc_ours_median_us"] = round(1e6 * statistics.median(tt)) if tt else None
+    M["mc_ours_max_s"] = round(max(tt), 1) if tt else None
+    M["mc_ours_under1"] = sum(t < 1 for t in tt)
     M["mc_floor_hits"] = sum(pmc <= 1.5 / (B + 1) and pe < pmc for pmc, pe, B in errs)
     M["mc_max_rel_err"] = max((abs(pmc - pe) / pe for pmc, pe, B in errs if pe > 1e-3), default=None)
-    M["mc_max_ratio_floor"] = max((pmc / pe for pmc, pe, B in errs if pe > 0), default=None)
+    M["mc_max_orders"] = round(max((math.log10(pmc / pe) for pmc, pe, B in errs if pe > 0), default=0))
 
 
 # ------------------------------------------------------------ Figure 5: times on published tests

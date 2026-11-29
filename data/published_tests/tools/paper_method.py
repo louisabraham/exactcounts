@@ -1,4 +1,4 @@
-"""Recompute each Monte Carlo p-value of a 2 x k table the way the paper did it.
+"""Recompute each Monte Carlo p-value of a contingency table (2 x k or r x c) the way the paper did it.
 
 For tests whose paper used Monte Carlo (method_reported == 'monte_carlo'), this
 draws B random tables with the observed margins (the number of tables given in
@@ -38,7 +38,7 @@ def mc(table, B, seed, stat="prob"):
 
 
 def b_paper(r):
-    s = (r["test_reported"] + " " + r["notes"] + " " + r["software_reported"]).lower()
+    s = (r["test_reported"] + " " + r["notes"] + " " + r["software_reported"] + " " + r.get("method_quote", "")).lower()
     m = re.search(r"(\d[\d,]*)\s*(k\b|000\b|,000)", s)
     if "100k" in s or "100,000" in s or "100 000" in s:
         return 100000
@@ -47,13 +47,14 @@ def b_paper(r):
     return None
 
 
-out = []
+out, seen = [], set()
 for r in rows:
-    if r["method_reported"] != "monte_carlo" or r["test_family"] != "contingency_2xk":
+    if r["method_reported"] != "monte_carlo" or r["test_family"] not in ("contingency_2xk", "contingency_rxc"):
         continue
+    if not r["exact_p"] or r["id"] in seen:
+        continue
+    seen.add(r["id"])
     table = json.loads(r["counts"])
-    if len(table) != 2:
-        table = [list(x) for x in zip(*table)] if len(table[0]) == 2 else table
     B = b_paper(r)
     t0 = time.time()
     st = r["exact_stat_used"] or "prob"
