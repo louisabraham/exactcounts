@@ -1525,22 +1525,23 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
 
 // ---------------------------------------------------------------- Watson U^2: lists of points
 
-// x rounded to 38 bits (0 below 1e-12); edge = +1 / -1 when x is in the upper / lower
-// quarter of its cell (the same value with another rounding can be in the next cell).
+// x rounded to 44 bits (0 below 1e-12): two values with the same key differ by less than
+// 2^-43 of their size.  edge = +1 / -1 when x is in the upper / lower quarter of its cell
+// (the same value with another rounding can be in the next cell).
 inline std::int64_t point_key(double x, int &edge) {
   edge = 0;
   if (!(std::fabs(x) >= 1e-12)) return 0;
   std::uint64_t u;
   std::memcpy(&u, &x, sizeof u);
-  const std::uint64_t low = u & 0x3FFF;
-  edge = (low >= 0x1000 && low < 0x2000) ? 1 : ((low >= 0x2000 && low < 0x3000) ? -1 : 0);
-  return static_cast<std::int64_t>((u + 0x2000) >> 14);
+  const std::uint64_t low = u & 0xFF;
+  edge = (low >= 0x40 && low < 0x80) ? 1 : ((low >= 0x80 && low < 0xC0) ? -1 : 0);
+  return static_cast<std::int64_t>((u + 0x80) >> 8);
 }
 
 // P(U^2 >= u), X ~ Mult(n, p), with no grid: each state of the chain keeps the points
 // (A, B) of the paths that reach it, with their mass; a step adds the terms of the new
 // state to all points, and equal points are united (a hash on the two values rounded to
-// 38 bits, far below the tolerance of ties).  The last step builds no list.  Returns
+// 44 bits, far below the tolerance of ties).  The last step builds no list.  Returns
 // false when a step has more than max_points points or the work is above max_work: the
 // cost is that of a list of the outcomes, unless many paths have the same (A, B) (a
 // lattice: uniform p).  Else lo <= p <= hi, hi - lo = mass removed by the cuts.
@@ -1616,9 +1617,12 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
       ka.clear();
       kb.clear();
       const auto slot = [&](std::int64_t xa, std::int64_t xb) {  // slot of the key, or the empty slot for it
+        // the keys of a lattice end with many zero bits: mix all bits (splitmix64)
         std::uint64_t h = static_cast<std::uint64_t>(xa) * 0x9E3779B97F4A7C15ull;
-        h ^= (h >> 29) + static_cast<std::uint64_t>(xb) * 0xBF58476D1CE4E5B9ull;
-        h ^= h >> 32;
+        h ^= static_cast<std::uint64_t>(xb) + (h >> 31);
+        h = (h ^ (h >> 30)) * 0xBF58476D1CE4E5B9ull;
+        h = (h ^ (h >> 27)) * 0x94D049BB133111EBull;
+        h ^= h >> 31;
         std::size_t q = static_cast<std::size_t>(h) & mask;
         while (table[q] != 0 && (ka[table[q] - 1] != xa || kb[table[q] - 1] != xb)) q = (q + 1) & mask;
         return q;
