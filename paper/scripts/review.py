@@ -506,6 +506,10 @@ def random_sample():
     meth = Counter(r.get("method_reported") or "unspecified" for r in R)
     for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
         M[f"rs_method_{k}_pct"] = 100 * meth[k] / len(R)
+    # the same shares with each paper weighted 1 (a paper with many tests does not dominate)
+    for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
+        M[f"rs_method_{k}_paper_pct"] = 100 * sum(
+            sum((r.get("method_reported") or "unspecified") == k for r in rs) / len(rs) for rs in by.values()) / len(by)
     # per paper: at least one test whose decision at alpha differs (approximate vs exact), or with a reporting error
     def per_paper(name, pred):
         k = sum(any(pred(r) for r in rs) for rs in by.values())

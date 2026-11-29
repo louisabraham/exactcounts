@@ -50,7 +50,7 @@ Each item of `Review.md` is listed in order. **Done** = edited in `main.tex`. **
 # Section 3 (now "Techniques for algorithmic improvement")
 
 - **Done.** New preamble: what each technique uses (which set A of Lemma 1), what it removes from the recursion, its condition, and the intuition (closed form of the split of two merged categories; independence of two groups given their totals; a state that summarizes the past).
-- **Does the complexity depend on the p-value?** %@PVAL@%
+- **Does the complexity depend on the p-value?** Yes. The cost depends on p through the radius ρ of S. New Lemma (Radius and p-value): ρ² ≤ C·n·log(e/p) (Bernstein's inequality; Hoeffding 1963 for the hypergeometric law). New Corollary: rows cost O(min(n, √(n log(e/p)))^(k−2)) and meet in the middle O(min(n, √(n log(e/p)))^⌈k/2⌉ log n). So the cost grows with log(1/p), not with 1/p. When log(1/p) is of order n the bound is O(n^(k−2)), the extreme case (p ≥ π_min^n). The tail pass for p < 1e-3 costs a factor √(n log n) more in today's code (Proposition in Appendix A); see 'Code' below.
 - **Lemma 2.** "Each row meets" is replaced: a row is defined (outcomes with the same y_3 … y_k; it is not a row of a table), and the lemma says "in each row, the outcomes of S are those with a ≤ y_2 ≤ b". (b) now comes first as (a), with the use of each part stated after the lemma.
 - **Is (b) already used by Resin?** Answer: no. Resin (2023, and the CRAN code) visits every outcome of each shell and tests each one; his convexity argument is only for the stopping rule. Bejerano et al. (2004) use intervals of the next count, but from bounds on the statistic, and still visit each outcome in them. Neither uses a closed form for the last two counts. Now in the paper.
 - **O(log n) vs O(1).** Rewritten: a simple implementation costs O(log n) per end and O(ρ) terms per row; the four changes make the average cost per row O(1) (amortized).
@@ -71,7 +71,7 @@ Each item of `Review.md` is listed in order. **Done** = edited in `main.tex`. **
 - **Done.** D is recalled.
 - **Done.** Binning against Monte Carlo: cost O(1/ε) with a certified width against O(1/ε²) samples with a random error.
 - **Watson (old 6.1)** merged here.
-- **PR #1.** %@PR@%
+- **PR #1.** Done (real integration, not a plain merge). An agent reviewed the code: one method name for CvM and Watson ("auto" | "lists" | "grid"), wider Watson keys (a merge error could pass the tie tolerance), one shared row function for the goodness-of-fit chain, a smaller tie margin (1e-15·(k+4)·S; the lists are now exact in 280 of 285 cases against 108), R tests fixed (90 failures) and roxygen docs, CI for the chain test. Tests: C++ with ASan/UBSan, Python 202 passed, R CMD check 952 passed. Merged as fd3388d, pushed, PR #1 closed with a comment. The paper now describes exact lists, then binning, with the measured width ≈ (k−2)·p·log(1/p)/G and the cost per value (Section 3.3).
 
 ## 3.4 (DP and meet in the middle together)
 
@@ -92,11 +92,11 @@ Each item of `Review.md` is listed in order. **Done** = edited in `main.tex`. **
 # Section 5
 
 - **Done.** No code paths in the text (removed `data/published_tests` and `experiments/bench/correctness.py`).
-- **Why 400 papers; why 2025?** Answer: 400 was the size chosen for the first round. 2025 was the last complete year when the sample was drawn. The sample now has %@RSDRAWN@% papers: ranks 1–870 of the same draw (2006–2025), plus a second stratum of 164 papers with the same sampling rate for the papers with a PMC number above 12 600 000 (2026 and the last 2025 papers). Reading all 1.7 million papers is not possible: every paper is read by an agent.
+- **Why 400 papers; why 2025?** Answer: 400 was the size chosen for the first round. 2025 was the last complete year when the sample was drawn. The sample now has 1 034 papers: ranks 1–870 of the same draw (2006–2025), plus a second stratum of 164 papers with the same sampling rate for the papers with a PMC number above 12 600 000 (2026 and the last 2025 papers). Reading all 1.7 million papers is not possible: every paper is read by an agent.
 - **Field audits, "at most 6 per paper".** Answer: it was a cutoff of the protocol (the first 6 tests in the order of the text). It is removed: every test is now kept, in the random sample, the field audits and the targeted searches.
 - **"To the last printed digit".** Answer, now in the paper: a printed value agrees if the recomputed value, rounded to the printed number of digits, gives the printed value (p = 0.03 agrees with [0.025, 0.035)), or if the relative difference is below 5%.
 - **Method quotes.** Done: two new columns, `method_quote` (the words of the paper, verbatim) and `method_quote_location`, for every test.
-- **Why 388?** Answer: %@WHY388@%
+- **Why 388?** Answer: Of the first 400 drawn papers, 12 were not research papers (reviews, editorials, trial protocols, correction notices), and 388 were research papers. In the new sample of 1 034 papers, 25 are not research papers (status `not_research`), so 1 009 are research papers.
 - **Done.** The columns of the dataset are listed in Section 5.1.
 - **Figure 4.** Done: labels "our package is faster", "the existing tool is faster", "only our package solves the test" (shaded band), "our package stopped".
 - **Large tests that no tool solves.** Done: Section 5.2 now gives the convergence rates of the χ² approximation (Yarnold 1972: between n^(−1/2) for k = 2 and n^(−1) for k ≥ 6) and the new Figure 6 (error against n). Exception: KS on discrete data, whose limit is not the Kolmogorov law at any n.
@@ -129,8 +129,30 @@ Each item of `Review.md` is listed in order. **Done** = edited in `main.tex`. **
 # Section 8
 
 - **Done.** Removed "large k" and "review"; kept "small values".
-- **Proofs.** %@PROOFS@%
+- **Proofs.** Done as you asked: the limitation is now in the theorem statements, not in the Limits. Theorems 1 and 2 are now proved for the multinomial law and for the hypergeometric law of a 2 × k table when all totals grow in proportion to N (law (H)), with the dependence on p (above). The old condition ρ ≤ c₀n is removed. The statement of Theorem 1 says that it is not proved for the linear rank statistic (S is half of the simplex, not a ball), for tables outside (H), and for r × c tables (only the sizes of S, of the keys and of the lists are proved).
 
 # What is still running or open
 
-%@OPEN@%
+## Code: two places where the package is slower than the proved algorithm
+
+The proofs found them; you asked to test both versions. (1) The tail pass for p < 1e-3 (k ≤ 4) sums each binomial tail from scratch: time grows as n instead of √n for k = 3. (2) 2 × k tables with k ≤ 3 sum the tails along the rows from scratch: O(n) instead of O(√n). An agent implements the row-to-row updates next to the current code and measures both. %@TAILS@%
+
+## Note added after the review (6.4: threshold search vs greedy)
+
+Added in Section 3.7. Greedy best-first listing needs a priority queue, a hash set of the outcomes seen and k(k−1) neighbours per outcome. Measured in one C++ program (k = 5, π ∝ (1,…,5), n = 300): 3.4–3.8 µs per outcome for greedy against 15 ns for our threshold search (2 passes of rows) plus one listing pass, so 20 s against 0.09 s for ε = 1e-6, and 53 s against 0.22 s for ε = 1e-10. For k = 3 the ratio is 16. Source: `experiments/bench/greedy_listing.cpp`.
+
+## Data cases that need your decision
+
+The readers recorded these cases as I describe; the full list is in `protocol/revision/<part>/notes.md`.
+
+1. **Volume of single papers.** Without the cap, some papers have many tests: rank 197 (312 tests), 837 (149), 116 (131), Neurosurg (135 tables rebuilt from percentages), 368 (+108). Rates with confidence intervals count papers, so they do not change; per-test shares are now also given weighted by paper. Keep all?
+2. **2-cell tests of the first field audits** (genetics, ecology, medicine): the old audits kept only tables with 3 or more cells. I added the 153 2-cell tests, because you asked for no cutoff. Keep?
+3. **Family changes proposed by the readers:** rank 96 (pairwise Kruskal–Wallis, now in tables; could be rank tests); rank 865 (8 Kruskal–Wallis tests on 4 groups, not recorded: no family for k-sample rank tests).
+4. **Which p to keep:** rank 81 (uncorrected vs Bonferroni), rank 688 (0.34 in the abstract, 0.97 in the results; 0.34 kept), vetagri dogbcs18-5.
+5. **Paired data tested as independent** (ranks 80, 205, 304, 386, 452, 456, 486, 554): recorded as printed, as in the first protocol.
+6. **Different rules between readers:** tests whose name the paper does not give: part a excluded them, parts d and new_a4 recorded them as `unspecified`. One rule should apply to all; my proposal: record them as `unspecified`.
+
+## Still to do
+
+%@TODO@%
+
