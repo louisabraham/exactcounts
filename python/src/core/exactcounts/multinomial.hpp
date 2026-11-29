@@ -1243,17 +1243,12 @@ static void scan_set_threshold(SublevelScan &s, double thresh) {
 }
 
 // Method of the tails of the tail pass (see SublevelScan::tails_out).
-static bool rows_tail_update(int n, int d) {
-  (void)n;
-  (void)d;
-  switch (tail_method_option) {
-  case TailMethod::Direct:
-    return false;
-  case TailMethod::Update:
-    return true;
-  default:
-    return false;
-  }
+// Auto: update. Measured (experiments/bench/tails_dev, k = 3 and 4, n = 1e2
+// to 1e7, p from 1e-4 to 1e-20): update is never slower (the same time at
+// n = 100, 47 to 64 times faster at k = 3, n = 1e7). With update, the tail
+// pass costs O(1) amortized per row; with the direct sums, O(sqrt(n)).
+static bool rows_tail_update() {
+  return tail_method_option != TailMethod::Direct;
 }
 
 // Second pass at the same threshold, in tail mode: returns P(T >= t).
@@ -1261,7 +1256,7 @@ static double rows_tail_pass(SublevelScan &s, int n) {
   s.tail_mode = true;
   s.tail = s.tail_comp = 0.0;
   s.hint_lo = s.hint_hi = -1;
-  s.tail_update = rows_tail_update(n, s.d);
+  s.tail_update = rows_tail_update();
   if (s.tail_update) {
     s.trk_lo.resize(s.d);
     s.trk_hi.resize(s.d);

@@ -13,7 +13,9 @@
 //   k = 2, 3: Small2k (below). The last two columns are in closed form:
 //     given the rest, T is convex in the count of the pair, so the tail is
 //     two sums of a hypergeometric law, from the boundary outward (O(1) set-up,
-//     no table of log factorials; fast for any n and any p).
+//     no table of log factorials; fast for any n and any p). For k = 3, the
+//     two tails change from one total of the pair to the next by a few
+//     terms (tail_update.hpp): O(sqrt N) in all, instead of O(N).
 //   k >= 4: the network method of rxc.hpp (table_rxc): its nodes (the
 //     remaining total) are shared, while the work of Small2k grows as the
 //     product of the column ranges.
@@ -394,14 +396,16 @@ struct Small2k {
   }
 };
 
-// Method of the tails of the pair (Small2k::update).
-inline bool use_pair_update(int k, int N) {
-  (void)k;
-  (void)N;
+// Method of the tails of the pair (Small2k::update). Auto: update for
+// k = 3, direct for k = 2. Measured (experiments/bench/tails_dev, N = 1e2 to
+// 1e7): for k = 3, update is never slower (1 to 190 times faster; O(sqrt N)
+// instead of O(N)). For k = 2 there is one pair only, so update gives no
+// gain; at p near 0.5 it is slower (the direct sums use 1 - centre).
+inline bool use_pair_update(int k) {
   switch (tail_method_option) {
   case TailMethod::Direct: return false;
   case TailMethod::Update: return true;
-  default: return false;
+  default: return k >= 3;
   }
 }
 
@@ -417,9 +421,7 @@ inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, bool
   std::vector<int> cs(k), xs(k);
   for (int j = 0; j < k; ++j) { cs[j] = c[o[j]]; xs[j] = x[o[j]]; }
   Small2k S;
-  int Ntot = 0;
-  for (int v : cs) Ntot += v;
-  S.update = use_pair_update(k, Ntot);
+  S.update = use_pair_update(k);
   S.init(chisq, cs, n1);
   double Tobs = 0, lpobs = 0;
   const double pp = double(n1) / S.N, qq = double(S.N - n1) / S.N;
