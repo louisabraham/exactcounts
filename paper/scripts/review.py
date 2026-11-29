@@ -169,6 +169,9 @@ def fig_hero():
     M["hero_both_pct"] = round(100 * M["hero_both"] / M["hero_all"])
     M["hero_ours_only_pct"] = round(100 * M["hero_ours_only"] / M["hero_all"])
     M["hero_neither_pct"] = round(100 * M["hero_neither"] / M["hero_all"])
+    # share of the published tests that an exact tool solves in BUDGET seconds: existing tool, our package
+    M["hero_existing_pct"] = round(100 * (M["hero_both"] + M.get("hero_existing_only", 0)) / M["hero_all"])
+    M["hero_ours_pct"] = round(100 * (M["hero_both"] + M["hero_ours_only"]) / M["hero_all"])
 
 
 # ------------------------------------------------------------ Figure 4: approximate vs exact p-value
@@ -209,6 +212,154 @@ def fig_pvalues():
     plt.close(fig)
 
 
+# ------------------------------------------------------------ error of the approximation against the size
+def fig_errsize():
+    rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None and r.get("n")]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.7))
+    big = [r for r in rows if p_exact(r) >= 1e-3]
+    small = [r for r in rows if 0 < p_exact(r) < 1e-3]
+    for r in big:
+        lab, col, mk = FAM[r["test_family"]]
+        a1.scatter([r["n"]], [max(abs(r["approx_p"] - p_exact(r)), 1e-7)], s=5, marker=mk, facecolors="none",
+                   edgecolors=col, lw=0.4, alpha=0.6)
+    for r in small:
+        lab, col, mk = FAM[r["test_family"]]
+        a2.scatter([r["n"]], [max(abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))), 1e-4)], s=5, marker=mk,
+                   facecolors="none", edgecolors=col, lw=0.4, alpha=0.6)
+
+    def med_line(ax, rr, f):
+        edges = [10 ** (e / 2) for e in range(1, 15)]
+        xs, ys = [], []
+        for lo, hi in zip(edges[:-1], edges[1:]):
+            v = [f(r) for r in rr if lo <= r["n"] < hi]
+            if len(v) >= 8:
+                xs.append(math.sqrt(lo * hi)); ys.append(statistics.median(v))
+        ax.plot(xs, ys, color=INK, lw=1.0)
+        return list(zip(xs, ys))
+
+    M["errsize_big_median"] = med_line(a1, [r for r in big if not is_ks(r)], lambda r: max(abs(r["approx_p"] - p_exact(r)), 1e-7))
+    M["errsize_small_median"] = med_line(a2, [r for r in small if not is_ks(r)],
+                                         lambda r: max(abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))), 1e-4))
+    for ax in (a1, a2):
+        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("size of the test $n$")
+    a1.set_ylabel(r"$|p_a - p_e|$"); a2.set_ylabel(r"$|\log_{10}(p_a / p_e)|$")
+    a1.set_title(r"(a) $p_e \geq 10^{-3}$", fontsize=7.5, pad=2)
+    a2.set_title(r"(b) $p_e < 10^{-3}$", fontsize=7.5, pad=2)
+    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
+               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r in rows)]
+    handles.append(Line2D([], [], color=INK, lw=1.0, label="median (not KS)"))
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=1.5)
+    fig.savefig(FIG / "fig_errsize.pdf")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------ X2 ordering against probability ordering
+def ordering_pair(r):
+    """(exact p of X2, exact p of the probability ordering) for tables and goodness of fit, or None."""
+    if r["test_family"] not in ("contingency_2xk", "contingency_rxc", "gof_multinomial"):
+        return None
+    e = r.get("extra") or {}
+    st = r.get("exact_stat_used") or ""
+    pe = p_exact(r)
+    if pe is None:
+        return None
+    if st == "chisq" and e.get("exact_p_prob") is not None:
+        return pe, e["exact_p_prob"]
+    if st == "prob" and e.get("exact_p_chisq") is not None:
+        return e["exact_p_chisq"], pe
+    return None
+
+
+def fig_ordering():
+    pairs = [(r, ordering_pair(r)) for r in WITH]
+    pairs = [(r, p) for r, p in pairs if p and p[0] > 0 and p[1] > 0]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.7))
+    for r, (pc, pp) in pairs:
+        lab, col, mk = FAM[r["test_family"]]
+        diff = (pc < 0.05) != (pp < 0.05)
+        if pc >= 1e-3 or pp >= 1e-3:
+            a1.scatter([pp], [pc], s=9 if diff else 5, marker=mk, facecolors=col if diff else "none", edgecolors=col,
+                       lw=0.4, alpha=0.8 if diff else 0.5)
+        a2.scatter([r["n"]], [min(max(pc / pp, 1e-6), 1e6)], s=5, marker=mk, facecolors="none", edgecolors=col, lw=0.4,
+                   alpha=0.6)
+    a1.set_xscale("log"); a1.set_yscale("log"); a1.set_xlim(1e-3, 1.5); a1.set_ylim(1e-3, 1.5)
+    a1.plot([1e-3, 1.5], [1e-3, 1.5], color=MUTED, lw=0.6)
+    a1.fill_between([1e-3, 0.05], 0.05, 1.5, color="#f3b0af", alpha=0.25, lw=0)
+    a1.fill_between([0.05, 1.5], 1e-3, 0.05, color="#f3b0af", alpha=0.25, lw=0)
+    a1.set_xlabel("exact p, probability ordering"); a1.set_ylabel(r"exact p, $X^2$ ordering")
+    a1.set_title("(a) shaded: different decisions at 0.05", fontsize=7.5, pad=2)
+    a2.set_xscale("log"); a2.set_yscale("log"); a2.axhline(1, color=MUTED, lw=0.6)
+    a2.set_xlabel("size of the test $n$"); a2.set_ylabel(r"ratio $p_{X^2} / p_{\mathrm{prob}}$")
+    a2.set_title("(b) ratio of the two exact p-values (clipped at $10^{\\pm 6}$)", fontsize=7.5, pad=2)
+    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
+               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r, _ in pairs)]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
+    fig.savefig(FIG / "fig_ordering.pdf")
+    plt.close(fig)
+    M["ord_tests"] = len(pairs)
+    M["ord_papers"] = len({r["doi"] for r, _ in pairs})
+    M["ord_diff"] = sum((pc < 0.05) != (pp < 0.05) for _, (pc, pp) in pairs)
+    M["ord_diff_papers"] = len({r["doi"] for r, (pc, pp) in pairs if (pc < 0.05) != (pp < 0.05)})
+    M["ord_factor_two"] = sum(not (0.5 <= pc / pp <= 2) for _, (pc, pp) in pairs)
+    M["ord_factor_two_pct"] = 100 * M["ord_factor_two"] / max(len(pairs), 1)
+    big = [(r, p) for r, p in pairs if max(p) >= 1e-3]
+    M["ord_big"] = len(big)
+    M["ord_big_median_ratio_dev"] = statistics.median(abs(math.log10(pc / pp)) for _, (pc, pp) in big) if big else None
+
+
+# ------------------------------------------------------------ all sources together (Section 5.3)
+def unified():
+    rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None]
+    big = [r for r in rows if p_exact(r) >= 1e-3]
+    M["u_big_tests"] = len(big)
+    M["u_big_papers"] = len({r["doi"] for r in big})
+    M["u_big_change"] = sum(bool(r.get("decision_change")) for r in big)
+    M["u_big_change_papers"] = len({r["doi"] for r in big if r.get("decision_change")})
+    M["u_big_change_ks"] = sum(bool(r.get("decision_change")) and is_ks(r) for r in big)
+    M["u_big_change_notks"] = M["u_big_change"] - M["u_big_change_ks"]
+    M["u_big_change_fam"] = dict(Counter(r["test_family"] for r in big if r.get("decision_change")))
+    small = [r for r in rows if p_exact(r) < 1e-3]
+    M["u_small_tests"] = len(small)
+    M["u_small_off10"] = sum(not (0.1 <= max(r["approx_p"], 1e-300) / p_exact(r) <= 10) for r in small if p_exact(r) > 0)
+    M["u_small_change"] = sum(bool(r.get("decision_change")) for r in small)
+    ks = [r for r in rows if is_ks(r)]
+    M["u_ks_tests"] = len(ks)
+    M["u_ks_change"] = sum(bool(r.get("decision_change")) for r in ks)
+    # existing exact tool failed or wrong, over all sources
+    def bad_existing(r):
+        s = r.get("existing_exact_status") or ""
+        return s.startswith(("timeout", "fail", "inaccurate", "negative", "not valid"))
+    bad = [r for r in WITH if bad_existing(r)]
+    M["u_exbad"] = len(bad)
+    M["u_exbad_ours_ok"] = sum((r.get("exact_status") == "ok") for r in bad)
+    M["u_exbad_ours_bound"] = sum((r.get("exact_status") != "ok" and r.get("decision_exact") is not None) for r in bad)
+    M["u_exbad_ours_stop"] = M["u_exbad"] - M["u_exbad_ours_ok"] - M["u_exbad_ours_bound"]
+    M["u_method_approx_pct"] = 100 * sum(r.get("method_reported") in ("asymptotic", "monte_carlo") for r in WITH) / len(WITH)
+
+
+# ------------------------------------------------------------ Monte Carlo p-values (Section 5.5)
+def montecarlo():
+    import csv
+    mc = [r for r in WITH if r.get("method_reported") == "monte_carlo"]
+    M["mc_tests"] = len(mc)
+    M["mc_papers"] = len({r["doi"] for r in mc})
+    pm = REPO / "data" / "published_tests" / "paper_method.csv"
+    rows = list(csv.DictReader(open(pm))) if pm.exists() else []
+    M["mc_recomputed"] = len(rows)
+    errs = []
+    for r in rows:
+        try:
+            pmc, pe = float(r["mc_paper_p"]), float(r["exact_p"])
+        except ValueError:
+            continue
+        errs.append((pmc, pe, float(r["B_used"])))
+    M["mc_floor_hits"] = sum(pmc <= 1.5 / (B + 1) and pe < pmc for pmc, pe, B in errs)
+    M["mc_max_rel_err"] = max((abs(pmc - pe) / pe for pmc, pe, B in errs if pe > 1e-3), default=None)
+    M["mc_max_ratio_floor"] = max((pmc / pe for pmc, pe, B in errs if pe > 0), default=None)
+
+
 # ------------------------------------------------------------ Figure 5: times on published tests
 def fig_times():
     fig, ax = plt.subplots(figsize=(3.4, 3.1))
@@ -231,8 +382,13 @@ def fig_times():
     ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.6)
     for v in (INSTANT, LIMIT):
         ax.axvline(v, color=GRID, lw=0.6); ax.axhline(v, color=GRID, lw=0.6)
-    ax.text(hi * 0.5, lo * 2, "stopped\nor failed", ha="right", fontsize=6.5, color=INK2)
-    ax.text(lo * 2, hi * 0.45, "stopped or failed", fontsize=6.5, color=INK2, va="top")
+    # zones: above the diagonal ours is faster; the top band (existing tool stopped or failed) left of the
+    # right band holds the tests that only our package solves
+    ax.fill_between([lo, LIMIT], LIMIT, hi, color=OURS, alpha=0.08, lw=0)
+    ax.text(lo * 2, hi * 0.45, "only our package\nsolves the test", fontsize=6.5, color=INK2, va="top")
+    ax.text(lo * 3, LIMIT * 0.05, "our package\nis faster", fontsize=6.5, color=INK2, va="top")
+    ax.text(LIMIT * 0.02, lo * 3, "the existing tool\nis faster", fontsize=6.5, color=INK2, ha="right")
+    ax.text(hi * 0.5, lo * 30, "our package\nstopped", ha="right", fontsize=6.5, color=INK2)
     ax.set_xlabel("ours (s)"); ax.set_ylabel("existing exact tool (s)")
     fig.tight_layout()
     fig.savefig(FIG / "fig_times.pdf")
@@ -372,5 +528,9 @@ if __name__ == "__main__":
     fig_hero()
     fig_pvalues()
     fig_times()
+    fig_errsize()
+    fig_ordering()
+    unified()
+    montecarlo()
     numbers()
     print(json.dumps({k: v for k, v in M.items()}, default=str)[:3000])

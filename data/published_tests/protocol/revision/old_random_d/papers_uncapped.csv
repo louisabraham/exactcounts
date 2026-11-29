@@ -1,0 +1,32 @@
+doi,old_n_recorded,new_n_recorded,note
+10.1016/j.jhepr.2023.100791,6,8,
+10.3389/fonc.2020.581729,6,19,
+10.1186/s12912-025-03142-5,6,41,Table 4: immunosuppression in acute wards has no counts (only p = 0.26); not recorded
+10.1038/s41598-021-96765-y,6,12,
+10.1186/1471-2393-14-217,6,10,
+10.1186/s40696-016-0012-9,3,3,"not extended: the 7 other comparisons are gender (no p printed; counts and % do not agree), SES and diabetes preparedness (one p per level; a level-vs-rest 2 x 2 test does not fit the printed p-values, so the layout of the test is not known)"
+10.1136/bmjopen-2015-007947,6,12,"commercial partners past 3 months (89 (20.6) vs 35 (29.7), p = 0.04) not recorded: the denominator of the no-history group is 432 or 433 (not unique)"
+10.1002/brb3.3391,6,15,
+10.1186/s12873-024-01164-x,6,41,
+10.1007/s10103-012-1142-z,6,10,
+10.1371/journal.pone.0215219,6,10,
+10.1371/journal.pone.0040261,6,26,
+10.4103/jwas.jwas_188_23,6,8,
+10.21470/1678-9741-2018-0086,6,10,
+10.1186/s40885-021-00174-2,6,24,
+10.1093/rheumatology/keae454,6,72,
+10.3389/fonc.2021.603349,6,36,
+10.1002/mgg3.2267,6,10,"bad outcome (21 (72.4%) vs 7 (82.5%), p = 0.649) not recorded: no integer denominator gives 7 = 82.5%"
+10.3389/fneur.2022.969786,6,8,
+10.3390/membranes11080603,6,18,
+10.1371/journal.pone.0334016,6,39,
+10.3390/medicina59091556,6,114,
+10.21037/jtd-23-1696,6,14,
+10.1177/20406223221127237,6,20,
+10.1186/1756-9966-28-65,6,24,
+10.4103/jrms.jrms_66_19,4,4,"not extended: the fifth test (constipated at baseline, 19/19 vs 15/15, Fisher p = 0.67) has an empty column (no unconstipated patient), so the table has one level only"
+10.1097/og9.0000000000000126,6,8,"iron infusion rate (text: 46.5% of the intervention cohort vs 8.6% before, P <.001) not recorded: no integer count of 117 gives 8.6%"
+10.1038/s41598-017-01347-6,6,74,
+10.1002/acn3.51342,6,12,
+10.1097/md.0000000000040868,6,12,
+10.1016/j.heliyon.2021.e08140,6,9,diabetes and COVID treatment rows not recorded: their percentages use other denominators that cannot all be derived (for example 0 (0.0%))

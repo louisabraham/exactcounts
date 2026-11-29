@@ -77,6 +77,114 @@
  "hero_both_pct": 91,
  "hero_ours_only_pct": 6,
  "hero_neither_pct": 3,
+ "hero_existing_pct": 91,
+ "hero_ours_pct": 97,
+ "errsize_big_median": [
+  [
+   17.78279410038923,
+   0.07616781381232095
+  ],
+  [
+   56.23413251903491,
+   0.03207780694266785
+  ],
+  [
+   177.82794100389228,
+   0.013692045549743452
+  ],
+  [
+   562.3413251903492,
+   0.00859378078046081
+  ],
+  [
+   1778.2794100389228,
+   0.0017375076862519157
+  ],
+  [
+   5623.413251903491,
+   0.0005401931873131155
+  ],
+  [
+   17782.794100389227,
+   0.0022052145487854863
+  ],
+  [
+   56234.13251903491,
+   0.0023141480816312177
+  ]
+ ],
+ "errsize_small_median": [
+  [
+   17.78279410038923,
+   0.21995695856744968
+  ],
+  [
+   56.23413251903491,
+   0.2828868620219365
+  ],
+  [
+   177.82794100389228,
+   0.23285559145246476
+  ],
+  [
+   562.3413251903492,
+   0.2732961544308461
+  ],
+  [
+   1778.2794100389228,
+   0.16938271795885584
+  ],
+  [
+   5623.413251903491,
+   0.2489529621381047
+  ],
+  [
+   17782.794100389227,
+   0.38280895170068235
+  ],
+  [
+   56234.13251903491,
+   0.8840828683448447
+  ]
+ ],
+ "ord_tests": 1775,
+ "ord_papers": 450,
+ "ord_diff": 10,
+ "ord_diff_papers": 9,
+ "ord_factor_two": 130,
+ "ord_factor_two_pct": 7.323943661971831,
+ "ord_big": 1406,
+ "ord_big_median_ratio_dev": 0.0,
+ "u_big_tests": 1610,
+ "u_big_papers": 463,
+ "u_big_change": 78,
+ "u_big_change_papers": 49,
+ "u_big_change_ks": 31,
+ "u_big_change_notks": 47,
+ "u_big_change_fam": {
+  "contingency_2xk": 35,
+  "rank_ties": 4,
+  "gof_multinomial": 4,
+  "unconditional_2x2": 3,
+  "ks_discrete": 31,
+  "contingency_rxc": 1
+ },
+ "u_small_tests": 469,
+ "u_small_off10": 129,
+ "u_small_change": 22,
+ "u_ks_tests": 123,
+ "u_ks_change": 53,
+ "u_exbad": 152,
+ "u_exbad_ours_ok": 114,
+ "u_exbad_ours_bound": 33,
+ "u_exbad_ours_stop": 5,
+ "u_method_approx_pct": 67.13747645951035,
+ "mc_tests": 62,
+ "mc_papers": 29,
+ "mc_recomputed": 21,
+ "mc_floor_hits": 2,
+ "mc_max_rel_err": 0.06978335559389984,
+ "mc_max_ratio_floor": 4.011469214721474e+30,
  "random_tests": 959,
  "random_papers": 204,
  "random_ours_instant": 934,

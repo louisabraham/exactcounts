@@ -52,7 +52,10 @@ INPUT_COLS = ["id", "audit", "field", "doi", "citation", "journal", "year", "tes
 # columns of rows without public counts (counts_public = false): size and method only
 SIZE_COLS = ["counts_public", "k_paper", "r_paper", "n_paper", "n_tests_same_size", "why_not_exact", "data_availability"]
 HASH_COLS = list(INPUT_COLS)
-INPUT_COLS = INPUT_COLS + SIZE_COLS
+# the words of the paper that state the method of the test, and where they are (not hashed: no effect on the
+# computed columns)
+QUOTE_COLS = ["method_quote", "method_quote_location"]
+INPUT_COLS = INPUT_COLS + SIZE_COLS + QUOTE_COLS
 COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "approx_p", "approx_method",
                  "exact_p", "exact_stat_used", "exact_method", "exact_status", "bound_p", "exact_over_approx", "time_ours_s",
                  "existing_exact_tool", "existing_exact_p", "existing_exact_status", "time_existing_exact_s",
@@ -61,7 +64,7 @@ COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "appro
                  "reported_vs_exact_change", "decision_change_cause", "statistic_check", "p_check",
                  "reporting_error", "extra", "input_hash", "computed_at"]
 OUT_COLS = ["id", "audit", "field", "doi", "citation", "journal", "year", "test_family", "test_reported",
-            "software_reported", "method_reported", "in_paper", "counts_public", "k", "r", "n", "n_tests_same_size",
+            "software_reported", "method_reported", "method_quote", "method_quote_location", "in_paper", "counts_public", "k", "r", "n", "n_tests_same_size",
             "why_not_exact", "data_availability", "counts", "null_probs", "power_params", "test_params",
             "alternative", "alpha", "reported_statistic", "reported_p", "reported_significant", "data_source", "reconstruction_note",
             "statistic_name", "statistic_recomputed", "approx_p", "approx_method", "exact_p", "exact_stat_used",

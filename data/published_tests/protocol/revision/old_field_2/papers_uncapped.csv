@@ -1,0 +1,83 @@
+doi,old_n_recorded,new_n_recorded,note
+10.3389/fpsyg.2018.01642,6,78,"capped at 6 (Table 1). Added every Mann-Whitney test of Tables 1-3 with per-level counts in Tables 4A-6C. Not added: age (test on age in years), riding preference (nominal levels), 'MTB fulfills my need for adventure' and 'I would stop MTBing if my friends stopped' (no per-level counts printed)."
+10.1186/s12909-015-0286-5,6,6,sizes rows capped at 3 of 12 Mann-Whitney tests (Table 2); n_tests_same_size = 12 in the old rows already counts them; no rows added
+10.1186/s12909-015-0377-3,8,8,sizes rows: 3 of 15 Mann-Whitney tests kept; n_tests_same_size = 15 in the old rows already counts them; no rows added
+10.3352/jeehp.2019.16.23,6,10,"capped at 6 of 10 tests in Table 4; the 4 remaining tests added (entry qualification, degree)"
+10.3352/jeehp.2019.16.12,6,8,capped at 6 of 8 chi-square tests in Tables 1-2; the 2 remaining tests (items 6-(2) and 7) added
+10.1080/10872981.2017.1396171,5,6,not capped (5 rows); one more chi-square test found in Table 2 (item 16) and added
+10.1186/s40359-018-0265-9,6,11,"capped at 6; 5 more chi-square tests of Table 2 added (depression at presentation and at follow-up, ED diagnosis by EDE-Q group). Not added: ED diagnosis by ED group (the 'No ED' column prints 0/0/0/0, so the table is not usable)."
+10.1186/s40359-018-0254-z,7,8,"capped at 6 counts rows; the 7th test (Table 3, non-working mother choice) added"
+10.1186/s40359-018-0268-6,1,2,"not capped (1 row); the gender test of Table 1 (counts printed, X2 in the text) was not recorded before; added"
+10.2147/amep.s78385,6,6,"1 counts row and 5 sizes rows of 9 chi-square tests in Table 1; the sizes rows give n_tests_same_size = 9, so the other tests are already counted; no rows added"
+10.2147/amep.s25200,6,7,"capped at 6 (2 counts rows, 4 sizes rows); the 5th text test (quality care by year, Mann-Whitney P = 0.94) added as a sizes row"
+10.3389/fpsyg.2014.01563,6,6,"6 rows; the paper has no other test with counts (the chi-square tests on gender, order, colour and side give no counts and no values); no rows added"
+10.5116/ijme.5403.2b71,6,56,"capped at 6 of 66 chi-square tests in Table 1; the other tests of Table 1 added when the count, the percentage and a denominator agree. Not added (count and percentage do not agree): I don’t know (start of first year): no unique denominator for 42.2% (33) | I don’t know (end of third year): no unique denominator for 26.6% (14) | I don’t know (end of third year): no unique denominator for 3.9% (8) | Good salary (start of first year): no unique denominator for 61.0% (46) | In line with former work experience (end of third year): no unique denominator for 11.8% (24) | In line with former study experience (start of first year): denominator 211 from the percentage; no unique denominator for 22.4% (76) | you will have equal opportunities as your partner (start of first year): no unique denominator for 67.9% (57) | your partner will be less ambitious concerning a career (start of first year): no unique denominator for 11.3% (24) | having a family affects your partners’ career (start of first year): no unique denominator for 69.1% (50) | care for your children by a daycare center (end of third year): no unique denominator for 48.6% (36). Table 2 (change over 3 years, 2 x 3 with p) not added: the 'never' option that completes each row is not printed."
+10.3389/fpsyg.2019.01287,6,6,6 sizes rows; the paper reports exactly 6 Mann-Whitney tests; the chi-square tests named in the methods give no values in the text (tables are not in the XML); no rows added
+10.3389/fpsyg.2018.01593,6,6,"6 sizes rows of 36 Mann-Whitney tests (Table 6, no per-level counts); n_tests_same_size = 36 in the old rows already counts them; no rows added"
+10.1186/1472-6920-14-19,6,6,6 sizes rows of 22 chi-square tests (only % printed); n_tests_same_size = 22 in the old rows already counts them; no rows added
+10.3352/jeehp.2019.16.31,6,6,6 sizes rows of 14 Mann-Whitney tests (Table 2); n_tests_same_size = 14 in the old rows already counts them; no rows added. The McNemar tests of Table 1 (paired data) are not in the scope of the audit
+10.3402/meo.v21.31795,6,6,"6 sizes rows of 16 chi-square tests (Table 2, no cell counts); n_tests_same_size = 16 in the old rows already counts them; no rows added"
+10.3402/meo.v20.29297,6,9,"6 sizes rows (old note: 6 tests); the paper has 9 chi-square tests (URM in the text, practice in-state and primary care practice in Table 2); 3 sizes rows added. Old rows give n_tests_same_size = 6: the coordinator can set it to 9 or 1 to avoid a double count"
+10.2147/amep.s95559,1,8,"not capped (1 sizes row); 6 chi-square tests with counts in Tables 1-2 (P in the text) and 1 test with % only (feedback) were not recorded before; added. Not added: best teacher (P = 0.002), on-call learning (P = 0.002), hours of teaching (P = 0.271): categories not printed"
+10.3389/fpsyg.2014.01365,6,6,6 sizes rows of 28 goodness-of-fit tests (counts only in Figure 3); n_tests_same_size = 28 in the old rows already counts them; no rows added
+10.3389/fpsyg.2014.01163,6,12,"6 sizes rows of the 8 child-vs-interlocutor tests; the other 2 (IGOR) and the 4 speech-vs-sign tests of each child added as sizes rows (n_tests_same_size = 1). The old rows give n_tests_same_size = 8: risk of a double count for the 2 IGOR rows. Not added: the developmental per-age comparisons (Table 3), n per test not printed"
+10.5116/ijme.50f1.48cf,6,6,6 sizes rows; the paper reports exactly these 6 chi-square values; no rows added
+10.3390/jrfm16070342,6,8,capped at 6 of 8 tests in Table 3; tests 7 and 8 added
+10.3390/jrfm14080377,6,28,"capped at 6 of 11 tests in Table 3; the other 5 tests of Table 3 and all 17 tests of Tables 4-5 added (rebuilt with the same column sizes; the rebuilt tables give the printed X2 except one, see notes)"
+10.1017/s1930297500007634,6,10,"capped at 6; the 4 other Fisher tests of Table 3 added (overconfidence 3 rows, conservatism); the 2 Mann-Whitney tests are on averages (no counts)"
+10.1017/s1930297500006835,6,9,capped at 6; the 3 Fisher tests of Study 4 (Table 5) added
+10.1098/rsos.160510,6,13,"capped at 6; 7 more tests of the text added (3 binomial, 3 chi-square, 1 Fisher); the old note said 4 more"
+10.1371/journal.pone.0046774,5,5,"not capped (1 counts row, 4 sizes rows); the 12 one-cell binomial tests of the Figure 1 caption are still not recorded (counts only in the figure, as decided by the old audit)"
+10.1371/journal.pone.0033344,7,8,capped at 6 counts rows; the 7th Fisher test (22/66 vs 22/82) added
+10.3390/g9040089,6,8,"capped at 6; 2 more tests with printed counts added (Fisher, Table 11; chi-square, Table 12). Not added: chi-square on the 3 equilibria by treatment (counts only in Figure 5); the 'binomial tests' on differences between treatments (Section 6.3.1): the table of each test is not clear (a binomial test of 32 vs 39 or 17 vs 10 does not give the printed levels)"
+10.3389/fpsyg.2019.00337,1,1,not capped; the 2 subgroup chi-square tests (χ2 = 0.4554 and 0.1970) have no printed counts and no stated n; not added
+10.3389/fpsyg.2023.1292232,5,6,"not capped (5 rows); one more goodness-of-fit test in the text (visual flower vs visual eye, emotional words) added"
+10.3390/g9020037,5,5,"not capped (5 rows); not added: Fisher tests on insignificant slopes (p = 0.081, 0.015) and on conditional cooperators (p = 0.018, 0.03): the counts of these subgroups are not printed"
+10.3390/g12020044,6,16,"capped at 6; the 10 other LR chi-square tests of the second stage (Table 4, Results 3, 4A, 4B) added; 4 of them have no printed p (text: not significant)"
+10.3390/g13060074,5,5,not capped; the Fisher test of the choice of EN-T vs EN-D by gender has no printed counts; not added
+10.3390/economies7030066,6,9,capped at 6; the SPSS table of the yield test also prints the likelihood ratio test (asymptotic and exact) and the exact Pearson p; 3 rows added (same table as rows 5-6)
+10.3390/economies10060133,1,2,not capped; the SPSS table also prints the likelihood ratio test on the same counts; added (the linear-by-linear association test is not in the test families)
+10.3390/jrfm16040219,6,6,6 sizes rows of 9 tests (ROS 2019-2021 in Tables 19-23 not recorded); n_tests_same_size = 9 in the old rows already counts them; no rows added
+10.3390/jrfm15100426,6,6,"6 sizes rows (Pearson chi-square, 3 tables x 2 periods): all Pearson tests recorded. The likelihood ratio tests printed in the same tables (6) are not added as sizes rows: the paper uses the Pearson test"
+10.3390/economies10070152,4,4,"not capped (4 sizes rows); the SPSS tables also print Fisher's exact p for the 2 x 2 tests (0.006, 0.095, 0.154); not added as sizes rows (counts not printed; the paper uses the chi-square test)"
+10.3390/economies11060160,6,6,6 sizes rows of 14 tests (Table 3); the old rows give n_tests_same_size = 11 (2 x 6 tables) and the 2 x 5 row; the other tests are counted there; no rows added
+10.3390/economies12010002,6,20,capped at 6; the 14 other chi-square tests of Table 3 added as sizes rows (percentages only)
+10.3390/g9010014,3,3,not capped (3 sizes rows); 7 more chi-square / Fisher tests on matching and disclosure (Figure 2) have neither counts nor the n of the subgroups; not added
+10.3390/g12010001,6,9,"capped at 6 sizes rows; the 3 Mann-Whitney tests of the UK-China comparison added as sizes rows; the runs test (p > 0.1, Mann-Whitney) is not added (the number of levels of the runs is not stated)"
+10.1016/j.heliyon.2023.e18276,2,2,"not capped (2 sizes rows); the other Benford tests (Tables 5, 8, 9, 12, 13) have no n in the text; not added"
+10.3390/ijfs9010010,5,12,"not capped (5 sizes rows, Table 1); the 7 chi-square tests of Table 2 were not recorded before; added as counts rows rebuilt from the 2-decimal row percentages (unique group sizes, printed X2 reproduced)"
+10.1073/pnas.1806617115,1,1,not capped (1 sizes row); the old note says 15 more traders in SI Table S7; the SI was not read (not in the JATS file); no rows added
+10.3390/g14030049,5,5,not capped; the contestant 2 test (p = 0.225) has no group sizes for France and USA (as in the old audit); not added
+10.1007/s00122-012-1855-1,8,13,"capped at 6 counts rows; the 5 other tests of Table 4 added. Table 5 (11 tests, N and X2 only) is covered by the old sizes row with n_tests_same_size = 11; the 619 marker segregation tests by the sizes row with n_tests_same_size = 619; no rows added for them"
+10.1186/1746-4811-9-25,4,6,"not capped (4 rows); 2 more goodness-of-fit tests in the Results text (AAT6502 vs 2:1, AAT6505 vs 3:1, same counts as Table 2) added"
+10.1186/1471-2229-10-37,7,8,capped at 6; the 7th hub marker (LG12) added; the 321 marker tests are covered by the sizes row (n_tests_same_size = 321)
+10.1186/s13028-014-0081-z,8,8,"6 counts rows and 2 sizes rows; the old note says more tests (birth season x3, region x3): the text gives only one p per factor (T+/T-) for birth season and region (the 2 sizes rows); the O and I tests by birth season and region are not printed; no rows added"
+10.1186/2046-0481-67-4,6,9,"capped at 6; the 3 other chi-square tests of Table 1 in the JATS full text (grazing system, herd size, insect presence) added; the old note said 9 more, but the JATS Table 1 has only these 3"
+10.1186/s12917-018-1531-z,6,7,capped at 6; the Dutch BCS 3 vs BCS 5 test (P = 0.240207 in the text) added; the other post hoc comparisons are not listed by the paper
+10.3389/fvets.2021.773779,6,9,"capped at 6; the 3 other tests with a printed p in Table 1 added (AMS, future plan, open house day); highest qualification and Table 3 have no printed p"
+10.3390/plants2030441,6,10,capped at 6; the 4 other tests of Table 2 (A09-310 and total) added; the total rows pool the three populations of the other rows
+10.3390/vetsci6020053,6,21,capped at 6; the 11 other breed tests (Table 1) and the 4 sex tests (Table 2) added
+10.1002/vms3.103,3,5,"not capped (3 rows); the 2 village tests (individual and herd level, counts in Table 5) were not recorded before; added"
+10.1186/s12917-016-0687-7,6,9,"capped at 6; the 3 other baseline tests of Table 1 with counts (flexion test, pain in flexion, radiographs) added; the change-score Mann-Whitney tests of Table 2 have no per-level counts"
+10.3389/fvets.2020.589971,3,3,"not capped; the 4th chi-square test (milk production drop vs drug unavailability, X2 = 3.10, P = 0.221) has no printed table and is not rebuilt; not added"
+10.3389/fvets.2020.00329,6,60,capped at 6; the 24 other drugs of Table 1 (poultry vs swine) and the 30 drugs of Table 2 (backyard vs commercial) added
+10.1186/s13028-014-0085-8,2,2,not capped (2 sizes rows); the Fisher test of sex (P = 0.7297) has no printed table and no clear n; not added
+10.1186/1751-0147-55-56,5,7,"not capped (5 sizes rows); Table 5 gives 2 chi-square tests with counts (campylobacteriosis vs brucellosis, animal and herd level) not recorded before; added"
+10.1186/s12917-015-0599-y,2,2,not capped; the Fisher tests of clonal complexes by genotype have no printed result or table; not added
+10.1186/1472-6831-12-21,6,19,capped at 6 of 14 tests in table 2; the 8 other tests of table 2 and the 5 chi-square tests of table 4 added
+10.1186/1472-6831-12-2,6,28,"capped at 6; the 21 tests of table 3 (chi-square, or Fisher when marked 'a') and the text test 'at least one negative impact' added"
+10.1186/1472-6831-12-17,4,9,"not capped (3 counts rows, 1 sizes row); the 5 subject-level tests of the reasons for tooth loss (table 2, n.s.) added. Not added: the tooth-level tests (number of lost teeth, all / maxilla / mandible): the table of the test (teeth lost vs teeth present) is not printed"
+10.1186/1472-6955-9-2,7,20,capped at 6; the 13 other Fisher tests of table 4 added; the 9 text tests with % only stay in the sizes row (n_tests_same_size = 9)
+10.1186/1472-6955-9-9,6,27,capped at 6; the 21 other chi-square tests of table 3 added
+10.1590/1678-775720140110,7,12,"capped at 6 (+1 sizes row); the 5 other tests of table 1 added (root fracture, apical resorption, apical lesion, furcation lesion, coronal structure)"
+10.1590/1678-775720140003,6,15,capped at 6 of 15 tests in table 3; the 9 tests of images 3-5 added
+10.1186/1471-2474-9-170,6,7,capped at 6; the 7th chi-square test of table 2 (other musculoskeletal problems) added; female vs male repeats the male test (same p)
+10.1186/s12998-018-0175-1,4,4,"not capped; table 1 also prints a p per category row (NS / P < 0.01), including 6 practice-type rows; the table of these per-row tests is not stated; not added (unclear)"
+10.1002/nop2.271,6,10,capped at 6 of 10 tests in table 2; the 4 other tests added
+10.1002/nop2.204,6,21,capped at 6 of 13 tests in table 2; the 7 other tests of table 2 and the 8 chi-square tests of tables 3-4 (2 x 3) added
+10.1186/s13102-021-00268-2,6,19,capped at 6 of 9 tests in table 2; the 3 other tests of table 2 and the 10 tests with a p in tables 4-5 added (rows without p not added)
+10.1186/s13102-021-00378-x,6,18,"capped at 6 of 21 tests in table 1; 12 more tests added; 3 rows of table 1 repeat a recorded table (hormones by sex, supplements by sex, supplements by hormones) and are not added"
+10.7717/peerj.3660,6,11,capped at 6; 5 more chi-square tests of table 2 added (rebuilt from %). Not added: past treatment for SUD (the % do not fit N = 60 / 62: missing answers); the Mann-Whitney U tests on single categories of consumption pattern and relapses (the test layout is not clear)
+10.3390/ijerph16193540,6,10,capped at 6 of 10 chi-square tests in table 2; the 4 other tests added
+10.3390/ijerph16173193,6,38,"capped at 6; the 11 other tests of table 6 and the 21 tests with a p in table 7 added; group sizes of table 7 (study: 12 men, 23 women; control: 5 men, 20 women) from the % printed"
+10.3390/ijerph16173128,6,6,"6 sizes rows; the paper reports these 6 tests on counts (plus a Kruskal-Wallis test with 6 groups, out of scope); no rows added"

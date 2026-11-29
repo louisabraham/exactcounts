@@ -10,6 +10,15 @@ random sample of the frame. Writes sample.csv and draws.json (every query,
 for the estimate of the frame size).
 
 usage: python3 draw_sample.py [--target 400] [--seed 20261126]
+
+Stratum A (the first draw, extended): the defaults, --target 870.
+Stratum B (2026 and the PMCIDs above HI, drawn 2026-11-29):
+  python3 draw_sample.py --target 164 --seed 20261129 --lo 12600001 --hi 13900000 \
+      --years "2006 TO 2026" --out sample_b.csv --draws draws_b.json
+Stratum B holds the papers of the frame 2006-2026 with a PMCID above 12 600 000
+(the 2026 papers and the last 2025 papers). Its size is the size of the frame
+2006-2026 minus the estimate of stratum A from draws.json; the sizes of the two
+strata are in README.md of this folder.
 """
 import argparse
 import csv
@@ -21,7 +30,7 @@ import urllib.request
 
 TERMS = ('("chi-square" OR "chi-squared" OR "chi square" OR "Fisher\'s exact" OR "Fisher exact" OR '
          '"Mann-Whitney" OR "rank-sum" OR "Kolmogorov-Smirnov" OR "goodness of fit" OR "goodness-of-fit")')
-FRAME = f"{TERMS} AND OPEN_ACCESS:y AND HAS_FT:y AND PUB_YEAR:[2006 TO 2025]"
+YEARS = "2006 TO 2025"
 LO, HI, BATCH = 1_000_000, 12_600_000, 150
 
 
@@ -41,13 +50,19 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", type=int, default=400)
     ap.add_argument("--seed", type=int, default=20261126)
+    ap.add_argument("--lo", type=int, default=LO)
+    ap.add_argument("--hi", type=int, default=HI)
+    ap.add_argument("--years", default=YEARS)
+    ap.add_argument("--out", default="sample.csv")
+    ap.add_argument("--draws", default="draws.json")
     a = ap.parse_args()
+    FRAME = f"{TERMS} AND OPEN_ACCESS:y AND HAS_FT:y AND PUB_YEAR:[{a.years}]"
     rng = random.Random(a.seed)
     seen, rows, draws = set(), [], []
     while len(rows) < a.target:
         ids = []
         while len(ids) < BATCH:
-            i = rng.randint(LO, HI)
+            i = rng.randint(a.lo, a.hi)
             if i not in seen:
                 seen.add(i)
                 ids.append(i)
@@ -61,11 +76,11 @@ def main():
                 rows.append(dict(rank=len(rows) + 1, pmcid=r["pmcid"], doi=(r.get("doi") or "").lower(),
                                  year=r.get("pubYear"), journal=r.get("journalTitle"), title=r.get("title")))
         print(len(rows), flush=True)
-    with open("sample.csv", "w", newline="") as f:
+    with open(a.out, "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=list(rows[0]))
         w.writeheader()
         w.writerows(rows)
-    json.dump(dict(frame=FRAME, lo=LO, hi=HI, seed=a.seed, draws=draws), open("draws.json", "w"), indent=1)
+    json.dump(dict(frame=FRAME, lo=a.lo, hi=a.hi, seed=a.seed, draws=draws), open(a.draws, "w"), indent=1)
 
 
 if __name__ == "__main__":

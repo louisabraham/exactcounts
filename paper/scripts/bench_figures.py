@@ -133,8 +133,8 @@ def table_frontier(front):
             ratios[(fam, k[1])] = None if (o.get("capped") and e.get("capped")) else r
             if o.get("capped") and e.get("capped"):
                 r = None
-            mo_s = fmt_n(mo) + ("+" if o.get("capped") else "")
-            me_s = fmt_n(me) + ("+" if e.get("capped") else "") if me else "$< 16$"
+            mo_s = "$\\geq 2^{23}$" if o.get("capped") else fmt_n(mo)
+            me_s = ("$\\geq 2^{23}$" if e.get("capped") else fmt_n(me)) if me else "$< 16$"
             lines.append(f"{TEXNAMES[fam] if first else ''} & {TOOLS[fam] if first else ''} & {sl} & {me_s} & {mo_s} & "
                          f"{'' if r is None else ('$\\geq$ ' if o.get('capped') else '') + (f'{r:,.0f}'.replace(',', '\\,') if r >= 10 else f'{r:.1f}')} \\\\")
             first = False

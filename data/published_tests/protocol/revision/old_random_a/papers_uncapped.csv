@@ -1,0 +1,27 @@
+doi,old_n_recorded,new_n_recorded,note
+10.3389/fmed.2022.808969,6,10,"Table 1: 4 more tests (co-medication, AML, hypoproteinemia, sepsis)"
+10.1155/2016/6296854,6,13,"7 more: Table 1 dental attendance and pocket depth; Table 2 five bacteria (letters come from the adjusted analysis: not_checkable); C. rectus 100% in all groups, no test"
+10.3390/diagnostics11122347,6,14,"8 more: Table 3 (2), results text (4, counts rebuilt from %), Supplementary Tables S1-S2 cited in the text (2, rebuilt); old rows 10-1 to 10-4 changed to test not named"
+10.1016/j.jss.2022.04.052,6,18,"12 more: Table 1 sepsis severity, Table 2 outcomes; COPD, diabetes, hypertension stay out (denominators not printed)"
+10.1186/s13048-017-0362-z,1,1,no new row: the second test (TIC types 0/6/29) has no named test and no stated null
+10.1016/j.jseint.2021.07.013,6,17,"11 more: Table 2 comorbidities (9), Table 3 (2)"
+10.2147/cmar.s319918,6,14,8 more: Table 3
+10.1186/s12876-021-01993-1,6,6,no new row: the 7th test (90-day outcome) is a log-rank test per the methods
+10.1155/2014/348021,6,21,"15 more: Table 1 (3), Table 2 (12)"
+10.1186/s40557-016-0123-2,6,12,"6 more: Table 1 (2), Table 2 ESS chi-square tests (4, asterisks only)"
+10.12669/pjms.35.4.145,6,9,"3 more: Table II twin, Tables III-A and III-C protocols (p in footnotes)"
+10.3390/genes16060651,6,8,"3 more: all athletes (genotype chi-square, dominant, recessive); the HWE row was removed earlier by the owner"
+10.1111/1753-0407.13230,6,25,19 more: Table 1 family history; Table 2 (2 comparisons x 9 variables); Table 2 family history row garbled
+10.1186/s12884-025-08202-x,6,43,"37 more: Table 2 (19) and Table 3 (18); Table 3 abnormal patterns row repeats Table 2 counts, not recorded"
+10.1007/s11657-022-01109-6,6,8,2 more: Table 2
+10.1016/j.sjbs.2023.103788,6,10,4 more: Table 3; hypertension+diabetes row prints 68 where 38 is expected
+10.1177/03000605221138492,6,4,2 more: Table 5 rs9951150 by sex; 4 HWE rows were removed earlier by the owner
+10.24248/eahrj.v4i1.618,6,10,4 more: Table 4
+10.3892/br.2024.1865,6,10,"4 more: Table I (new seizures, 3 aneurysm size rows)"
+10.3389/fgene.2016.00062,6,21,"15 more: Table 1 (2), Table 3 (10), results text ART comparisons (3, rebuilt from %)"
+10.1186/s12887-022-03378-z,6,8,2 more: functional constipation rows of Table 2
+10.1038/s41598-024-58453-5,6,24,"18 more: Table 1 (4), Table 2 matched cohort (14, incl. 2 Wilcoxon-Mann-Whitney outcome rows); eye side and macular status of Table 1 stay out"
+10.1186/1129-2377-14-4,6,8,2 more: accident and anxiety with the Table 4 p; migration and depression of Table 4 duplicate rows 81-2 and 81-4
+10.1186/s12944-023-01826-y,6,37,31 more: Table 2 (24) and Table 1 training set (7)
+10.1155/2016/6312478,6,20,"14 more: Table 1 (7), Table 3 genotypes (7)"
+10.3892/etm.2016.3687,6,8,2 more: PONV pairwise rows (rank_ties); old rows corrected to pairwise Kruskal-Wallis

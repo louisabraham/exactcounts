@@ -18,6 +18,8 @@
 \newtheorem{lemma}{Lemma}
 \newtheorem{proposition}{Proposition}
 \newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
 
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\R}{\mathbb{R}}
@@ -45,15 +47,13 @@
 \maketitle
 
 \begin{abstract}
-Tests on counts (goodness of fit, contingency tables, rank tests with ties, tests on ordered categories) usually report an approximate p-value, because exact p-values are thought to be slow.
-We show that all these tests share one null model, independent cells conditioned on their total, and that one property of this model, merging cells, gives three ways to compute exact p-values.
-\emph{Rows} sum one binomial or hypergeometric term per line of outcomes, in $O(n^{(k-2)/2})$ operations for $n$ observations in $k$ categories, against $n^{(k-1)/2}$ for the best methods that evaluate each outcome; no method that adds the probabilities of rows can do better.
-\emph{Two groups} merge each of two groups of cells, in $O(n^{\lceil k/2\rceil/2}\log n)$ operations, and extend to $r \times c$ tables.
-A \emph{chain} over the cumulative counts gives exact Kolmogorov--Smirnov p-values and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests.
-With one benchmark protocol for seven tests and $48$ shapes, our package solves in one second larger samples than the exact tool in use for every shape where the tools do not both reach the largest $n$ tried: $1.6$ to $100$ times larger for most shapes, up to $800$ times for KS, and $25\,000$ times for rank tests with $3$ levels.
-We then recompute \RvAllRows{} published tests from \RvAllPapers{} papers, among them a random sample of \RvRsDrawn{} biomedical papers.
-For \RvHeroBothPct\% of the tests whose size we know, every exact tool is fast enough. In the random sample, the approximation and the exact p-value give different decisions in \RvRsApproxPct\% of the papers with tests on counts, and \RvRsErrorPct\% print a value that does not agree with their own counts.
-It matters for tests on ordered categories, where the continuous Kolmogorov law hides up to half of the significant results of a paper, for small p-values after corrections for multiple tests, and for the \RvHeroOursOnlyPct\% of tests that only our package solves in ten seconds.
+Tests on counts (goodness of fit, contingency tables, rank tests with ties, tests on ordered categories) usually report an approximate p-value, from a limit law or from Monte Carlo samples, because exact p-values are thought to be slow.
+We give exact algorithms that are faster than the state of the art for all these tests.
+For goodness of fit with $n$ observations in $k$ categories, the cost at a fixed level goes from $n^{(k-1)/2}$ to $n^{(k-2)/2}$ for small $k$, and to $n^{\lceil k/2\rceil/2}\log n$ for large $k$; for the Kolmogorov--Smirnov test on ordered categories it goes from $n^2$ to $n$; and for rank tests with ties from $n^4$ to at most $n^3$.
+The same algorithms give certified bounds for the Cram\'er--von Mises and Anderson--Darling tests, which had no exact tool.
+We then recompute \RvAllRows{} published tests on counts from \RvAllPapers{} papers.
+An exact tool gives the p-value in less than $10$~s for \RvHeroExistingPct\% of these tests with the existing software, and for \RvHeroOursPct\% with ours.
+In a random sample of biomedical papers that apply a test to printed counts, the approximate and the exact p-value give different decisions in \RvRsApproxPct\% of the papers, and \RvRsErrorPct\% of the papers print a statistic or a p-value that does not agree with their own counts.
 The Python and R package \texttt{exactcounts} and the dataset are public.
 \end{abstract}
 
@@ -62,34 +62,81 @@ The Python and R package \texttt{exactcounts} and the dataset are public.
 
 Tests on counts are among the most frequent tests in applied research.
 A geneticist compares genotype counts with Hardy--Weinberg proportions; a clinician compares the outcomes of two groups in a $2 \times k$ table; a psychologist compares two groups on a five-level scale; an auditor compares the first digits of reported numbers with Benford's law.
-For each of these tests, the usual software gives an approximate p-value: the chi-square law for Pearson's $X^2$ and for the log-likelihood ratio $G$, the normal law for rank tests, and the continuous Kolmogorov law for the Kolmogorov--Smirnov (KS) test.
-These approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the law is continuous.
-The exact p-value has none of these errors, but it is thought to be slow: full enumeration grows as $n^{k-1}$ for $n$ observations in $k$ categories, R's \texttt{fisher.test} stops with an error on large tables, and published papers say that an exact test was not possible.
+For each of these tests, the usual software gives an approximate p-value: a limit law, or a Monte Carlo estimate.
+The approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the limit law is continuous.
+The exact p-value has none of these errors, but it is thought to be slow.
 
-This paper shows that the exact p-value is cheap for the usual tests on counts, and checks where this changes published results.
-The argument has three parts.
+\subsection{Tests on counts and their usual p-values}\label{sec:tests}
 
-\paragraph{One model.}
-Under the null hypothesis, the counts of all these tests are independent cells conditioned on their total: independent Poisson cells give the multinomial law of a goodness-of-fit test, and independent binomial cells give the multivariate hypergeometric law of a table with fixed margins (Section~\ref{sec:model}).
-One property of these laws does all the work: two cells merged into one keep a law of the same type, and given their sum, the split between them has a closed form (Lemma~\ref{lem:merge}).
+We write $x = (x_1, \dots, x_k)$ for the counts of $n$ observations in $k$ categories.
+A test has a statistic $T$, large for outcomes that disagree with the null hypothesis $H_0$, and its p-value is
+\begin{equation}\label{eq:pvalue}
+  p(x) = \Pr_{H_0}\bigl(T(X) \ge T(x)\bigr),
+\end{equation}
+where $X$ has the law of the counts under $H_0$ (Section~\ref{sec:model}).
+The \emph{exact} p-value is~\eqref{eq:pvalue} computed with this law.
+The usual tests are the following.
+\begin{itemize}[nosep]
+  \item \emph{Goodness of fit} to null probabilities $\pi = (\pi_1, \dots, \pi_k)$, with expected counts $m_i = n\pi_i$. Pearson's statistic is $X^2 = \sum_i (x_i - m_i)^2/m_i$ and the log-likelihood ratio is $G = 2\sum_i x_i\log(x_i/m_i)$. Both are members of the power-divergence family of \citet{cressie1984},
+  \begin{equation}\label{eq:cr}
+    \mathrm{CR}_\lambda(x) = \frac{2}{\lambda(\lambda+1)}\sum_i x_i\Bigl[\Bigl(\frac{x_i}{m_i}\Bigr)^{\lambda} - 1\Bigr], \qquad \lambda \in \R,
+  \end{equation}
+  with $X^2 = \mathrm{CR}_1$ and $G = \mathrm{CR}_0$ (the limit $\lambda \to 0$); \citet{cressie1984} recommend $\lambda = 2/3$.
+  The \emph{probability ordering} uses $T(x) = -\log\Pr(X = x)$: the p-value is the probability of the outcomes that are not more probable than $x$.
+  \emph{Usual approximation}: $T \approx \chi^2_{k-1}$ under $H_0$, for $X^2$, $G$ and $\mathrm{CR}_\lambda$.
+  \item \emph{Contingency tables}. An $r \times c$ table has counts $x_{ij}$, row totals $n_i = \sum_j x_{ij}$, column totals $c_j = \sum_i x_{ij}$ and expected counts $e_{ij} = n_ic_j/n$ under independence of rows and columns. $X^2 = \sum_{ij}(x_{ij} - e_{ij})^2/e_{ij}$ and $G = 2\sum_{ij}x_{ij}\log(x_{ij}/e_{ij})$; the Fisher--Freeman--Halton test \citep{freeman1951} uses the probability ordering under the law of the table given its totals (Section~\ref{sec:model}). A $2 \times k$ table compares two groups on $k$ categories. \emph{Usual approximation}: $\chi^2_{(r-1)(c-1)}$.
+  \item \emph{The Mann--Whitney test with ties} compares two samples on $k$ ordered levels. With $x_{1j}$ and $x_{2j}$ the counts of the two samples at level $j$, each observation of level $j$ gets the mid-rank $s_j = \sum_{l < j}(x_{1l} + x_{2l}) + (x_{1j} + x_{2j} + 1)/2$, and the statistic is the rank sum of the first sample, $W = \sum_j s_jx_{1j}$. \emph{Usual approximation}: the normal law with the variance corrected for ties.
+  \item \emph{The Kolmogorov--Smirnov (KS) test on ordered categories}. With the cumulative counts $S_c = x_1 + \dots + x_c$ and $\Pi_c = \pi_1 + \dots + \pi_c$, the one-sample statistic is $D = \max_c |S_c/n - \Pi_c|$; for two samples of sizes $n_1$ and $n_2$, $D = \max_c |S^{(1)}_c/n_1 - S^{(2)}_c/n_2|$. \emph{Usual approximation}: the Kolmogorov law, $\Pr(\sqrt{n}D > d) \approx 2\sum_{j \ge 1}(-1)^{j-1}e^{-2j^2d^2}$ (with $n_1n_2/(n_1 + n_2)$ in place of $n$ for two samples). This law is the limit for \emph{continuous} data. On ordered categories, $D$ can take only the values at the ends of the categories, and the Kolmogorov law gives p-values that are too large, also when $n$ is large \citep{conover1972}.
+  \item \emph{The Cram\'er--von Mises and Anderson--Darling tests on ordered categories} \citep{choulakian1994}: $W^2 = \sum_c a_c(S_c - n\Pi_c)^2/n$, with $a_c = \pi_c$ (Cram\'er--von Mises) or $a_c = \pi_c/(\Pi_c(1 - \Pi_c))$ (Anderson--Darling). \emph{Usual approximation}: the limit law, a weighted sum of $\chi^2_1$ laws whose weights depend on $\pi$, or the law for continuous data.
+  \item \emph{Unconditional tests of a $2 \times 2$ table} \citep{barnard1945,boschloo1970}: the two rows are binomial samples with the same unknown probability $\theta$ under $H_0$, and the p-value is $\max_\theta\Pr_\theta(T \ge t)$ (Section~\ref{sec:unconditional}).
+\end{itemize}
+\emph{Monte Carlo} p-values replace the sum~\eqref{eq:pvalue} by $\hat p = (1 + \#\{b : T(X^{(b)}) \ge T(x)\})/(B + 1)$ over $B$ samples $X^{(b)}$ of the null law. The standard error of $\hat p$ is about $\sqrt{p(1-p)/B}$, and $\hat p$ is never below $1/(B + 1)$: with the default $B = 2000$ of R's \texttt{chisq.test}, a Monte Carlo p-value cannot pass a threshold below $5 \times 10^{-4}$, for example after a correction for multiple tests.
 
-\paragraph{Three ways to sum.}
-The p-value is a sum over the outcomes at least as extreme as the observation, and the merge property gives three ways to compute it (Section~\ref{sec:sum}, Figure~\ref{fig:methods}).
-\emph{Rows}: merge two cells; for the usual statistics, the outcomes that are less extreme than the observation meet each line of the other cells in an interval, whose probability is one binomial or hypergeometric term. This costs $O(n^{(k-2)/2})$ operations, against $n^{(k-1)/2}$ for the best methods that evaluate each outcome, and no method that adds the probabilities of rows can do better.
-\emph{Two groups}: merge each of two groups of cells; given the two totals, the groups are independent, and a sorted list of one half gives the sum for each outcome of the other half, in $O(n^{\lceil k/2\rceil/2}\log n)$ operations. This also gives exact tests for $r \times c$ tables.
-\emph{Chain}: merge the cells one by one; the cumulative counts form a Markov chain, and a dynamic program over it gives the exact p-value of the KS test and certified bounds for the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, and for goodness of fit with many cells.
+Table~\ref{tab:software} gives the functions that analysts use for these tests in R and in Python (SciPy, \citealp{virtanen2020}). The Monte Carlo options do not all use the same estimator: R and SciPy use $(1 + \#)/(B + 1)$, with $B = 2000$ and $9999$ by default; XNomial, ExactMultinom, \texttt{coin} and \texttt{dgof} use $\#/B$, which can return $0$.
 
-\paragraph{A review of current practice.}
-We collected \RvAllRows{} published tests on counts from \RvAllPapers{} papers, with the counts as printed when they are public, and recomputed each one with the approximation, with the existing exact tool and with ours (Section~\ref{sec:review}). A random sample of \RvRsDrawn{} open-access biomedical papers gives rates with confidence intervals; field audits and targeted searches add other fields and difficult cases.
-Figure~\ref{fig:hero} summarizes the result. For \RvHeroBothPct\% of the \RvHeroAll{} published tests whose size we know, both the existing exact tool and ours take less than $10$~s: computation time is not a reason to use an approximation. For \RvHeroOursOnlyPct\%, only our package does; the rest are larger than both limits, or than our benchmark. Where approximations change published conclusions, the cause is rarely computation: it is the continuous Kolmogorov law on discrete data, small p-values after a correction for multiple tests, and errors in the reported values.
+\begin{table}[t]
+\centering
+\caption{The usual functions for tests on counts in R and in Python (SciPy), their default p-value, and their exact option.}
+\label{tab:software}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{6.4cm}>{\raggedright\arraybackslash}p{6.2cm}}
+\toprule
+Test & R & Python (SciPy) \\
+\midrule
+Goodness of fit & \texttt{chisq.test(x, p = )}: $\chi^2$, or Monte Carlo. Exact: packages EMT and XNomial (full enumeration), ExactMultinom \citep{resin2023} & \texttt{chisquare}, \texttt{power\_divergence}: $\chi^2$ only; no exact option \\
+$2 \times k$, $r \times c$ tables & \texttt{chisq.test}: $\chi^2$, or Monte Carlo. \texttt{fisher.test}: exact (network algorithm), or Monte Carlo & \texttt{chi2\_contingency}: $\chi^2$, or Monte Carlo (since 1.15). \texttt{fisher\_exact}: exact for $2 \times 2$; $r \times c$ since 1.15, by Monte Carlo by default \\
+Mann--Whitney, ties & \texttt{wilcox.test}: normal with ties up to R 4.5; exact with ties since R 4.6.0 when both samples have fewer than $50$ values. \texttt{coin::wilcox\_test} \citep{hothorn2006}: exact option & \texttt{mannwhitneyu}: normal when there are ties; \texttt{method = "exact"} ignores the ties \\
+KS, ordered categories & \texttt{ks.test}: exact for two samples with ties since R 4.2.0; one sample: continuous law. \texttt{dgof::ks.test}, \texttt{KSgeneral::disc\_ks\_test}: exact for one sample & \texttt{kstest}, \texttt{ks\_2samp}: continuous law only \\
+Cram\'er--von Mises, Anderson--Darling & \texttt{dgof::cvm.test}: limit law for discrete data \citep{choulakian1994}, or Monte Carlo & \texttt{cramervonmises}: continuous law; \texttt{cramervonmises\_2samp}: exact for $n \le 20$, not conditional on ties \\
+Barnard, Boschloo & packages \texttt{Exact}, \texttt{Barnard} & \texttt{barnard\_exact}, \texttt{boschloo\_exact} (since 1.7) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Contributions.}
+\subsection{Existing exact methods}\label{sec:existing-intro}
+
+\emph{Full enumeration} (R packages EMT and XNomial for goodness of fit) evaluates every outcome: $\binom{n+k-1}{k-1}$, of order $n^{k-1}$.
+The branch and bound of \citet{bejerano2004} and the method of \citet{resin2023} (R package ExactMultinom) evaluate only the outcomes near the expected counts. \citet{resin2023} proves a cost of order $n^{(k-1)/2}$ when the p-value is not small (Section~\ref{sec:recursion}); for the branch and bound, no bound is known, and its measured cost grows as $n^2$ for $k = 4$ and $k = 5$ \citep{bejerano2004}.
+For tables, R's \texttt{fisher.test} uses the network algorithm of \citet{mehta1983} \citep{mehta1986,clarkson1993}, which merges the partial tables that have the same remaining row totals; its cost is hard to bound, and it stops with an error when its workspace is too small.
+For the KS test on ordered categories, \citet{dimitrova2020} (R package \texttt{KSgeneral}) and R's \texttt{ks.test} for two samples \citep{schroer1995} compute exact p-values with a recursion over the categories.
+For the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, we know no exact tool.
+
+\subsection{Contributions}
+
 \begin{enumerate}[nosep]
-  \item One model and three algorithms for the exact p-values of tests on counts, with their costs and a lower bound (Sections~\ref{sec:model} and~\ref{sec:sum}).
-  \item One benchmark protocol for seven families of tests, against the exact tools in use (Section~\ref{sec:exp}).
-  \item A dataset of published tests and its analysis (Section~\ref{sec:review}).
-  \item One package for Python and R, \texttt{exactcounts} / \texttt{ExactCounts}, with the same C++ core (Section~\ref{sec:software}).
+  \item \emph{Faster exact algorithms} (Sections~\ref{sec:model} and~\ref{sec:sum}). All the tests above have one null model: independent counts conditioned on their total. Three techniques, rows, meet in the middle and dynamic programming, reduce the cost of the exact p-value for every test of Section~\ref{sec:tests}, and we prove the costs for goodness of fit (Section~\ref{sec:fastest}).
+  \item \emph{A dataset} of \RvAllRows{} published tests on counts from \RvAllPapers{} papers, with the counts as printed, the reported values, the words of the paper for the method, and our recomputation with the approximation, with the existing exact tool and with ours (Section~\ref{sec:review}).
+  \item \emph{What the dataset shows} (Section~\ref{sec:review}):
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item Monte Carlo p-values are harmful: their error is random, and their floor $1/(B+1)$ hides small p-values; the exact p-value is now cheaper than a Monte Carlo estimate of useful precision (Section~\ref{sec:montecarlo}).
+    \item The existing exact tools are often sufficient: they solve \RvHeroExistingPct\% of the published tests in less than $10$~s. They are not well known: \tbd{X}\% of the published tests use an approximation.
+    \item Our algorithms solve more tests (\RvHeroOursPct\%), and they correct the values of the existing exact tools where these lose precision.
+  \end{enumerate}
 \end{enumerate}
+An analyst who knows that the exact p-value takes less than a second, for any test of a published size, has no reason to use an approximation.
+So faster algorithms help also where the existing tools are fast enough: they remove the doubt that the exact test will finish.
+Figure~\ref{fig:hero} places the published tests with respect to the largest size that each exact tool solves in $10$~s.
 
 \begin{figure}[t]
 \centering
@@ -99,70 +146,56 @@ Figure~\ref{fig:hero} summarizes the result. For \RvHeroBothPct\% of the \RvHero
 \end{figure}
 
 % ============================================================================
-\section{One model for tests on counts}\label{sec:model}
+\section{Unified mathematical framework}\label{sec:model}
 
-\subsection{Independent cells given their total}
+\subsection{Independent counts given their total}
 
-Let $Y_1, \dots, Y_k$ be independent counts, and $X$ the law of $Y = (Y_1, \dots, Y_k)$ given $\sum_i Y_i = n$.
-Two families of cells give the laws of the usual tests:
+We number the categories $1, \dots, k$.
+Let $Y_1, \dots, Y_k$ be independent random counts, one per category, and let $X$ have the law of $Y = (Y_1, \dots, Y_k)$ given $\sum_i Y_i = n$.
+Two families of laws for the $Y_i$ give the null laws of the usual tests:
 \begin{itemize}[nosep]
   \item $Y_i \sim \Pois(\lambda\pi_i)$, for any $\lambda > 0$: then $X \sim \Mult(n, \pi)$, the law of the counts of a goodness-of-fit test;
-  \item $Y_i \sim \Bin(c_i, q)$, for any $0 < q < 1$: then $\Pr(X = x) = \prod_i\binom{c_i}{x_i}/\binom{N}{n}$ with $N = \sum_i c_i$, the multivariate hypergeometric law $\Hyp(n, c)$: the first row $x$ of a $2 \times k$ table with column totals $c$ and row totals $n$ and $N - n$, given its margins.
+  \item $Y_i \sim \Bin(c_i, q)$, for any $0 < q < 1$: then $\Pr(X = x) = \prod_i\binom{c_i}{x_i}/\binom{N}{n}$ with $N = \sum_i c_i$. This is the multivariate hypergeometric law $\Hyp(n, c)$.
 \end{itemize}
-An $r \times c$ table with fixed margins is the same model with one total per row: its rows are independent given their totals and the column totals, so that the table is a product of hypergeometric draws.
-Table~\ref{tab:map} lists the tests of this paper in this model.
+\emph{Tables with fixed totals.} A $2 \times k$ table has two rows (two groups) and $k$ columns (categories). Under the null hypothesis of the same distribution in the two groups, and given the row totals $n$ and $N - n$ and the column totals $c_1, \dots, c_k$, the first row of the table has the law $\Hyp(n, c)$ \citep{freeman1951}; the second row is then fixed. These totals are the sufficient statistics of the nuisance parameters, so the test conditions on them.
+In the same way, an $r \times c$ table given its row totals $n_1, \dots, n_r$ and its column totals $c_1, \dots, c_c$ has the law
+\begin{equation}\label{eq:rxc}
+  \Pr(X = x) = \frac{\prod_i n_i!\,\prod_j c_j!}{N!\,\prod_{ij}x_{ij}!},
+\end{equation}
+which is the law of $r - 1$ successive hypergeometric draws: the first row is $\Hyp(n_1, c)$, the second row given the first is $\Hyp(n_2, c - x_{1\cdot})$, and so on.
+The Mann--Whitney test with ties uses the $2 \times k$ table of the two samples on the $k$ levels, with the same law; the two-sample KS test also.
+Table~\ref{tab:map} lists the tests of this paper in this framework.
 
-\begin{table}[t]
-\centering
-\caption{The tests of this paper in one model: independent cells given their total. Statistic: separable (a sum of one term per cell) or cumulative (a function of the cumulative counts of ordered categories).}
-\label{tab:map}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.0cm}>{\raggedright\arraybackslash}p{1.9cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{2.9cm}}
-\toprule
-Test & Cells & Law given the total & Statistic & Existing exact tool & Ours \\
-\midrule
-Goodness of fit ($X^2$, $G$, Cressie--Read, probability) & Poisson & multinomial & separable & ExactMultinom & rows, two groups; chain (bounds) \\
-$2 \times k$ table (Fisher--Freeman--Halton, $X^2$) & binomial & hypergeometric & separable & \texttt{fisher.test} & rows ($k \le 3$); chain and two groups ($k \ge 4$) \\
-$r \times c$ table & binomial, per row & product of hypergeometric & separable & \texttt{fisher.test} & chain and two groups \\
-Mann--Whitney with ties & binomial & hypergeometric & separable (linear) & \texttt{wilcox.test} & two groups; chain and two groups \\
-KS, one sample & Poisson & multinomial & cumulative & \texttt{KSgeneral} & chain \\
-KS, two samples & binomial & hypergeometric & cumulative & \texttt{ks.test} & chain \\
-Cram\'er--von Mises, Anderson--Darling & Poisson or binomial & either & cumulative & none (asymptotic) & chain (bounds) \\
-\bottomrule
-\end{tabular}
-\end{table}
-
-\begin{lemma}[Merging cells]\label{lem:merge}
-Let $A$ be a set of cells, $Y_A = (Y_i)_{i \in A}$ and $M_A = \sum_{i \in A} Y_i$.
+\begin{lemma}[Merging categories]\label{lem:merge}
+Let $A$ be any set of categories, $Y_A = (Y_i)_{i \in A}$ and $M_A = \sum_{i \in A} Y_i$.
 \begin{enumerate}[label=(\alph*),nosep]
   \item $M_A$ has a law of the same type: $\Pois(\lambda\sum_{i\in A}\pi_i)$, or $\Bin(\sum_{i \in A} c_i, q)$.
-  \item Given $M_A = m$, $Y_A$ has the law of the model on $A$ with total $m$: $\Mult(m, \pi_A/\sum_A\pi_i)$, or $\Hyp(m, c_A)$; in particular, for two cells, $\Bin(m, \pi_i/(\pi_i + \pi_j))$ or a hypergeometric law.
-  \item Given $M_A$, $Y_A$ and the other cells are independent.
+  \item Given $M_A = m$, $Y_A$ has the law of the model on the categories of $A$ with total $m$: $\Mult(m, \pi_A/\sum_A\pi_i)$, or $\Hyp(m, c_A)$. In particular, when $A = \{i, j\}$ has two categories, $Y_i$ given $M_A = m$ has the law $\Bin(m, \pi_i/(\pi_i + \pi_j))$, or the hypergeometric law of $m$ draws from $c_i + c_j$ items of which $c_i$ are of type $i$.
+  \item Given $M_A$, $Y_A$ and the counts outside $A$ are independent.
 \end{enumerate}
 \end{lemma}
 \begin{proof}
-(a) Sums of independent Poisson laws, or of binomial laws with the same $q$. (b) and (c): the joint law of the cells is a product, so given $M_A = m$ the factor of $A$ is the law of $Y_A$ given its total, and it does not depend on the other cells. For Poisson cells this law is multinomial; for binomial cells, $\prod_{i \in A}\binom{c_i}{y_i}q^{y_i}(1-q)^{c_i - y_i}$ divided by $\binom{C_A}{m}q^m(1-q)^{C_A - m}$ is $\prod_i\binom{c_i}{y_i}/\binom{C_A}{m}$.
+(a) Sums of independent Poisson laws, or of binomial laws with the same $q$. (b) and (c): the joint law of the counts is a product, so given $M_A = m$ the factor of $A$ is the law of $Y_A$ given its total, and it does not depend on the other counts. For Poisson counts this law is multinomial; for binomial counts, $\prod_{i \in A}\binom{c_i}{y_i}q^{y_i}(1-q)^{c_i - y_i}$ divided by $\binom{C_A}{m}q^m(1-q)^{C_A - m}$, with $C_A = \sum_{i \in A}c_i$, is $\prod_i\binom{c_i}{y_i}/\binom{C_A}{m}$.
 \end{proof}
-
-The three algorithms of Section~\ref{sec:sum} use this lemma with $A$ two cells (rows), one group of the cells (two groups) and the first $c$ cells (chain).
+The techniques of Section~\ref{sec:sum} use Lemma~\ref{lem:merge} with three choices of $A$: the two categories of the innermost loop (rows), one half of the categories (meet in the middle), and the first $c$ categories (dynamic programming).
 
 \subsection{Statistics}
 
-The p-value of an observation $x$ is
+The p-value~\eqref{eq:pvalue} is
 \[
-  p(x) = \Pr\bigl(T(X) \ge T(x)\bigr) = 1 - P(S), \qquad S = \{ y : T(y) < t \}, \quad t = T(x) - \tau,
+  p(x) = 1 - P(S), \qquad S = \{ y : T(y) < t \}, \quad t = T(x) - \tau,
 \]
-where $P(A) = \Pr(X \in A)$, and $\tau = 10^{-8}\max(|T(x)|, 1)$ is a margin for rounding errors: outcomes tied with $x$ count as extreme.
+where $P(A) = \Pr(X \in A)$ for a set $A$ of outcomes.
+The margin $\tau = 10^{-8}\max(|T(x)|, 1)$ makes the outcomes whose statistic is equal to $T(x)$ up to rounding errors count as extreme. In floating-point arithmetic, two outcomes with the same exact value of $T$ can get values that differ in the last digits; without the margin, some of them would be lost from the tail. All the exact tools that we checked use such a margin: a relative $10^{-7}$ in R's \texttt{fisher.test} for $2 \times 2$ tables, $3.5 \times 10^{-7}$ on the logarithm of the probability in its network algorithm, a relative $10^{-8}$ in ExactMultinom, $10^{-10}$ in XNomial, and about $10^{-14}$ in SciPy's \texttt{fisher\_exact} and \texttt{permutation\_test}. SciPy's \texttt{barnard\_exact} uses none.
 The statistic is of one of two types.
 \begin{itemize}[nosep]
-  \item \emph{Separable convex}: $T(x) = \kappa + \sum_i g_i(x_i)$, with each $g_i$ convex (its increments $g_i(s+1) - g_i(s)$ do not decrease). Table~\ref{tab:stats} gives the usual statistics in this form. For a table, the probability statistic $-\log\Pr(X = x)$ has $g_i(s) = -\log\binom{c_i}{s}$, convex because binomial coefficients are log-concave; the rank sum $\sum_i s_i x_i$ with mid-ranks $s_i$ is linear. A two-sided test of a linear statistic uses $|T - \mathrm{E}T|$, which is not separable, but each tail is.
-  \item \emph{Cumulative}: for ordered categories, $T$ depends on $x$ through the cumulative counts $S_c = x_1 + \dots + x_c$: $D = \max_c |S_c - n\Pi_c|/n$ (KS, with $\Pi_c = \pi_1 + \dots + \pi_c$), or $\sum_c a_c(S_c - n\Pi_c)^2/n$ (Cram\'er--von Mises with $a_c \propto \pi_c$, Anderson--Darling with $a_c \propto \pi_c/(\Pi_c(1 - \Pi_c))$, \citealp{choulakian1994}).
+  \item \emph{Separable convex}: $T(x) = \kappa + \sum_i g_i(x_i)$, with each $g_i$ convex on the integers (its increments $g_i(s+1) - g_i(s)$ do not decrease). Table~\ref{tab:stats} gives the statistics of goodness of fit in this form. For a $2 \times k$ table, $X^2$ and $G$ are separable convex in the first row, because the second row is $c - x$; the probability statistic $-\log\Pr(X = x)$ has $g_i(s) = -\log\binom{c_i}{s}$, convex because binomial coefficients are log-concave; the rank sum $W = \sum_i s_ix_i$ is linear in the first row (the mid-ranks $s_i$ depend only on the column totals). A two-sided test of a linear statistic uses $|W - \mathrm{E}W|$, which is not separable, but each of its two tails, $W \ge w$ and $W \le w'$, is.
+  \item \emph{Cumulative}: for ordered categories, $T$ depends on $x$ only through the cumulative counts $S_c$: $D$ for KS, $W^2$ for Cram\'er--von Mises and Anderson--Darling.
 \end{itemize}
 
 \begin{table}[t]
 \centering
-\caption{The statistics of the goodness-of-fit test as separable convex sums, with $m_i = n\pi_i$. For the Cressie--Read family with $-1 < \lambda < 0$, $s^{\lambda+1}$ is concave but its factor is negative, so $g_i$ is convex.}
+\caption{The statistics of the goodness-of-fit test as separable convex sums, with $m_i = n\pi_i$. For the power-divergence family~\eqref{eq:cr} with $-1 < \lambda < 0$, $s^{\lambda+1}$ is concave but its factor is negative, so $g_i$ is convex.}
 \label{tab:stats}
 \begin{tabular}{lll}
 \toprule
@@ -171,150 +204,312 @@ Statistic & $g_i(s)$ & $\kappa$ \\
 Probability, $-\log \Pr(X = x)$ & $\log s! - s \log \pi_i$ & $-\log n!$ \\
 Pearson $X^2$ & $s^2 / m_i$ & $-n$ \\
 Log-likelihood ratio $G$ & $2s \log(s / m_i)$ & $0$ \\
-Cressie--Read, $\lambda > -1$, $\lambda \ne 0$ & $\frac{2}{\lambda(\lambda+1)}\, s^{\lambda+1} m_i^{-\lambda}$ & $-\frac{2n}{\lambda(\lambda+1)}$ \\
+Power divergence $\mathrm{CR}_\lambda$, $\lambda > -1$, $\lambda \ne 0$ & $\frac{2}{\lambda(\lambda+1)}\, s^{\lambda+1} m_i^{-\lambda}$ & $-\frac{2n}{\lambda(\lambda+1)}$ \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Existing exact methods in this model}\label{sec:existing}
+\subsection{The p-value as a recursion over the counts}\label{sec:recursion}
 
-\emph{Full enumeration} (R packages EMT, XNomial) evaluates all $\binom{n+k-1}{k-1}$ outcomes.
-For goodness of fit, the \emph{branch and bound} of \citet{bejerano2004} fixes one count at a time and adds or drops the subtrees that are entirely in or out of $S$, and \citet{resin2023} (R package ExactMultinom) evaluates the outcomes by increasing distance from the expected counts and stops when no outcome of a shell is in $S$; both evaluate order $n^{(k-1)/2}$ outcomes when the p-value stays above a fixed level as $n$ grows, which is the order of $|S|$.
-For tables, the \emph{network algorithm} of \citet{mehta1983} (R's \texttt{fisher.test}, \citealp{mehta1986,clarkson1993}) is a chain over the columns: its state is the vector of partial row sums, and it keeps, at each state, the distinct values of the statistic of the paths that reach it, with bounds to add or drop groups of paths. Its cost is hard to bound, and it needs a workspace that grows with the table.
-For KS on ordered categories, \citet{dimitrova2020} (R package \texttt{KSgeneral}) and R's \texttt{ks.test} for two samples \citep{schroer1995} compute exact p-values with chains of their own.
-\emph{Monte Carlo} p-values have an error of order $(p/B)^{1/2}$ after $B$ samples, and cannot be below $1/(B+1)$.
+All exact methods compute $P(S)$ by a recursion over the counts, one count at a time.
+For the multinomial law, the last count $X_k$ has the law $\Bin(n, \pi_k)$; given $X_k = y_k$, the other counts have the law $\Mult(n - y_k, \pi_{1..k-1}/(1 - \pi_k))$ (Lemma~\ref{lem:merge} with $A = \{1, \dots, k-1\}$), and so on. So
+\begin{equation}\label{eq:recursion}
+  P(S) = \sum_{y_k}\Pr(X_k = y_k)\sum_{y_{k-1}}\Pr(X_{k-1} = y_{k-1} \mid y_k)\cdots\sum_{y_2}\Pr(X_2 = y_2 \mid y_3, \dots, y_k)\;\mathbf{1}[T(y) < t],
+\end{equation}
+with $y_1 = n - y_2 - \dots - y_k$.
+This is $k - 1$ nested loops, and each loop has at most $n + 1$ values.
+\begin{itemize}[nosep]
+  \item \emph{Full enumeration} runs every loop over all its values: it visits all the $\binom{n+k-1}{k-1}$ outcomes, of order $n^{k-1}$.
+  \item \emph{Pruned enumeration} runs each loop only over the values from which the inner loops can still reach $S$ (or, for the branch and bound of \citealp{bejerano2004}, can still reach both $S$ and its complement). For the usual statistics and a p-value that is not small, every outcome of $S$ is within a distance $\rho$ of the expected counts $n\pi$, with $\rho$ of order $\sqrt n$ (Lemma~\ref{lem:radius}); $S$ has of order $\rho^{k-1}$ outcomes. \citet{resin2023} lists the outcomes by increasing distance from $n\pi$, shell by shell, evaluates each of them, and stops at the first shell with no outcome in $S$; he proves that this visits of order $\rho^{k-1} = n^{(k-1)/2}$ outcomes, for $X^2$, $G$, the probability statistic and $\mathrm{CR}_\lambda$ with $\lambda \ge 0$. The branch and bound of \citet{bejerano2004} also uses intervals of the next count, from bounds on the statistic, but each outcome of these intervals is still visited.
+\end{itemize}
+The three techniques of Section~\ref{sec:sum} reduce this cost further.
+
+\begin{table}[t]
+\centering
+\caption{The tests of this paper in the framework of Section~\ref{sec:model}, with the usual approximation, the existing exact tool and its cost, and our method and its cost, for $n$ observations and a p-value that stays above a fixed level. Costs in operations; ``measured'': slope of the time against $n$ in Section~\ref{sec:scaling}, not proved. DP: dynamic programming; MITM: meet in the middle.}
+\label{tab:map}
+\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{1.6cm}>{\raggedright\arraybackslash}p{1.8cm}>{\raggedright\arraybackslash}p{3.1cm}>{\raggedright\arraybackslash}p{3.3cm}}
+\toprule
+Test & Law given the total & Statistic & Usual approx. & Existing exact tool, cost & Ours, cost \\
+\midrule
+Goodness of fit ($X^2$, $G$, $\mathrm{CR}_\lambda$, probability) & multinomial & separable & $\chi^2_{k-1}$ & ExactMultinom, $n^{(k-1)/2}$ & rows, $n^{(k-2)/2}$ ($k \le 5$); MITM, $n^{\lceil k/2\rceil/2}\log n$ ($k \ge 6$) \\
+$2 \times k$ table ($X^2$, probability) & hypergeometric & separable & $\chi^2_{k-1}$ & \texttt{fisher.test}, measured $n^{1.6}$ to $n^{4.6}$ for $k = 3$ to $6$ & tail along the rows ($k \le 3$), measured $n$; DP and MITM ($k \ge 4$); rows would give $n^{(k-2)/2}$ (Theorem~\ref{thm:cost}) \\
+$r \times c$ table & product of hypergeometric & separable & $\chi^2_{(r-1)(c-1)}$ & \texttt{fisher.test} (DP over columns) & DP and MITM, same order, smaller constant \\
+Mann--Whitney with ties & hypergeometric & linear & normal & \texttt{wilcox.test}, measured $n^4$ & MITM ($k = 3$), measured $n$; DP and MITM, about $n^3$ \\
+KS, one sample & multinomial & cumulative & Kolmogorov & \texttt{KSgeneral}, measured $n^2$ & exact DP, $kn$ \\
+KS, two samples & hypergeometric & cumulative & Kolmogorov & \texttt{ks.test}, measured $n^2$ & exact DP, $kn$ \\
+Cram\'er--von Mises, Anderson--Darling & either & cumulative & limit law & none & DP with exact lists, then binning (bounds) \\
+\bottomrule
+\end{tabular}
+\end{table}
 
 % ============================================================================
-\section{Three ways to sum}\label{sec:sum}
+\section{Techniques for algorithmic improvement}\label{sec:sum}
+
+The recursion~\eqref{eq:recursion} has $k - 1$ nested loops. Each technique below uses Lemma~\ref{lem:merge} with a different set $A$ of categories, and removes a different part of the work (Figure~\ref{fig:methods}).
+\begin{itemize}[nosep]
+  \item \emph{Rows} (Section~\ref{sec:rows}) take $A$ = the two categories of the innermost loop. Given their sum $M$, the split between them has a closed-form law (binomial or hypergeometric). If $T$ is convex along this split, the outcomes of $S$ in the innermost loop are one interval, and the innermost loop becomes one difference of two distribution functions. This removes the last level of the recursion: the cost goes from $\rho^{k-1}$ to $\rho^{k-2}$. Condition: $T$ separable convex.
+  \item \emph{Meet in the middle} (Section~\ref{sec:groups}) takes $A$ = one half of the categories. Given the total of $A$, the two halves are independent, and $T$ is the sum of a term of each half. So the outcomes of the two halves can be listed separately, and each outcome of one half is joined to all the outcomes of the other half by one search in a sorted list. The cost becomes of order $\rho^{\lceil k/2\rceil}$. Condition: $T$ separable (a sum over the categories).
+  \item \emph{Dynamic programming} (Section~\ref{sec:chain}) takes $A$ = the first $c$ categories. Given the total $S_c$ of $A$, the rest of the outcome does not depend on how $A$ was split. If $T$ can be computed from a small state that is updated one category at a time, the partial outcomes with the same state are merged, and the recursion keeps one probability per state instead of one per partial outcome. Condition: such a state exists (cumulative statistics; separable statistics with few distinct partial values), or the partial statistic is binned, which gives certified bounds instead of the exact value.
+\end{itemize}
+The cost of each technique depends on the p-value through the radius $\rho$ of $S$: the smaller the p-value, the larger the threshold $t$, and the larger the set $S$ (Theorem~\ref{thm:cost}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_methods.pdf}
-\caption{The three ways to sum. (a) Rows: goodness of fit, $k = 3$, $n = 30$, $X^2$; green: the set $S$ of outcomes less extreme than the observation (circled); each line of outcomes with the same $x_3$ meets $S$ in an interval, whose probability is one binomial term. (b) Two groups: given the totals of the groups, the groups are independent; for each outcome $u$ of the first group, the outcomes of the second group with $T_B < t - u$ are a prefix of its sorted list. (c) Chain: the cumulative counts $S_c$ of ordered categories form a Markov chain; for KS, the outcomes with $D < d$ are the paths that stay in a band, and the dynamic program keeps one probability per state (dot).}
+\caption{The three techniques. (a) Rows: goodness of fit, $k = 3$, $n = 30$, $X^2$; green: the set $S$ of outcomes less extreme than the observation (circled). The outcomes with the same $y_3$ form a row; each row meets $S$ in an interval, whose probability is one binomial term. (b) The recursion~\eqref{eq:recursion} for $k = 4$, $n = 3$: one level per count; full enumeration visits each of the $20$ outcomes (leaves). Rows stop one level earlier: the $10$ nodes of the level of $y_3$ each give one binomial term for the pair $(y_2, y_1)$. (c) Meet in the middle: the counts of the first group $A = (y_4, y_3)$ and of the second group $B = (y_2, y_1)$ are listed separately for each value of $M_A = y_4 + y_3$, and joined. (d) Dynamic programming: the state after $c$ counts is the partial sum $S_c$; all the paths of the recursion that reach the same state are merged, so the work is one step per edge between states, not one per path.}
 \label{fig:methods}
 \end{figure}
 
 \subsection{Rows}\label{sec:rows}
 
-The cells are sorted by decreasing expected count, and a \emph{row} is a set of outcomes that differ only in the first two counts $x_1$ and $x_2$ (Figure~\ref{fig:methods}a).
+The categories are sorted by decreasing probability $\pi_1 \ge \pi_2 \ge \dots \ge \pi_k$, and the recursion~\eqref{eq:recursion} fixes $y_k$ first and $y_2$ last.
+\begin{definition}[Row]
+A \emph{row} is the set of the outcomes that have the same counts $y_3, \dots, y_k$. In a row, $M = y_1 + y_2 = n - y_3 - \dots - y_k$ is fixed, and the outcomes differ only in the split of $M$ between the categories $1$ and $2$; we index them by $y_2 \in \{0, \dots, M\}$.
+\end{definition}
+A row is a line of outcomes, not a row of a contingency table (Figure~\ref{fig:methods}a).
+The categories $1$ and $2$ have the largest probabilities, so the rows are as long as possible: a row of $S$ has of order $\rho$ outcomes, and rows save the most. The sort also bounds the walk to the first value of each loop (Lemma~\ref{lem:guess}). \citet{resin2023} sorts the categories in the same order, ``for optimal performance'', and \citet{bejerano2004} found by experiment that fixing the categories of smallest probability first is fastest; neither method uses a closed form for the last two counts.
 
 \begin{lemma}[Intervals]\label{lem:interval}
 Let $T$ be separable convex and $S = \{y : T(y) < t\}$.
 \begin{enumerate}[label=(\alph*),nosep]
-  \item Each row meets $S$ in an interval of $x_2$.
-  \item Fix $c \ge 2$ and the counts $x_{c+1}, \dots, x_k$. The values of $x_c$ for which $S$ has an outcome with these counts form an interval.
+  \item Fix $c \ge 2$ and the counts $y_{c+1}, \dots, y_k$. The values of $y_c$ for which at least one outcome of $S$ has these counts form an interval.
+  \item In each row, the outcomes of $S$ are the outcomes with $a \le y_2 \le b$, for an interval $[a, b]$ (which can be empty).
 \end{enumerate}
 \end{lemma}
+Each part removes work from the recursion.
+Part~(a) says that each loop of~\eqref{eq:recursion} needs only one interval of values: the loop starts at a value in the interval and stops at its two ends. No value outside the interval is visited. The branch and bound of \citet{bejerano2004} uses intervals of the next count derived from bounds on the statistic; \citet{resin2023} does not use intervals, and tests each outcome of a shell.
+Part~(b) removes the innermost loop. By Lemma~\ref{lem:merge} with $A = \{1, 2\}$, the probability of the outcomes of a row with $a \le y_2 \le b$ is
+\begin{equation}\label{eq:row}
+  \Pr(X_3 = y_3, \dots, X_k = y_k)\cdot\Pr(a \le Z \le b), \qquad Z \sim \Bin\bigl(M, \pi_2/(\pi_1 + \pi_2)\bigr),
+\end{equation}
+or a hypergeometric $Z$ for tables. So the innermost loop is one difference of two binomial distribution functions, not $b - a + 1$ terms.
+The proof (Appendix~\ref{app:proofs}) uses only the convexity of the $g_i$, so it holds for every law of the framework.
 
-The proof (Appendix~\ref{app:proofs}) uses only the convexity of the $g_i$, so it holds for every law of the model.
-By Lemma~\ref{lem:merge}, the probability of the part $a \le x_2 \le b$ of a row with $M = x_1 + x_2$ is the probability of the other counts and of $M$, times $\Pr(a \le Y \le b)$ with $Y \sim \Bin(M, \pi_2/(\pi_1 + \pi_2))$ (multinomial) or hypergeometric (tables).
-So $P(S)$ is a sum of one such term per row that meets $S$ (Algorithm~\ref{alg:rows}).
-A loop over $x_c$ tests whether a value is in the interval of Lemma~\ref{lem:interval}(b) with $F_{c-1}(r)$, the smallest value of $\sum_{i < c} g_i$ over the counts of the first $c - 1$ cells with sum $r$; $F_{c-1}$ is computed one unit at a time by the greedy method of \citet{fox1966}.
+Algorithm~\ref{alg:rows} is the recursion~\eqref{eq:recursion} with these two changes.
+For part~(a), the loop over $y_c$ must know if a value $s$ can lead to $S$: this is true if and only if $T_0 + g_c(s) + F_{c-1}(M - s) < t$, where $T_0$ is the partial statistic of the counts already fixed and $F_{c-1}(r)$ is the smallest value of $\sum_{i < c}g_i(y_i)$ over the counts of the first $c - 1$ categories with sum $r$. For separable convex functions, $F_{c-1}$ is computed one unit at a time by the greedy method of \citet{fox1966} (Lemma~\ref{lem:sums}).
 
 \begin{algorithm}[t]
 \caption{Rows: $P(S)$ for a separable convex statistic}\label{alg:rows}
 \begin{algorithmic}[1]
-\Function{Rows}{$c, M, T_0, w$} \Comment{$x_{c+1}, \dots, x_k$ fixed: $M$ units left, partial statistic $T_0$, probability $w$}
+\Function{Rows}{$c, M, T_0, w$} \Comment{$y_{c+1}, \dots, y_k$ fixed: $M$ units left, partial statistic $T_0$, probability $w$}
   \If{$c = 2$}
-    \State $[a, b] \gets \{s : T_0 + g_2(s) + g_1(M - s) < t\}$ \Comment{an interval, Lemma~\ref{lem:interval}(a)}
-    \State \Return $w \cdot \Pr(a \le Y \le b \mid M)$ \Comment{Lemma~\ref{lem:merge}}
+    \State $[a, b] \gets \{s : T_0 + g_2(s) + g_1(M - s) < t\}$ \Comment{an interval, Lemma~\ref{lem:interval}(b)}
+    \State \Return $w \cdot \Pr(a \le Z \le b)$, $Z$ as in~\eqref{eq:row} \Comment{Lemma~\ref{lem:merge}}
   \EndIf
-  \State \Return $\sum_{s} {}$\Call{Rows}{$c-1,\ M - s,\ T_0 + g_c(s),\ w \cdot \Pr(x_c = s \mid \text{cells } 1..c \text{ hold } M)$}, over the interval $\{s : T_0 + g_c(s) + F_{c-1}(M - s) < t\}$
+  \State \Return $\sum_{s} {}$\Call{Rows}{$c-1,\ M - s,\ T_0 + g_c(s),\ w \cdot \Pr(X_c = s \mid X_{c+1}, \dots, X_k)$}, over the interval $\{s : T_0 + g_c(s) + F_{c-1}(M - s) < t\}$ \Comment{Lemma~\ref{lem:interval}(a)}
 \EndFunction
 \State \Return $1 - {}$\Call{Rows}{$k,\ n,\ \kappa,\ 1$}
 \end{algorithmic}
 \end{algorithm}
 
 \paragraph{Implementation.}
-Done directly, a row costs $O(\log n)$ operations for its ends and $O(\sqrt n)$ terms for its probability, and the total is of order $|S|$.
-Four steps make the cost $O(1)$ per row on average (Appendix~\ref{app:impl}): each loop starts at the minimizer of $s \mapsto g_c(s) + F_{c-1}(M - s)$, at most three steps from the expected count; the ends of consecutive rows are close, because they follow the boundary of a convex set, so a search from the previous end costs $O(1)$; consecutive rows have $M$ and $M \pm 1$, and $\Pr(a \le Y \le b)$ follows from the previous row with $O(1)$ terms; and rows with the same $M$, frequent for $k \ge 4$, share a table of the binomial distribution function.
+A simple implementation of Algorithm~\ref{alg:rows} finds the two ends $a$ and $b$ of each row by bisection, with $O(\log n)$ evaluations of $T$, and sums the $b - a + 1$ binomial terms of~\eqref{eq:row}, of order $\rho$ terms. Then each row costs $O(\rho)$ operations, and the total cost is again of order $\rho^{k-1}$, as for pruned enumeration.
+Four changes make the \emph{average} cost per row $O(1)$: some rows cost more, but the total cost divided by the number of rows is bounded (Appendix~\ref{app:impl}).
+\begin{enumerate}[nosep]
+  \item Each loop starts at the minimizer of $s \mapsto g_c(s) + F_{c-1}(M - s)$, which is at most three steps from the expected count (Lemma~\ref{lem:guess}).
+  \item The ends of consecutive rows are close, because they follow the boundary of a convex set. A search for an end that starts from the end of the previous row costs $O(1)$ evaluations on average, not $O(\log n)$ (Lemma~\ref{lem:gallop}).
+  \item Consecutive rows have sums $M$ and $M \pm 1$, and $\Pr(a \le Z \le b)$ follows from the value of the previous row with $O(1)$ terms plus one term for each unit that $a$ or $b$ moves.
+  \item For $k \ge 4$, many rows have the same $M$; they share one table of the binomial distribution function.
+\end{enumerate}
+
+The costs below hold for two laws.
+\begin{itemize}[nosep]
+  \item[(M)] $X \sim \Mult(n, \pi)$, with $k$ and $\pi$ fixed. The center is $m = n\pi$.
+  \item[(H)] $X \sim \Hyp(n, c)$, the first row of a $2 \times k$ table with column totals $c$ and $N = \sum_i c_i$, with $k$ and $\gamma \in (0, 1/2]$ fixed, $c_i \ge \gamma N$ for every $i$, and $\gamma N \le n \le (1 - \gamma)N$. The center is $m = nc/N$: every column total and both row totals grow in proportion to $N$.
+\end{itemize}
+Let $B(\rho) = \{y : \|y - m\| \le \rho\}$. Every outcome lies in $B(\sqrt 2\, n)$.
 
 \begin{theorem}[Cost of rows]\label{thm:cost}
-Fix $k \ge 3$, $\pi$ and a statistic of Table~\ref{tab:stats}. If $S$ lies in a ball of radius $\rho$ around $n\pi$, with $\sqrt n \le \rho \le c_0 n$, Algorithm~\ref{alg:rows} costs $O(\rho^{k-2})$ operations.
-When the p-value stays above a fixed $\alpha > 0$ as $n$ grows, $\rho = O(\sqrt n)$, and the cost is $O(n^{(k-2)/2})$.
+Fix $k \ge 3$. Let $X$ follow (M) with a statistic of Table~\ref{tab:stats}, or (H) with Pearson's $X^2$, $G$ or the probability statistic of the table.
+Let Algorithm~\ref{alg:rows} run with the four changes above; for (H), the binomial law of a row is replaced by the hypergeometric law.
+There is $n_0$ such that, for $n \ge n_0$: if $S \subseteq B(\rho)$ with $\rho \ge \sqrt n$, the algorithm costs $O(\rho^{k-2})$ operations. Since $\rho \le \sqrt 2\, n$ always, the cost is never above $O(n^{k-2})$.
+The constants depend only on $k$ and $\pi$ for (M), and on $k$ and $\gamma$ for (H).
+The theorem is not proved for the linear rank statistic, for $2 \times k$ tables outside (H), and for $r \times c$ tables.
 \end{theorem}
+A pruned enumeration visits each outcome of $S$, of order $\rho^{k-1}$ outcomes. Algorithm~\ref{alg:rows} is the same recursion, but it stops one level early: when only $y_1$ and $y_2$ are free, the outcomes of $S$ are an interval (Lemma~\ref{lem:interval}(b)), whose probability is one term~\eqref{eq:row}. So the last loop, of up to $2\rho + 1$ values, becomes one term, and the cost is the number of rows, $O(\rho^{k-2})$: a factor $\rho$ below $|S|$, that is $\sqrt n$ at a fixed level.
 
-The methods of Section~\ref{sec:existing} evaluate order $n^{(k-1)/2}$ outcomes; rows save a factor $\sqrt n$.
-No method of the same kind saves more.
-A \emph{cylinder} is a set of outcomes with all counts fixed except two, one of which is in an interval; its probability is one binomial term.
-Algorithm~\ref{alg:rows} and the branch and bound both split the outcomes into cylinders that are each in $S$ or out of $S$.
+The radius $\rho$ depends on the p-value: the smaller $p$, the larger the threshold $t$ and the set $S$.
 
-\begin{proposition}[Lower bound]\label{prop:lower}
-If $S$ lies in a ball of radius $\rho < n\min_i\pi_i$ around $n\pi$, every cylinder in $S$ has at most $\sqrt 2\rho + 1$ outcomes, so every split of $S$ into cylinders has at least $|S|/(\sqrt 2\rho + 1)$ of them. For $X^2$ at a fixed level, this is of order $n^{(k-2)/2}$.
-\end{proposition}
+\begin{lemma}[Radius and p-value]\label{lem:pradius}
+Let $L = \log(4k/p)$. There are $c_1 > 0$ and $n_0$, which depend only on $k$ and $\pi$ (M), or on $k$ and $\gamma$ (H), such that for $n \ge n_0$ and $L \le c_1 n$, $S \subseteq B(\rho)$ with $\rho^2 \le C\, n \log(e/p)$, where $C$ depends only on $k$ and on $\pi$ or $\gamma$ (and on $\lambda$ for the power-divergence family). For $G$ and (M), also $\rho^2 < nt$ with $t = 2\log(1/p) + O(k\log\log(e/p))$.
+\end{lemma}
 
-\subsection{Two groups}\label{sec:groups}
+\begin{corollary}[Cost as a function of the p-value]\label{cor:pcost}
+Under the conditions of Theorem~\ref{thm:cost}, for every $p > 0$ and $n \ge n_0$, rows cost $O\bigl(\min(n, \sqrt{n\log(e/p)})^{k-2}\bigr)$ operations. At a fixed level this is $O(n^{(k-2)/2})$. The cost grows with $\log(1/p)$, not with $1/p$. When $\log(1/p)$ is of order $n$, the bound is $O(n^{k-2})$, the number of rows of all outcomes; this is the extreme case, since $p \ge \pi_{\min}^n$ for (M).
+\end{corollary}
+When the $\chi^2$ law is accurate in the tail, $t \approx 2\log(1/p) + (k-3)\log\log(1/p)$, so $\rho^2 \approx 2n\log(1/p)$ for $X^2$; Lemma~\ref{lem:pradius} proves the order $n\log(1/p)$, with a constant that grows with $k$.
 
-Split the cells into a first group $A$ and a second group $B$ (Figure~\ref{fig:methods}b).
-By Lemma~\ref{lem:merge}, given $M_A = r$, the two groups are independent, so
+\emph{What the package does for tables.} For $2 \times k$ tables, the package does not use Algorithm~\ref{alg:rows} today. For $k \le 3$ it sums the tail along the rows directly, with two hypergeometric tails per row summed from their ends; the measured cost is $O(n)$ at a fixed level for $k = 3$, not $O(\sqrt n)$. For $k \ge 4$ it uses dynamic programming and meet in the middle (Section~\ref{sec:both}). So Theorem~\ref{thm:cost} for (H) gives the cost of an algorithm that the package could use; the costs of the code for tables are measured (Section~\ref{sec:scaling}), not proved.
+
+\subsection{Meet in the middle}\label{sec:groups}
+
+Split the categories into a first group $A$ and a second group $B$ (Figure~\ref{fig:methods}c). Write an outcome as $y = (y_A, y_B)$, with totals $r = \sum_{i \in A}y_i$ and $n - r$.
+By Lemma~\ref{lem:merge} with this $A$, the probability of an outcome is a product,
+\[
+  \Pr(X = y) = \Pr(M_A = r)\,\Pr(Y_A = y_A \mid M_A = r)\,\Pr(Y_B = y_B \mid M_B = n - r),
+\]
+and a separable statistic is a sum, $T(y) = \kappa + T_A(y_A) + T_B(y_B)$ with $T_A = \sum_{i \in A}g_i$ and $T_B = \sum_{i \in B}g_i$.
+So the set $S$ is, for each $r$, the set of the pairs $(y_A, y_B)$ with $T_B(y_B) < t - \kappa - T_A(y_A)$, and
 \begin{equation}\label{eq:mitm}
-  P(S) = \sum_r \Pr(M_A = r)\sum_{y_A} \Pr(Y_A = y_A \mid r)\,W_r\bigl(t - \kappa - T_A(y_A)\bigr),
+  P(S) = \sum_r \Pr(M_A = r)\sum_{y_A} \Pr(Y_A = y_A \mid M_A = r)\,\Pr\bigl(T_B(Y_B) < t - \kappa - T_A(y_A) \bigm| M_B = n - r\bigr).
 \end{equation}
-with $W_r(v) = \Pr(T_B < v \mid M_B = n - r)$.
-For each $r$, we list the outcomes of $B$ that can be in $S$ (with the loops of Algorithm~\ref{alg:rows} on the cells of $B$), sort them by $T_B$, and keep the prefix sums of their probabilities: $W_r(v)$ is one lookup.
-The outcomes of $A$ are listed in the same way and are not stored.
-This is the idea of \citet{horowitz1974} for the knapsack problem.
+For each $r$, we list the outcomes $y_B$ of $B$ with total $n - r$ that can be in $S$, sort them by $T_B(y_B)$, and keep the cumulative sums of their probabilities. Then the last factor of~\eqref{eq:mitm} is the cumulative sum at the position of $t - \kappa - T_A(y_A)$ in the sorted list: one search. The outcomes of $A$ are listed in the same way and are not stored.
+The decomposition~\eqref{eq:mitm} needs only a separable statistic. Convexity is used only to list the two groups with the loops of Algorithm~\ref{alg:rows} (Lemma~\ref{lem:interval}(a)), so that the lists hold only the outcomes that can be in $S$.
 
-\begin{theorem}[Cost of two groups]\label{thm:mitm}
-Under the conditions of Theorem~\ref{thm:cost}, with $k \ge 4$ and $|A| = \lceil k/2\rceil$, the cost is $O(\rho^{\lceil k/2\rceil}\log\rho)$; at a fixed level, $O(n^{\lceil k/2\rceil/2}\log n)$.
+This is the technique of \citet{horowitz1974} for the subset-sum and knapsack problems: split the items in two halves, list the sums of each half, sort one list, and search it for each sum of the other list. The technique is general under the name ``meet in the middle'', for example in the attack of \citet{diffie1977} on double encryption. Our use adds two things: the key $r$ (the two halves are independent only given their totals), and a sum of probabilities over the prefix of the sorted list, in place of a test of existence.
+
+\begin{theorem}[Cost of meet in the middle]\label{thm:mitm}
+Under the conditions of Theorem~\ref{thm:cost} (laws (M) or (H)), with $k \ge 4$ and $|A| = \lceil k/2\rceil$, the cost is $O(\rho^{\lceil k/2\rceil}\log\rho)$. With Lemma~\ref{lem:pradius}, it is $O(\min(n, \sqrt{n\log(e/p)})^{\lceil k/2\rceil}\log n)$, and $O(n^{\lceil k/2\rceil/2}\log n)$ at a fixed level.
 \end{theorem}
 
 The exponent is smaller than that of rows from $k = 6$ ($1.5$ against $2$), and the packages switch at $k = 6$.
-The method needs only a separable statistic and Lemma~\ref{lem:merge}, so it applies to every law of the model:
+The method applies to every law of the framework:
 \begin{itemize}[nosep]
-  \item \emph{$2 \times k$ tables and rank tests with ties}: hypergeometric cells; the rank sum is linear, so each tail of the Mann--Whitney test is a separable statistic.
-  \item \emph{$r \times c$ tables}: split the columns; the key is the vector of the $r - 1$ partial row sums of $A$ instead of one total. Given the key, the two groups are independent tables, and~\eqref{eq:mitm} holds with a sum over keys. When each group is listed table by table, the cost grows as $n^{(r-1)\lceil c/2\rceil/2}$; Section~\ref{sec:both} lists each group with a chain instead.
+  \item \emph{$2 \times k$ tables and rank tests with ties}: hypergeometric counts. The rank sum is linear, so each tail of the Mann--Whitney test is a separable statistic.
+  \item \emph{$r \times c$ tables}: split the columns. The key is the vector of the $r - 1$ partial row totals of $A$ instead of one total. Given the key, the two groups are independent tables, and~\eqref{eq:mitm} holds with a sum over the keys. When each group is listed table by table, the cost grows as $n^{(r-1)\lceil c/2\rceil/2}$; Section~\ref{sec:both} lists each group with dynamic programming instead.
 \end{itemize}
 
-\subsection{Chain}\label{sec:chain}
+\subsection{Dynamic programming}\label{sec:chain}
 
-For ordered categories, apply Lemma~\ref{lem:merge} to the first $c$ cells (Figure~\ref{fig:methods}c).
+Apply Lemma~\ref{lem:merge} to the first $c$ categories (Figure~\ref{fig:methods}d).
 
-\begin{lemma}[Chain]\label{lem:chain}
-The cumulative counts $(S_1, \dots, S_k)$ form a Markov chain. Given $S_{c-1} = s$, $X_c$ has the law of the first cell of the model on the cells $c, \dots, k$ with total $n - s$: $\Bin(n - s, \pi_c/(1 - \Pi_{c-1}))$ for the multinomial law, a hypergeometric law for two samples.
+\begin{lemma}[Markov chain]\label{lem:chain}
+The cumulative counts $S_1, \dots, S_k$ form a Markov chain. Given $S_{c-1} = s$, $X_c$ has the law of the first count of the model on the categories $c, \dots, k$ with total $n - s$: $\Bin(n - s, \pi_c/(1 - \Pi_{c-1}))$ for the multinomial law, and a hypergeometric law for a $2 \times k$ table.
 \end{lemma}
 
+The recursion~\eqref{eq:recursion} adds the counts one at a time, in the order $c = 1, \dots, k$. After $c$ counts, the future of the recursion (the law of the next counts, and the set of their values that lead to $S$) depends on the past only through a \emph{state} $\sigma_c$. Dynamic programming keeps, for each state, the total probability of the partial outcomes that reach it,
+\begin{equation}\label{eq:dp}
+  v_c(\sigma) = \Pr(\sigma_c = \sigma \text{ and no condition of } S \text{ fails before } c), \qquad
+  v_c(\sigma') = \sum_{\sigma \to \sigma'} v_{c-1}(\sigma)\Pr(X_c = x \mid S_{c-1}),
+\end{equation}
+where the sum is over the states $\sigma$ and the counts $x$ that lead from $\sigma$ to $\sigma'$. The cost is the number of pairs (state, next count), not the number of partial outcomes.
+\begin{itemize}[nosep]
+  \item \emph{Exact dynamic programming on the partial counts.} When $\sigma_c = S_c$ is enough, there are at most $n + 1$ states per step. This holds for the KS statistic.
+  \item \emph{Exact dynamic programming on the partial statistic.} When the condition of $S$ depends on a partial statistic, the state is the pair $(S_c, U_c)$, with $U_c$ the partial statistic. This is exact as long as each value of $S_c$ has few distinct values of $U_c$: for integer scores (the rank sum), or for a few categories.
+  \item \emph{Binning}. When the values of $U_c$ are too many, they are rounded to a grid. Rounded down, and rounded up, they give a lower and an upper bound on the p-value, with certainty.
+\end{itemize}
+
 \paragraph{KS.}
-$D < d$ if and only if each $S_c$ is in the band $B_c = \{j : |j - n\Pi_c| < nd\}$.
+The statistic is $D = \max_c|S_c - n\Pi_c|/n$ (Section~\ref{sec:tests}). So $D < d$ if and only if each $S_c$ is in the band $B_c = \{j : |j - n\Pi_c| < nd\}$, and the state is $S_c$.
 With $v_c(j) = \Pr(S_c = j, S_1 \in B_1, \dots, S_c \in B_c)$,
 \begin{equation}\label{eq:ks}
   v_c(j) = \mathbf{1}[j \in B_c] \sum_{s \le j} v_{c-1}(s)\, \Pr(X_c = j - s \mid S_{c-1} = s), \qquad
-  \Pr(D \ge d) = 1 - \sum_j v_{k-1}(j),
+  \Pr(D \ge d) = 1 - \sum_j v_{k-1}(j).
 \end{equation}
-at a cost of $O(k n \cdot nd)$, or $O(kn^{3/2})$ at a fixed level since $d = O(n^{-1/2})$.
-For two samples, the chain is over $S^x_c$, the condition $D < d$ is again a band, and the steps are hypergeometric.
-The same recursion with $B_c = \{j \le b_c\}$ gives the probability of a box, $\Pr(X_c \le b_c \text{ for all } c)$, for any order of the cells: this is the exact p-value of a test of the largest standardized count, usually bounded by Bonferroni's inequality.
+The band has at most $2nd + 1$ values, and each step goes from a value of $B_{c-1}$ to a value of $B_c$, so the cost is $O(k(nd)^2)$, or $O(kn)$ at a fixed level since $d = O(n^{-1/2})$.
+For two samples, the chain is over the cumulative counts $S^{(1)}_c$ of the first sample, the condition $D < d$ is again a band, and the steps are hypergeometric.
 
-\paragraph{Cram\'er--von Mises and Anderson--Darling.}
-$W = \sum_c a_c(S_c - n\Pi_c)^2/n$ is a sum along the chain, so the state must also hold the partial sum.
-We round each term down (and, in a second run, up) to a multiple of $h = w/G$, and keep the state $(S_c, g)$, with $g$ the rounded partial sum in units of $h$; mass with $g \ge G$ is final.
-Rounded down, every outcome with $W \ge w$ reaches $g \ge G$; rounded up, every outcome with $g \ge G$ has $W \ge w$.
-So the two runs give certified bounds $p_- \le p \le p_+$, at a cost of $O(kn^2G)$, with a width that decreases as $1/G$ (about $10^{-3}$ for $G = 2000$).
+\paragraph{Cram\'er--von Mises, Anderson--Darling and Watson.}
+$W^2 = \sum_c a_c(S_c - n\Pi_c)^2/n$ is a sum along the chain, so the state must also hold the partial sum $U_c = \sum_{l \le c}a_l(S_l - n\Pi_l)^2/n$.
+\emph{Exact lists.} At each value $s$ of $S_c$, we keep the list of the distinct values of $U_c$, each with the probability of the partial outcomes that reach it. One step adds the term of category $c + 1$ to each value of each list and merges the values that become equal. While every state has at most $G$ distinct values (a parameter of the method), the result is exact. This is the case for few categories or moderate $n$: for example $k = 5$ with $n = 200$, $k = 4$ with $n = 3000$, and two samples of $500$ with $k \le 5$. The last step builds no list: the probability of the outcomes with $U_k \ge w$ is a sum over the states of the step before.
 
-\paragraph{Goodness of fit for many cells.}
-The same rounding works for any separable statistic $T = \kappa + \sum_c g_c(x_c)$: the term of cell $c$ depends on the step $S_c - S_{c-1}$, and the state is again $(S_c, g)$.
+\emph{Binning.} When a state would have more than $G$ values, the values are rounded to a grid. Each term is rounded down to a multiple of $h = w/G$, where $w$ is the observed value, and the state is $(S_c, g)$, with $g$ the rounded partial sum in units of $h$; the probability with $g \ge G$ is final, because it is surely in the tail. The rounding errors add up to less than $k - 2$ units (the last term is not rounded), so an outcome with $g \ge G$ is in the tail, and an outcome in the tail ends with $g \ge G - (k - 2)$. One run gives both bounds: $p_-$ is the probability with $g \ge G$, and $p_+$ adds the probability with $G - (k - 2) \le g < G$. The width $p_+ - p_-$ is about $(k - 2)\,p\log(1/p)/G$ (measured within $15\%$), and never below the probability of the outcomes tied with the observation. The binning starts from the exact lists of the steps before, so the first steps add no width.
+
+\emph{Cost.} A list value costs about $2$~ns per step, against $0.4$~ns per cell of the grid, which keeps aligned rows. With the default choice, the package uses the lists while they are exact, and switches to the grid from the exact states as soon as a merge would be needed before the last step. Binning costs $O(kn^2G)$ for Cram\'er--von Mises and Anderson--Darling.
+
+For categories on a circle (months, directions), \citet{choulakian1994} use Watson's $U^2 = (B - A^2)/n$, with $A = \sum_c t_cZ_c$, $B = \sum_c t_cZ_c^2$, $Z_c = S_c - n\Pi_c$ and $t_c = (\pi_c + \pi_{c+1})/2$. $U^2$ is not a sum of one term per step, so the state holds both partial sums: $(S_c, A_c, B_c)$. The exact lists hold the pairs $(A_c, B_c)$; they are exact for small tests (for example $k = 6$, $n = 100$ in $0.4$~s). When they are too long, $B$ is rounded to a grid, with an error of at most $mh/2$ after $m$ terms; $A$ moves on an exact lattice when $\lambda t_c$ is an integer for all $c$ (for example $\lambda = k$ for a uniform null), and is rounded otherwise. At the end, a state is surely extreme, surely not extreme, or uncertain, given the error box of $(A, B)$; this gives certified bounds. With $10^8$ states in all ($2$--$3$~s), the width is below $0.01$ for a uniform null, and about $0.025$ for the Benford null.
+
+\paragraph{Precision against cost: binning and Monte Carlo.}
+To reach a width $\varepsilon$ of the bounds, binning needs $G \approx (k - 2)\,p\log(1/p)/\varepsilon$, so its cost grows as $1/\varepsilon$: $O(k^2n^2\,p\log(1/p)/\varepsilon)$ for Cram\'er--von Mises. A Monte Carlo estimate with a standard error $\varepsilon$ needs $B = p(1-p)/\varepsilon^2$ samples of $O(k)$ operations each, so its cost grows as $1/\varepsilon^2$, and its error is random, not certified. For $p = 0.05$ and $\varepsilon = 10^{-4}$, Monte Carlo needs about $5 \times 10^6$ samples.
+
+\paragraph{Goodness of fit with many categories.}
+The same dynamic programming works for any separable statistic $T = \kappa + \sum_c g_c(x_c)$: the term of category $c$ depends on the step $S_c - S_{c-1}$, and the state is $(S_c, U_c)$.
+The package first tries exact lists (at most $8192$ values per state); they are exact when the partial sums take few values, for example for $X^2$ with a uniform null, where the partial sums are on a lattice ($k = 10$, $n = 1000$ in about $0.1$~s, where meet in the middle takes minutes). Otherwise it uses binning.
 Only the values of $S_c$ within a few standard deviations of $n\Pi_c$ are kept; the mass outside this band is bounded by binomial tails and added to the width.
-The band has $O(\sqrt n)$ values and each step $O(\sqrt n)$ values, so the cost is about $knG$ operations, with no power of $n$ that grows with $k$; so this chain gives certified bounds for goodness of fit with $k \ge 9$ and $n$ in the thousands (Benford's law), where the exact sum of Section~\ref{sec:sum} is too slow.
+The band has $O(\sqrt n)$ values and each step $O(\sqrt n)$ values, so the cost is about $knG$ operations, with no power of $n$ that grows with $k$. This gives certified bounds for goodness of fit with $k \ge 9$ and $n$ in the thousands (Benford's law), where rows and meet in the middle are too slow.
 
-\subsection{Chain and two groups together}\label{sec:both}
+\subsection{Dynamic programming and meet in the middle together}\label{sec:both}
 
-When a test has many cells, the two ideas combine: a chain lists each group, and the two groups are joined at the middle.
+When a test has many categories, the two techniques combine: dynamic programming lists each half, and the two halves are joined in the middle as in~\eqref{eq:mitm}.
+
+\paragraph{$r \times c$ tables.}
+The table $x$ has row totals $n_1, \dots, n_r$ and column totals $c_1, \dots, c_C$ (we write $C$ for the number of columns here). We add the columns one at a time. After $j$ columns, the state is the vector of the remaining row totals,
+\[
+  R^{(j)} = \Bigl(n_i - \sum_{l \le j}x_{il}\Bigr)_{i = 1, \dots, r},
+\]
+and given $R^{(j-1)}$, column $j$ has the multivariate hypergeometric law
+\begin{equation}\label{eq:column}
+  \Pr\bigl(x_{\cdot j} \bigm| R^{(j-1)}\bigr) = \prod_i\binom{R^{(j-1)}_i}{x_{ij}}\Bigm/\binom{\sum_iR^{(j-1)}_i}{c_j}.
+\end{equation}
+The product of~\eqref{eq:column} over the columns is~\eqref{eq:rxc}.
+The statistics are sums over the columns: $X^2 = \sum_j h_j(x_{\cdot j})$ with $h_j(x_{\cdot j}) = \sum_i x_{ij}^2/e_{ij} - c_j$, and the probability statistic is $-\sum_j\log$\eqref{eq:column}. So the state of the dynamic programming is $R^{(j)}$, and at each state we keep the list of the distinct values $u$ of the partial statistic $\sum_{l \le j}h_l$, each with the probability of the partial tables that reach it (values closer than $10^{-13}$ relative are merged; this is far below the margin $\tau$). For the probability statistic, rows with the same remaining total are interchangeable, so the state is $R^{(j)}$ sorted. This is the network algorithm of \citet{mehta1983}.
+We run the dynamic programming from the first column (lists $F_R$) and from the last column (lists $L_R$), and join the two at the column $j^\star$ where they meet:
+\[
+  P(S) = \sum_R\sum_{(u, w) \in F_R} w \cdot \sum_{(u', w') \in L_R,\ u' < t - u} w',
+\]
+where the inner sum is a cumulative sum of the sorted list $L_R$: one search.
+At each state, a lower bound $\ell(R)$ and an upper bound $h(R)$ of the statistic of the remaining columns (from the dual of the transportation problem) remove work: if $u + \ell(R) \ge t$, all the completions are in the tail, and their probability is added in closed form; if $u + h(R) < t$, none is, and the entry is dropped. No probability is lost, because a partial table is a chain of hypergeometric draws.
+For tables with three columns, the dynamic programming stops before the last two columns. When the first column is fixed, the second column is listed except for its last two rows; the counts of these two rows in the second column have a fixed sum, and their split is a hypergeometric draw of one count, on which the rest of the statistic is convex. So, as in rows, its tail is two sums in closed form. For $2 \times 2$ and $2 \times 3$ tables, this closed form is all the work.
+
+\paragraph{Rank tests with ties.}
+The state after the first $c$ levels is $(j, s)$: the number $j$ of observations of the first sample in these levels, and their partial rank sum $s = \sum_{l \le c}s_lx_{1l}$. One step adds level $c + 1$: $x_{1,c+1}$ has a hypergeometric law given $j$ (Lemma~\ref{lem:chain}), and $s$ increases by $s_{c+1}x_{1,c+1}$. The mid-ranks are multiples of $1/2$, so $2s$ is an integer of at most $n^2$ values, and the state space has at most $n \cdot n^2$ states. We run the chain from both ends and join on $j$, with cumulative sums over $s$:
+\[
+  \Pr(W \le w) = \sum_j\sum_{s} v_{c^\star}(j, s)\,\Pr\bigl(W - s \le w - s \bigm| j\bigr),
+\]
+where the last factor is a cumulative sum of the backward chain. The cost is about $n^3$ for any number of levels, against $n^4$ for the recursion of R's \texttt{wilcox.test}, which keeps all states. We drop the states with probability below $10^{-33}$ and add their total mass to the error bound, which stays below $10^{-25}$.
+For few categories, meet in the middle alone is faster, and the packages choose the method with a cost model.
+
+\subsection{Other quantities from the same sums}\label{sec:same}
+
+All the quantities below are implemented in the package.
 \begin{itemize}[nosep]
-  \item \emph{$r \times c$ tables.} Add the columns one at a time. The state after $j$ columns is the vector of the remaining row totals; for the probability ordering, rows with equal remaining totals are interchangeable, so the state is this vector sorted. Many partial tables reach the same state, and the chain keeps, at each state, only the distinct values of the partial statistic with their probabilities (values closer than $10^{-13}$ relative are merged, far below the tolerance for ties). This is the network algorithm of \citet{mehta1983}. We run it from the first column and from the last column, and join the two lists at the state where they meet, as in~\eqref{eq:mitm}: for each value of one side, the sorted list of the other side gives the mass of the completions in the tail. At each state, a lower and an upper bound on the rest of the statistic (from the dual of the transportation problem) show when all completions are in the tail, whose mass is then added in closed form, or all out of it, which are then dropped. No mass is lost: a partial table is a chain of hypergeometric draws. For tables with three columns, the chain stops before the last two columns: the next column is listed except for its last two rows, and the split of these two rows is a hypergeometric draw of one count, on which the rest of the statistic is convex; so its tail is two sums in closed form, as in the rows method. For $2 \times 2$ and $2 \times 3$ tables, this closed form is all the work.
-  \item \emph{Rank tests with ties.} The state after the first $c$ levels is $(j, s)$: the number $j$ of the first sample in these levels and their partial score sum $s$. One step is one hypergeometric draw. We run the chain from both ends and join on $j$, with prefix sums over $s$; the cost is about $n^3$ for any number of levels, against $n^4$ for the chain of R's \texttt{wilcox.test}, which keeps all states. We drop the states with probability below $10^{-33}$ and add their total mass to the error bound, which stays below $10^{-25}$.
+  \item \emph{Distribution function and critical values.} The algorithms compute $P(\{T < t\})$ for any threshold $t$. The critical value $t_\alpha$ of level $\alpha$ is the smallest $t$ with $P(\{T < t\}) \ge 1 - \alpha$; we find it by a search on $t$ (secant steps and bisection, from the $\chi^2$ quantile).
+  \item \emph{Small p-values.} The value $1 - P(S)$ has an absolute error of a few $10^{-16}$, so its relative error is large when $p$ is small. When $1 - P(S) < 10^{-3}$, a second pass computes the tail $\Pr(T \ge t)$ directly, and does not enumerate the tail. For $k \le 4$ (rows), it visits the same nodes of the recursion as the pass over $S$, and adds the probability that each node does not reach $S$: at a node where the loop over $y_c$ visits the interval $[s_-, s_+]$, the tail receives the probability of the node times $\Pr(Z < s_-) + \Pr(Z > s_+)$, with $Z$ the binomial law of $X_c$ given the node (Lemma~\ref{lem:merge}); at a row, it receives the probability of the row times the binomial probabilities outside $[a, b]$. Each binomial tail is summed from its first term outward until the rest is below $10^{-17}$ of the sum, so it has full relative precision, and $O(\sqrt{n\log n})$ terms. So the tail pass costs $O(\rho^{k-2}\sqrt{n\log n})$, against $O(\rho^{k-2})$ for the pass over $S$ (Proposition~\ref{prop:tailpass}); we measure $n$ in place of $\sqrt n$ for $k = 3$. For $k \ge 5$ (meet in the middle), each group lists its outcomes of probability above a threshold set by $p$, at a cost $O(\rho'^{\lceil k/2\rceil}\log\rho')$ with $\rho'^2 = O(n(\log(e/p) + k\log n))$. The relative error of the tail is at most $5.3 \times 10^{-14}$ in our tests, down to $p = 10^{-41}$.
+  \item \emph{Precise probabilities.} A binomial or multinomial probability computed as a difference of log-factorials, $\log n! - \sum_i\log x_i!$, loses digits: the terms are of order $n\log n$, and their difference is of order $\log n$. We use the form of \citet{loader2000}: $\log\Pr(\Bin(M, w) = y) = \delta(M) - \delta(y) - \delta(M - y) - \tfrac12\log(2\pi y(M-y)/M) - D(y, Mw) - D(M - y, M(1-w))$, where $\delta$ is the error of Stirling's formula, computed by its series, and $D(x, m) = x\log(x/m) + m - x$ is computed without cancellation when $x$ is near $m$. Every term is small, so the result has full relative precision.
+  \item \emph{A certified upper bound in $O(kn)$ operations (goodness of fit).} When only the decision ``$p < \alpha$?'' matters, a Chernoff bound can decide it without the exact value. Let $Y_i \sim \Pois(n\pi_i)$ be independent; then $X$ has the law of $Y$ given $\sum_iY_i = n$ (Section~\ref{sec:model}), so for any event $E$, $\Pr(X \in E) = \Pr(Y \in E, \sum_iY_i = n)/\Pr(\Pois(n) = n)$. On the event $\sum_iY_i = n$, $e^{u(\sum_iY_i - n)} = 1$ for every real $u$, and $\mathbf{1}[T \ge t] \le e^{s(T - t)}$ for every $s \ge 0$. So
+  \[
+    \Pr(T(X) \ge t) \le \frac{e^{-s(t - \kappa) - un}}{\Pr(\Pois(n) = n)}\prod_{i=1}^k\mathrm{E}\bigl[e^{sg_i(Y_i) + uY_i}\,\mathbf{1}[Y_i \le n]\bigr],
+  \]
+  because the counts $Y_i$ are independent. Each factor is a sum over $n + 1$ values, so one evaluation costs $O(kn)$ operations. For each $s$, the best $u$ makes the mean of $\sum_iY_i$ under the tilted law equal to $n$ (Newton steps; the logarithm of the bound is convex in $(s, u)$), and $s$ is found by a search on a logarithmic grid. If the bound is below $\alpha$, the decision is exact.
+  \item \emph{Certified bounds when the time limit stops the search.} For $r \times c$ tables, when the search stops at a time limit, a second pass along the dynamic programming, from the states of largest probability, puts the probability of each state in the tail, out of the tail, or in a list still open. At any time, the probability in the tail, and this probability plus the open probability, are certified bounds $p_- \le p \le p_+$.
 \end{itemize}
-For few cells, two groups alone are faster, and the packages choose the method with a cost model.
 
-\subsection{What the same sums give}\label{sec:same}
+\paragraph{Power.}
+%@@POWER@@
+The power of the test of level $\alpha$ at an alternative $q$ (a vector of category probabilities) is $\beta(q) = \Pr_q(T_\pi(X) \ge t_\alpha)$, where $T_\pi$ is the statistic for the null $\pi$ and $t_\alpha$ its critical value under $\pi$. It is $1 - P_q(S_\alpha)$ with $S_\alpha = \{y : T_\pi(y) < t_\alpha\}$: the same set as for the p-value, with the probabilities of $q$. Rows apply without change: the intervals of Lemma~\ref{lem:interval} depend only on $T_\pi$, and~\eqref{eq:row} uses $\Bin(M, q_2/(q_1 + q_2))$. So the cost of the exact power does not depend on $q$.
+Power calculations in published papers use the noncentral chi-square law (G*Power): $\beta(q) \approx \Pr(\chi^2_{k-1}(\lambda) \ge \chi^2_{k-1, 1-\alpha})$ with $\lambda = nw^2$ and the effect size $w^2 = \sum_i(q_i - \pi_i)^2/\pi_i$. This approximation is good when $n$ is large and $q$ is near $\pi$; it uses the $\chi^2$ critical value in place of $t_\alpha$, and the noncentral law in place of the law of $T$ under $q$. The Monte Carlo power needs $B$ samples under $q$ and has a standard error $\sqrt{\beta(1-\beta)/B}$, about $0.01$ for $B = 2000$.
+For the $8$ published calculations that we found, the noncentral chi-square power differs from the exact power at the same alternative by up to $0.057$ ($0.822$ against $0.765$ for $k = 7$, $n = 159$).
 
-\begin{itemize}[nosep]
-  \item \emph{Distribution function, critical values, power.} The algorithms compute $P(\{T < t\})$ for any threshold $t$. The critical value of level $\alpha$ is found by a search on $t$ (secant steps and bisection from the chi-square quantile), and the power at an alternative $q$ uses the rows of $\{T_\pi < t_\alpha\}$ with the probabilities of $q$: the cost does not depend on $q$.
-  \item \emph{Small p-values.} $1 - P(S)$ has an absolute error of a few $10^{-16}$. When it is below $10^{-3}$, we sum the tail $\Pr(T \ge t)$ directly, with the same loops; the relative error is then at most $5.3 \times 10^{-14}$ down to $10^{-41}$. All probabilities use the form of \citet{loader2000} ($\log\Pr(X = x)$ as a sum of small terms), not differences of log-factorials.
-  \item \emph{A certified bound.} When only ``$p < \alpha$?'' matters, Chernoff's inequality for the Poisson cells gives an upper bound on the p-value in $O(kn)$ operations; if it is below $\alpha$, the decision is exact without the exact value. For $r \times c$ tables, when the search stops at a time limit, a second pass along the chain, from the states of largest mass, puts each mass in the tail, out of it, or in a list still open; at any time, the mass in the tail and that mass plus the open mass are certified bounds $p_- \le p \le p_+$.
-\end{itemize}
+\subsection{Barnard's and Boschloo's tests}\label{sec:unconditional}
+
+The unconditional tests of \citet{barnard1945} and \citet{boschloo1970} for a $2 \times 2$ table do not condition on the column totals. The two rows are independent samples, $X_1 \sim \Bin(n_1, \theta)$ and $X_2 \sim \Bin(n_2, \theta)$, with the same unknown $\theta$ under $H_0$. The p-value is the largest tail probability over $\theta$:
+\[
+  p = \max_{0 \le \theta \le 1} P_\theta, \qquad P_\theta = \sum_{x_1, x_2}\binom{n_1}{x_1}\binom{n_2}{x_2}\theta^{x_1 + x_2}(1 - \theta)^{n - x_1 - x_2}\,\mathbf{1}[T(x_1, x_2) \ge T(x^{\mathrm{obs}})].
+\]
+Barnard's test uses Wald's statistic $T = (\hat\theta_1 - \hat\theta_2)/\sqrt{\hat\theta(1 - \hat\theta)(1/n_1 + 1/n_2)}$; Boschloo's test uses Fisher's p-value as the statistic (small values extreme).
+\emph{Rows.} For a fixed $x_1$, both statistics are monotone in $x_2$, so the extreme values of $x_2$ are one interval for a one-sided test, and two intervals for the two-sided Barnard test. So $P_\theta$ is a sum of $n_1 + 1$ terms, each a binomial probability of $x_1$ times one or two binomial tails of $x_2$, in place of $(n_1 + 1)(n_2 + 1)$ terms.
+\emph{The maximum over $\theta$.} $P_\theta$ is a polynomial in $\theta$ that can have several local maxima. We evaluate it on a grid of Chebyshev and uniform points, and refine the best local maxima by golden-section search.
+\emph{Comparison.} SciPy's \texttt{scipy.stats.barnard\_exact} and \texttt{boschloo\_exact} sum all $(n_1+1)(n_2+1)$ terms, and maximize with the global optimizer \texttt{shgo} from $32$ points. In $1$~s, our package solves $n = 110\,000$ against $2\,100$ for SciPy (Table~\ref{tab:frontier}). SciPy also misses the maximum: on $900$ random tables (all alternatives, both variances), \texttt{barnard\_exact}'s p-value is smaller than ours by more than $10^{-8}$ in $67$ calls, by up to $0.13$, and never larger; a dense scan of SciPy's own objective function confirms our value. In the benchmark, the difference reaches $0.20$ at $n = 1024$. A p-value that is too small is the error that a test must not make.
+
+\subsection{Any event, to within \texorpdfstring{$\varepsilon$}{epsilon}}\label{sec:eps}
+
+This part is an extension that the package implements for goodness of fit only.
+For a statistic that is not separable and not cumulative, or for a quantity that is not a p-value (the risk of an estimator, the coverage of a confidence interval, the probability that a category has the largest count), we list the most probable outcomes: the rows of Algorithm~\ref{alg:rows} with the probability statistic list $C_u = \{y : \Pr(X = y) > u\}$.
+For any function $f$ with $0 \le f \le 1$ and any set $C$ of outcomes,
+\begin{equation}\label{eq:bracket}
+  \sum_{y \in C} f(y)\Pr(X = y) \le \mathrm{E}[f(X)] \le \sum_{y \in C} f(y)\Pr(X = y) + 1 - P(C),
+\end{equation}
+so a listed set of probability at least $1 - \varepsilon$ gives $\mathrm{E}[f(X)]$ to within $\varepsilon$, with certainty.
+
+\begin{theorem}[Size]\label{thm:size}
+Fix $k$ and $\pi$, and let $N_\varepsilon$ be the smallest number of outcomes with total probability at least $1 - \varepsilon$. For $\varepsilon \in (0, 1/2]$ and $n \ge n_0(\varepsilon, \pi)$, $N_\varepsilon \le C_k(n\log(1/\varepsilon))^{(k-1)/2}$.
+\end{theorem}
+
+\begin{corollary}[Cost]\label{cor:eps}
+The most probable sets of probability at most $1 - \varepsilon/2$ lie in a ball of radius $\rho_\varepsilon$ with $\rho_\varepsilon^2 = O(n\log(1/\varepsilon))$; the search for the threshold $u$ costs $O((n\log(1/\varepsilon))^{(k-2)/2})$ per step, and the listing $O((n\log(1/\varepsilon))^{(k-1)/2})$, one operation per outcome.
+\end{corollary}
+
+\emph{Why a search on the threshold, not a greedy listing.} The smallest set of probability at least $1 - \varepsilon$ can also be listed greedily: start at the most probable outcome, and repeatedly take the most probable outcome not yet taken among the neighbours $y + e_i - e_j$ of the outcomes taken, until the mass reaches $1 - \varepsilon$. This needs a priority queue ($O(\log N_\varepsilon)$ per outcome), a hash set of the outcomes already seen (to avoid duplicates), and $k(k-1)$ neighbours per outcome, each with its probability; and it must store all the outcomes. We find instead the threshold $u$ by secant steps and bisection on $\log P(C_u)$, where each step is one pass of Algorithm~\ref{alg:rows} that only sums the rows ($O(\rho^{k-2})$ operations, no listing), and then list $C_u$ in one pass, in the order of the recursion, with no queue and no hash. The set $C_u$ can be slightly larger than the greedy set (all outcomes of probability above $u$), but the cost per outcome is much smaller. In one C++ program with the same compiler options, for $k = 5$, $\pi \propto (1, 2, 3, 4, 5)$ and $n = 300$, our listing takes $15$~ns per outcome and $2$ passes for the threshold, against $3.4$ to $3.8~\mu$s per outcome for the greedy listing: $0.09$~s against $20$~s for $\varepsilon = 10^{-6}$ ($6.1 \times 10^6$ outcomes against $5.9 \times 10^6$), and $0.22$~s against $53$~s for $\varepsilon = 10^{-10}$. For $k = 3$ and $n = 1000$ the ratio is $16$.
+
+\emph{Comparison with Monte Carlo.} With $f$ evaluated in $O(k)$ operations, the listing costs $O(k(n\log(1/\varepsilon))^{(k-1)/2})$ operations for a certified error $\varepsilon$: the cost grows as $(\log(1/\varepsilon))^{(k-1)/2}$. Monte Carlo needs $B$ of order $1/\varepsilon^2$ samples for a standard error $\varepsilon$, so its cost is $O(k/\varepsilon^2)$, independent of $n$ but polynomial in $1/\varepsilon$, and its error is random. For $\varepsilon = 10^{-10}$, Monte Carlo needs of order $10^{20}$ samples. The listing takes about $15$~ns per outcome ($1.4 \times 10^7$ outcomes in $0.22$~s for $k = 5$, $n = 300$, $\varepsilon = 10^{-10}$, measured on the machine of Section~\ref{sec:protocol}).
 
 % ============================================================================
-\section{Experiments}\label{sec:exp}
+\section{Our algorithms are the fastest exact methods}\label{sec:fastest}\label{sec:exp}
+
+This section compares our package with the exact tool that an analyst uses today for each test, under one protocol. For every test and shape of the benchmark, our package is the fastest exact method that we know: it is faster at every $n$ above a few dozen, and for most shapes its time grows more slowly with $n$.
 
 \subsection{Protocol and correctness}\label{sec:protocol}
 
@@ -328,7 +523,7 @@ On the larger cases of the benchmark, where enumeration is not possible, we comp
 
 \begin{table}[t]
 \centering
-\caption{Correctness against full enumeration in exact arithmetic (random small cases; \texttt{experiments/bench/correctness.py}).}
+\caption{Correctness against full enumeration in exact arithmetic (random small cases).}
 \label{tab:correct}
 \small
 \IfFileExists{generated/table_correctness.tex}{\input{generated/table_correctness.tex}}{\tbd{table}}
@@ -338,9 +533,9 @@ On the larger cases of the benchmark, where enumeration is not possible, we comp
 
 Figure~\ref{fig:scaling} shows the time per p-value against $n$ for each test and a few shapes.
 For each test and shape, our time is below that of the existing tool at every $n$ above a few dozen, and for most shapes it grows more slowly with $n$.
-For rank tests, the time of R's exact \texttt{wilcox.test} grows as $n^4$ for every number of levels; ours is near-linear in $n$ for $3$ levels (two groups) and grows as about $n^3$ for many levels (chain and two groups, Section~\ref{sec:both}).
-For $r \times c$ tables, both tools use a chain over the columns, and the gap is smallest for many cells ($1.6$ times larger $n$ for $6 \times 6$): the join of the two ends and the bounds save a constant factor, not an order of growth.
-For KS, both tools are polynomial; our chain is cheaper by a factor of about $n$, because it keeps only the band of each step.
+For rank tests, the time of R's exact \texttt{wilcox.test} grows as $n^4$ for every number of levels; ours is near-linear in $n$ for $3$ levels (meet in the middle) and grows as about $n^3$ for many levels (dynamic programming and meet in the middle, Section~\ref{sec:both}).
+For $r \times c$ tables, both tools use dynamic programming over the columns, and the gap is smallest for many cells ($1.6$ times larger $n$ for $6 \times 6$): the join of the two ends and the bounds save a constant factor, not an order of growth.
+For KS, both tools are polynomial; our dynamic programming is cheaper by a factor of about $n$, because it keeps only the band of each step.
 
 \begin{figure}[t]
 \centering
@@ -351,183 +546,139 @@ For KS, both tools are polynomial; our chain is cheaper by a factor of about $n$
 
 \subsection{Largest \texorpdfstring{$n$}{n} in one second}\label{sec:frontier}
 
-Table~\ref{tab:frontier} gives, for each test and shape, the largest $n$ that each tool solves in $1$~s (doubling $n$, then bisection; ``+'': not reached at $n = 2^{23}$).
+Table~\ref{tab:frontier} (Appendix~\ref{app:tables}) gives, for each test and shape, the largest $n$ that each tool solves in $1$~s (doubling $n$, then bisection, up to $n = 2^{23}$).
 For goodness of fit with $k = 6$ to $12$, our package solves $11$ to $31$ times larger samples than ExactMultinom, and ExactMultinom does not finish $n = 16$ in $1$~s for $k \ge 16$.
 For $2 \times k$ tables, the gain over \texttt{fisher.test} is largest for $k = 3$ to $6$ (a factor $33$ to more than $99$), and is $1.9$ to $6$ for $k = 10$ to $20$; for $r \times c$ tables it is $9$ to $13$ for $3 \times 3$ and $3 \times 4$, and $1.6$ to $5$ for larger tables. For rank tests, it is $3.5$ to $5$ from $7$ levels, and much larger for fewer levels.
 For KS, our package solves $40$ to more than $800$ times larger samples than \texttt{KSgeneral} and \texttt{ks.test}.
 The lines of Figure~\ref{fig:hero} come from the same search with a limit of $10$~s, the time a user waits for one test; the published tests are discussed in Section~\ref{sec:review-sizes}.
 Our p-values agree with those of the existing tools to within \AgreeRanks{} (rank tests), \AgreeKsTwo{} and \AgreeKsOne{} (KS), and \AgreeGof{} (goodness of fit and tables, at the largest $n$, where the existing tools lose digits and full enumeration is not possible).
 
-\begin{table}[t]
-\centering
-\caption{Largest $n$ with a p-value in less than $1$~s, typical observation ($p$ near $0.5$), one thread. ``+'': the search stopped at $n = 2^{23}$. ``$< 16$'': the tool did not finish $n = 16$ in $1$~s. Ratio: ours over existing.}
-\label{tab:frontier}
-\footnotesize
-\IfFileExists{generated/table_frontier.tex}{\input{generated/table_frontier.tex}}{\tbd{table}}
-\end{table}
+
+
 
 % ============================================================================
-\section{A review of current practice}\label{sec:review}
+\section{Published tests on counts}\label{sec:review}
 
 We now ask what the exact p-value changes in published work.
-The questions are: how large are published tests, compared with what each tool solves (Section~\ref{sec:review-sizes}); does the approximation change published decisions (Section~\ref{sec:review-decisions}); and which other errors do we find on the way (Section~\ref{sec:review-errors})?
+The questions are: how large are published tests, compared with what each tool solves (Section~\ref{sec:review-sizes}); does the approximation change published decisions (Section~\ref{sec:review-decisions}); does the choice of the statistic matter (Section~\ref{sec:ordering}); what do Monte Carlo p-values cost (Section~\ref{sec:montecarlo}); and which other errors do we find on the way (Section~\ref{sec:review-errors})?
 
 \subsection{Data}\label{sec:review-data}
 
-The dataset \texttt{data/published\_tests} has \RvAllRows{} published tests on counts from \RvAllPapers{} papers.
-For \RvWithRows{} tests (\RvWithPapers{} papers) the counts are printed in the paper; each row gives these counts, the reported statistic and p-value, and the values that we computed from the counts with the approximation, with the existing exact tool and with our package, under the protocol of Section~\ref{sec:protocol} with a limit of $60$~s per call.
-For the other \RvSizes{} tests (\RvSizePapers{} papers), the paper gives only the size and the method of the test.
+The dataset has \RvAllRows{} published tests on counts from \RvAllPapers{} papers.
+For \RvWithRows{} tests (\RvWithPapers{} papers) the counts are printed in the paper; for the other \RvSizes{} tests (\RvSizePapers{} papers), the paper gives only the size and the method of the test.
 Three kinds of searches found the tests.
 \begin{itemize}[nosep]
-  \item \emph{A random sample}: \RvRsDrawn{} papers drawn at random (fixed seed) from the open-access full texts of Europe PMC of 2006--2025 that name a chi-square, Fisher, Mann--Whitney, Kolmogorov--Smirnov or goodness-of-fit test (about $1.5$ million papers). We draw PMC numbers uniformly and keep those in this set, so each of its papers has the same chance. Every drawn paper is read and classified, and every test with printed counts is kept (the first $6$ per paper, in the order of the text): \RvRsTests{} tests from \RvRsTestPapers{} papers. \emph{All the rates below with a confidence interval come from this sample}; they describe the biomedical literature that Europe PMC holds, not all of science.
-  \item \emph{Field audits}: keyword searches of open-access full texts in genetics, ecology, medicine, economics, psychology and education, veterinary science and agriculture, dentistry, nursing and sport, for papers of 2006--2026. The results are taken in the order returned, and every test with printed counts is kept (at most 6 per paper). They add \RvFieldTests{} tests (\RvFieldPapers{} papers) from fields outside the biomedical literature, but the choice of the searches can bias them.
+  \item \emph{A random sample} of the open-access full texts of Europe PMC of 2006--2026 that name a chi-square, Fisher, Mann--Whitney, Kolmogorov--Smirnov or goodness-of-fit test (\tbd{1.71} million papers on 29 November 2026). We draw PMC numbers uniformly at random (fixed seed) and keep those in this set, so each paper of the set has the same chance. The draw has two strata of the same sampling rate: the papers of 2006--2025 with a PMC number below $12\,600\,000$ (\tbd{870} papers), and the other papers of the set, mostly of 2026 (\tbd{164} papers). Every drawn paper is read and classified: \RvRsResearch{} of the \RvRsDrawn{} drawn papers are research papers; the others are reviews, editorials, study protocols or correction notices. Every test on printed counts is kept: \RvRsTests{} tests from \RvRsTestPapers{} papers. \emph{All the rates below with a confidence interval come from this sample}; they describe the biomedical literature that Europe PMC holds, not all of science.
+  \item \emph{Field audits}: keyword searches of open-access full texts in genetics, ecology, medicine, economics, psychology and education, veterinary science and agriculture, dentistry, nursing and sport, for papers of 2006--2026. The results are taken in the order returned, and every test with printed counts is kept. They add \RvFieldTests{} tests (\RvFieldPapers{} papers) from fields outside the biomedical literature, but the choice of the searches can bias them.
   \item \emph{Targeted searches}: papers that say that an exact test was not possible, large tables, tests of Benford's law, very small published p-values, ordinal data, unconditional $2 \times 2$ tests, and tests on ordered categories (\RvTargetedTests{} tests, \RvTargetedPapers{} papers). They select difficult cases on purpose; we use them to find where tools fail, not to estimate rates.
 \end{itemize}
-The \emph{approximate p-value} $p_a$ is the one of the usual software ($\chi^2$ law, normal law, continuous Kolmogorov law, or the method of the paper); the \emph{exact p-value} $p_e$ uses the statistic of the reported test. A decision is ``significant'' if $p < \alpha$, with the level of the paper ($0.05$ in almost all papers).
-A \emph{reporting error} is a printed statistic or p-value that does not agree with the printed counts (to the last printed digit, or $5\%$), under any usual variant of the test (Yates' correction, the $G$-test, a one-sided Fisher or chi-square test); counts rebuilt from percentages are not checked, and every flagged test of the random sample was read again against the full text.
+Each test is one row of the dataset, with the following columns (the documentation of the dataset defines each column):
+\begin{itemize}[nosep]
+  \item \emph{the paper}: DOI, citation, journal, year, field, and the search that found it;
+  \item \emph{the test as published}: its family and shape ($k$, $r$, $n$), the counts and the null probabilities as printed (or the size only), the test and the software as written, the words of the paper that state the method of the test and where they are, the method that these words give (asymptotic, exact, Monte Carlo, or not stated), the level $\alpha$, the printed statistic and p-value, and how the counts were read (printed, derived from totals, or rebuilt from percentages);
+  \item \emph{our recomputation}: the statistic, the approximate p-value, the exact p-value (or certified bounds), its time, the result and the time of the existing exact tool, and the three decisions (published, approximate, exact);
+  \item \emph{the checks}: whether the printed statistic and p-value agree with the counts, and the cause of a change of decision.
+\end{itemize}
+The \emph{approximate p-value} $p_a$ is the one of the usual software ($\chi^2$ law, normal law, continuous Kolmogorov law, or the method of the paper); the \emph{exact p-value} $p_e$ uses the statistic of the reported test, under the protocol of Section~\ref{sec:protocol} with a limit of $60$~s per call. A decision is ``significant'' if $p < \alpha$, with the level of the paper ($0.05$ in almost all papers).
+A \emph{reporting error} is a printed statistic or p-value that does not agree with the printed counts under any usual variant of the test (Yates' correction, the $G$-test, a one-sided Fisher or chi-square test, the exact or the approximate p-value). A printed value agrees if the recomputed value, rounded to the number of digits that the paper prints, gives the printed value (for example, a printed $p = 0.03$ agrees with any value in $[0.025, 0.035)$), or if the two differ by less than $5\%$ (relative); an inequality such as $p < 0.001$ agrees if the recomputed value satisfies it. Counts rebuilt from percentages are not checked. Every flagged test of the random sample was read again against the full text, and the quoted words of the paper confirm the test and the method that it used.
 
-\emph{Who prints the counts?} Of the \RvRsResearch{} research papers of the random sample, \RvRsOncounts{} (\RvRsOncountsPct\%) apply a test to counts; \RvRsPrinted{} of these print the counts (\RvRsPrintedPct\%, $95\%$ interval \RvRsPrintedLo--\RvRsPrintedHi\%), so the tests of a paper can be checked from the paper alone in most cases. Most tests are $2 \times k$ tables. The paper names an asymptotic method for \RvRsMethodAsymptoticPct\% of the tests, an exact method for \RvRsMethodExactPct\%, and no method for \RvRsMethodUnspecifiedPct\%.
+\emph{Who prints the counts?} Of the \RvRsResearch{} research papers of the random sample, \RvRsOncounts{} (\RvRsOncountsPct\%) apply a test to counts; \RvRsPrinted{} of these print the counts (\RvRsPrintedPct\%, $95\%$ interval \RvRsPrintedLo--\RvRsPrintedHi\%), so the tests of a paper can be checked from the paper alone in most cases. Most tests are $2 \times k$ tables. The words of the paper name an asymptotic method for \RvRsMethodAsymptoticPct\% of the tests, an exact method for \RvRsMethodExactPct\%, Monte Carlo for \RvRsMethodMonteCarloPct\%, and no method for \RvRsMethodUnspecifiedPct\%.
 
 \subsection{How large are published tests?}\label{sec:review-sizes}
 
 Figure~\ref{fig:hero} places every published test by its shape and its size, with the largest size that each tool solves in $10$~s (Section~\ref{sec:frontier}).
 For \RvHeroBoth{} of the \RvHeroAll{} tests (\RvHeroBothPct\%), both tools take less than $10$~s on a typical observation of that size; for \RvHeroOursOnly{} (\RvHeroOursOnlyPct\%), only our package does: goodness of fit with $k = 9$ to $12$ (Benford's law, last digits), one-sample KS tests with large $n$, rank tests with ties and $n$ in the hundreds, and large $2 \times k$ and $r \times c$ tables. The other \RvHeroNeither{} tests are larger than both limits (goodness of fit with $k \ge 16$, $r \times c$ tables with many cells) or than the shapes of our benchmark. These counts use a typical observation; a small p-value can cost more.
 On the published tests themselves (Figure~\ref{fig:times}), our package is a median \RvSpeedMedian{} times faster than the existing exact tool, over the \RvSpeedRows{} tests that both finish.
-In the field audits, the existing exact tool takes less than $1$~s for \RvFieldExistingInstant{} of \RvFieldTests{} tests, and ours for \RvFieldOursInstant{}: for a typical test, any exact tool is fast enough, and computation time does not explain the use of an approximation.
-The exact tools matter for the difficult tests.
-The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvRandomExbad{} tests of the random sample, \RvFieldExbad{} field tests and \RvTargetedExbad{} targeted tests; our package gives the exact p-value for \RvRandomExbadOursOk{}, \RvFieldExbadOursOk{} and \RvTargetedExbadOursOk{} of them, and the exact decision at $0.05$ (through the certified bounds) for \RvRandomExbadOursBound{}, \RvFieldExbadOursBound{} and \RvTargetedExbadOursBound{} more. For the other \RvRandomExbadOursStop{}, \RvFieldExbadOursStop{} and \RvTargetedExbadOursStop{} (all $r \times c$ tables with the $X^2$ ordering), neither tool gives the decision in $60$~s.
+For a typical test, any exact tool is fast enough, and computation time does not explain the use of an approximation.
+The exact tools matter for the difficult tests. The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \tbd{N} tests; our package gives the exact p-value for \tbd{N} of them, and the exact decision at the level of the paper (through the certified bounds) for \tbd{N} more.
+
+\emph{The tests that no exact tool solves.} The remaining tests are large: $n$ is in the thousands or more for goodness of fit with many categories, and $r \times c$ tables have many cells with large counts. For these sizes, the limit laws are accurate. For fixed $k$, the absolute error of the $\chi^2$ p-value of $X^2$ goes to $0$ as $n$ grows, at a rate between $n^{-1/2}$ (for $k = 2$) and $n^{-1}$ (for $k \ge 6$) \citep{yarnold1972}. Figure~\ref{fig:errsize} shows the same on the published tests: the error of the approximation decreases with the size of the test, and the tests that our package does not solve are in the part of the figure where the error is small. \tbd{check on the figure.} The exception is the KS test on ordered categories, whose limit law for discrete data is not the Kolmogorov law at any $n$ \citep{schmid1958}; for this test, our dynamic programming is exact up to $n$ in the millions (Table~\ref{tab:frontier}).
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=0.55\linewidth]{figures/fig_times.pdf}
-\caption{Time per exact p-value on the published tests with counts: the existing exact tool against our package, one mark per test (shapes as in Figure~\ref{fig:pvalues}). Marks at the top or right edge: the tool stopped at $60$~s or failed. The grey lines mark $1$~s and $60$~s.}
+\caption{Time per exact p-value on the published tests with counts: the existing exact tool against our package, one mark per test (colors as in Figure~\ref{fig:hero}). Above the diagonal, our package is faster. Marks on the top edge: the existing tool stopped at $60$~s or failed; in the shaded band, our package gives the p-value and the existing tool does not. Marks on the right edge: our package stopped at $60$~s. The grey lines mark $1$~s and $60$~s.}
 \label{fig:times}
 \end{figure}
 
 \subsection{Does the approximation change published decisions?}\label{sec:review-decisions}
 
-Figure~\ref{fig:pvalues} compares the two p-values for every published test with counts.
+Figure~\ref{fig:pvalues} compares the two p-values for every published test with counts. We report the tests with $p_e \ge 10^{-3}$ and those with $p_e < 10^{-3}$ separately, because the approximation can change a decision at $0.05$ only in the first group, and its relative error matters only in the second.
 \begin{itemize}[nosep]
-  \item \emph{Typical tests: rarely, but in one paper in ten.} In the random sample, $p_a$ and $p_e$ give different decisions for \RvRsApproxTests{} of \RvRsTests{} tests; \RvRsApproxPapers{} of the \RvRsTestPapers{} papers (\RvRsApproxPct\%, $95\%$ interval \RvRsApproxLo--\RvRsApproxHi\%) have at least one such test. The published decision does not agree with the exact p-value for \RvRandomRepChange{} tests: \RvRandomCauseApproximation{} because of the approximation, \RvRandomCauseReportingError{} because of reporting errors. In the field audits, the two p-values give different decisions for \RvFieldApproxChange{} of \RvFieldTests{} tests, almost all small tables with both p-values between $0.01$ and $0.15$. The published decision does not agree with the exact p-value for \RvFieldRepChange{} of \RvFieldRep{} tests, but only \RvFieldCauseApproximation{} of them because of the approximation (all small $2 \times 2$ tables with Pearson's test); \RvFieldCauseReportingError{} are reporting errors (Section~\ref{sec:review-errors}).
-  \item \emph{Ordered categories: often.} The continuous Kolmogorov law on discrete data gives p-values several times too large. In the targeted searches, the two p-values give different decisions for \RvTargetedApproxChange{} tests, most of them KS tests: for example, $20$ of $154$ tests of Benford's law in one paper \citep{farhadi2021} and $7$ of $15$ survey items in another \citep{wilsonsayres2018}, and three $2 \times 3$ tables where KS replaces the chi-square test ($0.158 \to 0.027$, \citealp{siregar2022}).
-  \item \emph{Small p-values: by many orders of magnitude.} For the \RvSmallp{} tests with $p_e < 10^{-6}$, $p_a$ is wrong by a factor of more than $10$ for \RvSmallpOffOneZero{}, and by up to $10^{\RvSmallpMaxorders}$. This does not change a decision at $0.05$, but it can after a correction for multiple tests: \citet{nurm2026} report $p = 3.5 \times 10^{-16}$ for a $2 \times 10$ table with $n = 207\,855$ and a Bonferroni threshold of $2.2 \times 10^{-3}$; the exact p-value of their $X^2$ is $0.0062$, above the threshold (with the probability ordering, $9.5 \times 10^{-4}$).
+  \item \emph{Tests with $p_e \ge 10^{-3}$.} \tbd{unified counts over all sources: N tests, of which M change the decision at the level of the paper; by family.} In the random sample, $p_a$ and $p_e$ give different decisions for \RvRsApproxTests{} of \RvRsTests{} tests, and \RvRsApproxPapers{} of the \RvRsTestPapers{} papers (\RvRsApproxPct\%, $95\%$ interval \RvRsApproxLo--\RvRsApproxHi\%) have at least one such test. Most of these tests are small tables with both p-values between $0.01$ and $0.15$.
+  \item \emph{Tests with $p_e < 10^{-3}$.} For the \RvSmallp{} tests with $p_e < 10^{-6}$, $p_a$ is wrong by a factor of more than $10$ for \RvSmallpOffOneZero{}, and by up to $10^{\RvSmallpMaxorders}$. This does not change a decision at $0.05$, but it can after a correction for multiple tests: \citet{nurm2026} report $p = 3.5 \times 10^{-16}$ for a $2 \times 10$ table with $n = 207\,855$ and a Bonferroni threshold of $2.2 \times 10^{-3}$; the exact p-value of their $X^2$ is $0.0062$, above the threshold (with the probability ordering, $9.5 \times 10^{-4}$).
+  \item \emph{Ordered categories.} The continuous Kolmogorov law (Section~\ref{sec:tests}) on discrete data gives p-values several times too large. The two p-values give different decisions for \tbd{N} KS tests: for example, $20$ of $154$ tests of Benford's law in one paper \citep{farhadi2021} and $7$ of $15$ survey items in another \citep{wilsonsayres2018}, and three $2 \times 3$ tables where KS replaces the chi-square test ($0.158 \to 0.027$, \citealp{siregar2022}).
 \end{itemize}
+The error of the approximation depends on the size of the test (Figure~\ref{fig:errsize}): \tbd{describe: the error is larger for small $n$, and for small expected counts.}
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_pvalues.pdf}
-\caption{Approximate against exact p-value for the published tests with counts. (a) Tests with $p_e \ge 10^{-3}$; in the shaded areas the two p-values give different decisions at $0.05$ (filled marks). (b) Tests with $p_e \ge 10^{-40}$: ratio $p_a/p_e$, clipped at $10^{\pm 12}$; below $1$, the approximation is too small.}
+\caption{Approximate against exact p-value for the published tests with counts. (a) Tests with $p_e \ge 10^{-3}$; in the shaded areas the two p-values give different decisions at $0.05$ (filled marks). (b) Tests with $p_e < 10^{-3}$: ratio $p_a/p_e$, clipped at $10^{\pm 12}$; below $1$, the approximation is too small.}
 \label{fig:pvalues}
 \end{figure}
 
+\begin{figure}[t]
+\centering
+\IfFileExists{figures/fig_errsize.pdf}{\includegraphics[width=\linewidth]{figures/fig_errsize.pdf}}{\fbox{\tbd{Figure: error of the approximation against the size of the test}}}
+\caption{Error of the approximate p-value against the size $n$ of the published test with counts. (a) $p_e \ge 10^{-3}$: absolute error $|p_a - p_e|$. (b) $p_e < 10^{-3}$: relative error $|\log_{10}(p_a/p_e)|$. Lines: median in bins of $n$.}
+\label{fig:errsize}
+\end{figure}
+
+\subsection{Does the statistic matter?}\label{sec:ordering}
+
+For tables and goodness of fit, the exact test can order the outcomes by $X^2$, by $G$, or by their probability (the Fisher--Freeman--Halton test). These are three different tests, with three different p-values for the same counts. Figure~\ref{fig:ordering} compares the exact p-values of $X^2$ and of the probability ordering for the \RvOrdTests{} published tables and goodness-of-fit tests for which we computed both. They differ by more than a factor of $2$ for \RvOrdFactorTwo{} tests (\RvOrdFactorTwoPct\%), and give different decisions at $0.05$ for \RvOrdDiff{} tests in \RvOrdDiffPapers{} papers. The ratio is largest for large tables with small p-values, where the two statistics order the far tail differently. For example, \citet{gumussuyu2026} report $p = 0.052$ for a $2 \times 8$ table with $n = 4\,969$; the exact p-value is $0.052$ with the $X^2$ ordering, and $0.036$ with the probability ordering of \texttt{fisher.test}. Today, the choice is often made by the software: R's \texttt{fisher.test} offers only the probability ordering for tables, and an analyst who wants the exact p-value of the $X^2$ statistic has no tool. When every ordering is cheap, the analyst can choose the statistic that fits the alternative, and report it.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_ordering.pdf}
+\caption{Exact p-values of the same published tests with two statistics: $X^2$ and the probability ordering (Fisher--Freeman--Halton for tables). (a) Tests with a p-value of at least $10^{-3}$; filled marks: different decisions at $0.05$. (b) Ratio of the two p-values against the size of the test.}
+\label{fig:ordering}
+\end{figure}
+
+\subsection{Monte Carlo p-values}\label{sec:montecarlo}
+
+\tbd{From the dataset: the Monte Carlo tests, recomputed with the number of samples of the paper and with SciPy's default; their error; tests where the floor $1/(B+1)$ is above a corrected threshold; the Watson test of \citet{yamada2022}.}
+A Monte Carlo p-value has two problems. Its error is random: with $B$ samples, its standard error is $\sqrt{p(1-p)/B}$, so a value near the level can fall on either side of it. And it has a floor: it cannot be below $1/(B + 1)$, so it cannot pass a threshold below $1/(B+1)$ after a correction for multiple tests. For example, one paper reports $p < 0.05$ by Monte Carlo for the uniformity of $12$ monthly counts with Watson's test \citep{yamada2022}; the certified exact p-value is between $0.066$ and $0.073$, not significant.
+To reach a standard error $\varepsilon$, Monte Carlo needs $p(1 - p)/\varepsilon^2$ samples; the exact algorithms of Section~\ref{sec:sum} give the p-value with an error of $10^{-14}$, and the binned dynamic programming gives certified bounds of width $\varepsilon$ at a cost that grows as $1/\varepsilon$ (Section~\ref{sec:chain}). For every test of our benchmark, the exact p-value takes less time than $10^4$ Monte Carlo samples \tbd{check: measure}.
+
 \subsection{Other errors}\label{sec:review-errors}
 
-\begin{itemize}[nosep]
-  \item \emph{Reporting errors} are more frequent than wrong approximations. In the random sample, \RvRsErrorPapers{} of \RvRsTestPapers{} papers (\RvRsErrorPct\%, $95\%$ interval \RvRsErrorLo--\RvRsErrorHi\%) print at least one statistic or p-value that does not agree with their own counts under any usual variant of the test; in the field audits, the check flags \RvFieldErrors{} tests in \RvFieldErrorPapers{} papers. For example, \citet{singh2024} print $X^2 = 1.81$, $p = 0.03$, but their counts give $X^2 = 1.18$, $p = 0.56$. An exact method does not prevent these errors, but a p-value that software computes from the printed counts would.
-  \item \emph{Existing exact tools give wrong values.} ExactMultinom returns negative or inaccurate p-values for small p-values: \citet{bagwell2023} has $p_e = 1.4 \times 10^{-33}$, and ExactMultinom gives $3.9 \times 10^{-14}$. SciPy's \texttt{kstest}, \texttt{ks\_2samp} and \texttt{cramervonmises} assume continuous data: on discrete data their p-values are wrong, and \texttt{kstest}'s go to $0$ for data that fit the null exactly. SciPy's \texttt{barnard\_exact} misses the maximum over the nuisance parameter for some tables (Section~\ref{sec:unconditional}).
-  \item \emph{Exact tools that stop.} R's \texttt{fisher.test} stops with an error when its workspace is too small: with the default workspace, this explains the claim of one paper that an exact test was not possible \citep{gualy2026}. For larger tables it stops at $60$~s even with a workspace of $2 \times 10^9$: \citet{gumussuyu2026} report $p = 0.052$ for a $2 \times 8$ table with $n = 4\,969$; our package gives $p_e = 0.052$ in $0.18$~s with the $X^2$ ordering, and $0.036$ with the probability ordering of \texttt{fisher.test}: the choice of the ordering decides the result. For rank tests with ties, R's exact \texttt{wilcox.test} takes $23$~s for $n = 609$ \citep{hortrakul2026}, and our package $14~\mu$s.
-\end{itemize}
+\paragraph{Reporting errors} are more frequent than wrong approximations. In the random sample, \RvRsErrorPapers{} of the \RvRsTestPapers{} papers with tests on printed counts (\RvRsErrorPct\%, $95\%$ interval \RvRsErrorLo--\RvRsErrorHi\%) print at least one statistic or p-value that does not agree with their own counts under any usual variant of the test. For each of them, the words of the paper (in the dataset) name the test, so that the error is not a different test. For example, \citet{singh2024} print $X^2 = 1.81$, $p = 0.03$, but their counts give $X^2 = 1.18$, $p = 0.56$. An exact method does not prevent these errors, but a p-value that software computes from the printed counts would.
 
-% ============================================================================
-\section{Other tests and quantities}\label{sec:other}
+\paragraph{Existing exact tools that give wrong values.} ExactMultinom computes the p-value as $1 - P(S)$, and returns negative or inaccurate values when the p-value is below about $10^{-10}$ \citep{resin2023}. For example, \citet{bagwell2023} test six $1{:}1{:}1{:}1$ and $1{:}1{:}1$ segregation ratios with R's \texttt{chisq.test} and print $X^2 = 178.22$, $p < 2.2 \times 10^{-16}$ (R prints this bound when the p-value is smaller than the machine precision); the exact p-value is $1.4 \times 10^{-33}$, and ExactMultinom gives $3.9 \times 10^{-14}$.
 
-The tests of this section use the same three ways to sum, but each of them is less frequent in published work, or needs one more idea.
+\paragraph{Functions for continuous data on discrete data.} SciPy's \texttt{kstest}, \texttt{ks\_2samp} and \texttt{cramervonmises} assume continuous data: on discrete data their p-values are too large, and \texttt{kstest}'s go to $0$ for data that fit the null exactly. These functions are used: in the open-access full texts of Europe PMC of 2006--2026, \texttt{kstest} is named in $127$ papers and \texttt{ks\_2samp} in $43$, against $368$ for R's \texttt{ks.test}; \texttt{cramervonmises} and \texttt{barnard\_exact} are named in none (searches of 29 November 2026). \tbd{how many of these use discrete data: not measured.} SciPy's \texttt{barnard\_exact} misses the maximum over the nuisance parameter for some tables (Section~\ref{sec:unconditional}).
 
-\subsection{Watson's test for circular categories}\label{sec:watson}
-
-For categories on a circle (months, directions), \citet{choulakian1994} use $U^2 = (B - A^2)/n$ with $A = \sum_c t_c Z_c$, $B = \sum_c t_c Z_c^2$, $Z_c = S_c - n\Pi_c$ and $t_c = (\pi_c + \pi_{c+1})/2$.
-$U^2$ is not a sum of one term per cell, so the state of the chain must hold both partial sums: $(S_c, A_c, B_c)$.
-$B$ is rounded to a grid, with an error of at most $mh/2$ after $m$ terms.
-When $\lambda t_c$ is an integer for all $c$ (for example $\lambda = k$ for a uniform null), $A$ moves on the exact lattice of step $1/\lambda$; otherwise it is also rounded.
-At the end, a state is surely extreme, surely not extreme, or uncertain, given the error box of $(A, B)$; this gives certified bounds.
-With $10^8$ states in all ($2$--$3$~s), the width is below $0.01$ for a uniform null, and about $0.025$ for the Benford null.
-In the searches of Section~\ref{sec:review}, one paper reports $p < 0.05$ by Monte Carlo for uniformity over $12$ months \citep{yamada2022}; the certified exact p-value is between $0.066$ and $0.073$, not significant.
-
-\subsection{Barnard's and Boschloo's tests}\label{sec:unconditional}
-
-The unconditional tests of \citet{barnard1945} and \citet{boschloo1970} for a $2 \times 2$ table take the largest p-value over the common probability $\pi$ of the two binomial samples.
-For a fixed count $x_1$ of the first sample, the statistic (Wald's statistic, or Fisher's p-value) is monotone in $x_2$, so the rejection set is one interval of $x_2$ for a one-sided test, two for the two-sided Barnard test: rows again.
-So the probability at one value of $\pi$ is a sum of $n_1 + 1$ binomial tails instead of $(n_1 + 1)(n_2 + 1)$ terms.
-We maximize over $\pi$ on a grid of Chebyshev and uniform points, then refine the best local maxima by golden-section search.
-In $1$~s, our package solves $n = 110\,000$ against $2\,100$ for SciPy (Table~\ref{tab:frontier}).
-SciPy maximizes with the global optimizer \texttt{shgo} from $32$ points, and it misses the maximum: on $900$ random tables (all alternatives, both variances), SciPy's p-value is smaller than ours by more than $10^{-8}$ in $67$ calls, by up to $0.13$, and never larger; a dense scan of SciPy's own objective confirms our value. In the benchmark, the difference reaches $0.20$ at $n = 1024$. A p-value that is too small is the error that a test must not make.
-
-\subsection{The largest standardized count}\label{sec:maxz}
-
-Digit tests often flag the cell with the largest $|z_i|$, $z_i = (x_i - n\pi_i)/\sqrt{n\pi_i(1 - \pi_i)}$, and correct for the $k$ cells with Bonferroni's inequality.
-The exact family-wise p-value is $1 - \Pr(|z_i| < z \text{ for all } i)$, the probability of a box, which the chain of Section~\ref{sec:chain} gives exactly (it is also the representation of \citealp{levin1981}).
-For the published digit tests that we recomputed, Bonferroni's bound is $7$ to $11\%$ above the exact value ($0.080$ against $0.072$): close enough. The error that matters is to use no correction at all: one paper flags a digit at $z = 1.99$ \citep{hassan2024}, whose family-wise exact p-value is $0.37$.
-
-\subsection{Any event, to within \texorpdfstring{$\varepsilon$}{epsilon}}\label{sec:eps}
-
-For a statistic that is not separable and not cumulative, or for a quantity that is not a p-value (the risk of an estimator, the coverage of a confidence interval, the probability that a category has the largest count), the rows of Algorithm~\ref{alg:rows} with the probability statistic list the most probable outcomes, $\{y : \Pr(X = y) > e^{-t}\}$.
-For any $f$ with $0 \le f \le 1$ and any set $C$ of outcomes,
-\begin{equation}\label{eq:bracket}
-  \sum_{y \in C} f(y)\Pr(X = y) \le \mathrm{E}[f(X)] \le \sum_{y \in C} f(y)\Pr(X = y) + 1 - P(C),
-\end{equation}
-so a listed set of probability at least $1 - \varepsilon$ gives $\mathrm{E}[f(X)]$ to within $\varepsilon$.
-
-\begin{theorem}[Size]\label{thm:size}
-Fix $k$ and $\pi$, and let $N_\varepsilon$ be the smallest number of outcomes with total probability at least $1 - \varepsilon$. For $\varepsilon \in (0, 1/2]$ and $n \ge n_0(\varepsilon, \pi)$, $N_\varepsilon \le C_k(n\log(1/\varepsilon))^{(k-1)/2}$.
-\end{theorem}
-
-\begin{corollary}[Cost]\label{cor:eps}
-The most probable sets of probability at most $1 - \varepsilon/2$ lie in a ball of radius $\rho_\varepsilon$ with $\rho_\varepsilon^2 = O(n\log(1/\varepsilon))$; the search for the threshold costs $O((n\log(1/\varepsilon))^{(k-2)/2})$ per step, and the listing $O((n\log(1/\varepsilon))^{(k-1)/2})$, one operation per outcome.
-\end{corollary}
-
-Monte Carlo has an error of order $N^{-1/2}$ after $N$ samples, so $\varepsilon = 10^{-10}$ would need of order $10^{20}$ samples; here a smaller $\varepsilon$ costs a factor $\log(1/\varepsilon)$ in the squared radius.
-The listing takes $30$ to $70$~ns per outcome (for example $2.1 \times 10^7$ outcomes in $0.67$~s for $k = 5$, $n = 300$, $\varepsilon = 10^{-10}$).
-
-\subsection{Power}\label{sec:power}
-
-The power of the test of level $\alpha$ at an alternative $q$ uses the rows of $\{T_\pi < t_\alpha\}$ with the probabilities of $q$ (Section~\ref{sec:same}).
-Power calculations in published papers use the noncentral chi-square law (G*Power).
-For the $8$ published calculations that we found, the noncentral chi-square power differs from the exact power at the same alternative by up to $0.057$ ($0.822$ against $0.765$ for $k = 7$, $n = 159$).
+\paragraph{Exact tools that stop.} R's \texttt{fisher.test} stops with an error when its workspace is too small: with the default workspace, this explains the claim of one paper that an exact test was not possible \citep{gualy2026}. For larger tables it stops at $60$~s even with a workspace of $2 \times 10^9$. For rank tests with ties, R's exact \texttt{wilcox.test} takes $23$~s for $n = 609$ \citep{hortrakul2026}, and our package $14~\mu$s.
 
 % ============================================================================
 \section{Recommendations}\label{sec:recommend}
 
-Table~\ref{tab:recommend} sums up Sections~\ref{sec:exp} and~\ref{sec:review}. Three rules hold for every test:
-\begin{enumerate}[nosep]
-  \item Use the exact p-value by default; for typical sizes, it costs less than a millisecond.
-  \item On ordered categories, never use a continuous law (SciPy's \texttt{kstest}, \texttt{ks\_2samp}, \texttt{cramervonmises}, or the cut-off $1.36/\sqrt n$).
-  \item Check the printed statistic and p-value against the counts: reporting errors change more published decisions than approximations do.
-\end{enumerate}
+The results of Sections~\ref{sec:fastest} and~\ref{sec:review} give two rules for every test: use the exact p-value by default, because for typical sizes it costs less than a millisecond; and never use a law for continuous data on ordered categories. The paragraphs below give the tool for each test.
 
-\begin{table}[t]
-\centering
-\caption{What to use, by test.}
-\label{tab:recommend}
-\footnotesize
-\setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.2cm}>{\raggedright\arraybackslash}p{5.6cm}>{\raggedright\arraybackslash}p{5.4cm}}
-\toprule
-Test & Use & Avoid \\
-\midrule
-Goodness of fit & \texttt{gof\_test}; for many cells and large $n$, \texttt{max\_seconds} (certified bounds from the chain) & ExactMultinom for small p-values (wrong values); the $\chi^2$ law for small p-values \\
-$2 \times k$, $r \times c$ tables & \texttt{table\_test} & the default workspace of \texttt{fisher.test}; Monte Carlo after a correction for multiple tests \\
-Rank tests with ties & \texttt{rank\_test} & SciPy's \texttt{mannwhitneyu(method = "exact")} with ties \\
-KS, CvM, Anderson--Darling & \texttt{ks\_test}, \texttt{cvm\_test} (certified bounds) & continuous laws; R's \texttt{ks.test} without \texttt{exact = TRUE} when there are ties \\
-Barnard, Boschloo & \texttt{barnard\_test}, \texttt{boschloo\_test} & SciPy (misses the maximum) \\
-Largest $|z|$ & \texttt{maxz\_test}, or Bonferroni & no correction \\
-\bottomrule
-\end{tabular}
-\end{table}
+\paragraph{Goodness of fit.} Use the exact p-value (\texttt{gof\_test} in our package). For small p-values, do not use ExactMultinom, which loses precision below about $10^{-10}$, nor the $\chi^2$ law, whose relative error can be many orders of magnitude. For many categories and large $n$ (Benford's law), use the certified bounds of dynamic programming (\texttt{max\_seconds}): they give the decision when the exact value is too slow.
+
+\paragraph{$2 \times k$ and $r \times c$ tables.} Use the exact p-value (\texttt{table\_test}), with the statistic that fits the question (Section~\ref{sec:ordering}). With R's \texttt{fisher.test}, increase the workspace, because the default workspace stops large tables with an error. After a correction for multiple tests, do not use Monte Carlo: its floor $1/(B+1)$ can be above the corrected threshold.
+
+\paragraph{Rank tests with ties.} Use the exact p-value (\texttt{rank\_test}), or R's \texttt{wilcox.test} from version 4.6.0 for small samples. Do not use SciPy's \texttt{mannwhitneyu(method = "exact")} with ties: it ignores them.
+
+\paragraph{Tests on ordered categories.} Use the exact KS p-value (\texttt{ks\_test}), and the certified bounds of the Cram\'er--von Mises and Anderson--Darling tests (\texttt{cvm\_test}). Do not use SciPy's \texttt{kstest}, \texttt{ks\_2samp} or \texttt{cramervonmises}, nor the cut-off $1.36/\sqrt n$: they assume continuous data, and give p-values that are too large.
+
+\paragraph{Barnard's and Boschloo's tests.} Use \texttt{barnard\_test} and \texttt{boschloo\_test}. SciPy's \texttt{barnard\_exact} can miss the maximum over the nuisance parameter, and then gives a p-value that is too small.
 
 % ============================================================================
 \section{Limits}\label{sec:limits}
 
 \begin{itemize}[nosep]
-  \item \emph{Large $k$.} The cost still grows exponentially with $k$, as for every exact method that we know: for goodness of fit with $k \ge 16$ and for sparse $r \times c$ tables with many columns, our tools also stop. For $k$ large compared with $\log n$, the discretized methods of \citet{rahmann2003} and \citet{keich2006} are faster, but they are not exact.
-  \item \emph{Small p-values} need the probability of a set that is almost all of the outcomes, so they cost more; the direct sum of the tail and the certified bound of Section~\ref{sec:same} limit this cost.
-  \item \emph{Proofs.} The costs of Theorems~\ref{thm:cost} and~\ref{thm:mitm} are proved for the multinomial law; for the hypergeometric law and for $r \times c$ tables we measure them (Section~\ref{sec:scaling}) but do not prove them.
-  \item \emph{Review.} Only the random sample gives rates, and it covers the open-access biomedical literature of Europe PMC; the field audits and the targeted searches are not random samples. A reader checked each test once, and every flagged test of the random sample a second time.
+  \item \emph{Small p-values} need the probability of a set that is almost all of the outcomes, so they cost more: the radius $\rho$ grows as $\sqrt{n\log(1/p)}$ (Theorem~\ref{thm:cost}). The direct sum of the tail and the certified bounds of Section~\ref{sec:same} limit this cost.
+  \item \emph{The random sample} covers the open-access biomedical literature of Europe PMC; the field audits and the targeted searches are not random samples. A reader checked each test once, and every flagged test of the random sample a second time.
 \end{itemize}
 
 % ============================================================================
 \section{Software and data}\label{sec:software}
 
-The package \texttt{exactcounts} (Python, \texttt{pip install exactcounts}) and \texttt{ExactCounts} (R) share one header-only C++17 library; every test of Table~\ref{tab:map} and Section~\ref{sec:other} returns the statistic, the p-value and, for the tests with certified bounds, the two bounds.
+The package \texttt{exactcounts} (Python, \texttt{pip install exactcounts}) and \texttt{ExactCounts} (R) share one header-only C++17 library; every test of Table~\ref{tab:map} returns the statistic, the p-value and, for the tests with certified bounds, the two bounds.
 The dataset of published tests (CC BY 4.0), its protocol, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
 
 \bibliographystyle{plainnat}
@@ -660,13 +811,7 @@ For $k \ge 4$, the terms summed for one value of $M$ without its table stay belo
 By Lemma~\ref{lem:radius}, $S \subseteq B(\rho)$ with $\rho = C\sqrt n$ for a constant $C \ge 1$; for $n$ large, $\rho \le c_0 n$, and Theorem~\ref{thm:cost} gives $O(\rho^{k-2}) = O(n^{(k-2)/2})$.
 \end{proof}
 
-\begin{proof}[Proof of Proposition~\ref{prop:lower}]
-Let $Z = \{y : y_J = x_J,\ a \le y_i \le b\} \subseteq S$ be non-empty, and let $F$ be the categories outside $J \cup \{i\}$.
-If $|F| \ge 2$, take $y \in Z$ and move all units of the categories of $F$ to one of them, $f$; the result $y'$ is in $Z$, and another category $f' \in F$ has $y'_{f'} = 0$, so $\|y' - n\pi\| \ge n\pi_{f'} > \rho$, and $y' \notin S$, which is not possible.
-So $|F| \le 1$: on $Z$, the counts outside $\{i\} \cup F$ are fixed and $y_i + y_f$ is constant, so $Z$ lies on a line with direction $e_i - e_f$, whose integer points are $\sqrt 2$ apart, and $Z \subseteq B(\rho)$ has at most $\sqrt 2\rho + 1$ points.
-The cylinders in $S$ of a partition cover $S$, which gives the bound.
-For $X^2$, $S$ contains $\Omega_{k,n} \cap B(\rho')$ with $\rho' = \sqrt{tn\pi_{\min}}$, and the values of $k-1$ coordinates on this set contain the integer points of a ball of radius $\rho'/\sqrt k$ in $\R^{k-1}$, so $|S| \ge v_{k-1}(\rho'/\sqrt k - \sqrt{k-1}/2)^{k-1}$ by the cube argument of Lemma~\ref{lem:lattice}; and $S \subseteq B(\sqrt{tn})$ by Lemma~\ref{lem:radius}.
-\end{proof}
+
 
 \begin{proof}[Proof of Theorem~\ref{thm:mitm}]
 Write $b = k - a$, so $a - 1 \ge b - 1$ and $a = \lceil k/2\rceil$.
@@ -694,6 +839,205 @@ The listing adds one operation per outcome, and Theorem~\ref{thm:size} bounds th
 \end{proof}
 
 
+
+
+\subsection{The hypergeometric law, the p-value and the tail pass}\label{app:proofs-h}
+
+\paragraph{Theorem~\ref{thm:cost} without the condition $\rho \le c_0 n$.}
+
+In the proof of Theorem~\ref{thm:cost}, the condition $\rho \le c_0 n$ is used once: to show that every call \textsc{Rows}$(c, M, T_0, w)$ has $M > c + 1 + \Pi_c/\pi_c$, so that its walk to $s^\star$ takes at most three steps (Lemma~\ref{lem:guess}).
+It is not necessary.
+If $M \le c + 1 + \Pi_c/\pi_c$, the values of $x_c$ are in $[0, M]$, so the walk takes at most $M + 1 \le k + 1 + 1/\pi_{\min}$ steps, a constant.
+So each walk costs $O(1)$ for every $M$, and the rest of the proof does not use $\rho \le c_0 n$: Lemmas~\ref{lem:lattice} and~\ref{lem:gallop} hold for every $\rho$, and the terms $O(\sqrt k\rho\sqrt n)$ and $O(k^{5/2}\rho)$ are $O(\rho^{k-2})$ for $\rho \ge \sqrt n$ and $k \ge 4$ (for $k = 3$, there is no table of $M$).
+The walk to $\hat x$ uses Lemma~\ref{lem:guess} with $c = k - 1$ and $M = n$, so it needs only $n > k + 1/\pi_{\min}$.
+Every outcome is in $B(\sqrt 2\, n)$: for a vertex $ne_i$, $\|ne_i - n\pi\|^2 = n^2\bigl((1 - \pi_i)^2 + \sum_{j \ne i}\pi_j^2\bigr) \le 2n^2$, and the squared distance to $n\pi$ is convex, so it is largest at a vertex.
+
+\paragraph{The parts that depend on the law.} Lemmas~\ref{lem:interval}, \ref{lem:sums}, \ref{lem:lattice} and~\ref{lem:gallop}, and the parts \emph{Loops} and \emph{Tables} of the proof of Theorem~\ref{thm:cost}, use only the convexity of the $g_i$ and lattice points; for (H), each $g_i$ is $+\infty$ above $c_i$, which keeps it convex. Lemma~\ref{lem:radius}, Lemma~\ref{lem:guess} and the part \emph{Binomial terms} depend on the law; Lemmas~\ref{lem:hterms}, \ref{lem:hguess} and~\ref{lem:hradius} are their versions for (H). Below, for (H), $f = n/N$, $m_i = c_if$, $v_i = c_if(1 - f)$, $\sigma^2 = n(N - n)/N$, and the categories are sorted by decreasing $c_i$; then $\gamma^2N/2 \le v_i$, $\sigma^2 \le n \le N$, and $\min(m_i, c_i - m_i) \ge \gamma^2N$.
+
+\begin{lemma}[Hypergeometric terms]\label{lem:hterms}
+Let $Y_M$ be the count of cell $1$ in $M$ draws without replacement from cells $0$ and $1$, with $C = c_0 + c_1$, so $\Pr(Y_M = y) = \binom{c_1}{y}\binom{c_0}{M - y}/\binom{C}{M}$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $\Pr(Y_{M+1} \le j) = \Pr(Y_M \le j) - \frac{c_1 - j}{C - M}\Pr(Y_M = j) = \Pr(Y_M \le j - 1) + \frac{C - M - c_1 + j}{C - M}\Pr(Y_M = j)$.
+  \item $\log\Pr(Y_M = y)$ has second differences at most $-4/(M + 2)$ on its support.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $Y_{M+1} = Y_M + \beta$, where, given $Y_M = j$, the next draw is from cell $1$ with probability $(c_1 - j)/(C - M)$. So $Y_{M+1} \le j$ if and only if $Y_M \le j - 1$, or $Y_M = j$ and the next draw is from cell $0$.
+
+(b) Let $r(y) = \Pr(Y_M = y + 1)/\Pr(Y_M = y) = \frac{(c_1 - y)(M - y)}{(y + 1)(c_0 - M + y + 1)}$. Then
+\[
+  \log r(y) - \log r(y + 1) = \log\tfrac{c_1 - y}{c_1 - y - 1} + \log\tfrac{M - y}{M - y - 1} + \log\tfrac{y + 2}{y + 1} + \log\tfrac{c_0 - M + y + 2}{c_0 - M + y + 1}.
+\]
+Each term is non-negative. With $\log\frac{a}{a - 1} \ge \frac1a$ and $\log\frac{a + 1}{a} \ge \frac1{a + 1}$, the second and third terms are at least $\frac1{M - y} + \frac1{y + 2} \ge \frac4{M + 2}$, by $\frac1u + \frac1v \ge \frac4{u + v}$.
+\end{proof}
+
+Lemma~\ref{lem:hterms} replaces the two facts on $\Bin(M, w)$ in the part \emph{Binomial terms}: (a) gives the update of a range from $M$ to $M \pm 1$ with $O(1)$ terms, and (b) gives tables of $O(\sqrt n)$ entries above $e^{-60}$ times the largest term, as for the binomial law (whose second differences are also at most $-4/(M + 2)$, by the same two terms).
+
+\begin{lemma}[Minimizers, law (H)]\label{lem:hguess}
+Let $T$ be $X^2$, $G$ or the probability statistic of a table, $0 \le c \le k - 1$, $C_c = c_0 + \dots + c_c$, and let $z$ minimize $\sum_{i \le c} g_i(z_i)$ with $\sum_{i \le c} z_i = M$.
+If $1 \le z_i \le c_i - 1$ for every $i \le c$, then $|z_i - Mc_i/C_c| \le 2c_i/c_c$.
+If $c + 1 + C_c/c_c < M < C_c - (c + 1 + C_c/c_c)$, every minimizer has $1 \le z_i \le c_i - 1$.
+Otherwise, $x_c$ takes at most $c + 2 + C_c/c_c \le k + 1 + 1/\gamma$ values.
+So every walk to a minimizer takes $O(1)$ steps.
+\end{lemma}
+\begin{proof}
+For each statistic there are an increasing $\psi$ and a constant $a_0$ with $\psi(s/c_i) \le \Delta g_i(s) - a_0 \le \psi((s + 1)/c_i)$ for $0 \le s \le c_i - 1$, and $\Delta g_i(c_i) = +\infty$:
+for $X^2$, $g_i(s) = (s - m_i)^2/v_i$, $\Delta g_i(s) = 2K\bigl((s + \frac12)/c_i - f\bigr)$ with $K = N^2/(n(N - n))$, so $\psi(u) = 2K(u - f)$;
+for $G$, $g_i(s) = 2\bigl(s\log\frac{s}{m_i} + (c_i - s)\log\frac{c_i - s}{c_i - m_i}\bigr)$ has derivative $2(\operatorname{logit}(s/c_i) - \operatorname{logit} f)$, which is $\psi(s/c_i)$, and $\Delta g_i(s)$ is between the derivatives at $s$ and $s + 1$;
+for the probability statistic, $g_i(s) = -\log\binom{c_i}{s}$ and $\Delta g_i(s) = \log\frac{s + 1}{c_i - s}$, so $\psi = \operatorname{logit}$.
+Let $u_i = z_i/c_i$.
+By Lemma~\ref{lem:sums}(b), $\Delta g_j(z_j - 1) \le \Delta g_i(z_i)$, so $u_j - 1/c_j \le u_i + 1/c_i$, and $|u_i - u_j| \le 2/c_c$.
+The value $M/C_c$ is the mean of the $u_i$ with weights $c_i$, which gives the first claim.
+If $z_i = 0$, then $\Delta g_j(z_j - 1) \le \Delta g_i(0)$ gives $z_j \le 1 + c_j/c_i$ for every $j$, so $M \le c + 1 + C_c/c_c$.
+If $z_i = c_i$, then $\Delta g_i(c_i - 1) \le \Delta g_j(z_j)$ gives $c_j - z_j \le 1 + c_j/c_i$, so $C_c - M \le c + 1 + C_c/c_c$.
+In the last case, $x_c$ is in $[\max(0, M - C_{c-1}), \min(c_c, M)]$, whose length is at most $\min(M, C_c - M)$.
+\end{proof}
+
+\begin{lemma}[Radius, law (H)]\label{lem:hradius}
+Let $y$ be a real vector with $0 \le y_i \le c_i$ and $\sum_i y_i = n$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $X^2(y) \ge \|y - m\|^2/\sigma^2$, so $X^2(y) < t$ gives $\|y - m\| < \sigma\sqrt t \le \sqrt{nt}$. This part needs no condition on $c$ or $n$.
+  \item $G(y) \le 2X^2(y)$, and $G(y) \ge 4\|y - m\|^2/N$, so $G(y) < t$ gives $\|y - m\| < \sqrt{Nt}/2$.
+  \item For every integer $y$, $\Pr(X = y) \le \frac{e^2}{\sqrt{2\varpi}}\,\sigma\, e^{-G(y)/2}$. If also $|y_i - m_i| \le \frac12\min(m_i, c_i - m_i)$ and $m_i \ge 2$ for every $i$, then $\Pr(X = y) \le C_H\sigma^{-(k-1)}e^{-G(y)/2}$, with $C_H = \frac{e^2}{\sqrt{2\varpi}}\bigl(\frac e\varpi\bigr)^k\prod_i (N/c_i)^{1/2} \le \frac{e^2}{\sqrt{2\varpi}}\bigl(\frac e\varpi\bigr)^k\gamma^{-k/2}$.
+  \item If $y$ is an integer vector with $\Pr(X = y) \ge \gamma'\sigma^{-(k-1)}$, with $\log(1/\gamma') \le \gamma^4 N/4$ and $N \ge N_0(k, \gamma)$, then $\|y - m\|^2 \le \frac N2\log(C_H/\gamma')$.
+  \item The number of outcomes with $X^2 < s$ is at most $(2\sigma\sqrt s + 1)^{k-1}$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) $X^2$ over the $2k$ cells is $\sum_i (y_i - m_i)^2\bigl(\frac1{m_i} + \frac1{c_i - m_i}\bigr) = \sum_i (y_i - m_i)^2/v_i$, and $v_i \le Nf(1 - f) = \sigma^2$.
+
+(b) Over the $2k$ cells $O$ with expected counts $E$, $\sum O = \sum E = N$; with $\log u \le u - 1$, $G = 2\sum O\log(O/E) \le 2\sum O(O/E - 1) = 2(\sum O^2/E - N) = 2X^2$.
+Also $G(y) = 2\sum_i c_i D(y_i/c_i\,\|\,f)$, with $D$ the Kullback--Leibler divergence of two Bernoulli laws, and Pinsker's inequality $D(a\,\|\,f) \ge 2(a - f)^2$ gives $G(y) \ge 4\sum_i (y_i - m_i)^2/c_i \ge 4\|y - m\|^2/N$.
+
+(c) By Lemma~\ref{lem:merge}, $\Pr(X = y) = \prod_i \Pr(\Bin(c_i, f) = y_i)/\Pr(\Bin(N, f) = n)$.
+For $0 \le y \le c$, $\binom cy \le e^{cH(y/c)}$, with $H$ the entropy in nats, so $\Pr(\Bin(c, f) = y) \le e^{-cD(y/c\,\|\,f)}$.
+For $1 \le y \le c - 1$, Stirling's bounds (as in Lemma~\ref{lem:radius}) give $\Pr(\Bin(c, f) = y) \le \frac e{2\varpi}\sqrt{\frac{c}{y(c - y)}}\,e^{-cD(y/c\,\|\,f)}$.
+For the denominator, $D(f\,\|\,f) = 0$ and the lower Stirling bound gives $\Pr(\Bin(N, f) = n) \ge \frac{\sqrt{2\varpi}}{e^2}\sqrt{\frac{N}{n(N - n)}} = \frac{\sqrt{2\varpi}}{e^2\sigma}$.
+The product of the first bound gives the first claim.
+Under the second condition, $y_i \ge m_i/2 \ge 1$ and $c_i - y_i \ge (c_i - m_i)/2 \ge 1$, so $\frac{c_i}{y_i(c_i - y_i)} \le \frac{4c_i}{m_i(c_i - m_i)} = \frac4{v_i}$, and $\prod_i v_i^{-1/2} = \sigma^{-k}\prod_i (N/c_i)^{1/2}$.
+
+(d) By the first claim of (c), $G(y) \le 2\log\frac{e^2}{\sqrt{2\varpi}\gamma'} + k\log\sigma^2$, and by (b), $\|y - m\|^2 \le \frac N4\bigl(2\log\frac{e^2}{\sqrt{2\varpi}\gamma'} + k\log N\bigr)$.
+With the conditions on $\gamma'$ and $N$, this is at most $(\gamma^2 N/2)^2 \le \bigl(\frac12\min_i\min(m_i, c_i - m_i)\bigr)^2$, and $m_i \ge 2$.
+So the second claim of (c) holds: $G(y) \le 2\log(C_H/\gamma')$, and (b) gives the radius.
+
+(e) By (a), each of $y_1, \dots, y_{k-1}$ is within $\sigma\sqrt s$ of its center, and $y_0$ follows.
+\end{proof}
+
+\begin{lemma}[Tails of $X^2$]\label{lem:bernstein}
+Let $V_i = m_i$ for (M) and $V_i = v_i$ for (H), so that $X^2 = \sum_i (X_i - m_i)^2/V_i$ (for (M), the multinomial $X^2$; for (H), the $X^2$ of the table). For $0 < t \le k\min_i V_i$,
+\[
+  \Pr(X^2 \ge t) \le 2k\,e^{-3t/(8k)}.
+\]
+Also $\Pr(|X_i - m_i| > m_i/2) \le 2e^{-3m_i/28}$ for (M).
+\end{lemma}
+\begin{proof}
+For (M), $X_i \sim \Bin(n, \pi_i)$, with variance at most $m_i$.
+For (H), $X_i$ is the number of units of the first row among the $c_i$ units of column $i$: a draw of $c_i$ units without replacement from $N$ units, $n$ of which are marked.
+By \citet[Theorem~4]{hoeffding1963}, $\mathrm E\,e^{\lambda X_i} \le \mathrm E\,e^{\lambda Z}$ for $Z \sim \Bin(c_i, f)$ and every real $\lambda$, with variance $v_i$.
+Bernstein's inequality \citep[Theorem~2.10 and Corollary~2.11]{boucheron2013} is proved from this bound on $\mathrm E\,e^{\lambda X_i}$, so in both cases
+$\Pr(|X_i - m_i| \ge s) \le 2\exp\bigl(-s^2/(2(V_i + s/3))\bigr)$.
+If $X^2 \ge t$, some $i$ has $(X_i - m_i)^2 \ge V_i t/k$.
+Take $s = \sqrt{V_i t/k}$; since $t/k \le V_i$, $s \le V_i$, so $V_i + s/3 \le \frac43 V_i$, and the exponent is at least $\frac{V_i t/k}{(8/3)V_i} = \frac{3t}{8k}$. A union bound over the $k$ cells gives the claim.
+For the last claim, take $s = m_i/2$: the exponent is $\frac{m_i^2/4}{2(7/6)m_i} = \frac{3m_i}{28}$.
+\end{proof}
+
+\begin{lemma}[Radius and p-value, explicit form of Lemma~\ref{lem:pradius}]\label{lem:pradiusfull}
+Let $L = \log(4k/p)$. There are $c_1 > 0$ and $n_0$, which depend only on $k$ and $\pi$ (M), or on $k$ and $\gamma$ (H), such that for $n \ge n_0$ and $L \le c_1 n$, $S \subseteq B(\rho)$ with
+\[
+  \rho^2 \le C\, n \log(e/p),
+\]
+where $C$ depends only on $k$ and on $\pi$ or $\gamma$ (and on $\lambda$ for the Cressie--Read family). The explicit radii are:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $X^2$: $\rho^2 = \tfrac{8k}{3}\, n L$ for (M); $\rho^2 = \tfrac{8k}{3}\, \sigma^2 L$ for (H), with $\sigma^2 = n(N - n)/N \le n$.
+  \item $G$: $\rho^2 = \tfrac{16k}{3}\, n L$ for (M); $\rho^2 = \tfrac{4k}{3}\, N L$ for (H). For (M) and every $n$, also $\rho^2 < n t$ with $t \le 2\log(1/p) + 2(k-1)\log\bigl(e t/(2(k-1))\bigr)$ when $t > 2(k-1)$, that is $t = 2\log(1/p) + O(k\log\log(e/p))$.
+  \item Probability statistic: $\rho^2 = 2n\bigl(\log(2C_\pi/p) + (k-1)\log(1 + 2\sqrt{8kL/3})\bigr)$ for (M), and $\rho^2 = \tfrac N2\bigl(\log(2C_H/p) + (k-1)\log(1 + 2\sqrt{8kL/3})\bigr)$ for (H), with $C_\pi$ of Lemma~\ref{lem:radius} and $C_H$ of Lemma~\ref{lem:hradius}.
+  \item Cressie--Read, (M): $\rho^2 = \tfrac{8kB_\lambda}{3b_\lambda}\, n L$, with $b_\lambda$ of Lemma~\ref{lem:radius} and $B_\lambda = \max(2^{1-\lambda}, (3/2)^{\lambda-1})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Proof of Lemmas~\ref{lem:pradius} and~\ref{lem:pradiusfull}]
+Let $L = \log(4k/p)$ and $V_{\min} = \min_i V_i$, which is $n\pi_{\min}$ for (M) and at least $\gamma^2 N/2$ for (H). Take $c_1$ small enough that $L \le c_1 n$ gives $\frac{8k}3 L \le kV_{\min}$, and the conditions below.
+
+(a) Let $t' = \min(t, kV_{\min})$. By Lemma~\ref{lem:bernstein}, $p = \Pr(X^2 \ge t) \le \Pr(X^2 \ge t') \le 2ke^{-3t'/(8k)}$, so $t' \le \frac{8k}3\log\frac{2k}p < \frac{8k}{3}L \le kV_{\min}$. So $t' = t$ and $t < \frac{8k}3 L$.
+For (M), Lemma~\ref{lem:radius}(a) gives $\|y - n\pi\|^2 < nt$; for (H), Lemma~\ref{lem:hradius}(a) gives $\|y - m\|^2 < \sigma^2 t$.
+
+(b) $G \le 2X^2$ (Lemma~\ref{lem:hradius}(b); the same computation holds for (M), with $k$ cells). So $p = \Pr(G \ge t) \le \Pr(X^2 \ge t/2)$, and the argument of (a) gives $t < \frac{16k}3 L$. Then use Lemma~\ref{lem:radius}(a) or Lemma~\ref{lem:hradius}(b).
+For the second claim: by \citet{agrawal2020}, $\mathrm E\exp(\lambda D(X/n\,\|\,\pi)) \le (1 - \lambda/n)^{-(k-1)}$ for $0 \le \lambda < n$ (the bound of a gamma law with shape $k - 1$ and rate $n$). Markov's inequality with $\lambda = n - (k-1)/\varepsilon$ gives $\Pr(D \ge \varepsilon) \le e^{-n\varepsilon}\bigl(e n\varepsilon/(k-1)\bigr)^{k-1}$ for $n\varepsilon > k - 1$. With $G = 2nD$ and $\varepsilon = t/(2n)$, $p \le e^{-t/2}\bigl(et/(2(k-1))\bigr)^{k-1}$, which is the claim.
+
+(c) Let $s = \frac{8k}3 L$, so $s \le kV_{\min}$ and $\Pr(X^2 \ge s) \le 2ke^{-3s/(8k)} = p/2$.
+$S = \{y : \Pr(X = y) > e^{-t}\}$, and $p$ is the mass of the outcomes with $\Pr(X = y) \le e^{-t}$.
+Split them by $X^2(y) < s$ or not: $p \le |\{X^2 < s\}|\,e^{-t} + p/2$.
+For (M), every $y$ with $X^2(y) < s$ has $|y_i - n\pi_i| < \sqrt{sn}$, so $|\{X^2 < s\}| \le (2\sqrt{sn} + 1)^{k-1}$; for (H), Lemma~\ref{lem:hradius}(e) gives $(2\sigma\sqrt s + 1)^{k-1}$.
+So every $y \in S$ has $\Pr(X = y) > e^{-t} \ge \gamma' n^{-(k-1)/2}$ (M) or $\gamma'\sigma^{-(k-1)}$ (H), with $\gamma' = \frac p2(1 + 2\sqrt s)^{-(k-1)}$ (we use $n, \sigma \ge 1$).
+Lemma~\ref{lem:radius}(c) (M) or Lemma~\ref{lem:hradius}(d) (H) gives the radius, with $\log(1/\gamma') = \log(2/p) + (k-1)\log(1 + 2\sqrt s) = O(L)$.
+Their conditions on $n$ hold when $L \le c_1 n$ and $n \ge n_0$: for (M), the proof of Lemma~\ref{lem:radius}(c) needs $n\bigl(2\log(e/\gamma') + k\log n\bigr) \le (n\pi_{\min}/2)^2$.
+
+(d) If every $|u_i - 1| \le \frac12$, then $h(u_i) \le B_\lambda(u_i - 1)^2$ (in the proof of Lemma~\ref{lem:radius}(b), $h'' = 2u^{\lambda - 1} \le 2B_\lambda$ on $[\frac12, \frac32]$), so $\mathrm{CR}_\lambda \le B_\lambda X^2$.
+So $p \le \Pr(X^2 \ge t/B_\lambda) + 2ke^{-3n\pi_{\min}/28}$ by Lemma~\ref{lem:bernstein}, and the second term is at most $p/2$ when $L \le 3n\pi_{\min}/28$.
+As in (a), $t < \frac{8kB_\lambda}3 L$, and Lemma~\ref{lem:radius}(b) gives $\|y - n\pi\|^2 < tn/b_\lambda$; its condition $n\pi_{\min} \ge 4t/b_\lambda$ holds for $L \le c_1 n$.
+
+In all cases $L = \log(4k) + \log(1/p) \le (1 + \log 4k)\log(e/p)$, so $\rho^2 \le Cn\log(e/p)$, with $N \le n/\gamma$ for (H).
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:pcost}]
+If $L \le c_1 n$, Lemma~\ref{lem:pradius} gives $S \subseteq B(\rho)$ with $\rho = \max(\sqrt n, \sqrt{Cn\log(e/p)})$, and Theorems~\ref{thm:cost} and~\ref{thm:mitm} apply.
+If $L > c_1 n$, then $\sqrt{n\log(e/p)} \ge c' n$ for a constant $c' > 0$, and $S \subseteq B(\sqrt 2\, n)$ always, so the theorems apply with $\rho = \sqrt 2\, n$.
+In both cases $\rho = O(\min(n, \sqrt{n\log(e/p)}))$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:pcost}]
+If $L \le c_1 n$, Lemma~\ref{lem:pradius} gives $S \subseteq B(\rho)$ with $\rho = \max(\sqrt n, \sqrt{Cn\log(e/p)})$, and Theorems~\ref{thm:cost} and~\ref{thm:mitm} apply. If $L > c_1 n$, then $\sqrt{n\log(e/p)} \ge c'n$ for a constant $c' > 0$, and $S \subseteq B(\sqrt 2\, n)$ always. In both cases $\rho = O(\min(n, \sqrt{n\log(e/p)}))$.
+\end{proof}
+
+\paragraph{Theorems~\ref{thm:cost} and~\ref{thm:mitm} for (H).}
+
+\begin{proof}
+Use the proofs of Appendix~\ref{app:proofs}, with the paragraph above on $\rho \le c_0 n$, and with three changes.
+\begin{enumerate}[nosep]
+  \item $\pi_i$ becomes $c_i/N$, $n\pi$ becomes $m$, $\Pi_c$ becomes $C_c/N$, and $1/\pi_{\min} \le 1/\gamma$.
+  \item Lemma~\ref{lem:hguess} replaces Lemma~\ref{lem:guess}: each walk to $s^\star$ and to $\hat x$ takes $O(1)$ steps. The walk to $\hat x$ needs $\min(n, N - n) > k + 1 + 1/\gamma$, which holds for $n \ge n_0$.
+  \item Lemma~\ref{lem:hterms} replaces the two facts on $\Bin(M, w)$. A new sum still has at most $2\rho + 2$ terms, because the interval of a row lies in $B(\rho)$; the update from $M$ to $M \pm 1$ costs two terms plus the moves of the ends; a table of $M$ has $O(\sqrt n)$ entries; and the values of $M$ still lie in an interval of length $2\sqrt k\rho + 1$.
+\end{enumerate}
+The parts \emph{Loops} and \emph{Tables}, Lemma~\ref{lem:lattice} and Lemma~\ref{lem:gallop} do not depend on the law.
+For Theorem~\ref{thm:mitm}, the probabilities $\Pr(M_A = r)$ and the conditional laws of the groups are hypergeometric (Lemma~\ref{lem:merge}); the counting of the values of $r$ and of the lists does not depend on the law; the walks are $O(1)$ by Lemma~\ref{lem:hguess}; and the tables of $g_i$ and $F_G$ cost $O(k^2 n)$.
+The radius comes from Lemma~\ref{lem:hradius} or Lemma~\ref{lem:pradius}.
+\end{proof}
+
+\begin{proposition}[Cost of the direct sum of the tail]\label{prop:tailpass}
+Law (M). When $1 - P(S) < 10^{-3}$, the package sums $\Pr(T \ge t)$ directly.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item For $k \le 4$ (rows), the tail pass visits the same loop values and the same rows as the pass over $S$. Each node and each row adds two binomial tails, each summed from the end of its interval outward until the rest is below $10^{-17}$ of the sum. Each such sum has $O(\sqrt{n\log n})$ terms. So the tail pass costs $O(\rho^{k-2}\sqrt{n\log n})$, against $O(\rho^{k-2})$ for the pass over $S$.
+  \item For $k \ge 5$ (meet in the middle), the tail pass lists the outcomes of each group with probability at least $e^{-L'}$, with $L' = \log(1/p) + 40 + \log\binom{n+k-1}{k-1} + \log(n+1)$. Its cost is $O(\rho'^{\lceil k/2\rceil}\log\rho')$ with $\rho'^2 = O(n(\log(e/p) + k\log n))$.
+\end{enumerate}
+\end{proposition}
+
+
+
+\begin{proof}
+(a) The tail pass calls the same recursion \texttt{rec} with the same windows and the same tests as the first pass, so it visits the same loop values and rows, and the walks and searches cost the same, $O(\rho^{k-2})$.
+It also calls, per loop node and per row, \texttt{binom\_lower} and \texttt{binom\_upper}.
+Each sums the terms of $\Bin(M, w)$ from the end of the visited interval outward, and stops at the first term $\tau_j$ with ratio $r_j < 1$ and $\tau_j r_j/(1 - r_j) < 10^{-17}$ times the sum.
+The visited interval contains the minimizer of $T$ on the line, which is within $2$ of $Mw$ (Lemma~\ref{lem:guess}, or $M = O(1)$), and the mode of $\Bin(M, w)$ is within $1$ of $Mw$. So at most $O(1)$ terms come before the mode.
+After the mode, by the log-concavity of Lemma~\ref{lem:hterms}(b) (binomial case), $\log r_j \le -4j/(M + 2)$ and $\tau_j \le \tau_0 e^{-2j(j-1)/(M + 2)}$, $j$ steps after the mode; also $r_j/(1 - r_j) \le (M + 2)/(4j)$ because $e^x - 1 \ge x$.
+The sum is at least $\tau_0$, so the sum stops when $e^{-2j(j-1)/(M + 2)}(M + 2)/(4j) < 10^{-17}$, which holds for $j(j - 1) \ge \frac{M + 2}2\bigl(17\log 10 + \log(M + 2)\bigr)$. So each sum has $O(\sqrt{n\log n})$ terms ($\sqrt{40n}$ in practice, since $\log n \ll 39$).
+There are $O(\rho^{k-2})$ loop nodes and rows, which gives the claim.
+
+(b) In the tail pass of meet in the middle, the outcomes of a group $G$ with total $R$ are listed when $\Pr(x_G \mid R) \ge e^{-L'}$, and the values of $M_A$ when $\Pr(M_A) \ge e^{-L'}$. By Lemma~\ref{lem:radius}(c) for the group (a multinomial law with $R \le n$ trials), these outcomes lie within $\rho'$ of their centers, with $\rho'^2 = O(n(L' + 1)) = O(n(\log(e/p) + k\log n))$, and the values of $M_A$ lie in an interval of length $O(\rho')$.
+The listing prunes with the exact minima $F_P$ of a separable convex function, so the proof of Theorem~\ref{thm:mitm} applies with $\rho'$.
+\end{proof}
+
+\paragraph{What is proved for $r \times c$ tables.}
+
+Let $R_i$ and $C_j$ be the margins, $e_{ij} = R_iC_j/N$, and assume $R_i, C_j \ge \gamma N$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \emph{Radius.} $X^2(y) \ge \|y - e\|^2/\max_{ij} e_{ij} \ge \|y - e\|^2/N$ for every real table $y$ with these margins, so $X^2 < t$ gives $\|y - e\| < \sqrt{Nt}$.
+  \item \emph{p-value.} The cell $x_{ij}$ is a draw of $R_i$ units without replacement, with $C_j$ marked units among $N$, with variance at most $e_{ij}$. Lemma~\ref{lem:bernstein} with $rc$ cells gives $\Pr(X^2 \ge t) \le 2rc\,e^{-3t/(8rc)}$ for $t \le rc\min e_{ij}$, so $\rho^2 = O(N\log(e/p))$ when $\log(1/p) \le c_1 N$.
+  \item \emph{Sizes.} Tables with fixed margins have $(r-1)(c-1)$ free counts. By Lemma~\ref{lem:lattice}, $|S| = O(\rho^{(r-1)(c-1)})$; the keys of meet in the middle (the $r - 1$ partial row sums of $A$) take $O(\rho^{r-1})$ values; and for each key, the tables of a group of $a$ columns take $O(\rho^{(r-1)(a-1)})$ values. So the lists of meet in the middle have $O(\rho^{(r-1)\lceil c/2\rceil})$ entries in all.
+  \item \emph{Nodes of the network, $X^2$ only.} If the lower bound of the rest of $X^2$ is its minimum over real tables (as in our implementation), a node at stage $j$ is kept only if a real table through it has $X^2 < t$. That table is in $B(\sqrt{Nt})$ by (a), so the node is within $\sqrt{Nt}$ of its center, and there are $O(\rho^{r-1})$ nodes per stage.
+\end{enumerate}
+
+These are sizes, not costs: no cost bound is proved for dynamic programming over the columns, because the number of distinct partial values per state is not bounded.
+
 \section{Implementation}\label{app:impl}
 
 \paragraph{Rows.}
@@ -713,16 +1057,23 @@ The steps below make the total cost $O(1)$ per row: some rows cost more, but the
   \item As in \citet{resin2023}, an optional $\theta$ stops the sum when $P(S) > 1 - \theta$; the result is then only $p(x) < \theta$.
 \end{itemize}
 
-\paragraph{Two groups.}
-For $B$, the action stores the pair; we sort the list by $T_B$ and keep prefix sums of the probabilities, so that
-\[
-  W_r(v) = \Pr\bigl(T_B(X_B) < v \mid M_A = r\bigr)
-\]
-is a prefix sum.
-For $A$, the action adds $w\,W_r(t - \kappa - u)$ for each outcome $(u, w)$: the outcomes of $A$ are not stored.
-This is~\eqref{eq:mitm} with the roles of $A$ and $B$ exchanged; $B$ is the smaller group, so the stored list is the shorter one.
-The sort is a counting sort into $|L_B|$ buckets of equal width in $T_B$, followed by a sort inside each bucket, and $W_r(v)$ reads the prefix sum before the bucket of $v$ and searches inside this bucket.
+\paragraph{Meet in the middle.}
+For each value $r$ of $M_A$, the list of $B$ holds the pairs $(T_B(y_B), \Pr(Y_B = y_B \mid M_B = n - r))$; we sort it by $T_B$ and keep the cumulative sums of the probabilities, so that the last factor of~\eqref{eq:mitm} is the cumulative sum before the position of $t - \kappa - T_A(y_A)$.
+For $A$, each listed outcome $y_A$ adds its probability times this cumulative sum: the outcomes of $A$ are not stored.
+$B$ is the smaller group, so the stored list is the shorter one.
+The sort is a counting sort into $|L_B|$ buckets of equal width in $T_B$, followed by a sort inside each bucket, and a search reads the cumulative sum before the bucket of its value and searches inside this bucket.
 When the values of $T_B$ are spread, each bucket has $O(1)$ points on average, and the sort and each search cost $O(1)$; buckets with many points come from tied values, and cost a factor $O(\log\rho)$ at most.
 
+
+
+\section{Tables}\label{app:tables}
+
+\begin{table}[h]
+\centering
+\caption{Largest $n$ with a p-value in less than $1$~s, typical observation ($p$ near $0.5$), one thread. $\geq 2^{23}$: the search stopped at $n = 2^{23} = 8\,388\,608$. ``$< 16$'': the tool did not finish $n = 16$ in $1$~s. Ratio: ours over existing.}
+\label{tab:frontier}
+\footnotesize
+\IfFileExists{generated/table_frontier.tex}{\input{generated/table_frontier.tex}}{\tbd{table}}
+\end{table}
 
 \end{document}

@@ -1,0 +1,31 @@
+doi,old_n_recorded,new_n_recorded,note
+10.3389/fcvm.2024.1386192,6,47,"Tables 1-2: every n (%) row with a p (2 x 2 rows, the 2 x 6 treatment row, its 6 categories one by one, and the 2 x 4 previous-treatment row); RF + ACPA rows rebuilt from n and %. Text tests repeat Table 1 rows, not counted twice."
+10.31557/apjcp.2022.23.12.4307,6,19,"All 19 tests of Table 3; counts rebuilt from % and Table 1 category n (every value unique, sums equal the Table 2 heard-yes totals)."
+10.1186/s12936-020-03287-5,6,12,"Table 4 (D28c, D42, D42c) and 3 safety tests in the results text (haematuria, liver enzymes, creatinine)."
+10.1155/2020/4691026,6,8,Table 1 ischemic stroke and CAD (Fisher by the stated rule).
+10.1007/s00432-024-05716-3,6,21,"Only significance marks. Unmarked rows of Tables 2-3 added as 3-group tests with 'n.s. (no mark)'; marked pair in Table 3 (histologic normal) added. Not recorded: concurrent medications (71 = 49.3% does not fit n = 114), endoscopic location and high-risk rows (denominators not known), abstract test 71% vs 96% vs 91% (p = 0.048; percentages do not match one row of Table 2), all-zero complications row."
+10.2337/db11-0936,6,137,"Tables are images. Every dosed group vs control, per sex, for each nonneoplastic finding of Tables 1, 3 and 4 and for 'animals with microscopic pancreatitis' of Table 2 (mice). Not recorded: neoplastic findings (Peto method), pairs with 0 in both groups, severity subgroups of Table 2, Table 5 (monkeys: no result printed)."
+10.1371/journal.pone.0131744,2,7,"7 in-scope tests with counts in Table 1 (chemotherapy, hormone deficiency, hydrocephalus, sex, handedness, surgery, shunt); all 7 recorded. Sex and handedness are rebuilt from % (unique integers). The old reader did not record 5 of them because no p is printed and the comparison (2 or 3 groups) is not clear; they were not capped."
+10.1016/j.ypmed.2020.106333,6,318,"318 in-scope chi-squared tests with printed (survey-weighted, rounded) counts: 6 in Table 2 (old rows) and 312 in Tables 3-7 (52 items x 6 group variables). All recorded. No test without counts."
+10.1111/myc.70048,6,35,35 in-scope tests with counts in Table 2 (the old count of 33 missed some rows); all recorded. Mean age (t-test) is not in scope.
+10.1016/j.bbih.2024.100917,6,7,7 Fisher tests with counts in Table 1; all recorded. Employment status has counts but no p; not recorded.
+10.1186/s12992-020-00627-7,6,16,"16 chi-square tests with counts in Table 1 (8 variables x anxiety, depression); all recorded."
+10.5946/ce.2024.097,6,11,11 tests with counts (Tables 1-2); all recorded.
+10.1111/os.70134,6,9,9 chi-square tests with counts in Table 1; all recorded.
+10.1186/1477-7819-12-58,6,18,"18 chi-square tests in Table 1 (9 variables x NLR, PLR); all recorded."
+10.1038/s41598-019-46670-2,6,11,"11 tests recorded: participation (3), positivity HRFQ or FIT (3), HRFQ positivity by gender and residence (2), colonoscopy uptake (3). Not recorded: 3 FIT positivity tests (FIT takers per group not printed), 2 Table 1 chi-square values (390.076, 3942.576) that match no text test and no table built from the counts, 4 PPV tests in Table 2 (percentages only)."
+10.1186/1471-2334-6-178,6,33,"33 in-scope tests with counts: 6 old + 27 new (Table 1 ages 45-84 and 16-84, text long vs recent history, 14 more diagnoses of Table 2, Table 3 all 7 rows). The two ""All"" rows of Tables 1-2 repeat random_pmc-141-1 and are not recorded again."
+10.18632/oncotarget.26089,6,17,"17 tests with counts: 16 in Table 2 (ERβ and IGF2 by 8 factors) and 1 in Table 3 (IGF2 by ERβ, correlation test per the methods). All recorded."
+10.1016/j.anr.2017.08.005,6,13,"13 chi-square tests in Table 1, all recorded. The 3 t-tests of Table 1 are on scores, not in scope."
+10.1186/s12877-021-02411-7,6,9,"12 chi-square tables with counts in Table 1; 9 have a printed p and are recorded. Education at ages 53 and 69 and physical activity at age 60-64 have empty p cells (checked in the XML): no result, not recorded."
+10.1097/md.0000000000030389,6,19,"19 chi-square tests with counts (Table 1: 7; Table 2: 12), all recorded. ASPECTS, age, eGFR and NIHSS use Mann-Whitney or t-test on scores without per-level counts: not in scope."
+10.1186/s12872-021-02391-x,6,19,"19 chi-square tests with counts in Table 1 (all recorded); other Table 1 tests are on measurements (t-test / Mann-Whitney U), not in scope"
+10.1371/journal.pone.0276769,6,23,"23 chi-square tests with counts rebuilt from 2-decimal % (Table 1: 16, Table 2: 7), all recorded; Table 2 column n rebuilt from Table 1; the text p for trend (MICU by medication count, p<0.001) names no test and is not recorded; VACS score tests are on measurements"
+10.1007/s10151-025-03158-8,6,38,"41 chi-square tests with counts and p in Tables 1-4; 3 not recorded: blood transfusion (Tables 2 and 4) and positive resection margin (Table 4) are 0 vs 0 (one empty column only); recurrent tumor (Table 1), positive distal margin, positive CRM and Table 4 (y)pStage have counts but no p"
+10.1111/1759-7714.13149,6,10,"10 in-scope tests with counts: 7 in Tables 2-3, 1 in the abstract (ILD by preexisting IP), 2 per drug group rebuilt from Tables 1 and 5 (nivolumab test has no printed p). All recorded."
+10.1155/2022/1897344,6,12,"12 in-scope tests with counts (6 in Table 1, 6 in Table 2). All recorded."
+10.3389/fimmu.2024.1384411,6,15,"15 in-scope tests with counts: 6 in Table 2, 7 in Table 3 (3 of them on pooled columns), sex vs NEDA-3 (counts in the discussion), EBNA-1 titer decrease PIRA vs RAW. All recorded. Not recorded: relapses <=1 and Gd+ lesions vs NEDA-3, DR4 tests (counts not printed); Table 2 means (not counts)."
+10.5056/jnm.2010.16.2.186,4,16,"16 in-scope tests with counts, all in image tables 2, 4, 5. All recorded. The layout of the Table 5 tests is an interpretation (see notes)."
+10.1590/1414-431x2025e14494,6,13,"13 in-scope tests with counts: 12 in Table 1, ERalpha vs relapse in the text. All recorded. Not recorded: hypergeometric enrichment tests of Table 2 (gene universe not printed); ERalpha vs grade (OR only, counts not printed)."
+10.3389/fpubh.2021.799870,6,8,8 chi-square tests in Table 1. All recorded.
+10.1093/geroni/igad036,6,8,"8 chi-square tests in Table 1 (papers.csv said 9; Table 2 p-values are from logistic regression, not in scope). All recorded."

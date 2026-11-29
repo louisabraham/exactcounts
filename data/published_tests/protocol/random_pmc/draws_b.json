@@ -1,0 +1,32 @@
+{
+ "frame": "(\"chi-square\" OR \"chi-squared\" OR \"chi square\" OR \"Fisher's exact\" OR \"Fisher exact\" OR \"Mann-Whitney\" OR \"rank-sum\" OR \"Kolmogorov-Smirnov\" OR \"goodness of fit\" OR \"goodness-of-fit\") AND OPEN_ACCESS:y AND HAS_FT:y AND PUB_YEAR:[2006 TO 2026]",
+ "lo": 12600001,
+ "hi": 13900000,
+ "seed": 20261129,
+ "draws": [
+  {
+   "n_drawn": 150,
+   "n_hits": 26
+  },
+  {
+   "n_drawn": 150,
+   "n_hits": 35
+  },
+  {
+   "n_drawn": 150,
+   "n_hits": 28
+  },
+  {
+   "n_drawn": 150,
+   "n_hits": 25
+  },
+  {
+   "n_drawn": 150,
+   "n_hits": 42
+  },
+  {
+   "n_drawn": 150,
+   "n_hits": 31
+  }
+ ]
+}
