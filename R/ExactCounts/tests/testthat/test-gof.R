@@ -104,10 +104,14 @@ test_that("chain bounds contain the exact p-value", {
       ex <- gof_pvalue(X[i, ], cs$p, stat, lam)
       r <- gof_pvalue(X[i, ], cs$p, stat, lam, method = "chain", max_seconds = 0.02)
       b <- attr(r, "p.bounds")
-      expect_equal(attr(r, "method"), "chain")
-      expect_true(b[["lower"]] <= ex * (1 + 1e-9) + 1e-15)
-      expect_true(ex <= b[["upper"]] * (1 + 1e-9) + 1e-15)
-      expect_equal(as.numeric(r), b[["upper"]])
+      if (is.null(b)) {  # exact: the chain kept all values of the partial statistic
+        expect_lte(abs(as.numeric(r) - ex), 1e-9 * ex + 1e-15)
+      } else {
+        expect_equal(attr(r, "method"), "chain")
+        expect_true(b[["lower"]] <= ex * (1 + 1e-9) + 1e-15)
+        expect_true(ex <= b[["upper"]] * (1 + 1e-9) + 1e-15)
+        expect_equal(as.numeric(r), b[["upper"]])
+      }
     }
   }
 })
