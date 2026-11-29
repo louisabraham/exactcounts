@@ -2,8 +2,8 @@
 //
 // One sample, X ~ Mult(n, p):  discrete Kolmogorov-Smirnov (exact), Cramer-von Mises and
 // Anderson-Darling (exact or certified bounds), Watson U^2 (exact for small cases, else
-// certified bounds), largest |z| (exact).  Two samples, conditional on the pooled counts: KS (exact), CvM (exact or
-// certified bounds).
+// certified bounds), largest |z| (exact).  Two samples, conditional on the pooled counts:
+// KS (exact), CvM (exact or certified bounds).
 // Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
 //
 // Method (paper, Section "Ordered categories"): the cumulative counts S_c form a Markov
@@ -817,13 +817,12 @@ struct ListOut {
 // its mass and the smallest lo and largest hi it received.  Buckets with one value are
 // exact; while the run is exact, the values of the other buckets are sorted.  If there are
 // more than B values, buckets b0 .. b0 + r - 1 (b0 not empty, r the smallest width that
-// gives at most B groups) form one interval.  So the intervals follow
-// the values: empty ranges cost nothing and the width of an interval is the range of the
-// values of this state, not of all states, over B.  Mass with lo + term + rest >= thi is
-// final and enters no list, with rest(c, j) a lower bound of the terms after step c from
-// the state j.  The last step
-// builds no list: for each source and each j, the mass with lo + dlo >= thi is in the tail
-// and the mass with lo + dlo < thi and hi + dhi >= tlo is uncertain.
+// gives at most B groups) form one interval.  So the intervals follow the values: empty
+// ranges cost nothing and the width of an interval is the range of the values of this
+// state, not of all states, over B.  Mass with lo + term + rest >= thi is final and enters
+// no list, with rest(c, j) a lower bound of the terms after step c from the state j.  The
+// last step builds no list: for each source and each j, the mass with lo + dlo >= thi is in
+// the tail and the mass with lo + dlo < thi and hi + dhi >= tlo is uncertain.
 //
 // rowfn(c, s, row): transition row of the state s at step c (absolute destinations);
 // returns the part of the mass of s that the row leaves out (-> upper bound).
@@ -1116,18 +1115,19 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
 struct SumBounds {
   double lo = 1, hi = 1;
   bool exact = true;
-  const char *method = "markov-chain-interval-dp";
+  const char *method = "markov-chain-list-dp";
 };
 
-inline void check_sum_method(const std::string &method, const char *fn) {
-  if (method != "auto" && method != "intervals" && method != "grid")
+// The method argument of the tests that have lists and a grid (CvM, AD, Watson).
+inline void check_chain_method(const std::string &method, const char *fn) {
+  if (method != "auto" && method != "lists" && method != "grid")
     throw std::invalid_argument(std::string(fn) +
-                                ": method must be \"auto\", \"intervals\" or \"grid\"");
+                                ": method must be \"auto\", \"lists\" or \"grid\"");
 }
 
-// P(sum of the terms >= wt) along the chain.  "intervals": interval_bounds with B = grid.
-// "grid": grid_bounds with G = grid.  "auto": the intervals while they are exact, and with
-// merges at the last lists only; else the grid, from the exact states of the intervals.
+// P(sum of the terms >= wt) along the chain.  "lists": interval_bounds with B = grid.
+// "grid": grid_bounds with G = grid.  "auto": the lists while they are exact, and with
+// merges at the last lists only; else the grid, from the exact states of the lists.
 // The inner loop of the grid is a sum of aligned rows.  For the same time, lists with
 // merges at all steps have narrower bounds than the grid for few categories and a p-value
 // that is not small (up to 10 times for k <= 6), and wider bounds for many categories or a
@@ -1771,11 +1771,11 @@ inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &
 
 // One-sample Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of Choulakian,
 // Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
-// ("p").  method "intervals": each state of the chain keeps at most `grid` intervals of the
-// partial sum; the p-value is exact when the partial sums of each state take at most `grid`
-// values, else the result gives certified bounds.  "grid": partial sums rounded down to
-// `grid` steps, certified bounds.  "auto": the intervals while they are exact (and with
-// merges at the last lists only); else the grid, from the exact states of the intervals.
+// ("p").  method "lists": each state of the chain keeps a list of at most `grid` intervals
+// of the partial sum; the p-value is exact when the partial sums of each state take at most
+// `grid` values, else the result gives certified bounds.  "grid": partial sums rounded down
+// to `grid` steps, certified bounds.  "auto": the lists while they are exact (and with
+// merges at the last lists only); else the grid, from the exact states of the lists.
 // The width of the bounds decreases as 1 / grid.
 inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
                               const std::string &stat = "cvm", const std::string &weights = "t",
@@ -1786,7 +1786,7 @@ inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<doubl
   if (weights != "t" && weights != "p")
     throw std::invalid_argument("cvm_1sample: weights must be \"t\" or \"p\"");
   if (grid < 1) throw std::invalid_argument("cvm_1sample: grid must be >= 1");
-  d::check_sum_method(method, "cvm_1sample");
+  d::check_chain_method(method, "cvm_1sample");
   const int n = d::total(x, "cvm_1sample");
   const std::vector<double> q = d::normalized(p, x.size(), "cvm_1sample");
   const std::vector<double> a = d::cls_weights(q, stat, weights);
@@ -1804,7 +1804,7 @@ inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> 
   namespace d = detail_ordered;
   if (x.size() != y.size()) throw std::invalid_argument("cvm_2sample: x and y differ in length");
   if (grid < 1) throw std::invalid_argument("cvm_2sample: grid must be >= 1");
-  d::check_sum_method(method, "cvm_2sample");
+  d::check_chain_method(method, "cvm_2sample");
   const int n1 = d::total(x, "cvm_2sample"), n2 = d::total(y, "cvm_2sample");
   if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
     throw std::invalid_argument("cvm_2sample: total count too large");
@@ -1826,8 +1826,7 @@ inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<do
   namespace d = detail_ordered;
   if (!(cells >= 1e3) || !std::isfinite(cells))
     throw std::invalid_argument("watson_1sample: cells must be >= 1000");
-  if (method != "auto" && method != "lists" && method != "grid")
-    throw std::invalid_argument("watson_1sample: method must be \"auto\", \"lists\" or \"grid\"");
+  d::check_chain_method(method, "watson_1sample");
   const int n = d::total(x, "watson_1sample");
   const std::vector<double> q = d::normalized(p, x.size(), "watson_1sample");
   const double u = d::watson_stat(x, q);

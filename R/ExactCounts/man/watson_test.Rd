@@ -18,7 +18,7 @@ as 1/cells; the default uses about 3 s and 5 GB of memory.}
 }
 \value{
 An object of class \code{"htest"}; \code{p.bounds} is present
-when the p-value is not exact.
+  when the p-value is not exact.
 }
 \description{
 With \code{method = "lists"}, each state of the chain keeps the pairs of

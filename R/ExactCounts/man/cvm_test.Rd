@@ -11,7 +11,7 @@ cvm_test(
   stat = c("cvm", "ad"),
   weights = c("t", "p"),
   grid = 2000,
-  method = c("auto", "intervals", "grid")
+  method = c("auto", "lists", "grid")
 )
 }
 \arguments{
@@ -25,14 +25,15 @@ cvm_test(
 
 \item{weights}{\code{"t"} or \code{"p"}.}
 
-\item{grid}{Largest number of intervals of a state, or number of grid
-steps of the statistic.}
+\item{grid}{Largest number of intervals in the list of a state
+(\code{"lists"}), or number of grid steps of the statistic
+(\code{"grid"}); \code{"auto"} uses both.}
 
-\item{method}{\code{"auto"}, \code{"intervals"} or \code{"grid"}.}
+\item{method}{\code{"auto"}, \code{"lists"} or \code{"grid"}.}
 }
 \value{
 An object of class \code{"htest"}; \code{p.bounds} is present
-when the p-value is not exact.
+  when the p-value is not exact.
 }
 \description{
 Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
@@ -41,19 +42,19 @@ Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 ties.
 }
 \details{
-With \code{method = "intervals"}, each state of the chain keeps the
-partial sums of the statistic as at most \code{grid} intervals. When the
-partial sums of each state take at most \code{grid} values, the p-value
-is exact. Else near values are merged, and the p-value has certified
-bounds (\code{p.bounds}); \code{p.value} is the upper bound. With
-\code{method = "grid"}, the partial sums are rounded down to
-\code{grid} steps (certified bounds). \code{"auto"} uses the intervals
-while they are exact; when values must be merged, the grid continues from
-the exact states of the intervals. For the same time, \code{"intervals"}
-has narrower bounds than the grid for few categories (\eqn{k \le 6}) and a
-p-value that is not small, and wider bounds otherwise. The width of the
-grid is about
+With \code{method = "lists"}, each state of the chain keeps a list of at
+most \code{grid} intervals of the partial sum. When the partial sums of
+each state take at most \code{grid} values, the p-value is exact. Else
+near values are merged, and the p-value has certified bounds
+(\code{p.bounds}); \code{p.value} is the upper bound. With
+\code{method = "grid"}, the partial sums are rounded down to \code{grid}
+steps: certified bounds of width about
 \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
+\code{"auto"} uses the lists while they are exact; when values must be
+merged, the grid continues from the exact states of the lists. For the
+same time, \code{"lists"} has narrower bounds than the grid for few
+categories (\eqn{k \le 6}) and a p-value that is not small, and wider
+bounds otherwise.
 }
 \examples{
 cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

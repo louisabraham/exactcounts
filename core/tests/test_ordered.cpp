@@ -50,7 +50,7 @@ static void check_sum(const TestResult &c, double ex, const std::string &m, cons
     check(c.p_lower == c.p_upper && std::fabs(c.pvalue - ex) <= 1e-13, tag + " exact" + val);
   }
   check(m != "grid" || c.method == "markov-chain-grid-dp", tag + " method");
-  check(m != "intervals" || c.method == "markov-chain-interval-dp", tag + " method");
+  check(m != "lists" || c.method == "markov-chain-list-dp", tag + " method");
 }
 
 // ---------------------------------------------------------------- enumeration
@@ -277,12 +277,12 @@ int main() {
                   "cvm_1sample " + st + "/" + w + " " + tag + " lo=" + std::to_string(b.p_lower) +
                       " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
             // each method and several sizes: bounds; exact results are equal to the enumeration
-            for (std::string m : {"intervals", "grid", "auto"})
+            for (std::string m : {"lists", "grid", "auto"})
               for (int g : {2, 7, 40, 5000}) {
                 TestResult c = cvm_1sample(x, p, st, w, g, m);
                 check_sum(c, ex, m, "cvm_1sample " + st + "/" + w + " " + m + " grid=" +
                                         std::to_string(g) + " " + tag);
-                if (m == "intervals" && g == 5000) {
+                if (m == "lists" && g == 5000) {
                   ++n_cvm;
                   n_cvm_exact += c.exact;
                 }
@@ -368,11 +368,11 @@ int main() {
       check(c.p_lower <= exc + tolb && exc <= c.p_upper + tolb,
             "cvm_2sample " + tag + " lo=" + std::to_string(c.p_lower) +
                 " ex=" + std::to_string(exc) + " hi=" + std::to_string(c.p_upper));
-      for (std::string m : {"intervals", "grid", "auto"})
+      for (std::string m : {"lists", "grid", "auto"})
         for (int g : {2, 7, 40, 5000}) {
           TestResult c2 = cvm_2sample(x, y, g, m);
           check_sum(c2, exc, m, "cvm_2sample " + m + " grid=" + std::to_string(g) + " " + tag);
-          if (m == "intervals" && g == 5000) {
+          if (m == "lists" && g == 5000) {
             ++n_cvm;
             n_cvm_exact += c2.exact;
           }
@@ -394,7 +394,7 @@ int main() {
     }
   }
 
-  // ---- CvM with 10 and 12 categories: "auto" uses the grid when the intervals do not fit
+  // ---- CvM with 10 and 12 categories: "auto" uses the grid when the lists do not fit
   int n_auto_grid = 0;
   for (int k : {10, 12}) {
     for (int rep = 0; rep < 4; ++rep) {
@@ -404,7 +404,7 @@ int main() {
       const std::string tag = "k=" + std::to_string(k) + " x=" + desc(x);
       Vec a = weights(p, "cvm", "t");
       double ex = -1;
-      for (std::string m : {"intervals", "grid", "auto"})
+      for (std::string m : {"lists", "grid", "auto"})
         for (int g : {3, 30, 20000}) {
           TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
           if (ex < 0) ex = tail(p, n, c.statistic, [&](const IVec &z) { return st_quad(z, p, a); });
@@ -425,7 +425,7 @@ int main() {
     Vec p = rand_p(7, false);
     IVec x = rand_x(p, 150, 0.4);
     double lo = 0, hi = 1, wprev = 1;
-    for (std::string m : {"grid", "intervals"})
+    for (std::string m : {"grid", "lists"})
       for (int g : {50, 400, 3200}) {
         TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
@@ -438,7 +438,7 @@ int main() {
     check(hi - lo < 2e-3, "cvm_1sample large: width");
     IVec y = rand_x(p, 120, 0.0);
     lo = 0, hi = 1;
-    for (std::string m : {"grid", "intervals"})
+    for (std::string m : {"grid", "lists"})
       for (int g : {50, 400, 3200}) {
         TestResult c = cvm_2sample(x, y, g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
@@ -471,7 +471,7 @@ int main() {
   std::printf("one-sample cases: %d; checks: %d; failures: %d\n", ncase, checks, failures);
   std::printf("max |error|: ks1 %.2e  ks2 %.2e  box_mult %.2e  box_hyper %.2e  maxz %.2e\n",
               max_err_ks, max_err_ks2, max_err_box, max_err_hbox, max_err_maxz);
-  std::printf("cvm, intervals with grid = 5000: exact in %d of %d cases; max |error| of the exact results %.2e\n",
+  std::printf("cvm, lists with grid = 5000: exact in %d of %d cases; max |error| of the exact results %.2e\n",
               n_cvm_exact, n_cvm, max_err_cvm);
   std::printf("watson, lists: max |error| %.2e\n", max_err_watson);
   return failures;

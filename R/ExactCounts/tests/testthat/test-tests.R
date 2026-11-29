@@ -30,7 +30,7 @@ test_that("bounds are ordered and box probability is a probability", {
   e <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
   expect_null(e$p.bounds)
   expect_true(r$p.bounds[["lower"]] <= e$p.value && e$p.value <= r$p.bounds[["upper"]])
-  i <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), method = "intervals", grid = 5)
+  i <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), method = "lists", grid = 5)
   expect_true(i$p.bounds[["lower"]] <= e$p.value && e$p.value <= i$p.bounds[["upper"]])
   t2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
   g2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9), method = "grid")
