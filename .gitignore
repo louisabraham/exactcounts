@@ -31,4 +31,5 @@ R/ExactCounts/src/*.so
 # binaries and logs of the development benchmarks
 experiments/bench/rxc_dev/bench_rxc
 experiments/bench/ranks_dev/bench_ranks
+experiments/bench/tails_dev/bench_tails
 experiments/bench/**/*.log
