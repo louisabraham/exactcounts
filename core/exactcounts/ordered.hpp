@@ -798,7 +798,8 @@ struct ListOpts {
                              // (see interval_bounds); 2: at the first merge
   std::int64_t max_work = 0; // with stop: stop above this work (0: no limit)
   std::size_t max_items = 0; // with stop: stop above this number of intervals of a step
-  ChainStart *start = nullptr;  // gets the states at the stop
+  ChainStart *start = nullptr;  // gets the states at the stop (exact only for a stop by
+                                // rule 1 or 2: max_work and max_items can stop after a merge)
 };
 
 struct ListOut {
