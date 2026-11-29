@@ -1,0 +1,1024 @@
+largest relative difference of the p-values: 2.8e-14
+
+## mn3 0.5,0.3,0.2 target p 1e-20
+n        p        direct   update   direct/update
+100      1.3e-20  7us      7us      1.02
+316      1.2e-20  23us     16us     1.41
+1000     9.0e-21  66us     31us     2.14
+3162     1.2e-20  167us    57us     2.94
+10000    9.6e-21  435us    106us    4.08
+31623    9.9e-21  1.1ms    198us    5.74
+100000   9.8e-21  3.2ms    361us    8.86
+316228   1.0e-20  9.1ms    675us    13.52
+1000000  9.9e-21  28.5ms   1.3ms    21.27
+3162278  1.0e-20  89.0ms   2.8ms    31.85
+10000000 1.0e-20  278.5ms  5.9ms    47.24
+exponent (n >= 1e4): direct 0.94, update 0.58
+
+## mn3 0.5,0.3,0.2 target p 1e-08
+n        p        direct   update   direct/update
+100      8.0e-09  6us      5us      1.19
+316      7.5e-09  19us     11us     1.72
+1000     1.0e-08  48us     20us     2.45
+3162     8.9e-09  121us    36us     3.36
+10000    9.4e-09  315us    67us     4.70
+31623    9.7e-09  883us    128us    6.91
+100000   9.8e-09  2.5ms    240us    10.48
+316228   1.0e-08  7.5ms    451us    16.60
+1000000  1.0e-08  22.3ms   895us    24.89
+3162278  1.0e-08  70.7ms   1.8ms    38.64
+10000000 1.0e-08  222.4ms  3.9ms    57.65
+exponent (n >= 1e4): direct 0.95, update 0.58
+
+## mn3 0.5,0.3,0.2 target p 0.0001
+n        p        direct   update   direct/update
+100      1.5e-04  5us      4us      1.29
+316      1.0e-04  14us     8us      1.83
+1000     1.1e-04  37us     14us     2.63
+3162     9.1e-05  93us     26us     3.60
+10000    1.0e-04  244us    48us     5.04
+31623    1.0e-04  679us    92us     7.35
+100000   1.0e-04  2.0ms    169us    11.74
+316228   1.0e-04  6.0ms    325us    18.49
+1000000  1.0e-04  18.4ms   644us    28.52
+3162278  1.0e-04  57.0ms   1.3ms    43.39
+10000000 1.0e-04  179.6ms  2.8ms    63.49
+exponent (n >= 1e4): direct 0.96, update 0.58
+
+## mn3 0.5,0.3,0.2 target p 0.01
+n        p        direct   update   direct/update
+100      1.4e-02  2us      2us      1.00
+316      8.0e-03  4us      4us      1.00
+1000     1.1e-02  7us      7us      1.00
+3162     9.7e-03  12us     12us     1.00
+10000    9.8e-03  21us     21us     1.00
+31623    9.8e-03  37us     37us     1.01
+100000   9.9e-03  65us     65us     1.00
+316228   1.0e-02  113us    114us    1.00
+1000000  1.0e-02  195us    195us    1.00
+3162278  1.0e-02  346us    345us    1.00
+10000000 1.0e-02  613us    613us    1.00
+exponent (n >= 1e4): direct 0.49, update 0.49
+
+## mn3 0.5,0.3,0.2 target p 0.5
+n        p        direct   update   direct/update
+100      5.7e-01  1us      1us      1.00
+316      5.0e-01  2us      2us      1.00
+1000     5.1e-01  3us      3us      0.99
+3162     5.1e-01  5us      5us      1.00
+10000    5.1e-01  8us      8us      1.00
+31623    5.0e-01  14us     14us     1.00
+100000   5.0e-01  25us     25us     1.01
+316228   5.0e-01  43us     43us     1.00
+1000000  5.0e-01  76us     76us     1.00
+3162278  5.0e-01  133us    133us    1.00
+10000000 5.0e-01  240us    241us    0.99
+exponent (n >= 1e4): direct 0.49, update 0.49
+
+## mn3 0.8,0.15,0.05 target p 1e-20
+n        p        direct   update   direct/update
+100      2.7e-20  5us      5us      1.08
+316      1.3e-20  10us     9us      1.16
+1000     1.3e-20  31us     19us     1.65
+3162     9.9e-21  88us     36us     2.42
+10000    8.9e-21  212us    66us     3.20
+31623    1.0e-20  545us    122us    4.47
+100000   1.0e-20  1.5ms    224us    6.53
+316228   1.0e-20  4.4ms    426us    10.29
+1000000  1.0e-20  13.0ms   817us    15.94
+3162278  1.0e-20  40.1ms   1.7ms    23.83
+10000000 1.0e-20  125.1ms  3.4ms    36.31
+exponent (n >= 1e4): direct 0.93, update 0.57
+
+## mn3 0.8,0.15,0.05 target p 1e-08
+n        p        direct   update   direct/update
+100      1.2e-08  4us      3us      1.09
+316      9.8e-09  8us      6us      1.28
+1000     9.5e-09  26us     13us     1.98
+3162     9.2e-09  62us     22us     2.78
+10000    9.4e-09  158us    42us     3.75
+31623    9.9e-09  400us    77us     5.22
+100000   9.8e-09  1.2ms    142us    8.13
+316228   1.0e-08  3.4ms    275us    12.46
+1000000  9.9e-09  10.3ms   545us    18.92
+3162278  1.0e-08  32.2ms   1.1ms    28.61
+10000000 1.0e-08  103.4ms  2.3ms    44.97
+exponent (n >= 1e4): direct 0.94, update 0.58
+
+## mn3 0.8,0.15,0.05 target p 0.0001
+n        p        direct   update   direct/update
+100      1.4e-04  3us      3us      1.06
+316      1.1e-04  7us      5us      1.37
+1000     9.3e-05  19us     9us      2.11
+3162     9.0e-05  49us     16us     2.98
+10000    1.0e-04  122us    32us     3.85
+31623    9.8e-05  312us    53us     5.83
+100000   1.0e-04  931us    108us    8.62
+316228   1.0e-04  2.7ms    206us    12.90
+1000000  1.0e-04  8.3ms    388us    21.40
+3162278  1.0e-04  26.1ms   797us    32.75
+10000000 1.0e-04  80.8ms   1.7ms    48.53
+exponent (n >= 1e4): direct 0.95, update 0.58
+
+## mn3 0.8,0.15,0.05 target p 0.01
+n        p        direct   update   direct/update
+100      7.2e-03  2us      2us      1.00
+316      7.2e-03  3us      3us      1.00
+1000     9.4e-03  5us      5us      1.00
+3162     1.0e-02  8us      8us      1.00
+10000    9.8e-03  14us     14us     1.00
+31623    1.0e-02  24us     24us     1.00
+100000   1.0e-02  43us     43us     1.01
+316228   9.9e-03  74us     74us     1.00
+1000000  1.0e-02  130us    130us    1.00
+3162278  1.0e-02  231us    232us    1.00
+10000000 1.0e-02  408us    409us    1.00
+exponent (n >= 1e4): direct 0.48, update 0.49
+
+## mn3 0.8,0.15,0.05 target p 0.5
+n        p        direct   update   direct/update
+100      4.3e-01  1us      1us      1.00
+316      5.6e-01  1us      1us      1.00
+1000     5.1e-01  2us      2us      1.00
+3162     5.2e-01  3us      3us      1.00
+10000    4.9e-01  6us      6us      1.00
+31623    4.9e-01  9us      9us      1.00
+100000   5.0e-01  16us     16us     1.00
+316228   5.0e-01  28us     28us     1.00
+1000000  5.0e-01  50us     50us     1.00
+3162278  5.0e-01  88us     88us     1.00
+10000000 5.0e-01  156us    156us    1.00
+exponent (n >= 1e4): direct 0.48, update 0.48
+
+## mn3 uniform target p 1e-20
+n        p        direct   update   direct/update
+100      8.6e-15  8us      7us      1.08
+316      6.3e-21  25us     18us     1.45
+1000     8.7e-21  68us     32us     2.13
+3162     1.2e-20  175us    59us     2.96
+10000    1.0e-20  465us    112us    4.14
+31623    1.0e-20  1.2ms    201us    6.08
+100000   9.8e-21  3.6ms    384us    9.31
+316228   1.0e-20  10.4ms   729us    14.25
+1000000  9.9e-21  32.3ms   1.5ms    21.88
+3162278  1.0e-20  99.0ms   3.0ms    33.30
+10000000 1.0e-20  309.4ms  6.3ms    48.93
+exponent (n >= 1e4): direct 0.95, update 0.58
+
+## mn3 uniform target p 1e-08
+n        p        direct   update   direct/update
+100      1.7e-08  7us      6us      1.20
+316      7.9e-09  19us     11us     1.69
+1000     1.0e-08  51us     21us     2.44
+3162     1.1e-08  128us    39us     3.33
+10000    1.1e-08  346us    73us     4.76
+31623    9.7e-09  941us    132us    7.13
+100000   1.0e-08  2.7ms    245us    11.13
+316228   1.0e-08  8.2ms    478us    17.19
+1000000  1.0e-08  25.1ms   915us    27.50
+3162278  1.0e-08  78.0ms   1.9ms    40.94
+10000000 1.0e-08  245.3ms  4.1ms    59.34
+exponent (n >= 1e4): direct 0.95, update 0.58
+
+## mn3 uniform target p 0.0001
+n        p        direct   update   direct/update
+100      9.6e-05  6us      4us      1.28
+316      8.2e-05  15us     8us      1.76
+1000     9.7e-05  40us     15us     2.61
+3162     9.1e-05  101us    27us     3.69
+10000    9.7e-05  267us    52us     5.16
+31623    9.8e-05  750us    95us     7.92
+100000   9.9e-05  2.2ms    177us    12.22
+316228   1.0e-04  6.5ms    337us    19.18
+1000000  1.0e-04  20.0ms   670us    29.85
+3162278  1.0e-04  64.0ms   1.4ms    45.73
+10000000 1.0e-04  201.0ms  3.0ms    66.89
+exponent (n >= 1e4): direct 0.96, update 0.59
+
+## mn3 uniform target p 0.01
+n        p        direct   update   direct/update
+100      9.6e-03  2us      2us      1.01
+316      8.2e-03  4us      4us      1.00
+1000     9.4e-03  7us      7us      1.00
+3162     9.6e-03  13us     13us     1.00
+10000    1.0e-02  22us     22us     1.00
+31623    1.0e-02  39us     38us     1.00
+100000   1.0e-02  66us     66us     1.00
+316228   1.0e-02  115us    115us    1.00
+1000000  1.0e-02  201us    201us    1.00
+3162278  1.0e-02  366us    363us    1.01
+10000000 1.0e-02  628us    627us    1.00
+exponent (n >= 1e4): direct 0.49, update 0.49
+
+## mn3 uniform target p 0.5
+n        p        direct   update   direct/update
+100      5.7e-01  1us      1us      1.00
+316      5.1e-01  2us      2us      1.00
+1000     4.9e-01  3us      3us      1.00
+3162     5.0e-01  5us      5us      1.00
+10000    4.9e-01  8us      8us      1.00
+31623    5.0e-01  15us     15us     1.00
+100000   5.0e-01  26us     26us     1.00
+316228   5.0e-01  44us     45us     0.99
+1000000  5.0e-01  78us     78us     1.00
+3162278  5.0e-01  143us    144us    0.99
+10000000 5.0e-01  249us    246us    1.01
+exponent (n >= 1e4): direct 0.49, update 0.49
+
+## mn4 0.4,0.3,0.2,0.1 target p 1e-20
+n        p        direct   update   direct/update
+100      2.0e-20  118us    122us    0.97
+316      5.0e-21  1.5ms    833us    1.82
+1000     7.7e-21  9.0ms    2.9ms    3.07
+3162     8.9e-21  39.8ms   9.1ms    4.36
+10000    1.1e-20  177.5ms  28.6ms   6.21
+31623    1.1e-20  857.3ms  97.1ms   8.83
+100000   1.0e-20  4.5s     355.7ms  12.64
+316228   9.8e-21  24.0s    1.2s     19.52
+1000000  1.0e-20  -        4.5s     nan
+exponent (n >= 1e4): direct 1.42, update 1.09
+
+## mn4 0.4,0.3,0.2,0.1 target p 1e-08
+n        p        direct   update   direct/update
+100      4.8e-09  111us    92us     1.20
+316      7.3e-09  949us    401us    2.37
+1000     1.3e-08  4.1ms    1.2ms    3.49
+3162     1.2e-08  18.1ms   3.7ms    4.82
+10000    1.1e-08  85.1ms   12.6ms   6.77
+31623    1.0e-08  429.0ms  44.6ms   9.61
+100000   9.8e-09  2.2s     157.7ms  14.23
+316228   1.0e-08  12.1s    560.5ms  21.59
+1000000  1.0e-08  -        2.0s     nan
+exponent (n >= 1e4): direct 1.44, update 1.10
+
+## mn4 0.4,0.3,0.2,0.1 target p 0.0001
+n        p        direct   update   direct/update
+100      1.5e-04  80us     56us     1.43
+316      9.0e-05  506us    212us    2.39
+1000     1.1e-04  2.3ms    642us    3.64
+3162     1.1e-04  10.5ms   2.0ms    5.17
+10000    1.0e-04  49.7ms   7.1ms    7.04
+31623    1.0e-04  243.3ms  23.1ms   10.51
+100000   1.0e-04  1.3s     81.0ms   16.20
+316228   9.9e-05  7.1s     294.8ms  24.10
+1000000  1.0e-04  38.9s    1.1s     36.63
+exponent (n >= 1e4): direct 1.45, update 1.09
+
+## mn4 0.4,0.3,0.2,0.1 target p 0.01
+n        p        direct   update   direct/update
+100      5.9e-03  18us     18us     1.00
+316      7.5e-03  54us     54us     1.00
+1000     1.0e-02  163us    162us    1.00
+3162     9.6e-03  516us    517us    1.00
+10000    1.0e-02  1.5ms    1.6ms    1.00
+31623    9.8e-03  4.9ms    4.9ms    1.00
+100000   1.0e-02  15.2ms   15.2ms   1.00
+316228   9.9e-03  48.5ms   48.5ms   1.00
+1000000  1.0e-02  156.8ms  156.2ms  1.00
+exponent (n >= 1e4): direct 1.00, update 1.00
+
+## mn4 0.4,0.3,0.2,0.1 target p 0.5
+n        p        direct   update   direct/update
+100      5.8e-01  3us      3us      1.00
+316      5.4e-01  10us     10us     1.00
+1000     4.8e-01  30us     30us     1.00
+3162     4.9e-01  93us     95us     0.97
+10000    4.9e-01  274us    276us    1.00
+31623    5.0e-01  817us    817us    1.00
+100000   5.0e-01  2.5ms    2.5ms    1.00
+316228   5.0e-01  7.8ms    7.8ms    1.00
+1000000  5.0e-01  25.2ms   25.2ms   1.00
+exponent (n >= 1e4): direct 0.98, update 0.98
+
+## mn4 0.7,0.2,0.07,0.03 target p 1e-20
+n        p        direct   update   direct/update
+100      3.4e-20  79us     76us     1.04
+316      2.4e-20  369us    254us    1.45
+1000     9.2e-21  2.7ms    1.1ms    2.61
+3162     9.6e-21  15.4ms   4.1ms    3.74
+10000    1.2e-20  66.5ms   12.7ms   5.24
+31623    8.8e-21  327.0ms  41.0ms   7.97
+100000   1.1e-20  1.6s     142.5ms  11.28
+316228   1.0e-20  8.5s     515.8ms  16.43
+1000000  1.0e-20  46.0s    1.9s     24.23
+exponent (n >= 1e4): direct 1.42, update 1.09
+
+## mn4 0.7,0.2,0.07,0.03 target p 1e-08
+n        p        direct   update   direct/update
+100      5.7e-09  41us     34us     1.19
+316      1.4e-08  245us    133us    1.84
+1000     1.1e-08  1.6ms    516us    3.11
+3162     9.1e-09  6.9ms    1.6ms    4.31
+10000    1.2e-08  30.9ms   5.2ms    5.93
+31623    1.1e-08  152.2ms  17.5ms   8.72
+100000   1.0e-08  794.6ms  62.0ms   12.83
+316228   1.0e-08  4.3s     221.1ms  19.27
+1000000  9.8e-09  23.3s    825.4ms  28.22
+exponent (n >= 1e4): direct 1.44, update 1.10
+
+## mn4 0.7,0.2,0.07,0.03 target p 0.0001
+n        p        direct   update   direct/update
+100      6.4e-05  25us     21us     1.17
+316      1.0e-04  174us    88us     1.98
+1000     1.1e-04  882us    292us    3.02
+3162     9.8e-05  3.9ms    870us    4.42
+10000    1.0e-04  17.5ms   2.9ms    6.01
+31623    1.0e-04  86.6ms   9.8ms    8.86
+100000   1.0e-04  468.9ms  34.5ms   13.59
+316228   1.0e-04  2.5s     119.1ms  21.15
+1000000  1.0e-04  13.7s    451.2ms  30.30
+exponent (n >= 1e4): direct 1.45, update 1.09
+
+## mn4 0.7,0.2,0.07,0.03 target p 0.01
+n        p        direct   update   direct/update
+100      8.4e-03  6us      6us      0.99
+316      7.7e-03  22us     22us     1.00
+1000     1.1e-02  68us     68us     1.00
+3162     1.0e-02  218us    218us    1.00
+10000    1.0e-02  678us    677us    1.00
+31623    1.0e-02  2.2ms    2.1ms    1.00
+100000   9.8e-03  6.8ms    6.8ms    1.00
+316228   1.0e-02  21.4ms   21.5ms   1.00
+1000000  1.0e-02  68.2ms   68.5ms   1.00
+exponent (n >= 1e4): direct 1.00, update 1.00
+
+## mn4 0.7,0.2,0.07,0.03 target p 0.5
+n        p        direct   update   direct/update
+100      3.7e-01  3us      3us      1.00
+316      5.3e-01  5us      5us      1.00
+1000     5.3e-01  13us     13us     1.00
+3162     4.7e-01  40us     40us     1.00
+10000    5.0e-01  111us    111us    1.00
+31623    5.0e-01  343us    342us    1.00
+100000   5.1e-01  1.0ms    1.0ms    1.01
+316228   5.0e-01  3.3ms    3.3ms    1.00
+1000000  5.0e-01  10.2ms   10.3ms   1.00
+exponent (n >= 1e4): direct 0.98, update 0.98
+
+## mn4 uniform target p 1e-20
+n        p        direct   update   direct/update
+100      2.9e-10  180us    150us    1.20
+316      1.3e-20  2.1ms    1.2ms    1.71
+1000     9.9e-21  10.8ms   3.7ms    2.90
+3162     8.8e-21  51.3ms   11.8ms   4.36
+10000    9.8e-21  238.2ms  37.8ms   6.30
+31623    9.9e-21  1.2s     128.5ms  9.11
+100000   1.0e-20  6.1s     458.1ms  13.21
+316228   9.8e-21  31.2s    1.6s     19.45
+1000000  9.9e-21  -        5.9s     nan
+exponent (n >= 1e4): direct 1.41, update 1.09
+
+## mn4 uniform target p 1e-08
+n        p        direct   update   direct/update
+100      8.4e-09  176us    143us    1.23
+316      1.2e-08  1.1ms    501us    2.11
+1000     1.0e-08  5.3ms    1.6ms    3.39
+3162     1.0e-08  24.9ms   5.1ms    4.93
+10000    1.0e-08  115.5ms  16.9ms   6.83
+31623    9.8e-09  577.8ms  57.2ms   10.10
+100000   1.0e-08  3.0s     196.8ms  15.39
+316228   1.0e-08  15.8s    709.5ms  22.32
+1000000  9.9e-09  -        2.6s     nan
+exponent (n >= 1e4): direct 1.43, update 1.08
+
+## mn4 uniform target p 0.0001
+n        p        direct   update   direct/update
+100      1.3e-04  108us    83us     1.31
+316      9.3e-05  617us    286us    2.16
+1000     1.2e-04  3.1ms    876us    3.56
+3162     1.1e-04  14.3ms   2.8ms    5.07
+10000    1.1e-04  66.4ms   9.5ms    6.99
+31623    1.0e-04  333.5ms  31.9ms   10.46
+100000   9.9e-05  1.8s     110.6ms  16.03
+316228   1.0e-04  9.4s     396.3ms  23.74
+1000000  1.0e-04  50.4s    1.4s     35.57
+exponent (n >= 1e4): direct 1.44, update 1.09
+
+## mn4 uniform target p 0.01
+n        p        direct   update   direct/update
+100      9.2e-03  22us     22us     0.99
+316      1.1e-02  67us     67us     1.00
+1000     9.1e-03  216us    215us    1.00
+3162     9.9e-03  652us    650us    1.00
+10000    1.0e-02  2.1ms    2.1ms    1.00
+31623    1.0e-02  6.4ms    6.4ms    1.00
+100000   9.9e-03  19.9ms   19.9ms   1.00
+316228   9.9e-03  62.3ms   62.4ms   1.00
+1000000  1.0e-02  201.1ms  201.3ms  1.00
+3162278  1.0e-02  -        664.6ms  nan
+exponent (n >= 1e4): direct 0.99, update 0.99
+
+## mn4 uniform target p 0.5
+n        p        direct   update   direct/update
+100      6.0e-01  5us      5us      1.00
+316      4.7e-01  16us     16us     1.00
+1000     5.1e-01  39us     39us     1.00
+3162     4.9e-01  122us    122us    1.00
+10000    5.1e-01  365us    364us    1.00
+31623    5.0e-01  1.1ms    1.1ms    1.00
+100000   5.0e-01  3.6ms    3.6ms    1.00
+316228   5.0e-01  11.4ms   11.4ms   1.00
+1000000  5.0e-01  34.4ms   34.5ms   1.00
+3162278  5.0e-01  -        114.3ms  nan
+exponent (n >= 1e4): direct 0.99, update 0.99
+
+## t22 c=19:1 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      5.6e-02  1us      1us      1.09
+316      2.0e-05  1us      1us      1.00
+1000     4.9e-16  1us      1us      1.01
+3162     1.3e-20  1us      1us      1.08
+10000    9.1e-21  1us      1us      1.14
+31623    1.1e-20  1us      1us      1.10
+100000   9.5e-21  2us      2us      1.14
+316228   9.8e-21  2us      2us      1.17
+1000000  9.8e-21  4us      3us      1.26
+3162278  9.8e-21  6us      4us      1.26
+10000000 9.9e-21  9us      7us      1.29
+exponent (n >= 1e4): direct 0.31, update 0.28
+
+## t22 c=19:1 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      5.6e-02  1us      1us      1.08
+316      2.0e-05  1us      1us      1.00
+1000     1.5e-08  1us      1us      1.03
+3162     1.1e-08  1us      1us      1.12
+10000    8.2e-09  1us      1us      1.15
+31623    9.6e-09  2us      1us      1.12
+100000   9.8e-09  2us      2us      1.20
+316228   1.0e-08  3us      2us      1.20
+1000000  1.0e-08  5us      4us      1.25
+3162278  1.0e-08  7us      6us      1.27
+10000000 1.0e-08  12us     9us      1.31
+exponent (n >= 1e4): direct 0.34, update 0.32
+
+## t22 c=19:1 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      5.6e-02  1us      1us      1.08
+316      3.8e-04  1us      1us      1.01
+1000     6.0e-05  1us      1us      1.05
+3162     1.1e-04  1us      1us      1.13
+10000    9.3e-05  1us      1us      1.15
+31623    1.1e-04  2us      1us      1.12
+100000   9.5e-05  2us      2us      1.17
+316228   1.0e-04  3us      3us      1.21
+1000000  1.0e-04  5us      4us      1.27
+3162278  1.0e-04  9us      7us      1.26
+10000000 1.0e-04  14us     11us     1.29
+exponent (n >= 1e4): direct 0.36, update 0.34
+
+## t22 c=19:1 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      5.6e-02  1us      1us      1.08
+316      1.8e-02  1us      1us      1.02
+1000     1.3e-02  1us      1us      1.06
+3162     1.1e-02  1us      1us      1.14
+10000    8.9e-03  1us      1us      1.10
+31623    9.9e-03  2us      1us      1.17
+100000   1.0e-02  2us      2us      1.17
+316228   9.9e-03  4us      3us      1.22
+1000000  1.0e-02  6us      5us      1.25
+3162278  9.9e-03  10us     8us      1.27
+10000000 1.0e-02  16us     13us     1.30
+exponent (n >= 1e4): direct 0.37, update 0.35
+
+## t22 c=19:1 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      3.6e-01  1us      1us      0.92
+316      4.4e-01  1us      1us      0.91
+1000     4.7e-01  1us      1us      0.84
+3162     4.6e-01  1us      1us      0.74
+10000    4.9e-01  1us      1us      0.60
+31623    5.0e-01  1us      2us      0.48
+100000   5.0e-01  1us      2us      0.35
+316228   5.0e-01  1us      4us      0.26
+1000000  5.0e-01  1us      6us      0.18
+3162278  5.0e-01  1us      9us      0.13
+10000000 5.0e-01  1us      15us     0.10
+exponent (n >= 1e4): direct 0.10, update 0.37
+
+## t22 c=1:1 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      7.6e-21  1us      1us      1.02
+316      1.0e-20  1us      1us      1.05
+1000     7.6e-21  1us      1us      1.13
+3162     9.6e-21  1us      1us      1.13
+10000    9.0e-21  1us      1us      1.11
+31623    1.1e-20  2us      2us      1.20
+100000   9.4e-21  3us      2us      1.20
+316228   1.0e-20  4us      4us      1.27
+1000000  1.0e-20  7us      6us      1.28
+3162278  9.9e-21  12us     9us      1.30
+10000000 1.0e-20  20us     15us     1.32
+exponent (n >= 1e4): direct 0.38, update 0.36
+
+## t22 c=1:1 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      3.0e-08  1us      1us      1.04
+316      7.1e-09  1us      1us      1.13
+1000     7.9e-09  1us      1us      1.14
+3162     1.2e-08  1us      1us      1.09
+10000    9.4e-09  2us      1us      1.12
+31623    1.0e-08  2us      2us      1.18
+100000   9.7e-09  4us      3us      1.28
+316228   1.0e-08  6us      4us      1.25
+1000000  1.0e-08  9us      7us      1.29
+3162278  1.0e-08  16us     12us     1.32
+10000000 1.0e-08  27us     21us     1.31
+exponent (n >= 1e4): direct 0.41, update 0.39
+
+## t22 c=1:1 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      1.2e-04  1us      1us      1.04
+316      7.7e-05  1us      1us      1.13
+1000     1.1e-04  1us      1us      1.14
+3162     9.1e-05  1us      1us      1.10
+10000    9.6e-05  2us      2us      1.17
+31623    1.0e-04  3us      2us      1.24
+100000   1.0e-04  4us      3us      1.23
+316228   1.0e-04  7us      5us      1.24
+1000000  1.0e-04  11us     8us      1.29
+3162278  1.0e-04  18us     14us     1.31
+10000000 1.0e-04  32us     25us     1.31
+exponent (n >= 1e4): direct 0.41, update 0.40
+
+## t22 c=1:1 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      9.0e-03  1us      1us      1.06
+316      9.6e-03  1us      1us      1.14
+1000     9.5e-03  1us      1us      1.15
+3162     1.0e-02  1us      1us      1.11
+10000    9.9e-03  2us      2us      1.21
+31623    1.0e-02  3us      2us      1.23
+100000   1.0e-02  5us      4us      1.23
+316228   9.9e-03  7us      6us      1.27
+1000000  1.0e-02  12us     9us      1.30
+3162278  1.0e-02  21us     16us     1.32
+10000000 1.0e-02  37us     28us     1.30
+exponent (n >= 1e4): direct 0.42, update 0.41
+
+## t22 c=1:1 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      5.5e-01  1us      1us      0.85
+316      5.7e-01  1us      1us      0.78
+1000     4.9e-01  1us      1us      0.65
+3162     5.2e-01  1us      1us      0.56
+10000    5.1e-01  1us      2us      0.42
+31623    5.1e-01  1us      3us      0.31
+100000   5.0e-01  1us      4us      0.21
+316228   5.0e-01  1us      7us      0.15
+1000000  5.0e-01  1us      11us     0.11
+3162278  5.0e-01  2us      20us     0.08
+10000000 5.0e-01  2us      34us     0.07
+exponent (n >= 1e4): direct 0.16, update 0.43
+
+## t22 c=1:1 n1=N/5 target p 1e-20
+n        p        direct   update   direct/update
+100      1.8e-07  1us      1us      1.01
+316      9.5e-21  1us      1us      1.01
+1000     1.1e-20  1us      1us      1.13
+3162     7.6e-21  1us      1us      1.13
+10000    9.0e-21  1us      1us      1.09
+31623    9.5e-21  2us      2us      1.16
+100000   9.7e-21  2us      2us      1.18
+316228   1.0e-20  4us      3us      1.23
+1000000  9.8e-21  6us      5us      1.26
+3162278  1.0e-20  10us     8us      1.29
+10000000 1.0e-20  17us     13us     1.30
+exponent (n >= 1e4): direct 0.37, update 0.34
+
+## t22 c=1:1 n1=N/5 target p 1e-08
+n        p        direct   update   direct/update
+100      1.8e-07  1us      1us      1.00
+316      6.3e-09  1us      1us      1.04
+1000     1.5e-08  1us      1us      1.13
+3162     8.8e-09  1us      1us      1.14
+10000    1.0e-08  1us      1us      1.11
+31623    9.6e-09  2us      2us      1.21
+100000   9.9e-09  3us      3us      1.21
+316228   1.0e-08  5us      4us      1.24
+1000000  9.9e-09  8us      6us      1.25
+3162278  9.9e-09  13us     10us     1.29
+10000000 1.0e-08  22us     17us     1.30
+exponent (n >= 1e4): direct 0.39, update 0.37
+
+## t22 c=1:1 n1=N/5 target p 0.0001
+n        p        direct   update   direct/update
+100      8.8e-05  1us      1us      1.01
+316      6.4e-05  1us      1us      1.08
+1000     1.0e-04  1us      1us      1.14
+3162     1.1e-04  1us      1us      1.09
+10000    1.1e-04  2us      1us      1.13
+31623    1.0e-04  2us      2us      1.16
+100000   9.7e-05  3us      3us      1.21
+316228   1.0e-04  5us      4us      1.27
+1000000  9.9e-05  9us      7us      1.28
+3162278  1.0e-04  15us     12us     1.30
+10000000 1.0e-04  26us     20us     1.31
+exponent (n >= 1e4): direct 0.41, update 0.38
+
+## t22 c=1:1 n1=N/5 target p 0.01
+n        p        direct   update   direct/update
+100      5.0e-03  1us      1us      1.02
+316      1.1e-02  1us      1us      1.12
+1000     9.0e-03  1us      1us      1.14
+3162     1.1e-02  1us      1us      1.10
+10000    1.0e-02  2us      2us      1.16
+31623    9.7e-03  2us      2us      1.19
+100000   1.0e-02  4us      3us      1.24
+316228   1.0e-02  6us      5us      1.25
+1000000  1.0e-02  10us     8us      1.26
+3162278  1.0e-02  17us     14us     1.28
+10000000 1.0e-02  29us     22us     1.31
+exponent (n >= 1e4): direct 0.41, update 0.40
+
+## t22 c=1:1 n1=N/5 target p 0.5
+n        p        direct   update   direct/update
+100      4.5e-01  1us      1us      0.90
+316      5.7e-01  1us      1us      0.79
+1000     4.8e-01  1us      1us      0.73
+3162     5.0e-01  1us      1us      0.60
+10000    5.0e-01  1us      2us      0.45
+31623    5.0e-01  1us      2us      0.35
+100000   5.0e-01  1us      3us      0.25
+316228   5.0e-01  1us      6us      0.17
+1000000  5.0e-01  1us      10us     0.12
+3162278  5.0e-01  1us      16us     0.09
+10000000 5.0e-01  2us      28us     0.07
+exponent (n >= 1e4): direct 0.14, update 0.42
+
+## t22 c=4:1 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      1.8e-07  1us      1us      1.01
+316      9.5e-21  1us      1us      1.01
+1000     1.1e-20  1us      1us      1.12
+3162     7.6e-21  1us      1us      1.14
+10000    9.0e-21  1us      1us      1.09
+31623    9.5e-21  2us      2us      1.16
+100000   9.7e-21  2us      2us      1.18
+316228   1.0e-20  4us      3us      1.24
+1000000  9.8e-21  6us      5us      1.26
+3162278  1.0e-20  10us     8us      1.30
+10000000 1.0e-20  17us     13us     1.30
+exponent (n >= 1e4): direct 0.37, update 0.34
+
+## t22 c=4:1 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      1.8e-07  1us      1us      1.00
+316      6.3e-09  1us      1us      1.04
+1000     1.5e-08  1us      1us      1.13
+3162     8.8e-09  1us      1us      1.16
+10000    1.0e-08  1us      1us      1.11
+31623    9.6e-09  2us      2us      1.21
+100000   9.9e-09  3us      3us      1.20
+316228   1.0e-08  5us      4us      1.25
+1000000  9.9e-09  8us      6us      1.26
+3162278  9.9e-09  13us     10us     1.29
+10000000 1.0e-08  22us     17us     1.31
+exponent (n >= 1e4): direct 0.39, update 0.37
+
+## t22 c=4:1 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      8.8e-05  1us      1us      1.01
+316      6.4e-05  1us      1us      1.11
+1000     1.0e-04  1us      1us      1.14
+3162     1.1e-04  1us      1us      1.09
+10000    1.1e-04  2us      1us      1.13
+31623    1.0e-04  2us      2us      1.16
+100000   9.7e-05  3us      3us      1.22
+316228   1.0e-04  5us      4us      1.27
+1000000  9.9e-05  9us      7us      1.27
+3162278  1.0e-04  15us     12us     1.29
+10000000 1.0e-04  26us     20us     1.32
+exponent (n >= 1e4): direct 0.41, update 0.39
+
+## t22 c=4:1 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      5.0e-03  1us      1us      1.02
+316      1.1e-02  1us      1us      1.12
+1000     9.0e-03  1us      1us      1.16
+3162     1.1e-02  1us      1us      1.10
+10000    1.0e-02  2us      2us      1.15
+31623    9.7e-03  2us      2us      1.18
+100000   1.0e-02  4us      3us      1.24
+316228   1.0e-02  6us      5us      1.25
+1000000  1.0e-02  10us     8us      1.26
+3162278  1.0e-02  17us     14us     1.29
+10000000 1.0e-02  30us     23us     1.31
+exponent (n >= 1e4): direct 0.42, update 0.40
+
+## t22 c=4:1 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      4.5e-01  1us      1us      0.89
+316      5.7e-01  1us      1us      0.82
+1000     4.8e-01  1us      1us      0.73
+3162     5.0e-01  1us      1us      0.59
+10000    5.0e-01  1us      2us      0.47
+31623    5.0e-01  1us      2us      0.35
+100000   5.0e-01  1us      3us      0.25
+316228   5.0e-01  1us      6us      0.17
+1000000  5.0e-01  1us      10us     0.12
+3162278  5.0e-01  1us      16us     0.09
+10000000 5.0e-01  2us      28us     0.07
+exponent (n >= 1e4): direct 0.14, update 0.42
+
+## t23 c=18:1:1 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      7.2e-02  3us      3us      1.17
+316      1.1e-04  7us      4us      1.57
+1000     9.7e-14  23us     11us     1.99
+3162     9.7e-21  67us     20us     3.37
+10000    1.5e-20  178us    35us     5.08
+31623    8.3e-21  499us    63us     7.94
+100000   9.8e-21  1.5ms    106us    14.02
+316228   9.4e-21  4.4ms    188us    23.62
+1000000  1.0e-20  13.8ms   348us    39.60
+3162278  1.0e-20  42.6ms   661us    64.50
+10000000 9.9e-21  135.9ms  1.3ms    103.58
+exponent (n >= 1e4): direct 0.96, update 0.52
+
+## t23 c=18:1:1 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      7.2e-02  3us      3us      1.17
+316      1.1e-04  7us      4us      1.56
+1000     1.3e-08  20us     8us      2.42
+3162     7.9e-09  56us     14us     4.01
+10000    9.2e-09  151us    24us     6.36
+31623    9.5e-09  430us    41us     10.46
+100000   9.6e-09  1.3ms    70us     18.67
+316228   9.9e-09  3.9ms    122us    32.24
+1000000  9.7e-09  12.5ms   227us    54.84
+3162278  9.9e-09  38.2ms   424us    90.11
+10000000 1.0e-08  121.1ms  853us    141.95
+exponent (n >= 1e4): direct 0.97, update 0.51
+
+## t23 c=18:1:1 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      7.2e-02  3us      3us      1.17
+316      1.1e-04  7us      4us      1.56
+1000     5.8e-05  18us     7us      2.67
+3162     1.1e-04  48us     10us     4.58
+10000    8.7e-05  131us    18us     7.35
+31623    1.1e-04  389us    29us     13.23
+100000   9.6e-05  1.1ms    50us     22.73
+316228   1.0e-04  3.5ms    88us     40.09
+1000000  1.0e-04  11.0ms   158us    69.92
+3162278  9.9e-05  34.6ms   308us    112.23
+10000000 1.0e-04  109.7ms  610us    179.75
+exponent (n >= 1e4): direct 0.98, update 0.51
+
+## t23 c=18:1:1 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      7.2e-02  3us      3us      1.18
+316      8.5e-03  7us      3us      2.07
+1000     1.6e-02  15us     5us      2.83
+3162     8.0e-03  42us     8us      5.05
+10000    1.0e-02  113us    13us     8.55
+31623    1.0e-02  339us    21us     15.95
+100000   1.0e-02  1.0ms    36us     28.65
+316228   1.0e-02  3.2ms    63us     50.81
+1000000  1.0e-02  10.0ms   114us    87.22
+3162278  1.0e-02  31.7ms   225us    140.48
+10000000 1.0e-02  99.3ms   437us    227.11
+exponent (n >= 1e4): direct 0.98, update 0.51
+
+## t23 c=18:1:1 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      3.9e-01  3us      3us      1.14
+316      6.9e-01  4us      2us      1.93
+1000     5.5e-01  9us      3us      3.30
+3162     5.4e-01  25us     4us      6.23
+10000    5.0e-01  81us     7us      11.43
+31623    5.1e-01  246us    10us     23.47
+100000   4.9e-01  794us    17us     46.29
+316228   5.0e-01  2.4ms    30us     79.43
+1000000  5.0e-01  7.5ms    55us     135.94
+3162278  5.0e-01  23.8ms   94us     254.03
+10000000 5.0e-01  75.7ms   189us    399.36
+exponent (n >= 1e4): direct 0.99, update 0.48
+
+## t23 c=1:1:1 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      4.6e-20  6us      6us      0.99
+316      6.6e-21  32us     18us     1.81
+1000     5.1e-21  75us     32us     2.38
+3162     8.8e-21  177us    53us     3.35
+10000    9.8e-21  440us    90us     4.91
+31623    9.4e-21  1.3ms    153us    8.40
+100000   9.5e-21  3.7ms    275us    13.44
+316228   9.9e-21  11.3ms   512us    22.11
+1000000  1.0e-20  35.0ms   985us    35.49
+3162278  1.0e-20  108.6ms  1.9ms    57.14
+10000000 1.0e-20  337.0ms  3.9ms    85.57
+exponent (n >= 1e4): direct 0.96, update 0.55
+
+## t23 c=1:1:1 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      2.2e-08  10us     8us      1.33
+316      1.1e-08  24us     12us     2.01
+1000     1.3e-08  56us     20us     2.79
+3162     8.3e-09  135us    34us     3.99
+10000    1.0e-08  344us    57us     6.00
+31623    9.7e-09  1.0ms    99us     10.32
+100000   1.0e-08  3.0ms    175us    17.15
+316228   1.0e-08  9.3ms    336us    27.63
+1000000  1.0e-08  28.9ms   641us    45.05
+3162278  1.0e-08  88.5ms   1.2ms    72.24
+10000000 1.0e-08  280.1ms  2.6ms    109.46
+exponent (n >= 1e4): direct 0.97, update 0.55
+
+## t23 c=1:1:1 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      8.4e-05  8us      6us      1.44
+316      7.6e-05  20us     10us     2.09
+1000     9.4e-05  45us     16us     2.87
+3162     1.1e-04  109us    24us     4.54
+10000    9.7e-05  288us    41us     7.07
+31623    1.0e-04  834us    70us     11.84
+100000   1.0e-04  2.5ms    126us    19.79
+316228   1.0e-04  7.9ms    238us    33.05
+1000000  1.0e-04  23.9ms   449us    53.18
+3162278  1.0e-04  74.9ms   867us    86.39
+10000000 1.0e-04  238.2ms  1.8ms    129.78
+exponent (n >= 1e4): direct 0.97, update 0.55
+
+## t23 c=1:1:1 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      2.0e-02  6us      5us      1.36
+316      1.3e-02  15us     7us      2.15
+1000     9.4e-03  34us     12us     2.98
+3162     9.7e-03  85us     18us     4.69
+10000    1.0e-02  236us    30us     7.86
+31623    9.7e-03  689us    52us     13.25
+100000   1.0e-02  2.1ms    94us     21.88
+316228   9.9e-03  6.6ms    174us    37.81
+1000000  1.0e-02  19.7ms   316us    62.22
+3162278  1.0e-02  61.8ms   640us    96.43
+10000000 1.0e-02  199.4ms  1.3ms    149.34
+exponent (n >= 1e4): direct 0.98, update 0.55
+
+## t23 c=1:1:1 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      4.3e-01  4us      3us      1.12
+316      4.5e-01  6us      4us      1.45
+1000     4.9e-01  15us     6us      2.42
+3162     4.8e-01  41us     9us      4.44
+10000    5.1e-01  111us    13us     8.38
+31623    5.0e-01  340us    24us     14.20
+100000   5.0e-01  1.0ms    39us     26.45
+316228   5.0e-01  3.3ms    72us     44.98
+1000000  5.0e-01  10.2ms   138us    73.47
+3162278  5.0e-01  31.9ms   251us    126.85
+10000000 5.0e-01  100.8ms  532us    189.46
+exponent (n >= 1e4): direct 0.99, update 0.53
+
+## t23 c=5:3:2 n1=N/2 target p 1e-20
+n        p        direct   update   direct/update
+100      2.6e-07  8us      5us      1.51
+316      2.7e-20  28us     13us     2.07
+1000     4.9e-21  65us     26us     2.50
+3162     1.4e-20  153us    44us     3.47
+10000    1.1e-20  415us    79us     5.23
+31623    9.7e-21  1.2ms    135us    8.65
+100000   1.1e-20  3.4ms    236us    14.39
+316228   9.9e-21  10.5ms   443us    23.67
+1000000  9.8e-21  31.9ms   846us    37.74
+3162278  1.0e-20  99.4ms   1.7ms    59.40
+10000000 1.0e-20  309.3ms  3.4ms    90.21
+exponent (n >= 1e4): direct 0.96, update 0.55
+
+## t23 c=5:3:2 n1=N/2 target p 1e-08
+n        p        direct   update   direct/update
+100      2.6e-07  8us      6us      1.51
+316      2.1e-08  21us     10us     2.13
+1000     1.1e-08  49us     17us     2.87
+3162     1.2e-08  118us    29us     4.10
+10000    8.9e-09  320us    50us     6.46
+31623    1.1e-08  925us    85us     10.93
+100000   9.7e-09  2.8ms    153us    18.13
+316228   1.0e-08  8.6ms    285us    30.10
+1000000  1.0e-08  26.4ms   540us    48.89
+3162278  9.9e-09  82.9ms   1.1ms    75.75
+10000000 1.0e-08  262.5ms  2.2ms    116.86
+exponent (n >= 1e4): direct 0.97, update 0.55
+
+## t23 c=5:3:2 n1=N/2 target p 0.0001
+n        p        direct   update   direct/update
+100      8.6e-05  7us      5us      1.45
+316      6.6e-05  17us     7us      2.28
+1000     7.5e-05  40us     13us     3.16
+3162     1.2e-04  94us     21us     4.55
+10000    1.0e-04  267us    35us     7.60
+31623    9.7e-05  771us    62us     12.36
+100000   9.7e-05  2.4ms    111us    21.37
+316228   1.0e-04  7.2ms    205us    35.34
+1000000  1.0e-04  22.1ms   381us    58.08
+3162278  1.0e-04  70.2ms   783us    89.64
+10000000 1.0e-04  222.5ms  1.6ms    136.28
+exponent (n >= 1e4): direct 0.98, update 0.55
+
+## t23 c=5:3:2 n1=N/2 target p 0.01
+n        p        direct   update   direct/update
+100      6.3e-03  6us      4us      1.43
+316      6.4e-03  13us     6us      2.23
+1000     1.1e-02  30us     10us     3.01
+3162     1.0e-02  75us     16us     4.70
+10000    1.1e-02  217us    25us     8.61
+31623    9.6e-03  641us    46us     13.88
+100000   1.0e-02  1.9ms    82us     23.78
+316228   9.9e-03  6.0ms    146us    40.92
+1000000  9.9e-03  18.3ms   271us    67.67
+3162278  1.0e-02  57.8ms   561us    103.06
+10000000 1.0e-02  184.2ms  1.2ms    157.23
+exponent (n >= 1e4): direct 0.98, update 0.55
+
+## t23 c=5:3:2 n1=N/2 target p 0.5
+n        p        direct   update   direct/update
+100      5.8e-01  3us      3us      1.18
+316      5.7e-01  5us      3us      1.55
+1000     5.0e-01  13us     6us      2.37
+3162     5.2e-01  35us     7us      4.69
+10000    5.1e-01  105us    12us     8.79
+31623    5.0e-01  322us    21us     15.39
+100000   5.0e-01  1.0ms    35us     28.58
+316228   5.0e-01  3.1ms    64us     48.74
+1000000  5.0e-01  9.9ms    120us    82.42
+3162278  5.0e-01  31.1ms   238us    130.64
+10000000 5.0e-01  97.1ms   473us    205.31
+exponent (n >= 1e4): direct 0.99, update 0.53
+
+## t23 c=5:3:2 n1=N/5 target p 1e-20
+n        p        direct   update   direct/update
+100      7.9e-10  4us      4us      0.98
+316      3.7e-21  9us      8us      1.08
+1000     8.3e-21  39us     19us     2.02
+3162     7.8e-21  107us    37us     2.92
+10000    7.7e-21  256us    63us     4.08
+31623    9.8e-21  709us    109us    6.50
+100000   1.1e-20  2.1ms    192us    10.78
+316228   1.1e-20  6.2ms    351us    17.67
+1000000  1.0e-20  19.3ms   665us    29.08
+3162278  1.0e-20  59.9ms   1.3ms    45.88
+10000000 1.0e-20  186.6ms  2.6ms    71.37
+exponent (n >= 1e4): direct 0.96, update 0.54
+
+## t23 c=5:3:2 n1=N/5 target p 1e-08
+n        p        direct   update   direct/update
+100      4.0e-08  4us      4us      1.01
+316      1.9e-08  11us     8us      1.50
+1000     1.4e-08  34us     13us     2.52
+3162     9.8e-09  78us     23us     3.37
+10000    9.4e-09  194us    40us     4.84
+31623    1.0e-08  571us    70us     8.10
+100000   1.0e-08  1.7ms    124us    13.62
+316228   1.0e-08  5.1ms    228us    22.51
+1000000  9.9e-09  15.7ms   429us    36.69
+3162278  1.0e-08  49.7ms   862us    57.61
+10000000 1.0e-08  154.6ms  1.7ms    88.36
+exponent (n >= 1e4): direct 0.97, update 0.55
+
+## t23 c=5:3:2 n1=N/5 target p 0.0001
+n        p        direct   update   direct/update
+100      3.4e-04  4us      4us      1.18
+316      1.2e-04  11us     7us      1.70
+1000     6.5e-05  27us     11us     2.51
+3162     8.5e-05  62us     17us     3.62
+10000    9.8e-05  153us    28us     5.38
+31623    1.1e-04  455us    51us     8.94
+100000   1.0e-04  1.4ms    88us     15.49
+316228   1.0e-04  4.2ms    161us    25.92
+1000000  1.0e-04  13.2ms   314us    42.01
+3162278  1.0e-04  41.7ms   632us    65.89
+10000000 1.0e-04  127.4ms  1.2ms    102.86
+exponent (n >= 1e4): direct 0.98, update 0.55
+
+## t23 c=5:3:2 n1=N/5 target p 0.01
+n        p        direct   update   direct/update
+100      3.9e-03  4us      4us      1.16
+316      6.4e-03  9us      6us      1.67
+1000     7.5e-03  21us     8us      2.50
+3162     1.0e-02  48us     13us     3.82
+10000    9.8e-03  124us    21us     5.80
+31623    9.5e-03  360us    37us     9.75
+100000   1.0e-02  1.1ms    65us     16.82
+316228   1.0e-02  3.3ms    118us    28.15
+1000000  1.0e-02  10.6ms   225us    47.18
+3162278  1.0e-02  33.4ms   437us    76.47
+10000000 1.0e-02  104.5ms  876us    119.34
+exponent (n >= 1e4): direct 0.98, update 0.54
+
+## t23 c=5:3:2 n1=N/5 target p 0.5
+n        p        direct   update   direct/update
+100      4.3e-01  3us      3us      1.05
+316      4.4e-01  4us      4us      1.17
+1000     4.6e-01  9us      5us      1.86
+3162     5.2e-01  18us     7us      2.74
+10000    4.9e-01  55us     11us     5.13
+31623    4.9e-01  161us    17us     9.53
+100000   5.0e-01  484us    29us     16.66
+316228   5.0e-01  1.5ms    51us     29.63
+1000000  5.0e-01  4.8ms    100us    47.71
+3162278  5.0e-01  15.1ms   184us    82.26
+10000000 5.0e-01  46.8ms   366us    127.98
+exponent (n >= 1e4): direct 0.98, update 0.52
+

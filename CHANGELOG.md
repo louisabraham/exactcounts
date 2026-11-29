@@ -2,6 +2,13 @@
 
 ## 0.2.0 (unreleased)
 
+- Small p-values: the binomial tails of the tail pass of the rows method
+  (k <= 4, p < 1e-3) and the hypergeometric tails of the 2 x 3 tables change
+  from one row to the next by a few terms (`tail_update.hpp`), with a bound
+  of the rounding error (a new sum from the end when the bound is above
+  1e-13 of the tail). k = 3: O(sqrt n) instead of O(n) (n = 1e7, p = 1e-8:
+  3.9 ms instead of 222 ms); k = 4: O(n) instead of O(n^1.5); 2 x 3 tables:
+  O(sqrt N) instead of O(N), at any p. 2 x 2 tables keep the direct sums.
 - One package for all tests on counts: Python `exactcounts` (was `multinomial`),
   R `ExactCounts` (was `FastMultinomial`), one C++ core in `core/exactcounts/`.
 - New tests: 2 x k and r x c tables, Mann-Whitney with ties, Barnard and

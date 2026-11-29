@@ -1,0 +1,2 @@
+{"family": "mn4", "shape": "uniform", "n": 3162278, "target": 0.5, "d": 966, "p_direct": 0, "p_update": 0.50006930023244323, "t_direct": 0, "t_update": 0.114324, "reps_direct": 0, "reps_update": 5}
+{"family": "mn4", "shape": "uniform", "n": 3162278, "target": 0.01, "d": 2117, "p_direct": 0, "p_update": 0.0099828092647565869, "t_direct": 0, "t_update": 0.664562, "reps_direct": 0, "reps_update": 3}

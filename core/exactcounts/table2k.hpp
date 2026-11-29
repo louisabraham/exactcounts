@@ -13,7 +13,9 @@
 //   k = 2, 3: Small2k (below). The last two columns are in closed form:
 //     given the rest, T is convex in the count of the pair, so the tail is
 //     two sums of a hypergeometric law, from the boundary outward (O(1) set-up,
-//     no table of log factorials; fast for any n and any p).
+//     no table of log factorials; fast for any n and any p). For k = 3, the
+//     two tails change from one total of the pair to the next by a few
+//     terms (tail_update.hpp): O(sqrt N) in all, instead of O(N).
 //   k >= 4: the network method of rxc.hpp (table_rxc): its nodes (the
 //     remaining total) are shared, while the work of Small2k grows as the
 //     product of the column ranges.
@@ -33,6 +35,7 @@
 
 #include "result.hpp"
 #include "rxc.hpp"
+#include "tail_update.hpp"
 
 namespace exactcounts {
 namespace detail_table2k {
@@ -227,6 +230,22 @@ struct Hyp {
   }
 };
 
+// Hypergeometric law for TailTracker (tail_update.hpp): Y_m = white balls
+// in m draws from c0 white and c1 black balls.
+struct HypLaw {
+  int c0 = 0, c1 = 0;
+  int lo(int m) const { return std::max(0, m - c1); }
+  int hi(int m) const { return std::min(c0, m); }
+  double h(int m, int y) const { return double(c0 - y) / (double(c0) + c1 - m); }
+  double ry(int m, int y) const {
+    return double(c0 - y) * (m - y) / ((y + 1.0) * (double(c1) - m + y + 1));
+  }
+  double rm(int m, int y) const {
+    return (double(c1) - m + y) / (m + 1.0 - y) * ((m + 1.0) / (double(c0) + c1 - m));
+  }
+  double lpmf(int m, int y) const { return ldhyper(y, c0, c1, m); }
+};
+
 using detail_rxc::argmin;
 using detail_rxc::down_end;
 using detail_rxc::up_end;
@@ -257,6 +276,10 @@ struct Small2k {
   std::vector<std::vector<double>> mn;  // mn[j][t]: min of sum_{l >= j} phi_l, total t
   std::vector<int> ha, hb, hm;     // hints of the searches, per level
   detail_rxc::Neu acc;
+  // Tails of the pair: summed again for each total s (direct), or changed
+  // from the tails of the last s (update, see tail_update.hpp).
+  bool update = false;
+  detail_tails::TailTracker<HypLaw> plo, phi_up;
   std::int64_t work = 0, next_tick = 1 << 16;
   double maxsec = 0;
   std::chrono::steady_clock::time_point t0;
@@ -285,6 +308,7 @@ struct Small2k {
     // mn[j][t], j >= 1, t = 0..min(n1, capR[j]): greedy on the increments
     mn.assign(k, {});
     for (int j = 1; j <= k - 2; ++j) {  // used by the levels j - 1 <= k - 3
+      if (update && j == k - 2) continue;  // pair_min: no table
       const int T = std::min(n1, capR[j]);
       std::vector<int> z(k, 0);
       std::vector<double> inc(k), cur(k);
@@ -306,6 +330,28 @@ struct Small2k {
       }
     }
     ha.assign(k, 0); hb.assign(k, 0); hm.assign(k, 0);
+    if (k >= 2) {
+      plo.law.c0 = phi_up.law.c0 = c[k - 2];
+      plo.law.c1 = phi_up.law.c1 = c[k - 1];
+    }
+    plo.upper = false;
+    phi_up.upper = true;
+    plo.reset();
+    phi_up.reset();
+  }
+
+  // mn[j][t]. With update, the table of the pair (j = k - 2) is not built
+  // (O(N) set-up): its minimum is found when needed (psi is convex, the
+  // search starts from the last argmin; O(1) steps from one t to the next).
+  int hmn = -1;
+  double mn_at(int j, int t) {
+    if (!(update && j == k - 2)) return mn[j][t];
+    const int a = k - 2, b = k - 1;
+    auto psi = [&](int y) { ++work; return phi(a, y) + phi(b, t - y); };
+    const int lo = std::max(0, t - c[b]), hi = std::min(c[a], t);
+    const int g = hmn >= 0 ? hmn : (int)(double(t) * c[a] / (double(c[a]) + c[b]));
+    hmn = argmin(psi, lo, hi, g);
+    return psi(hmn);
   }
 
   // tail mass of the pair (columns k-2, k-1) with total s, T of the pair >= thr
@@ -320,7 +366,8 @@ struct Small2k {
     const int ya = down_end(psi, h.lo, m, thr, ha[a] ? ha[a] : m);
     const int yb = up_end(psi, m, h.hi, thr, hb[a] ? hb[a] : m);
     ha[a] = ya; hb[a] = yb;
-    return h.tails(ya, yb, work);
+    if (!update) return h.tails(ya, yb, work);
+    return plo.get(s, ya, work) + phi_up.get(s, yb, work);
   }
 
   // column j, remaining total s, T of the filled columns = past, log
@@ -329,7 +376,7 @@ struct Small2k {
     if (work >= next_tick) tick();
       if (j == k - 2) { acc.add(std::exp(lw) * pair(s, lim - past)); return; }
     const Hyp h(c[j], capR[j + 1], s);
-    auto f = [&](int x) { ++work; return past + phi(j, x) + mn[j + 1][s - x]; };
+    auto f = [&](int x) { ++work; return past + phi(j, x) + mn_at(j + 1, s - x); };
     const int m = argmin(f, h.lo, h.hi, hm[j] ? hm[j] : h.mode);
     hm[j] = m;
     if (f(m) >= lim) { acc.add(std::exp(lw)); return; }
@@ -349,6 +396,19 @@ struct Small2k {
   }
 };
 
+// Method of the tails of the pair (Small2k::update). Auto: update for
+// k = 3, direct for k = 2. Measured (experiments/bench/tails_dev, N = 1e2 to
+// 1e7): for k = 3, update is never slower (1 to 190 times faster; O(sqrt N)
+// instead of O(N)). For k = 2 there is one pair only, so update gives no
+// gain; at p near 0.5 it is slower (the direct sums use 1 - centre).
+inline bool use_pair_update(int k) {
+  switch (tail_method_option) {
+  case TailMethod::Direct: return false;
+  case TailMethod::Update: return true;
+  default: return k >= 3;
+  }
+}
+
 // p-value of a 2 x k table, k = 2..5 (Small2k). c: column totals (> 0),
 // x: counts of row 1, n1 = sum x (0 < n1 < N).
 // max_seconds > 0: after this time, the result is a certified bound
@@ -361,6 +421,7 @@ inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, bool
   std::vector<int> cs(k), xs(k);
   for (int j = 0; j < k; ++j) { cs[j] = c[o[j]]; xs[j] = x[o[j]]; }
   Small2k S;
+  S.update = use_pair_update(k);
   S.init(chisq, cs, n1);
   double Tobs = 0, lpobs = 0;
   const double pp = double(n1) / S.N, qq = double(S.N - n1) / S.N;
