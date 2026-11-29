@@ -2205,9 +2205,12 @@ inline double log_tail_bound(const std::vector<double> &p, int n, double t,
 //
 // Rounding: each term is computed with the formulas of StatTerms, which
 // the exact methods use, and is taken in [e - err, e + err] with
-// err = 1e-13 (size of its parts), far above the rounding error. The
-// threshold has a margin of 1e-12 (k + 4) (size of the parts of t), which
-// contains the rounding error of the statistic in the exact methods. The
+// err = 1e-13 (size of its parts), far above the rounding error: so the
+// sum of the intervals of the terms of an outcome contains its statistic
+// as the exact methods compute it. The threshold t' has a margin of
+// 1e-15 (k + 4) (size of the parts of t): about 9 times the rounding bound
+// of one sum (1.1e-16 of its size) for each of the k + 4 sums that make t'
+// and the partial sums of the chain (which stay below t'_+). The
 // floors use a margin of 1e-6 bins. The two bounds are widened by a
 // relative 1e-10 for the rounding of the sums of probabilities.
 
@@ -2282,7 +2285,8 @@ class GofChain {
     for (int c = 0; c < k; ++c)
       summu += mu[c];
     tprime = (t - terms.offset) + beta * n - summu;
-    margin = 1e-12 * (k + 4) *
+    // rounding bound of t' and of the sums of the chain (see the comment above)
+    margin = 1e-15 * (k + 4) *
              (1.0 + std::abs(t) + std::abs(terms.offset) +
               std::abs(beta) * n + mu_abs + 2.0 * mag_obs);
     // bands of S_c, c < k - 1

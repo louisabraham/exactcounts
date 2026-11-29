@@ -160,15 +160,19 @@ int main() {
     const PValueResult r = pvalue(p, x, "chisq", 2.0 / 3.0, "chain");
     char what[128];
     std::snprintf(what, sizeof what, "uniform X2 k=%d n=%d: chain %.12g", k, n + 3 * k, r.pvalue);
-    // the lists are complete (grid = 0). The result is exact when the margin of the
-    // threshold is below the tolerance of ties (here: k = 8 and 12); else the outcomes tied
-    // with the observed statistic are the uncertain part.
-    check(r.grid == 0 && r.p_upper - r.p_lower <= 0.02 * r.p_upper, std::string(what) + " lists");
-    check(!r.exact || r.p_lower == r.p_upper, std::string(what) + " exact flags");
-    if (k >= 8) check(r.exact, std::string(what) + " exact");
+    // the lists are complete (grid = 0) and exact: the rounding bounds of the sums are
+    // far below the tolerance of ties (rtol = 1e-8)
+    check(r.grid == 0 && r.exact && r.p_lower == r.p_upper, std::string(what) + " lists exact");
     if (k <= 8) {
       const double ref = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm").pvalue;
       check(std::abs(r.pvalue - ref) <= 1e-9 * ref, std::string(what) + " equal to mitm");
+      // with rtol = 1e-13 the outcomes tied with the observed statistic are closer to
+      // the threshold than the rounding bounds: they are the uncertain part
+      const PValueResult u = pvalue(p, x, "chisq", 2.0 / 3.0, "chain", 0.0, 1e-13);
+      const double ru = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm", 0.0, 1e-13).pvalue;
+      check(u.grid == 0 && !u.exact && contains(u.p_lower, u.p_upper, ru) &&
+                u.p_upper - u.p_lower <= 0.05 * u.p_upper,
+            std::string(what) + " rtol 1e-13: ties uncertain");
     }
     const ChainResult c = chain_bounds(stabilize_probs(p), x, "chisq", 2.0 / 3.0, 1e-8, 0.0, 1e-3, 4096);
     check(c.lower <= r.p_lower * (1 + 1e-9) && r.p_upper <= c.upper * (1 + 1e-9) && !c.exact &&
