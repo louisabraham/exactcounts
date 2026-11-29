@@ -292,7 +292,9 @@ def test_chain_bounds_contain_the_exact_pvalue(p, n, stat, lam):
         tau = 1e-8 * max(abs(t), 1.0)
         ref = sum(pr for _, ty, pr in tab if ty >= t - tau)
         r = pvalue(x, p, stat, lam, method="chain", max_seconds=0.02, full=True)
-        assert not r["exact"] and r["method"] == "chain"
+        assert r["method"] == "chain"
+        if r["exact"]:  # all values of the partial statistic were kept
+            assert r["grid"] == 0 and r["p_lower"] == r["p_upper"]
         assert r["pvalue"] == r["p_upper"]
         assert r["p_lower"] <= ref * (1 + 1e-9) + 1e-15
         assert ref <= r["p_upper"] * (1 + 1e-9) + 1e-15
@@ -311,6 +313,22 @@ def test_chain_large_n_against_exact(stat, lam):
         r = pvalue(x, p, stat, lam, method="chain", full=True)
         assert r["p_lower"] <= exact * (1 + 1e-9) <= r["p_upper"] * (1 + 2e-9)
         assert r["p_upper"] - r["p_lower"] <= 1e-3 * r["p_upper"]
+
+
+def test_chain_uniform_chisq_is_exact():
+    # X^2 with a uniform p: the partial sums are on a lattice, the chain keeps them all
+    x = [70, 41, 52, 48, 55, 39, 47, 50]
+    p = [1 / 8] * 8
+    r = pvalue(x, p, method="chain", full=True)
+    ref = pvalue(x, p, method="mitm")
+    assert r["exact"] and r["grid"] == 0 and r["p_lower"] == r["p_upper"]
+    assert r["pvalue"] == pytest.approx(ref, rel=1e-9)
+    # many cells: the exact methods are too slow, the chain is exact in 0.1 s
+    x = [10, 6, 9, 12, 5, 8, 11, 7, 9, 13, 8, 6, 10, 9, 7, 12, 8, 9, 11, 6]
+    r = gof_test(x, [1 / 20] * 20, method="chain")
+    b = pvalue(x, [1 / 20] * 20, method="chain", max_seconds=0.0, full=True)
+    assert r.exact and r.method == "chain" and r.pvalue == b["pvalue"]
+    assert 0 < r.pvalue < 1
 
 
 def test_chain_benford_k9_large_n():

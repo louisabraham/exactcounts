@@ -19,6 +19,8 @@
   t
 }
 
+.kind <- function(r) if (r[[5]] != 0) "exact" else "certified bounds"
+
 .alt <- function(alternative) match.arg(alternative, c("two.sided", "less", "greater"))
 .alt_c <- function(a) c(two.sided = "two-sided", less = "less", greater = "greater")[[a]]
 
@@ -143,49 +145,79 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #'
 #' Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 #' \eqn{t_c = (p_c + p_{c+1})/2} (\code{weights = "t"}) or \eqn{p_c}
-#' (\code{"p"}). The p-value has certified bounds (\code{p.bounds}) of width
-#' about \code{1/grid}; \code{p.value} is the upper bound. With \code{y}:
-#' the two-sample Cramer-von Mises test with ties.
+#' (\code{"p"}). With \code{y}: the two-sample Cramer-von Mises test with
+#' ties.
+#'
+#' With \code{method = "lists"}, each state of the chain keeps a list of at
+#' most \code{grid} intervals of the partial sum. When the partial sums of
+#' each state take at most \code{grid} values, the p-value is exact. Else
+#' near values are merged, and the p-value has certified bounds
+#' (\code{p.bounds}); \code{p.value} is the upper bound. With
+#' \code{method = "grid"}, the partial sums are rounded down to \code{grid}
+#' steps: certified bounds of width about
+#' \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
+#' \code{"auto"} uses the lists while they are exact; when values must be
+#' merged, the grid continues from the exact states of the lists. For the
+#' same time, \code{"lists"} has narrower bounds than the grid for few
+#' categories (\eqn{k \le 6}) and a p-value that is not small, and wider
+#' bounds otherwise.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.
 #' @param weights \code{"t"} or \code{"p"}.
-#' @param grid Number of grid steps of the statistic.
-#' @return An object of class \code{"htest"}.
+#' @param grid Largest number of intervals in the list of a state
+#'   (\code{"lists"}), or number of grid steps of the statistic
+#'   (\code{"grid"}); \code{"auto"} uses both.
+#' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @return An object of class \code{"htest"}; \code{p.bounds} is present
+#'   when the p-value is not exact.
 #' @examples
 #' cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
 #' @export
 cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
-                     weights = c("t", "p"), grid = 2000) {
+                     weights = c("t", "p"), grid = 2000,
+                     method = c("auto", "lists", "grid")) {
   stat <- match.arg(stat)
   weights <- match.arg(weights)
+  method <- match.arg(method)
   if (is.null(p) == is.null(y)) stop("give either p (one sample) or y (two samples)")
   dname <- deparse1(substitute(x))
   if (is.null(y)) {
-    r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid))
+    r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid), method)
     .htest(r, if (stat == "cvm") "W2" else "A2",
-           paste("Discrete", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
-                 "test, certified bounds"), dname)
+           paste0("Discrete ", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
+                  " test, ", .kind(r)), dname)
   } else {
     if (stat != "cvm") stop("the two-sample test is for stat = 'cvm' only")
-    r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid))
-    .htest(r, "W2", "Two-sample Cramer-von Mises test with ties, certified bounds", dname)
+    r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid), method)
+    .htest(r, "W2", paste0("Two-sample Cramer-von Mises test with ties, ", .kind(r)), dname)
   }
 }
 
 #' Discrete Watson test for circular categories
 #'
+#' With \code{method = "lists"}, each state of the chain keeps the pairs of
+#' partial sums of its paths, and the p-value is exact. The cost is about
+#' that of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
+#' \code{p}), and the lists stop with an error above \code{cells / 16}
+#' pairs in one step. With \code{method = "grid"}, the p-value has
+#' certified bounds (\code{p.bounds}). \code{"auto"} uses the lists, and
+#' the grid when they stop.
+#'
 #' @inheritParams ks_test
 #' @param cells Size of the grid of states. The width of the bounds falls
 #'   as 1/cells; the default uses about 3 s and 5 GB of memory.
-#' @return An object of class \code{"htest"} with \code{p.bounds}.
+#' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @return An object of class \code{"htest"}; \code{p.bounds} is present
+#'   when the p-value is not exact.
 #' @examples
-#' watson_test(c(10, 6, 5, 9, 12, 8, 7, 4, 6, 5, 3, 6), rep(1 / 12, 12))
+#' watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
 #' @export
-watson_test <- function(x, p, cells = 1e8) {
+watson_test <- function(x, p, cells = 1e8, method = c("auto", "lists", "grid")) {
+  method <- match.arg(method)
   dname <- deparse1(substitute(x))
-  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells))
-  .htest(r, "U2", "Discrete Watson test, certified bounds", dname)
+  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells), method)
+  .htest(r, "U2", paste0("Discrete Watson test, ", .kind(r)), dname)
 }
 
 #' Exact test of the largest standardized count

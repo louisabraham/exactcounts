@@ -4,7 +4,7 @@
 \alias{watson_test}
 \title{Discrete Watson test for circular categories}
 \usage{
-watson_test(x, p, cells = 1e+08)
+watson_test(x, p, cells = 1e+08, method = c("auto", "lists", "grid"))
 }
 \arguments{
 \item{x}{Counts per category, in the natural order.}
@@ -13,13 +13,22 @@ watson_test(x, p, cells = 1e+08)
 
 \item{cells}{Size of the grid of states. The width of the bounds falls
 as 1/cells; the default uses about 3 s and 5 GB of memory.}
+
+\item{method}{\code{"auto"}, \code{"lists"} or \code{"grid"}.}
 }
 \value{
-An object of class \code{"htest"} with \code{p.bounds}.
+An object of class \code{"htest"}; \code{p.bounds} is present
+  when the p-value is not exact.
 }
 \description{
-Discrete Watson test for circular categories
+With \code{method = "lists"}, each state of the chain keeps the pairs of
+partial sums of its paths, and the p-value is exact. The cost is about
+that of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
+\code{p}), and the lists stop with an error above \code{cells / 16}
+pairs in one step. With \code{method = "grid"}, the p-value has
+certified bounds (\code{p.bounds}). \code{"auto"} uses the lists, and
+the grid when they stop.
 }
 \examples{
-watson_test(c(10, 6, 5, 9, 12, 8, 7, 4, 6, 5, 3, 6), rep(1 / 12, 12))
+watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
 }

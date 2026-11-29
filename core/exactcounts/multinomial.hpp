@@ -2205,9 +2205,12 @@ inline double log_tail_bound(const std::vector<double> &p, int n, double t,
 //
 // Rounding: each term is computed with the formulas of StatTerms, which
 // the exact methods use, and is taken in [e - err, e + err] with
-// err = 1e-13 (size of its parts), far above the rounding error. The
-// threshold has a margin of 1e-12 (k + 4) (size of the parts of t), which
-// contains the rounding error of the statistic in the exact methods. The
+// err = 1e-13 (size of its parts), far above the rounding error: so the
+// sum of the intervals of the terms of an outcome contains its statistic
+// as the exact methods compute it. The threshold t' has a margin of
+// 1e-15 (k + 4) (size of the parts of t): about 9 times the rounding bound
+// of one sum (1.1e-16 of its size) for each of the k + 4 sums that make t'
+// and the partial sums of the chain (which stay below t'_+). The
 // floors use a margin of 1e-6 bins. The two bounds are widened by a
 // relative 1e-10 for the rounding of the sums of probabilities.
 
@@ -2282,7 +2285,8 @@ class GofChain {
     for (int c = 0; c < k; ++c)
       summu += mu[c];
     tprime = (t - terms.offset) + beta * n - summu;
-    margin = 1e-12 * (k + 4) *
+    // rounding bound of t' and of the sums of the chain (see the comment above)
+    margin = 1e-15 * (k + 4) *
              (1.0 + std::abs(t) + std::abs(terms.offset) +
               std::abs(beta) * n + mu_abs + 2.0 * mag_obs);
     // bands of S_c, c < k - 1
@@ -2342,16 +2346,9 @@ class GofChain {
       pairs.resize(W);
       for (auto &v : pairs)
         v.clear();
-      const double rc = r[c];
       for (size_t i = 0; i < cur.size(); ++i) {
         const State &st = cur[i];
-        const int m = n - st.s;
-        const int xa = std::max(0, lo - st.s), xb = std::min(m, hi - st.s);
-        lost += st.mass * detail_ordered::binom_outside(m, rc, xa, xb);
-        if (xa > xb)
-          continue;
-        detail_ordered::binom_row(R, m, rc, xa, xb, detail_ordered::kPmfCut);
-        lost += st.mass * detail_ordered::kPmfCut * (m + 1.0);
+        lost += st.mass * row(c, st.s, R);
         for (int x = R.lo; x <= R.hi; ++x) {
           const double w = R.f[x - R.lo], wm = w * st.mass;
           if (wm < kCellCut) {
@@ -2445,6 +2442,99 @@ class GofChain {
     return {plo, phi};
   }
 
+  // The same chain with lists of intervals in place of the bins
+  // (detail_ordered::interval_bounds): each state keeps the values of the
+  // partial sum, at most B per state, with no rounding of the terms. The run
+  // stops (stopped = true) when a state has more than B values, at the
+  // deadline, above max_work operations (if > 0) or above the memory limit.
+  // Else no two values were merged: the uncertain part is only the mass of
+  // the sums closer to the threshold than the rounding bounds, and the mass
+  // removed by the cuts; exact = true when it is below 1e-12 of the lower
+  // bound. A state has few values when the problem is small, or when the
+  // terms of all cells are on one lattice (X^2 with a uniform p).
+  detail_ordered::ListOut run_lists(int B, int64_t &work, const Deadline &dl,
+                                    int64_t max_work) {
+    namespace d = detail_ordered;
+    d::ListOut res;
+    const double thi = tprime + margin, tlo = tprime - margin;
+    if (!(thi > 0.0)) {
+      res.lo = res.hi = 1.0;
+      res.exact = true;
+      return res;
+    }
+    // el[c][x - x0[c]], eh: the term of cell c for the steps inside the bands
+    std::vector<int> x0(k);
+    std::vector<std::vector<double>> el(k), eh(k);
+    double etot = 0.0;
+    for (int c = 0; c < k; ++c) {
+      int xa, xb;
+      if (c == 0) {
+        xa = blo[0];
+        xb = bhi[0];
+      } else if (c == k - 1) {
+        xa = n - bhi[k - 2];
+        xb = n - blo[k - 2];
+      } else {
+        xa = std::max(0, blo[c] - bhi[c - 1]);
+        xb = bhi[c] - blo[c - 1];
+      }
+      if (k == 1)
+        xa = xb = n;
+      x0[c] = xa;
+      el[c].resize(xb - xa + 1);
+      eh[c].resize(xb - xa + 1);
+      double emax = 0.0;
+      for (int x = xa; x <= xb; ++x) {
+        term(c, x, el[c][x - xa], eh[c][x - xa]);
+        emax = std::max(emax, eh[c][x - xa] - el[c][x - xa]);
+      }
+      etot += emax;
+    }
+    d::ListOpts o;
+    o.B = B;
+    o.thi = thi;
+    o.tlo = tlo;
+    // values closer than the rounding bounds of the terms are one value; an
+    // interval wider than twice this is a merge
+    o.tol = 1.001 * etot + 1e-15 * thi;
+    o.wtol = 2.0 * o.tol;
+    o.drop = kStateCut;
+    o.widths = true;
+    o.stop = 2;
+    o.max_work = max_work;
+    o.max_items = max_cells / 2;
+    struct Stop {};
+    try {
+      res = d::interval_bounds(
+          k, o,
+          [&](int c, int s, d::Row &R) {
+            if (c == k - 1) {  // last cell: x = n - s
+              R.lo = R.hi = n;
+              R.f.assign(1, 1.0);
+              return 0.0;
+            }
+            const double out = row(c, s, R);
+            R.lo += s;  // destinations S_c = s + x
+            R.hi += s;
+            return out;
+          },
+          [&](int c, int s, int j, double &dlo, double &dhi) {
+            const int x = j - s - x0[c];
+            dlo = el[c][x];
+            dhi = eh[c][x];
+          },
+          [&](int c, int j) { return L[c][j - blo[c]]; },
+          [&] {
+            if (dl.passed())
+              throw Stop();
+          },
+          work);
+    } catch (const Stop &) {
+      res.stopped = true;
+    }
+    return res;
+  }
+
  private:
   struct State {
     int s, glo, ghi;
@@ -2463,6 +2553,23 @@ class GofChain {
   std::vector<double> r, mu;
   std::vector<std::vector<double>> L;  // L[c][j - blo[c]]: lower bound of
                                        // the terms after c, given S_c = j
+
+  // Row of X_c given S_{c-1} = s, inside the band of S_c (R.lo .. R.hi: values
+  // of X_c; empty when the band is out of reach). Returns the part of the mass
+  // that the row leaves out: out of the band, or cut (kPmfCut).
+  double row(int c, int s, Row &R) const {
+    const int m = n - s;
+    const int xa = std::max(0, blo[c] - s), xb = std::min(m, bhi[c] - s);
+    const double out = detail_ordered::binom_outside(m, r[c], xa, xb);
+    if (xa > xb) {
+      R.lo = 0;
+      R.hi = -1;
+      R.f.clear();
+      return std::min(1.0, out);
+    }
+    detail_ordered::binom_row(R, m, r[c], xa, xb, detail_ordered::kPmfCut);
+    return out + detail_ordered::kPmfCut * (m + 1.0);
+  }
 
   static void axpy(double *__restrict dst, const double *__restrict src,
                    double w, int cnt) {
@@ -2542,12 +2649,18 @@ class GofChain {
 
 struct ChainResult {
   double lower = 0.0, upper = 1.0;
-  int grid = 0;      // bins of the last complete run
-  int64_t work = 0;  // multiply-adds
+  int grid = 0;        // bins of the last complete run (0: the lists)
+  int64_t work = 0;    // multiply-adds
+  bool exact = false;  // from the lists, with no merge and no uncertain mass
 };
 
+constexpr int kChainLists = 8192;         // values of a state in the lists
+constexpr int64_t kChainListWork = 200000000;  // work of the lists with no time limit
+
 // Certified bounds on P(T >= T(x) - rtol max(|T(x)|, 1)) by the chain, for
-// normalized p. grid > 0: one run with this number of bins. grid = 0: runs
+// normalized p. grid > 0: one run with this number of bins. grid = 0: the
+// lists first (run_lists: exact when they do not stop; at most 40% of
+// max_seconds, or kChainListWork operations with no time limit), then runs
 // with G = 256, then larger grids until p_upper - p_lower <= tol p_upper.
 // The width is about proportional to 1 / G and the cost to G: the next grid
 // is the one predicted to reach the tolerance (at least 2 G, at most 16 G),
@@ -2565,6 +2678,23 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
   dl.set(max_seconds);
   GofChain ch(p, x, stat, lam, rtol, z);
   ChainResult res;
+  if (grid == 0) {
+    // lists first: exact when each state has at most kChainLists values of the
+    // partial sum; they stop at the first state with more
+    Deadline sub;
+    if (dl.active)
+      sub.set(0.4 * max_seconds);
+    const detail_ordered::ListOut r =
+        ch.run_lists(kChainLists, res.work, sub, dl.active ? 0 : kChainListWork);
+    if (!r.stopped) {
+      // complete: no value was merged, so the width is the mass of the sums at
+      // the threshold (ties) and of the cuts, and the bins cannot reduce it
+      res.exact = r.exact;
+      res.lower = r.exact ? r.hi : std::min(1.0, r.lo * (1.0 - 1e-10));
+      res.upper = r.exact ? r.hi : std::min(1.0, r.hi * (1.0 + 1e-10));
+      return res;
+    }
+  }
   int G = grid > 0 ? grid : 256;
   for (;;) {
     const auto t1 = std::chrono::steady_clock::now();
@@ -2703,7 +2833,7 @@ inline PValueResult chain_pvalue(const std::vector<double> &p,
   const ChainResult c =
       chain_bounds(p, x, stat, lam, rtol, max_seconds, tol, 0);
   PValueResult r = make_pvalue(c.upper, false, 0, c.work);
-  r.exact = false;
+  r.exact = c.exact;
   r.p_lower = c.lower;
   r.p_upper = c.upper;
   r.method = "chain";

@@ -73,6 +73,7 @@ int main() {
   const char *stats[] = {"chisq", "llr", "cressie_read", "prob"};
   const double lams[] = {2.0 / 3.0, -0.5, 2.0, 0.3};
   int n_enum = 0, n_agree = 0, n_skip = 0, n_small = 0, n_tiny_grid = 0;
+  int n_lists = 0, n_lists_exact = 0;
   double max_rel_width = 0;
   for (int it = 0; it < 300; ++it) {
     const int k = 3 + static_cast<int>(rng() % 7);  // 3 .. 9
@@ -112,7 +113,26 @@ int main() {
     if (ref < 1e-6) ++n_small;
     // chain with its default refinement (time limit 0.03 s)
     const PValueResult r = pvalue(p, x, stat, lam, "chain", 0.0, 1e-8, 0.03);
-    check(!r.exact && r.pvalue == r.p_upper, std::string(what) + " chain flags");
+    check(r.pvalue == r.p_upper && r.method == "chain", std::string(what) + " chain flags");
+    if (r.exact) {  // from the lists
+      ++n_lists_exact;
+      check(r.p_lower == r.p_upper && std::abs(r.pvalue - ref) <= 1e-9 * ref + 1e-300,
+            std::string(what) + " chain exact");
+    }
+    // the lists alone, with few and with many values per state
+    for (int B : {3, 40, 20000}) {
+      GofChain ch(stabilize_probs(p), x, stat, lam, 1e-8);
+      int64_t work = 0;
+      Deadline none;
+      const exactcounts::detail_ordered::ListOut l = ch.run_lists(B, work, none, 5000000);
+      if (l.stopped) continue;
+      ++n_lists;
+      if (!contains(l.lo * (1 - 1e-10), l.hi * (1 + 1e-10), ref))
+        std::printf("  %s lists B=%d: ref %.17g not in [%.17g, %.17g]\n", what, B, ref, l.lo, l.hi);
+      check(contains(l.lo * (1 - 1e-10), l.hi * (1 + 1e-10), ref), std::string(what) + " lists");
+      if (l.exact)
+        check(std::abs(l.hi - ref) <= 1e-9 * ref + 1e-300, std::string(what) + " lists exact");
+    }
     if (!contains(r.p_lower, r.p_upper, ref))
       std::printf("  %s: ref %.17g not in [%.17g, %.17g]\n", what, ref, r.p_lower, r.p_upper);
     check(contains(r.p_lower, r.p_upper, ref), std::string(what) + " chain");
@@ -127,6 +147,37 @@ int main() {
       std::printf("  %s G=%d z=%g: ref %.17g not in [%.17g, %.17g]\n", what, G, z, ref, c.lower,
                   c.upper);
     check(contains(c.lower, c.upper, ref), std::string(what) + " tiny grid");
+  }
+  // X^2 with a uniform p: the partial sums are on a lattice, so the lists are exact for
+  // many cells and a large n (reference: mitm for k <= 8, else the bounds of the bins)
+  for (int k : {6, 8, 12}) {
+    const int n = k == 6 ? 600 : (k == 8 ? 400 : 300);
+    Vec p(k, 1.0 / k);
+    IVec x(k, 0);
+    std::discrete_distribution<int> dd(p.begin(), p.end());
+    for (int i = 0; i < n; ++i) ++x[dd(rng)];
+    x[0] += 3 * k;  // a small p-value
+    const PValueResult r = pvalue(p, x, "chisq", 2.0 / 3.0, "chain");
+    char what[128];
+    std::snprintf(what, sizeof what, "uniform X2 k=%d n=%d: chain %.12g", k, n + 3 * k, r.pvalue);
+    // the lists are complete (grid = 0) and exact: the rounding bounds of the sums are
+    // far below the tolerance of ties (rtol = 1e-8)
+    check(r.grid == 0 && r.exact && r.p_lower == r.p_upper, std::string(what) + " lists exact");
+    if (k <= 8) {
+      const double ref = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm").pvalue;
+      check(std::abs(r.pvalue - ref) <= 1e-9 * ref, std::string(what) + " equal to mitm");
+      // with rtol = 1e-13 the outcomes tied with the observed statistic are closer to
+      // the threshold than the rounding bounds: they are the uncertain part
+      const PValueResult u = pvalue(p, x, "chisq", 2.0 / 3.0, "chain", 0.0, 1e-13);
+      const double ru = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm", 0.0, 1e-13).pvalue;
+      check(u.grid == 0 && !u.exact && contains(u.p_lower, u.p_upper, ru) &&
+                u.p_upper - u.p_lower <= 0.05 * u.p_upper,
+            std::string(what) + " rtol 1e-13: ties uncertain");
+    }
+    const ChainResult c = chain_bounds(stabilize_probs(p), x, "chisq", 2.0 / 3.0, 1e-8, 0.0, 1e-3, 4096);
+    check(c.lower <= r.p_lower * (1 + 1e-9) && r.p_upper <= c.upper * (1 + 1e-9) && !c.exact &&
+              c.grid == 4096,
+          std::string(what) + " in the bounds of the bins");
   }
   // auto with a time limit: exact when fast
   {
@@ -146,7 +197,8 @@ int main() {
   }
   std::printf("%d checks, %d failures; reference: %d by enumeration, %d by mitm (and rows), %d "
               "skipped; %d with p < 1e-6; %d tiny grids; largest relative width (p > 1e-3, "
-              "n >= 100) %.3g\n",
-              checks, failures, n_enum, n_agree, n_skip, n_small, n_tiny_grid, max_rel_width);
+              "n >= 100) %.3g; chain exact (lists) in %d cases; %d complete runs of the lists\n",
+              checks, failures, n_enum, n_agree, n_skip, n_small, n_tiny_grid, max_rel_width,
+              n_lists_exact, n_lists);
   return failures;
 }

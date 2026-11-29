@@ -148,14 +148,30 @@ def table_frontier(front):
 
 
 def table_correctness(c):
+    def err(v):  # 1.2e-15 -> $1.2 \times 10^{-15}$
+        m, e = f"{v:.1e}".split("e")
+        return f"${m} \\times 10^{{{int(e)}}}$"
+
     rows = [("Goodness of fit, $X^2$", "gof_chisq"), ("Goodness of fit, $G$", "gof_llr"),
             ("Goodness of fit, probability", "gof_prob"), (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
             (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("Rank test with ties", "ranks"),
-            ("KS, one sample", "ks1"), ("KS, two samples", "ks2")]
-    lines = [f"{a} & {c[b]['cases']} & ${c[b]['max_abs_error']:.1e}$ \\\\".replace("e-", " \\times 10^{-").replace("$ \\\\", "}$ \\\\")
-             for a, b in rows]
-    cv = c["cvm"]
-    lines.append(f"Cram\\'er--von Mises (bounds) & {cv['cases']} & value outside the bounds: none; median width ${cv['median_width']:.3f}$ \\\\")
+            ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
+            ("Cram\\'er--von Mises", "cvm"), ("Watson", "watson")]
+    lines = []
+    for a, b in rows:
+        if b not in c:
+            continue
+        e = c[b]
+        cell = err(e["max_abs_error"])
+        if e.get("exact", e["cases"]) < e["cases"]:  # some results are bounds
+            cell += f" ({e['exact']} exact)"
+        lines.append(f"{a} & {e['cases']} & {cell} \\\\")
+    if "cvm_grid" in c:  # the certified bounds of the grid
+        g = c["cvm_grid"]
+        # below 1e-12: the rounding of the sums of probabilities
+        out = "none" if g["max_outside_bounds"] < 1e-12 else err(g["max_outside_bounds"])
+        lines.append(f"Cram\\'er--von Mises, grid (bounds) & {g['cases']} & value outside the bounds: "
+                     f"{out}; median width ${g['median_width']:.3f}$ \\\\")
     (GEN / "table_correctness.tex").write_text(
         "\\begin{tabular}{lrl}\n\\toprule\nTest & Cases & Largest absolute error \\\\\n\\midrule\n" + "\n".join(lines)
         + "\n\\bottomrule\n\\end{tabular}\n")

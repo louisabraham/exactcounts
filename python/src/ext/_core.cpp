@@ -103,15 +103,16 @@ NB_MODULE(_core, m) {
   m.def("ks_1sample", [](const IVec &x, const DVec &p) { return to_dict(ec::ks_1sample(x, p)); });
   m.def("ks_2sample", [](const IVec &x, const IVec &y) { return to_dict(ec::ks_2sample(x, y)); });
   m.def("cvm_1sample", [](const IVec &x, const DVec &p, const std::string &stat,
-                          const std::string &w, int grid) {
-    return to_dict(ec::cvm_1sample(x, p, stat, w, grid));
-  });
-  m.def("cvm_2sample", [](const IVec &x, const IVec &y, int grid) {
-    return to_dict(ec::cvm_2sample(x, y, grid));
-  });
-  m.def("watson_1sample", [](const IVec &x, const DVec &p, double cells) {
-    return to_dict(ec::watson_1sample(x, p, cells));
-  });
+                          const std::string &w, int grid, const std::string &method) {
+    return to_dict(ec::cvm_1sample(x, p, stat, w, grid, method));
+  }, nb::arg("x"), nb::arg("p"), nb::arg("stat"), nb::arg("weights"), nb::arg("grid"),
+     nb::arg("method") = "auto");
+  m.def("cvm_2sample", [](const IVec &x, const IVec &y, int grid, const std::string &method) {
+    return to_dict(ec::cvm_2sample(x, y, grid, method));
+  }, nb::arg("x"), nb::arg("y"), nb::arg("grid"), nb::arg("method") = "auto");
+  m.def("watson_1sample", [](const IVec &x, const DVec &p, double cells, const std::string &method) {
+    return to_dict(ec::watson_1sample(x, p, cells, method));
+  }, nb::arg("x"), nb::arg("p"), nb::arg("cells"), nb::arg("method") = "auto");
   m.def("maxz_1sample", [](const IVec &x, const DVec &p, bool cc) {
     return to_dict(ec::maxz_1sample(x, p, cc));
   });

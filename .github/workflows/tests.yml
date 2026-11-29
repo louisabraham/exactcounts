@@ -7,7 +7,7 @@ jobs:
       - uses: actions/checkout@v4
       - run: tools/sync_core.sh --check
       - run: |
-          for t in test_ordered test_unconditional; do
+          for t in test_ordered test_gof_chain test_unconditional; do
             c++ -O2 -std=c++17 -Wall -Wextra -Werror -pthread -I core core/tests/$t.cpp -o /tmp/$t && /tmp/$t
           done
   python:

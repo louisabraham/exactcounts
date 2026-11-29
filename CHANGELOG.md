@@ -33,6 +33,47 @@
   `p.bounds` when the p-value is not exact.
 - KS: the mass that leaves the band is summed directly, so small p-values have
   full relative precision.
+- Chain with lists before the bins (Cramér-von Mises, Anderson-Darling,
+  Watson, goodness of fit). Each state of the chain keeps the values of
+  the partial statistic of its paths, with their mass and no rounding,
+  while it has few of them; the p-value is then exact (`exact = True`).
+  A state has few values when the problem is small, or when the terms are
+  on a lattice (uniform p). When the lists are full, the bins (the grid)
+  are used as before. New argument `method = "auto"` (default), `"lists"`
+  or `"grid"` for `cvm_test` and `watson_test`.
+  - Cramér-von Mises and Anderson-Darling (one and two samples): a list
+    of at most `grid` intervals (two ends and a mass) per state. It is
+    exact while each state has at most `grid` values: with `grid = 2000`,
+    for example 5 categories with n = 200, 4 categories with n = 3000,
+    or two samples of 500 with 5 categories, in a few ms. With more
+    values, near values are merged: certified bounds. `"auto"` uses the
+    lists while they are exact, and merges at the last lists only; else
+    the grid continues from the exact states of the lists. For the same
+    time, lists with merges at all steps (`"lists"`) give narrower bounds
+    than the grid for few categories (k <= 6) and a p-value that is not
+    small, and wider bounds for more categories or a small p-value: a
+    value of a list costs about 2 ns, a cell of the grid about 0.3 ns.
+  - The grid of these tests does one run in place of two: the sums
+    rounded down give both bounds (an outcome in the tail ends in the
+    last k - 2 cells below the threshold). Half the time, and a width of
+    about (k - 2) p log(1 / p) / grid for a small p-value p. The grid
+    counts the outcomes tied with the observed statistic in the upper
+    bound only, so its width is at least their probability.
+  - Watson: the lists keep the pairs (A, B) of partial sums of each
+    state; equal pairs are united by a hash. The p-value is exact, at
+    about the cost of a list of the outcomes (k = 6, n = 100: 0.1 to
+    0.4 s), less for a uniform p. `"auto"` uses the grid when a step has
+    more than `cells / 16` pairs; `"lists"` then stops with an error.
+  - Goodness of fit, `method = "chain"`: the lists run first, with at
+    most 8192 values per state, 40% of `max_seconds` (2e8 operations
+    with no time limit), and stop at the first merge; then the bins as
+    before. The lists end for X² with a uniform p: k = 10, n = 1000 in
+    0.1 s; k = 37, n = 1000 in 1 s. The result is exact when the outcomes
+    tied with the observed statistic are farther from the threshold
+    (`rtol`) than the rounding bounds; else its width is their
+    probability. The margin of the threshold is now 1e-15 (k + 4) times
+    the size of its parts (was 1e-12 (k + 4)): for X², the ties are
+    uncertain only when n is above about 1e4 X².
 - Barnard / Boschloo: maximization on a grid with golden-section refinement;
   SciPy's shgo can miss the maximum.
 - R: `multinomial_*` functions are now `gof_*`; `high_mass` and `expectation`
