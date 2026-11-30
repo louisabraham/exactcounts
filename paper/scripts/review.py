@@ -140,7 +140,11 @@ def fig_hero():
             return bool(cand) and n <= cand[0]
         for x, n, _ in pts0:
             bo, be = below("ours", x, n), below("existing", x, n)
-            inside[(bf, "both" if be and bo else "ours_only" if bo else "existing_only" if be else "neither")] += 1
+            cls = "both" if be and bo else "ours_only" if bo else "existing_only" if be else "neither"
+            inside[(bf, cls)] += 1
+            if not (bf == "t2k" and x == 2):  # 2 x 2 tables: every exact tool solves them, kept apart
+                inside[("no22", cls)] += 1
+                inside[("no22", "all")] += 1
         inside[(bf, "all")] = len(pts0)
         ax.set_yscale("log")
         if bf in ("ks1", "ks2", "gof"):
@@ -165,7 +169,17 @@ def fig_hero():
     for (bf, tool), v in inside.items():
         M[f"inside_{bf}_{tool}"] = v
     for c in ("both", "ours_only", "existing_only", "neither", "all"):
-        M[f"hero_{c}"] = sum(v for (bf, t), v in inside.items() if t == c)
+        M[f"hero_{c}"] = sum(v for (bf, t), v in inside.items() if t == c and bf != "no22")
+    # the same shares without the 2 x 2 tables
+    a = inside[("no22", "all")]
+    M["hero_no22_all"] = a
+    M["hero_2x2_all"] = M["hero_all"] - a
+    M["hero_no22_existing"] = inside[("no22", "both")] + inside[("no22", "existing_only")]
+    M["hero_no22_ours"] = inside[("no22", "both")] + inside[("no22", "ours_only")]
+    M["hero_no22_existing_pct"] = round(100 * M["hero_no22_existing"] / a)
+    M["hero_no22_ours_pct"] = round(100 * M["hero_no22_ours"] / a)
+    M["hero_no22_unsolved_existing"] = a - M["hero_no22_existing"]
+    M["hero_no22_unsolved_ours"] = a - M["hero_no22_ours"]
     M["hero_both_pct"] = round(100 * M["hero_both"] / M["hero_all"])
     M["hero_ours_only_pct"] = round(100 * M["hero_ours_only"] / M["hero_all"])
     M["hero_neither_pct"] = round(100 * M["hero_neither"] / M["hero_all"])

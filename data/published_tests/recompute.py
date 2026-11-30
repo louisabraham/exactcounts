@@ -55,7 +55,9 @@ HASH_COLS = list(INPUT_COLS)
 # the words of the paper that state the method of the test, and where they are (not hashed: no effect on the
 # computed columns)
 QUOTE_COLS = ["method_quote", "method_quote_location"]
-INPUT_COLS = INPUT_COLS + SIZE_COLS + QUOTE_COLS
+# "true" when the paper tests paired data (the same units counted twice) as independent groups (not hashed)
+MARK_COLS = ["paired"]
+INPUT_COLS = INPUT_COLS + SIZE_COLS + QUOTE_COLS + MARK_COLS
 COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "approx_p", "approx_method",
                  "exact_p", "exact_stat_used", "exact_method", "exact_status", "bound_p", "exact_over_approx", "time_ours_s",
                  "existing_exact_tool", "existing_exact_p", "existing_exact_status", "time_existing_exact_s",
@@ -64,7 +66,7 @@ COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "appro
                  "reported_vs_exact_change", "decision_change_cause", "statistic_check", "p_check",
                  "reporting_error", "extra", "input_hash", "computed_at"]
 OUT_COLS = ["id", "audit", "field", "doi", "citation", "journal", "year", "test_family", "test_reported",
-            "software_reported", "method_reported", "method_quote", "method_quote_location", "in_paper", "counts_public", "k", "r", "n", "n_tests_same_size",
+            "software_reported", "method_reported", "method_quote", "method_quote_location", "paired", "in_paper", "counts_public", "k", "r", "n", "n_tests_same_size",
             "why_not_exact", "data_availability", "counts", "null_probs", "power_params", "test_params",
             "alternative", "alpha", "reported_statistic", "reported_p", "reported_significant", "data_source", "reconstruction_note",
             "statistic_name", "statistic_recomputed", "approx_p", "approx_method", "exact_p", "exact_stat_used",
@@ -1235,7 +1237,7 @@ def main():
         o = old.get(r["id"])
         if o and o.get("input_hash") == input_hash(r) and (not only or r["id"] not in only):
             done[r["id"]] = {c: (json.dumps(o[c]) if c in ("counts", "null_probs", "power_params", "test_params", "extra") and o.get(c) is not None else o.get(c)) for c in OUT_COLS}
-            for c in ["reporting_error_manual", "exact_stat"] + SIZE_COLS: done[r["id"]][c] = r[c]
+            for c in ["reporting_error_manual", "exact_stat"] + SIZE_COLS + QUOTE_COLS + MARK_COLS: done[r["id"]][c] = r[c]
             # the checks against the reported values are cheap: redo them, so a change of the check rules applies to all rows
             d = done[r["id"]]
             ex = json.loads(d["extra"]) if d.get("extra") else {}

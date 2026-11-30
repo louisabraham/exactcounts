@@ -1,0 +1,8 @@
+pmcid,rank,old_status,new_status,old_n_recorded,new_n_recorded
+PMC11179889,32,counts,counts,1,6
+PMC9368831,88,no_counts,counts,0,2
+PMC9666512,99,counts,counts,5,6
+PMC6283044,538,not_counts,counts,0,1
+PMC9848028,558,not_counts,no_counts,0,0
+PMC11937033,576,no_counts,counts,0,1
+PMC8898815,594,counts_no_result,counts,0,26
