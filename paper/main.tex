@@ -40,7 +40,7 @@
 
 \title{Computing p-values for count data:\\fast exact algorithms and a review of current practice}
 % TODO: confirm the author list.
-\author{Louis Abraham, Nicolas Devatine}
+\author{Louis Abraham}
 \date{Draft, \today}
 
 \begin{document}
@@ -610,6 +610,8 @@ Figure~\ref{fig:pvalues} compares the two p-values for every published test with
   \item \emph{Tests with $p_e < 10^{-3}$.} For the \RvSmallp{} tests with $p_e < 10^{-6}$, $p_a$ is wrong by a factor of more than $10$ for \RvSmallpOffOneZero{}, and by up to $10^{\RvSmallpMaxorders}$. This does not change a decision at $0.05$, but it can after a correction for multiple tests: \citet{nurm2026} report $p = 3.5 \times 10^{-16}$ for a $2 \times 10$ table with $n = 207\,855$ and a Bonferroni threshold of $2.2 \times 10^{-3}$; the exact p-value of their $X^2$ is $0.0062$, above the threshold (with the probability ordering, $9.5 \times 10^{-4}$).
   \item \emph{Ordered categories.} The continuous Kolmogorov law (Section~\ref{sec:tests}) on discrete data gives p-values several times too large. The two p-values give different decisions for \RvUKsChange{} of the \RvUKsTests{} KS tests: for example, $20$ of $154$ tests of Benford's law in one paper \citep{farhadi2021} and $7$ of $15$ survey items in another \citep{wilsonsayres2018}, and three $2 \times 3$ tables where KS replaces the chi-square test ($0.158 \to 0.027$, \citealp{siregar2022}).
 \end{itemize}
+\emph{The $2 \times 2$ and $2 \times 3$ tables.} These tables are left out of the analysis (Section~\ref{sec:review-data}), but analysts use the approximation for them too. In the random sample, \RvRsSmallPapers{} papers test such tables (\RvRsSmallTests{} tests). The words of the paper name the asymptotic method for \RvRsSmallAsymptoticPct\% of these tests, an exact method for \RvRsSmallExactPct\%, and no method for \RvRsSmallUnspecifiedPct\%; many papers write ``chi-square test or Fisher's exact test'' for a whole table of results. The approximate and the exact p-value give different decisions for at least one of these tables in \RvRsSmallApproxPapers{} papers (\RvRsSmallApproxPct\%, $95\%$ interval \RvRsSmallApproxLo--\RvRsSmallApproxHi\%). If we count only the tables for which the paper names the asymptotic method, this is \RvRsSmallApproxnamedPapers{} papers (\RvRsSmallApproxnamedPct\%, $95\%$ interval \RvRsSmallApproxnamedLo--\RvRsSmallApproxnamedHi\%). Every exact tool is fast for these tables, so the approximation is a choice of the analyst or a default of the software, not a need.
+
 The error of the approximation depends on the size of the test (Figure~\ref{fig:errsize}). For $p_e \ge 10^{-3}$, the absolute error decreases with $n$, and so does the number of changed decisions: \RvUChangeSmall{} of the \RvUTestsSmall{} tests with $n < 30$, \RvUChangeMid{} of the \RvUTestsMid{} tests with $100 \le n < 1000$, and \RvUChangeLarge{} of the \RvUTestsLarge{} tests with $n \ge 1000$ (KS tests excluded). For $p_e < 10^{-3}$, the relative error does not decrease with $n$: the largest relative errors are for large tables with very small p-values, far in the tail, where the limit law is not accurate at any practical $n$.
 
 \begin{figure}[t]

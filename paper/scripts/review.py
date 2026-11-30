@@ -567,6 +567,25 @@ def random_sample():
     per_paper("error", lambda r: r.get("reporting_error"))
     per_paper("repchange", lambda r: r.get("reported_vs_exact_change"))
     per_paper("slow", lambda r: (r.get("time_existing_exact_s") or 0) > 10 or not (r.get("existing_exact_status") or "ok").startswith("ok"))
+    # the 2 x 2 and 2 x 3 tables of the sample, left out above: a separate remark (Section 5.3)
+    S = [r for r in SMALL if r["audit"] == "random_pmc" and r.get("counts_public") is not False
+         and r["test_family"] != "power" and r.get("in_paper") is not False]
+    sby = defaultdict(list)
+    for r in S:
+        sby[r["doi"]].append(r)
+    M["rs_small_tests"], M["rs_small_papers"] = len(S), len(sby)
+    smeth = Counter(r.get("method_reported") or "unspecified" for r in S)
+    for k in ("asymptotic", "exact", "unspecified"):
+        M[f"rs_small_{k}_pct"] = 100 * smeth[k] / len(S)
+    def small_per_paper(name, pred):
+        k = sum(any(pred(r) for r in rs) for rs in sby.values())
+        M[f"rs_small_{name}_tests"] = sum(bool(pred(r)) for r in S)
+        M[f"rs_small_{name}_papers"] = k
+        M[f"rs_small_{name}_pct"] = 100 * k / len(sby)
+        M[f"rs_small_{name}_lo"], M[f"rs_small_{name}_hi"] = wilson(k, len(sby))
+    small_per_paper("approx", lambda r: r.get("decision_change"))
+    # the same, only for the tests whose paper names the asymptotic method
+    small_per_paper("approxnamed", lambda r: r.get("decision_change") and r.get("method_reported") == "asymptotic")
     M["rs_ours_max_s"] = max((r.get("time_ours_s") or 0) for r in R)
     M["rs_ours_over1"] = sum((r.get("time_ours_s") or 0) > 1 for r in R)
     M["rs_cause"] = dict(Counter(r.get("decision_change_cause") for r in R if r.get("reported_vs_exact_change")))
