@@ -50,7 +50,20 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": "
                      "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42})
 
-ROWS = json.load(open(DATA))["rows"]
+ALL_ROWS = json.load(open(DATA))["rows"]
+TABLE_FAMILIES = ("contingency_2xk", "contingency_rxc", "unconditional_2x2")
+
+
+def small_table(r):
+    """2 x 2, 2 x 3 and 3 x 2 tables: left out of every analysis (every exact tool solves them at once)."""
+    if r["test_family"] not in TABLE_FAMILIES:
+        return False
+    shape = tuple(sorted((r.get("r") or 2, r.get("k") or 0)))
+    return shape in ((2, 2), (2, 3))
+
+
+ROWS = [r for r in ALL_ROWS if not small_table(r)]
+SMALL = [r for r in ALL_ROWS if small_table(r)]
 WITH = [r for r in ROWS if r.get("counts_public") is not False and r["test_family"] != "power"
         and r.get("in_paper") is not False]
 SIZE = [r for r in ROWS if r.get("counts_public") is False]
@@ -79,7 +92,7 @@ def frontier():
 
 PANELS = [  # (title, dataset families, bench family, x of a row, x of a bench shape, x label)
     ("Goodness of fit", ["gof_multinomial"], "gof", lambda r: r["k"], lambda s: s, "categories $k$"),
-    (r"$2 \times k$ tables", ["contingency_2xk"], "t2k", lambda r: r["k"], lambda s: s, "columns $k$"),
+    (r"$2 \times k$ tables, $k \geq 4$", ["contingency_2xk"], "t2k", lambda r: r["k"], lambda s: s, "columns $k$"),
     (r"$r \times c$ tables, $r \geq 3$", ["contingency_rxc"], "rxc",
      lambda r: (r["r"] - 1) * (r["k"] - 1) if r.get("r") else None, lambda s: (s[0] - 1) * (s[1] - 1),
      r"degrees of freedom $(r-1)(c-1)$"),
@@ -140,11 +153,7 @@ def fig_hero():
             return bool(cand) and n <= cand[0]
         for x, n, _ in pts0:
             bo, be = below("ours", x, n), below("existing", x, n)
-            cls = "both" if be and bo else "ours_only" if bo else "existing_only" if be else "neither"
-            inside[(bf, cls)] += 1
-            if not (bf == "t2k" and x == 2):  # 2 x 2 tables: every exact tool solves them, kept apart
-                inside[("no22", cls)] += 1
-                inside[("no22", "all")] += 1
+            inside[(bf, "both" if be and bo else "ours_only" if bo else "existing_only" if be else "neither")] += 1
         inside[(bf, "all")] = len(pts0)
         ax.set_yscale("log")
         if bf in ("ks1", "ks2", "gof"):
@@ -169,17 +178,7 @@ def fig_hero():
     for (bf, tool), v in inside.items():
         M[f"inside_{bf}_{tool}"] = v
     for c in ("both", "ours_only", "existing_only", "neither", "all"):
-        M[f"hero_{c}"] = sum(v for (bf, t), v in inside.items() if t == c and bf != "no22")
-    # the same shares without the 2 x 2 tables
-    a = inside[("no22", "all")]
-    M["hero_no22_all"] = a
-    M["hero_2x2_all"] = M["hero_all"] - a
-    M["hero_no22_existing"] = inside[("no22", "both")] + inside[("no22", "existing_only")]
-    M["hero_no22_ours"] = inside[("no22", "both")] + inside[("no22", "ours_only")]
-    M["hero_no22_existing_pct"] = round(100 * M["hero_no22_existing"] / a)
-    M["hero_no22_ours_pct"] = round(100 * M["hero_no22_ours"] / a)
-    M["hero_no22_unsolved_existing"] = a - M["hero_no22_existing"]
-    M["hero_no22_unsolved_ours"] = a - M["hero_no22_ours"]
+        M[f"hero_{c}"] = sum(v for (bf, t), v in inside.items() if t == c )
     M["hero_both_pct"] = round(100 * M["hero_both"] / M["hero_all"])
     M["hero_ours_only_pct"] = round(100 * M["hero_ours_only"] / M["hero_all"])
     M["hero_neither_pct"] = round(100 * M["hero_neither"] / M["hero_all"])
@@ -370,7 +369,8 @@ def montecarlo():
     M["mc_tests"] = len(mc)
     M["mc_papers"] = len({r["doi"] for r in mc})
     pm = REPO / "data" / "published_tests" / "paper_method.csv"
-    rows = list(csv.DictReader(open(pm))) if pm.exists() else []
+    keep = {r["id"] for r in ROWS}
+    rows = [r for r in csv.DictReader(open(pm)) if r["id"] in keep] if pm.exists() else []
     M["mc_recomputed"] = len(rows)
     errs = []
     for r in rows:
@@ -487,6 +487,13 @@ def numbers():
     M["smallp_maxorders"] = max((abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))) for r in small), default=None)
     M["sizes"] = len(SIZE)
     M["size_papers"] = len({r["doi"] for r in SIZE})
+    M["small_rows"] = len(SMALL)
+    M["small_papers"] = len({r["doi"] for r in SMALL})
+    M["small_only_papers"] = len({r["doi"] for r in SMALL} - {r["doi"] for r in ROWS})
+    M["small_twobytwo"] = sum(tuple(sorted((r.get("r") or 2, r.get("k") or 0))) == (2, 2) for r in SMALL)
+    M["small_twobythree"] = len(SMALL) - M["small_twobytwo"]
+    M["total_rows"] = len(ALL_ROWS)
+    M["total_papers"] = len({r["doi"] for r in ALL_ROWS})
     M["all_rows"] = len(ROWS)
     M["all_papers"] = len({r["doi"] for r in ROWS})
     M["with_rows"] = len([r for r in ROWS if r.get("counts_public") is not False])
@@ -539,6 +546,9 @@ def random_sample():
     for r in R:
         by[r["doi"]].append(r)
     M["rs_tests"], M["rs_test_papers"] = len(R), len(by)
+    # papers of the sample whose tests are all 2 x 2, 2 x 3 or 3 x 2 tables: not in the base
+    M["rs_small_only_papers"] = len({r["doi"] for r in SMALL if r["audit"] == "random_pmc" and r.get("counts_public") is not False
+         and r["test_family"] != "power" and r.get("in_paper") is not False} - set(by))
     meth = Counter(r.get("method_reported") or "unspecified" for r in R)
     for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
         M[f"rs_method_{k}_pct"] = 100 * meth[k] / len(R)
