@@ -7,7 +7,7 @@ import random
 import numpy as np
 import pytest
 
-from exactcounts import box_probability, cvm_test, ks_test, maxz_test, watson_test
+from exactcounts import cvm_test, ks_test, watson_test
 
 
 def outcomes(k, n):
@@ -163,16 +163,6 @@ def test_ks_two_samples():
         r = ks_test(x, y=y)
         assert r.statistic == pytest.approx(d0, abs=1e-12)
         assert r.pvalue == pytest.approx(e, abs=1e-12)
-
-
-def test_box_and_maxz():
-    k, n = 4, 12
-    p = np.array([0.1, 0.2, 0.3, 0.4])
-    b = [3, 4, 6, 7]
-    e = sum(math.exp(mult_logp(x, p)) for x in outcomes(k, n) if all(x <= b))
-    assert box_probability(b, n, p=p.tolist()) == pytest.approx(e, abs=1e-13)
-    r = maxz_test([4, 1, 2, 5], p.tolist())
-    assert 0 <= r.pvalue <= 1 and r.exact
 
 
 def test_one_or_two():

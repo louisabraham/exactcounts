@@ -46,7 +46,5 @@ test_that("bounds are ordered and box probability is a probability", {
   expect_null(u$p.bounds)
   expect_lt(abs(u$p.value - gof_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
                                        method = "mitm")), 1e-9)
-  b <- box_probability(c(4, 5, 6), 12, p = c(0.3, 0.3, 0.4))
-  expect_true(b > 0 && b < 1)
   expect_error(ks_test(c(1, 2, 3)))
 })

@@ -2,6 +2,9 @@
 
 ## 0.2.0 (unreleased)
 
+- Removed from the public interface (Python and R): `maxz_test` and
+  `box_probability`. The paper no longer uses them; the C++ functions
+  (`maxz_1sample`, the box probabilities) stay in the core, with their tests.
 - Small p-values: the binomial tails of the tail pass of the rows method
   (k <= 4, p < 1e-3) and the hypergeometric tails of the 2 x 3 tables change
   from one row to the next by a few terms (`tail_update.hpp`), with a bound

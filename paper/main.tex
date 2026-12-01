@@ -854,7 +854,39 @@ The results of Sections~\ref{sec:fastest} and~\ref{sec:review} give two rules fo
 
 The package \texttt{exactcounts} (Python, \texttt{pip install exactcounts}) and \texttt{ExactCounts} (R) share one header-only C++17 library; every test of Table~\ref{tab:map} returns the statistic, the p-value and, for the tests with certified bounds, the two bounds.
 The dataset of published tests (CC BY 4.0), its protocol, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
+Table~\ref{tab:api} lists the public functions of the package, and the section that explains the algorithm of each. The R names of the goodness-of-fit functions have the prefix \texttt{gof\_}.
 
+\begin{table}[!htbp]
+\centering
+\caption{The public functions of \texttt{exactcounts} (Python; the R package has the same functions) and the sections that explain their algorithms. The option \texttt{method} selects the algorithm; \texttt{"auto"} (the default) chooses it.}
+\label{tab:api}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\toprule
+Function & Result & Algorithm (section) \\
+\midrule
+\multicolumn{3}{l}{\emph{Goodness of fit} (multinomial law; $X^2$, $G$, $\mathrm{CR}_\lambda$, probability)} \\
+\texttt{gof\_test}, \texttt{pvalue} & test result (statistic, p-value, bounds); \texttt{pvalue} returns only the p-value & last-level bypass, \texttt{"rows"} (Sec.~\ref{sec:rows}); meet in the middle, \texttt{"mitm"} (Sec.~\ref{sec:groups}); dynamic programming with lists or bins, \texttt{"chain"} (Sec.~\ref{sec:chain}); tail pass for small p-values and certified decision with \texttt{theta} (Sec.~\ref{sec:same}); branch and bound of \citet{bejerano2004}, \texttt{"bb"}, for comparison (Sec.~\ref{sec:recursion}) \\
+\texttt{statistic} & value of the statistic & Table~\ref{tab:stats} \\
+\texttt{cdf}, \texttt{critical\_value} & $P(T < t)$; critical value & same sums as the p-value (Sec.~\ref{sec:same}) \\
+\texttt{power} & exact power at an alternative & same sums, with the alternative law (Secs.~\ref{sec:tests} and~\ref{sec:same}) \\
+\texttt{high\_mass\_outcomes}, \texttt{expectation} & most probable outcomes; $\mathrm{E}f(X)$ to within $\varepsilon$ & listing with a search on the threshold (Sec.~\ref{sec:eps}) \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Tables and ranks} (hypergeometric law)} \\
+\texttt{table\_test} & test of an $r \times c$ table ($X^2$ or probability) & $2 \times 2$ and $2 \times 3$: sum along the rows (Sec.~\ref{sec:rows}, Proposition~\ref{prop:t23}); other tables: dynamic programming and meet in the middle (Sec.~\ref{sec:both}); bounds at a time limit (Appendix~\ref{app:impl}) \\
+\texttt{rank\_test} & Mann--Whitney test with ties & meet in the middle for few levels, dynamic programming and meet in the middle for many levels (Sec.~\ref{sec:both}) \\
+\texttt{barnard\_test}, \texttt{boschloo\_test} & unconditional tests of a $2 \times 2$ table & last-level bypass for each $\theta$, and a search on $\theta$ (Sec.~\ref{sec:unconditional}) \\
+\addlinespace
+\multicolumn{3}{l}{\emph{Ordered categories}} \\
+\texttt{ks\_test} & KS test, one or two samples & dynamic programming on a band (Sec.~\ref{sec:chain}) \\
+\texttt{cvm\_test} & Cram\'er--von Mises or Anderson--Darling & dynamic programming with exact lists, a grid, or adaptive intervals, \texttt{"lists"} (Sec.~\ref{sec:chain}) \\
+\texttt{watson\_test} & Watson's test for categories on a circle & dynamic programming on $(S_c, A_c, B_c)$ (Sec.~\ref{sec:chain}) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
 \bibliographystyle{plainnat}
 \bibliography{refs}
 

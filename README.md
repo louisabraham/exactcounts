@@ -11,7 +11,6 @@ current practice"** (`paper/main.pdf`).
 | Mann-Whitney with ties | `rank_test` | `rank_test` |
 | Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | `barnard_test`, `boschloo_test` |
 | Ordered categories: KS (exact), Cramér-von Mises, Anderson-Darling, Watson (exact, or certified bounds for large cases) | `ks_test`, `cvm_test`, `watson_test` | `ks_test`, `cvm_test`, `watson_test` |
-| Largest standardized count, box probability | `maxz_test`, `box_probability` | `maxz_test`, `box_probability` |
 | Any bounded function, to within eps | `expectation`, `high_mass_outcomes` | `gof_expectation`, `gof_high_mass` |
 
 Every test returns the statistic and the p-value; the tests with certified

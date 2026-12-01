@@ -93,26 +93,3 @@ def watson_test(x, p, *, cells=1e8, method="auto"):
     """
     _check_method(method)
     return TestResult._from_core(_core.watson_1sample(_ints(x), _probs(p), float(cells), method))
-
-
-def maxz_test(x, p, *, continuity=True):
-    """Exact family-wise p-value of the largest |z| over the categories.
-
-    z_i = (x_i - n p_i) / sqrt(n p_i (1 - p_i)), with a continuity correction
-    by default (as in digit tests). This replaces Bonferroni's bound.
-    """
-    return TestResult._from_core(_core.maxz_1sample(_ints(x), _probs(p), bool(continuity)))
-
-
-def box_probability(b, n, *, p=None, K=None):
-    """P(X_i <= b_i for all i).
-
-    X ~ Mult(n, p) (give p), or X multivariate hypergeometric: n draws from
-    an urn with K_i items of color i (give K). Levin's representation.
-    """
-    if (p is None) == (K is None):
-        raise ValueError("give either p (multinomial) or K (hypergeometric)")
-    b = [int(v) for v in b]
-    if p is not None:
-        return _core.box_multinomial(b, _probs(p), int(n))
-    return _core.box_hypergeometric(b, [int(v) for v in K], int(n))
