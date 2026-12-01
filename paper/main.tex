@@ -191,17 +191,17 @@ Goodness of fit ($X^2$, $G$, $\mathrm{CR}_\lambda$, probability)
 $2 \times k$ table ($X^2$, $G$, probability)
  & H; separable convex
  & \texttt{fisher.test} (network): no bound known; at most the $O(n^{k-1})$ tables (D); meas.\ $n^{1.5}$, $n^{2.0}$, $n^{2.1\text{--}2.4}$, $n^{3.3}$ for $k = 3$ to $6$
- & $k = 3$: tail along the rows, $O(n\sqrt{\ell\log n})$ (P, Prop.~\ref{prop:t23}); meas.\ $n^{0.5\text{--}0.6}$ for $n \le 10^7$ and $p$ from $0.5$ to $10^{-20}$. $k \ge 4$: DP over the columns from both ends: $O(n^{a/2}\log n)$ (D); meas.\ $n^{1.0}$, $n^{1.6}$, $n^{2.0\text{--}2.3}$ for $k = 4, 6, 8$. Bypass and MITM: as above (P, law H) \\
+ & $k = 3$: tail along the rows, $O(n\sqrt{\ell\log n})$ (P, Prop.~\ref{prop:t23}); meas.\ $n^{0.5\text{--}0.6}$ for $n \le 10^7$ and $p$ from $0.5$ to $10^{-20}$. $k \ge 4$: DP over the columns from both ends: $O((n\ell)^{a/2}\log n)$ for $X^2$ (P, Thm.~\ref{thm:dpmitm}); meas.\ $n^{1.0}$, $n^{1.6}$, $n^{2.0\text{--}2.3}$ for $k = 4, 6, 8$. Bypass and MITM: as above (P, law H) \\
 \addlinespace
 $r \times c$ table ($X^2$, probability)
  & H, row by row; separable
  & \texttt{fisher.test} (network): no bound known; at most the $O(n^{(r-1)(c-1)})$ tables (D); meas.\ $n^{3.1}$ ($3 \times 3$), $n^{5.1}$ ($4 \times 4$)
- & DP from both ends, joined, with bounds: $O(n^{(r-1)\lceil c/2\rceil/2}\log n)$ for $X^2$ (D, App.~\ref{app:proofs-h}); meas.\ $n^{1.8}$ ($3 \times 3$), $n^{3.5\text{--}4.0}$ ($4 \times 4$) \\
+ & DP from both ends, joined, with bounds: $O((n\ell)^{(r-1)\lceil c/2\rceil/2}\log n)$ for $X^2$ and $c \ge 4$ (P, Thm.~\ref{thm:dpmitm}); $c = 3$: not proved; meas.\ $n^{1.8}$ ($3 \times 3$), $n^{3.5\text{--}4.0}$ ($4 \times 4$) \\
 \addlinespace
 Mann--Whitney with ties
  & H; linear
  & \texttt{wilcox.test}: law of the rank sum, one observation at a time: $O(n^4)$ (D); meas.\ $n^{3.9}$ for all $k$
- & Few levels: MITM, $O((n\log n)^{a/2}\log n)$ (D); meas.\ $n^{1.0}$ ($k = 3$), $n^{1.7\text{--}1.9}$ ($k = 5$). Many levels: DP on (count, rank sum) from both ends, $O(n^2\min(n, \sqrt{kn}))$ (D), not dependent on $p$; meas.\ $n^{2.9\text{--}3.1}$ ($k = 7$ to $50$) \\
+ & Few levels: MITM, $O((n\log n)^{a/2}\log n)$ (P, Prop.~\ref{prop:ranklist}); meas.\ $n^{1.0}$ ($k = 3$), $n^{1.7\text{--}1.9}$ ($k = 5$). Many levels: DP on (count, rank sum) from both ends, $O(n^2\min(n, \sqrt{kn}))$ (P, Prop.~\ref{prop:rankdp}), not dependent on $p$; meas.\ $n^{2.9\text{--}3.1}$ ($k = 7$ to $50$) \\
 \addlinespace
 KS, one sample
  & M; cumulative
@@ -462,18 +462,12 @@ Let $X$ and $T$ be as in Lemma~\ref{lem:pradius}, $k \ge 3$, $n \ge n_0$, and $0
 \end{corollary}
 
 \begin{remark}[Rank tests and $r \times c$ tables]\label{rem:other}
-One tail of the rank sum satisfies (A1) and (A2), but its set $\Omega_t = \{W < w\}$ is the set of the outcomes on one side of a hyperplane. It contains outcomes at distance of order $n$ from $m$ for every $p < 1$: for the upper tail, the outcome that puts the first sample in the levels of smallest mid-rank. So (A3) holds only with $\rho$ of order $n$, and Theorems~\ref{thm:cost} and~\ref{thm:mitm} give only $O(n^{k-2})$ and $O(n^{\lceil k/2\rceil}\log n)$. The package lists instead only the outcomes of probability at least $e^{-L}$, with $L = \sum_i\log(c_i + 1) + 25\log 10$, so that the mass that it drops is below $10^{-25}$; under (H), these outcomes lie in a ball of radius $O(\sqrt{n\log n})$ (Lemma~\ref{lem:hradius}(d)).
+One tail of the rank sum satisfies (A1) and (A2), but its set $\Omega_t = \{W < w\}$ is the set of the outcomes on one side of a hyperplane. It contains outcomes at distance of order $n$ from $m$ for every $p < 1$: for the upper tail, the outcome that puts the first sample in the levels of smallest mid-rank. So (A3) holds only with $\rho$ of order $n$, and Theorems~\ref{thm:cost} and~\ref{thm:mitm} give only $O(n^{k-2})$ and $O(n^{\lceil k/2\rceil}\log n)$. The package lists instead only the outcomes of probability at least $e^{-L}$, with $L = \sum_i\log(c_i + 1) + 25\log 10$, so that the mass that it drops is below $10^{-25}$; under (H), these outcomes lie in a ball of radius $O(\sqrt{n\log n})$ (Lemma~\ref{lem:hradius}(d)), and Proposition~\ref{prop:ranklist} in Section~\ref{sec:both} gives the cost of this listing.
 For $r \times c$ tables, Theorem~\ref{thm:cost} does not apply: the margins give $r + c - 1$ linear constraints instead of one sum, so the smallest value of $T$ over the completions of a partial table is a transportation problem, not the greedy sum of Lemma~\ref{lem:sums}. Appendix~\ref{app:proofs-h} lists what is proved for $r \times c$ tables: sizes, not costs.
 \end{remark}
 
-\begin{remark}[Conjectures from the measured costs]\label{rem:conj}
-The measured times of Section~\ref{sec:scaling} ($p$ near $0.5$) agree with the proved costs where these exist (goodness of fit, $k = 3$ to $10$), and suggest the costs that we do not prove.
-\begin{enumerate}[nosep]
-  \item For $2 \times k$ tables with $k \ge 4$, the method of the package (dynamic programming and meet in the middle, Section~\ref{sec:both}) costs $O(n^{\lceil k/2\rceil/2})$ at a fixed level, up to factors of $\log n$, as meet in the middle under Theorem~\ref{thm:mitm}: the measured exponents are near $\lceil k/2\rceil/2$ for $k = 4$ to $10$.
-  \item For rank tests with few levels, the listing of the package (Remark~\ref{rem:other}) costs $O((n\log n)^{\lceil k/2\rceil/2}\log n)$: the outcomes that it keeps lie in a ball of radius $O(\sqrt{n\log n})$, and the measured exponent is near $1$ for $3$ levels.
-  \item For $2 \times 3$ tables, the method of the package costs of order $n$ for very large $n$, because the new sums of the tails become more frequent (Proposition~\ref{prop:t23} and the text after it).
-\end{enumerate}
-For $r \times c$ tables, our measured exponents are lower than those of \texttt{fisher.test} by about $1$, but the shapes and the ranges of $n$ are too few for a conjecture.
+\begin{remark}[What the measured costs suggest]\label{rem:conj}
+The measured times of Section~\ref{sec:scaling} ($p$ near $0.5$) agree with the proved costs: Theorems~\ref{thm:cost} and~\ref{thm:mitm} for goodness of fit, and Theorem~\ref{thm:dpmitm} and Propositions~\ref{prop:ranklist} and~\ref{prop:rankdp} for the methods of Section~\ref{sec:both} (Figure~\ref{fig:dpmitm}). Two cases are open. For $2 \times 3$ tables, we conjecture that the method of the package costs of order $n$ for very large $n$, because the new sums of the tails become more frequent (Proposition~\ref{prop:t23} and the text after it). For $r \times c$ tables with $3$ columns, the measured lists grow as $n^{(r-1)/2}$, but we do not prove the cost of the closed form of the last two columns.
 \end{remark}
 
 \emph{Tables in the package.} For $2 \times k$ tables, Theorem~\ref{thm:cost} applies to Algorithm~\ref{alg:rows} with hypergeometric rows (Remark~\ref{rem:A}), but the package uses two other methods. For $k \ge 4$, it uses dynamic programming and meet in the middle (Section~\ref{sec:both}), whose cost we do not prove. For $k = 3$, it sums the tail along the rows: each row adds its probability times two hypergeometric tails, outside the interval $[a, b]$. Each tail is changed from the tail of the previous row by one term for each unit that $M$ or the end moves, and is summed again from its end when the bound of its rounding error is more than $10^{-13}$ of the tail, or when the change would cost more than a new sum.
@@ -609,6 +603,55 @@ The state after the first $c$ levels is $(j, s)$: the number $j$ of observations
 \]
 where the last factor is a cumulative sum of the backward chain. The cost is about $n^3$ for any number of levels, against $n^4$ for the recursion of R's \texttt{wilcox.test}, which keeps all states. We drop the states with probability below $10^{-33}$ and add their total mass to the error bound, which stays below $10^{-25}$.
 For few categories, meet in the middle alone is faster, and the packages choose the method with a cost model.
+
+\paragraph{Cost for tables.}
+The cost of this method follows the same count as meet in the middle. Appendix~\ref{app:proofs-dpmitm} gives the exact conditions and the radius $\rho$ of the theorem below; for $X^2$, $\rho^2 = 2N(t + 2)$.
+
+\begin{theorem}[Cost of dynamic programming and meet in the middle]\label{thm:dpmitm}
+Let the method of the package run to its end on an $r \times c$ table with $2 \le r \le c$ and $c \ge 4$, for $X^2$ or the probability statistic, under the conditions of Appendix~\ref{app:proofs-dpmitm} on the arithmetic and on the hash tables. Then it costs $O(\rho^{(r-1)\lceil c/2\rceil}\log\rho)$ operations, with a constant that depends only on $r$ and $c$. For a $2 \times k$ table with $k \ge 4$, this is $O(\rho^{\lceil k/2\rceil}\log\rho)$, the cost of meet in the middle in Theorem~\ref{thm:mitm}.
+\end{theorem}
+
+\begin{corollary}\label{cor:dpmitm}
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $2 \times k$ table, $k \ge 4$, $X^2$, law (H), $n \ge n_0$ and $\log(1/p) \le c_1 n$: $O\bigl((n\log(e/p))^{\lceil k/2\rceil/2}\log n\bigr)$, and $O(n^{\lceil k/2\rceil/2}\log n)$ at a fixed level.
+  \item $r \times c$ table, $c \ge 4$, $X^2$, $R_i, C_j \ge \gamma N$, $N \ge N_0$ and $\log(1/p) \le c_1N$: $O\bigl((N\log(e/p))^{(r-1)\lceil c/2\rceil/2}\log N\bigr)$.
+  \item Probability statistic, any margins, $c \ge 4$, and $\gamma_{\mathrm{bis}} = O(1)$: $O\bigl((N(\log(e/p) + rc\log N))^{(r-1)\lceil c/2\rceil/2}\log N\bigr)$; for a $2 \times k$ table, $O\bigl((N\log(e/p) + kN\log N)^{\lceil k/2\rceil/2}\log N\bigr)$.
+\end{enumerate}
+The constants depend on $k$ (or $r$, $c$) and $\gamma$.
+\end{corollary}
+
+The method keeps, at each node, one entry per distinct partial value, and each entry has a partial table that produced its value. If this partial table had no completion near the center, the lower bound $\ell$ of the rest would put its mass in the tail. For $X^2$, $\ell$ is at least the smallest value of the rest over the real completions, so every kept partial table of $j$ columns extends to a real table of $B(\rho)$; for the probability statistic, $\ell$ is within $\gamma_0$ of the same value for $q$, and the comparison of $\log v!$ with $q(v)$ adds the term $rc\log N$ to $\Theta$. Lemma~\ref{lem:lattice} then counts the entries: $O(\rho^{(r-1)j})$ after $j$ columns. The two directions of the dynamic programming are joined at a column that the package chooses step by step: it makes the step whose new list is shorter. Each step then costs at most the size of a list of $\lceil c/2\rceil$ columns, and the cost is that of meet in the middle with groups of $\lceil c/2\rceil$ and $\lfloor c/2\rfloor$ columns. The nodes, $O(\rho^{r-1})$ per stage with $O(\rho^{r-1})$ columns each, cost $O(\rho^{2(r-1)}\sqrt{\log\rho})$ per stage, which is not more for $c \ge 3$. For the probability statistic, the bound of Corollary~\ref{cor:dpmitm}(c) has $N\log N$ in place of $N$ at a fixed level; we do not prove the bound without this factor.
+
+For tables with $3$ columns, the package uses the closed form of the last two columns; we do not prove its cost, because its loop over the first column has no bound in the worst case. Without the closed form, the theorem gives $O(\rho^{2(r-1)}\log\rho)$.
+
+\paragraph{Cost for rank tests.}
+\begin{proposition}[Listing for rank tests]\label{prop:ranklist}
+Let $X \sim \Hyp(n_1, c)$ with $k$ levels and any margins, $N = \sum_i c_i$, $\sigma^2 = n_1(N - n_1)/N$, and $L_{\mathrm{gap}} = \sum_i\log(c_i + 1) + 25\log 10$. The listing of the package keeps the outcomes with $\log\Pr(X = x) > -L_{\mathrm{gap}}$, drops a mass of at most $10^{-25}$, and, when it is not stopped by its budget, costs
+\[
+  O\bigl(\rho_L^{\lceil k/2\rceil}\log\rho_L + k^2N\bigr), \qquad \rho_L^2 = \tfrac N2\bigl(L_{\mathrm{gap}} + \log\sigma + 1.1\bigr).
+\]
+For a fixed $k$ this is $O\bigl((N\log N)^{\lceil k/2\rceil/2}\log N\bigr)$, for every $p$.
+\end{proposition}
+
+\begin{proposition}[Dynamic programming for rank tests]\label{prop:rankdp}
+Let $n_\ast = \min(n_1, N - n_1)$, $\eta$ the drop threshold ($10^{-33}$ in the package) and $L_\eta = \log(2/\eta)$. One pass of the dynamic programming on $(j, s)$, over any set of consecutive levels from one end, costs
+\[
+  W = O\bigl(Nn_\ast L_\eta\,(k + \min(N, \sqrt{kNL_\eta}))\bigr)
+\]
+operations, and the mass that it drops is at most $\eta W$. The p-value of the package, with two passes and the join, costs $O(W + k^2)$ per value of $\eta$, and its error is at most the dropped mass of the two passes. The package starts with $\eta = 10^{-33}$ and divides $\eta$ by $10^6$ until the dropped mass is at most $10^{-25}$.
+\end{proposition}
+
+The outcomes that the listing keeps have a probability above $e^{-L_{\mathrm{gap}}}$; by Lemma~\ref{lem:hradius}(b),(c), they lie in a ball of radius $\rho_L = O(\sqrt{N\log N})$ around $m$, for any margins. The listing is meet in the middle restricted to this ball, so the proof of Theorem~\ref{thm:mitm} applies with $\rho_L$ in place of $\rho$. For the dynamic programming, a state $(j, s)$ that the package keeps has a probability of at least $\eta$. Given $j$, the partial rank sum is a sum of $j$ scores drawn without replacement, so by Hoeffding's inequality the kept values of $s$ lie in an interval of length $O(N\sqrt{n_\ast L_\eta})$, and the kept values of $j$ in an interval of length $O(\sqrt{n_\ast L_\eta})$. A level of $c_i$ items has $O(\min(c_i, \sqrt{c_iL_\eta}))$ kept values of its count, and $\sum_i\sqrt{c_i} \le \sqrt{kN}$. Each dropped state or step has a mass below $\eta$, so the dropped mass is at most $\eta$ times the work.
+
+\paragraph{Measured costs.}
+We also counted the operations of the package for these methods: the list entries that the dynamic programming keeps, the searches of the join, the states of the rank dynamic programming, and the time, for $n$ doubled up to about $20$~s per p-value, at $p$ near $0.5$, $10^{-3}$ and $10^{-8}$ (Figure~\ref{fig:dpmitm}). The counts agree with the theorems. For $2 \times k$ tables, the number of entries grows as $n^{\lceil k/2\rceil/2}$; at a fixed $n$, it grows as a power of $\log(e/p)$ near $\lceil k/2\rceil/2$. For $r \times c$ tables, the lists follow $(r-1)\lceil c/2\rceil/2$, far below the size $(r-1)(c-1)/2$ of $\Omega_t$; with $3$ columns, the closed form costs about $n$ per entry, so the time grows as $n^2$. For rank tests, the listing grows as $n^{\lceil k/2\rceil/2}$ up to factors of $\log n$, and the dynamic programming does not depend on $p$: its time grows as $n^3$ in the measured range and reaches the $n^{5/2}$ of Proposition~\ref{prop:rankdp} only near $n = 150k$, because it keeps each count within about $12$ standard deviations of its mean.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_dpmitm.pdf}
+\caption{Operation counts (top) and time per p-value (bottom) of dynamic programming and meet in the middle, against $n$, at $p$ near $0.5$. Dotted lines: the slopes of Theorem~\ref{thm:dpmitm}, Proposition~\ref{prop:ranklist} and Proposition~\ref{prop:rankdp}.}
+\label{fig:dpmitm}
+\end{figure}
 
 \subsection{Other quantities from the same sums}\label{sec:same}
 
@@ -918,6 +961,8 @@ Corollary~\ref{cor:pcost} & \ref{app:proofs-h} & Lemma~\ref{lem:pradius}, Theore
 Proposition~\ref{prop:tailpass} (tail pass) & \ref{app:proofs-h} & Lemmas~\ref{lem:guess}, \ref{lem:hterms}(b), \ref{lem:radius}(c); Theorem~\ref{thm:mitm} \\
 Proposition~\ref{prop:t23} ($2 \times 3$ tables) & \ref{app:proofs-h} & Lemmas~\ref{lem:walk}, \ref{lem:hterms}; proofs of Lemma~\ref{lem:gallop} and Proposition~\ref{prop:tailpass} \\
 Sizes for $r \times c$ tables & \ref{app:proofs-h} & Lemmas~\ref{lem:lattice}, \ref{lem:bernstein} \\
+Theorem~\ref{thm:dpmitm}, Corollary~\ref{cor:dpmitm} & \ref{app:proofs-dpmitm} & Lemmas~\ref{lem:reallattice}--\ref{lem:drawtail}, \ref{lem:lattice}, \ref{lem:hterms} \\
+Propositions~\ref{prop:ranklist}, \ref{prop:rankdp} (rank tests) & \ref{app:proofs-dpmitm} & Lemmas~\ref{lem:hradius}, \ref{lem:reallattice}; Hoeffding's inequality \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -1678,6 +1723,211 @@ Let $R_i$ and $C_j$ be the margins, $e_{ij} = R_iC_j/N$, and assume $R_i, C_j \g
   \item \emph{Nodes of the network, $X^2$ only.} Suppose that the lower bound of the rest of $X^2$ is its minimum over real tables, as in our implementation. Then a node at stage $j$ is kept only if a real table through it has $X^2 < t$. That table is in $B(\sqrt{Nt})$ by (a), so the node is within $\sqrt{Nt}$ of its center, and there are $O(\rho^{r-1})$ nodes per stage.
 \end{enumerate}
 These are sizes, not costs. No cost bound is proved for dynamic programming over the columns, because the number of distinct partial values per state is not bounded. Theorem~\ref{thm:cost} does not apply either (Remark~\ref{rem:other}): with $r + c - 1$ constraints, the smallest value of $T$ over the completions of a partial table is a transportation problem, and Lemmas~\ref{lem:interval}(a) and~\ref{lem:sums} are not proved for this set of outcomes.
+
+\subsection{Dynamic programming and meet in the middle}\label{app:proofs-dpmitm}
+
+\emph{Setting and conditions.} Let the method of the package run on an $r \times c$ table, $2 \le r \le c$ (the package transposes the table so that the rows are the smaller dimension), with margins $R_i$, $C_j \ge 1$, total $N$, and $T = X^2$ or the probability statistic, written as a sum over the cells, $T(x) = \sum_{ij} g_{ij}(x_{ij})$ with $g_{ij}(v) = (v - e_{ij})^2/e_{ij}$ or $g_{ij}(v) = \log v!$. Let $q(v) = v\log v - v$ and
+\[
+  Q^\star = \sum_i R_i\log R_i + \sum_j C_j\log C_j - N\log N - N,
+\]
+the smallest value of $\sum_{ij}q(y_{ij})$ over the real tables $y \ge 0$ with the margins. Let
+\[
+  \Theta = \max(t, 0)\ \ (X^2), \qquad \Theta = \max(t - Q^\star, 0) + \Gamma\ \ (\text{probability}), \qquad \rho^2 = 2N(\Theta + 2),
+\]
+where $\Gamma = \gamma_0 + rc\bigl(\tfrac32\log(N + 1) + 2\bigr)$, $\gamma_0 = \tfrac{r + c}{2} + \tfrac{rc}{4} + \gamma_{\mathrm{bis}}$, and $\gamma_{\mathrm{bis}}$ is the loss of the bisections of the dual bound (Lemma~\ref{lem:restbound}(c)).
+
+The conditions of Theorem~\ref{thm:dpmitm} are the following. Assume that the search is not stopped (no time limit, fewer than $10^8$ transitions), that each operation on a hash table costs $O(1)$, that the stop rule of the tail sums is evaluated in exact arithmetic (Remark~\ref{rem:underflow}), and that the margin $\delta$ of the bound tests is at most $1$ (true for $N \le 10^8$, the limit of the package).
+
+\paragraph{Tables.}
+
+\emph{The method of the package.} We use the notation of Theorem~\ref{thm:dpmitm}. Stage $j$ is the state after the columns $1, \dots, j$; $S_j = \sum_{l > j}C_l$. A \emph{prefix} $\pi$ of $j$ columns is an integer table of the columns $1, \dots, j$ with the column totals and row sums at most $R_i$; its \emph{past} is $P(\pi) = \sum_{i,\,l \le j}g_{il}(\pi_{il})$. The rows of one group (rows with the same $R_i$ for $X^2$; all rows for the probability statistic) have the same functions $g_{il}$, so $T$ and the law do not change when rows of one group are permuted. A node $u$ of stage $j$ is the vector $\rho(u)$ of the remaining row totals, sorted inside each group. We write $t = T(x^{\mathrm{obs}}) - \tau$, $\delta$ for the margin of the bound tests, $t' = t + \delta$, and $\ell(u) \le h(u)$ for the bounds of the rest of $T$ at $u$. The method has these parts.
+\begin{enumerate}[label=(N\arabic*),nosep]
+  \item \emph{Bounds.} $\ell(u) = D_u(\lambda, \mu) = \sum_i\lambda_i\rho_i + \sum_{l > j}\mu_lC_l + \sum_{i,\,l>j}m_{il}$, with $m_{il} = \min_{0 \le v \le \kappa_{il}}\bigl(g_{il}(v) - (\lambda_i + \mu_l)v\bigr)$ and $\kappa_{il} = \min(\rho_i, C_l)$. For $X^2$, $\mu = 0$ and $\lambda_i = 2(\rho_iN/(R_iS_j) - 1)$. For the probability statistic, $(\lambda, \mu)$ comes from one step of bisections on all the $\lambda_i$, then one on all the $\mu_l$, from $e^{\lambda_i} = (\rho_i + \frac12)/\sqrt{S_j}$ and $e^{\mu_l} = (C_l + \frac12)/\sqrt{S_j}$.
+  \item \emph{Discovery.} The root has $p_{\min} = p_{\max} = 0$. A node is \emph{open} if $p_{\min}(u) \le p_{\max}(u)$. For an open node $u$ of stage $j$, let $\theta_i = \lambda_i + \mu_{j+1}$, $\mathrm{pen}_i(v) = g_{i,j+1}(v) - \theta_iv - m_{i,j+1} \ge 0$ and $s(u) = t' - p_{\min}(u) - \ell(u)$. The columns $x$ of $u$ with $\sum_i\mathrm{pen}_i(x_i) < s(u)$ are listed, row after row; each row is an interval, scanned one value at a time from the clipped minimizer of $\mathrm{pen}_i$, and each row except the last one sums two hypergeometric tails. A listed column $x$, with value $g = \sum_i g_{i,j+1}(x_i)$, leads to the node $v$ of $\rho(u) - x$; the transition is \emph{kept} if $p_{\min}(u) + g < t' - \ell(v)$ and $p_{\max}(u) + g \ge t - \delta - h(v)$, and then $p_{\min}(v)$ becomes the minimum of its value and $\max\bigl(p_{\min}(u) + g,\ t - \delta - h(v)\bigr)$.
+  \item \emph{Forward lists.} $L_0$ holds $(0, 1)$ at the root. The step $a \to a + 1$ adds, for each kept transition $u \to v$ and each entry $(P, w)$ of $L_a(u)$ with $P + g + \ell(v) < t'$ and $P + g + h(v) \ge t - \delta$, the pair $(P + g, wh)$ to $v$; then the pairs of $v$ are sorted, and pairs closer than $\varepsilon$ are merged into the first one of their group, which keeps its value.
+  \item \emph{Backward lists.} $F_c(u)$ holds $(0, 1)$. The step $b \to b - 1$ adds, for each open node $u$ of stage $b - 1$, each kept transition $u \to v$ and each entry $(w', m)$ of $F_b(v)$ with $p_{\min}(u) + g + w' < t'$ and $p_{\max}(u) + g + w' \ge t - \delta$, the pair $(g + w', mh)$ to $u$, with the same merge.
+  \item \emph{Choice of the step.} Let $f_a$ and $\varphi_b$ be the numbers of pairs that the next forward and backward steps add. While $a < b$, the method makes the forward step if $f_a \le \varphi_b$, and the backward step otherwise.
+  \item \emph{Join.} At $a = b$, for each node, one pass over the two sorted lists.
+\end{enumerate}
+The entries outside the windows of (N2)--(N4) go to the tail with one suffix sum, or are dropped; this does not change the counts below.
+
+\emph{Idea.} Every entry has a representative: a partial table whose past is the value of the entry. A kept forward entry has $P + \ell < t'$; with the bounds of Lemma~\ref{lem:restbound}, its representative extends to a real table near the center (Lemma~\ref{lem:center}), and Lemma~\ref{lem:reallattice} counts these representatives. A backward entry extends, through the smallest past of its node, to an integer table of $\Omega_{t'}$. Lemma~\ref{lem:pen} bounds the columns of a node, and the rule (N5) bounds the cost of the steps by the lists of $\lceil c/2\rceil$ columns.
+
+\begin{lemma}[Lattice points of a real ball]\label{lem:reallattice}
+Let $Y \subseteq \R^D$ be a set of points with $\|y - m\| \le \rho$ for all $y \in Y$, and let $J$ be a set of $d$ coordinates. The integer vectors $z \in \mathbb Z^d$ such that $z = y_J$ for some $y \in Y$ are at most $v_d(\rho + \sqrt d/2)^d$. If $z$ is instead a function of $y$ that is $\kappa$-Lipschitz for the Euclidean norms, the bound is $v_d(\kappa\rho + \sqrt d/2)^d$.
+\end{lemma}
+\begin{proof}
+As for Lemma~\ref{lem:lattice}: the points $z$ lie in a ball of radius $\kappa\rho$ in $\R^d$, and the unit cubes centered at them do not overlap and lie in the ball of radius $\kappa\rho + \sqrt d/2$.
+\end{proof}
+
+\begin{lemma}[Center]\label{lem:center}
+Let $y \ge 0$ be a real $r \times c$ table with the margins. Then $X^2(y) \ge \|y - e\|^2/N$, and $\sum_{ij}q(y_{ij}) - Q^\star = \sum_{ij}y_{ij}\log(y_{ij}/e_{ij}) \ge \|y - e\|^2/(2N)$. In particular, $\|y - e\| < \rho$ if $X^2(y) < t + 1$ (for $X^2$), or if $\sum_{ij}q(y_{ij}) < Q^\star + \Theta + 1$ (for the probability statistic).
+\end{lemma}
+\begin{proof}
+The first bound is part~(a) of the paragraph on $r \times c$ tables above, with $e_{ij} \le N$.
+For the second, $\sum_{ij}y_{ij}\log e_{ij} = \sum_iR_i\log R_i + \sum_jC_j\log C_j - N\log N$ depends only on the margins, which gives the identity. The right side is $N$ times the Kullback--Leibler divergence of $y/N$ from $e/N$, so by Pinsker's inequality it is at least $N\cdot\frac12\|y/N - e/N\|_1^2 \ge \|y - e\|^2/(2N)$.
+For the last claim, $\rho^2 = 2N(\Theta + 2)$, $t + 1 \le \Theta + 1$ for $X^2$, and $2N(\Theta + 1) < \rho^2$.
+\end{proof}
+
+\begin{lemma}[Lower bound of the rest]\label{lem:restbound}
+Let $u$ be a node of stage $j$, $S = S_j$, and let the rest problem be the tables of the columns $j + 1, \dots, c$ with row totals $\rho(u)$ and column totals $C_l$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item $X^2$: $\ell(u) \ge \min\{\sum_{i,\,l>j}g_{il}(z_{il}) : z \text{ real},\ z \ge 0\}$, and this minimum is attained at $z^\star_{il} = \rho_iC_l/S$. In particular $\ell(u) \ge 0$.
+  \item Probability statistic: $\ell(u) \ge Q^\star(u) - \gamma_0$, where $Q^\star(u) = \sum_i\rho_i\log\rho_i + \sum_{l>j}C_l\log C_l - S\log S - S$ is the smallest value of $\sum q(z_{il})$ over the same real tables, attained at the same $z^\star$.
+  \item In (b), $\gamma_{\mathrm{bis}} \le 4w^2(N + rc) + 2wrc$ when every final bracket of the bisections has a width $w \le 1$ in $\log$ scale. The package uses $w \le 2(1 + E)2^{-n_{\mathrm{bis}}}$, with $E$ the number of expansions of the bracket and $n_{\mathrm{bis}} = 14$ ($7$ for $N \le 300$); so $\gamma_{\mathrm{bis}} \le 4 + 6rc$ when $w \le N^{-1/2}$, for example when $E = 0$ and $N \le 6.7 \times 10^7$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{Weak duality.} For any $(\lambda, \mu)$ and any feasible real or integer $z$ of the rest problem, $\sum g(z) = D$ plus the non-negative terms $g_{il}(z_{il}) - (\lambda_i + \mu_l)z_{il} - m_{il}$ (the row and column sums give $\sum_{il}(\lambda_i + \mu_l)z_{il} = \sum_i\lambda_i\rho_i + \sum_l\mu_lC_l$). So a dual value is at most the smallest value over the integer tables, and the same holds for the real problem with inner minima over the reals.
+
+\emph{(a)} For $X^2$, $\min_{v \in \R}\bigl((v - e)^2/e - \lambda v\bigr)$ is attained at $v = e(1 + \lambda/2)$. With $e = e_{il} = R_iC_l/N$ and the $\lambda_i$ of (N1), this is $z^\star_{il} = \rho_iC_l/S$, which is feasible and satisfies $0 \le z^\star_{il} \le \kappa_{il}$. A feasible point that minimizes the Lagrangian is optimal and gives no gap, so $D^{\R}(\lambda, 0) = \sum g(z^\star)$, the real minimum. The integer inner minima over $\{0, \dots, \kappa_{il}\}$ are at least the real ones, so $\ell(u) = D_u(\lambda, 0) \ge D^{\R}(\lambda, 0)$.
+
+\emph{(b), Step 1: $h(v) = \log v! \ge q(v)$.} This holds for $v = 0$, and $v! \ge (v/e)^v$ for $v \ge 1$. So, for every $\theta$, $\min_{0 \le v \le \kappa}(h(v) - \theta v) \ge \min_{v \ge 0}(q(v) - \theta v) = -e^\theta$, and $D_u(\lambda, \mu) \ge D^q(\lambda, \mu) := \sum_i\lambda_i\rho_i + \sum_l\mu_lC_l - \sum_{il}e^{\lambda_i + \mu_l}$ for every $(\lambda, \mu)$.
+
+\emph{Step 2: the start point.} At the start, $\sum_{il}e^{\lambda_i + \mu_l} = (S + r/2)(S + c'/2)/S \le S + (r + c')/2 + rc'/4$, with $c' = c - j$ and $S \ge 1$, and $\sum_i\rho_i\lambda_i + \sum_lC_l\mu_l \ge \sum_i\rho_i\log\rho_i + \sum_lC_l\log C_l - S\log S$. So $D^q \ge Q^\star(u) - (r + c)/2 - rc/4$ at the start. ($Q^\star(u)$ is the real minimum of $\sum q$: $z^\star$ is feasible and minimizes the Lagrangian of $q$ with $e^{\lambda_i} = \rho_i/\sqrt S$, $e^{\mu_l} = C_l/\sqrt S$.)
+
+\emph{Step 3: the bisections.} Given $\mu$, $D_u$ is a sum of concave functions of each $\lambda_i$; the right derivative in $\lambda_i$ is $\rho_i - \mathrm{cnt}_i(\lambda_i)$, where $\mathrm{cnt}_i$ is the row sum of the largest inner minimizers $\min(\kappa, \lfloor e^{\lambda_i + \mu_l}\rfloor)$, which the bisection uses. The final bracket $[\alpha, \beta]$ (in $\log$ scale) has $\mathrm{cnt}_i(\alpha) \le \rho_i \le \mathrm{cnt}_i(\beta)$, so it contains a maximizer $\lambda^\star_i$, and the package takes $\beta$. By concavity,
+\[
+  D(\lambda^\star_i) - D(\beta) \le (\beta - \lambda^\star_i)\bigl(\mathrm{cnt}_i(\beta) - \rho_i\bigr) \le w\bigl(\mathrm{cnt}_i(\beta) - \mathrm{cnt}_i(\alpha)\bigr).
+\]
+A column $l$ that is at its cap at $\alpha$ adds nothing to the difference; another adds at most $(e^w - 1)e^{\alpha + \mu_l} + 1$, and $\sum_l e^{\alpha + \mu_l} \le \mathrm{cnt}_i(\alpha) + c \le \rho_i + c$ over these columns. So the loss of row $i$ is at most $w\bigl((e^w - 1)(\rho_i + c) + c\bigr)$. The same holds for the columns with $C_l + r$. Each block step does not decrease $D$ by more than these losses, because the block maximum is at least the value at the start of the block. With $e^w - 1 \le 2w$, the sum is at most $4w^2(S + rc) + 2wrc$.
+
+\emph{Step 4.} Steps 1 to 3 give $\ell(u) \ge D^q(\text{start}) - \gamma_{\mathrm{bis}} \ge Q^\star(u) - \gamma_0$. Part (c) is Step~3; the width $2(1 + E)2^{-n_{\mathrm{bis}}}$ is the start width $2$, plus $2$ per expansion, halved $n_{\mathrm{bis}}$ times.
+\end{proof}
+
+\begin{lemma}[Penalties]\label{lem:pen}
+Let $g = g_{il}$, $0 \le \kappa \le N$, $\theta \in \R$, let $x^\ast$ be a minimizer of $g(v) - \theta v$ on $\{0, \dots, \kappa\}$, and $\mathrm{pen}(v) = g(v) - \theta v - (g(x^\ast) - \theta x^\ast)$. For $v \in \{0, \dots, \kappa\}$ and $D = |v - x^\ast|$,
+\[
+  \mathrm{pen}(v) \ge \frac{D(D - 1)}{2(N + 1 + D)}.
+\]
+So $\mathrm{pen}(v) \le s$ gives $D \le D(s) := \min\bigl(N,\ 1 + 2s + \sqrt{2s(N + 1)}\bigr)$, and $D(s) \le 1 + 3\rho$ for $s \le \Theta + 1$.
+\end{lemma}
+\begin{proof}
+Let $v > x^\ast$. Then $x^\ast + 1 \le \kappa$, so $\Delta g(x^\ast) \ge \theta$ by minimality, and $\mathrm{pen}(v) = \sum_{d=0}^{D-1}\bigl(\Delta g(x^\ast + d) - \theta\bigr) \ge \sum_{d=0}^{D-1}\bigl(\Delta g(x^\ast + d) - \Delta g(x^\ast)\bigr)$. For $X^2$, $\Delta g$ increases by $2/e_{il} \ge 2/N$ per unit, so the sum is at least $D(D - 1)/N$. For $g = \log v!$, $\Delta g(s) = \log(s + 1)$ and $\Delta g(x^\ast + d) - \Delta g(x^\ast) = \log\bigl(1 + d/(x^\ast + 1)\bigr) \ge d/(x^\ast + 1 + d) \ge d/(N + 1 + D)$. The case $v < x^\ast$ is the same with $\Delta g(x^\ast - 1) \le \theta$.
+For the second claim, $D(D - 1) \le 2s(N + 1 + D)$ gives $D \le 1 + 2s + \sqrt{2s(N + 1)}$, and $D \le \kappa \le N$. If $s \le N$, then $2s \le 2\sqrt{sN}$ and $\sqrt{2s(N + 1)} \le 2\sqrt{sN}$, and $4\sqrt{(\Theta + 1)N} \le 2\sqrt2\,\rho$. If $s > N$, then $\rho^2 > 2N^2$ and $D \le N < \rho$.
+\end{proof}
+
+\begin{lemma}[Representatives and open nodes]\label{lem:reps}
+\begin{enumerate}[label=(\alph*),nosep]
+  \item Every entry of $L_a(u)$ has a representative: a prefix $\pi$ of $a$ columns that reaches $u$ through kept transitions and whose past is the value of the entry. Distinct entries have distinct representatives. In the same way, every entry of $F_b(u)$ has a representative suffix from $u$ (columns $b + 1, \dots, c$), whose rest value is the value of the entry.
+  \item For every open node $u$ of stage $j \ge 1$ there is a prefix $\pi$ that reaches $u$ through kept transitions with $P(\pi) \le p_{\min}(u)$ and $P(\pi) + \ell(u) < t'$. Also $p_{\min}(u) \ge \min_\pi P(\pi)$ over these prefixes.
+  \item The map from the paths of the network to the partial tables in the original row order is one to one; the partial table has the same value, and its remaining row totals are a permutation of $\rho(u)$ inside the groups.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(a)} By induction on the steps: a new pair of $v$ has the value of the representative of its source entry plus the value $g$ of the column, and a merge keeps the value of one pair of its group. Distinct entries of one node have distinct values, so distinct representatives.
+
+\emph{(b)} The root has $p_{\min} = 0 = P(\emptyset)$. Let $v$ be open at stage $j + 1$, and let $u \to v$ be the kept transition that gives the minimum in (N2). By induction there is $\pi$ to $u$ with $P(\pi) \le p_{\min}(u)$. Then $\pi' = \pi + x$ has $P(\pi') \le p_{\min}(u) + g \le p_{\min}(v)$, and $P(\pi') + \ell(v) \le p_{\min}(u) + g + \ell(v) < t'$ because the transition is kept. The second claim follows by induction from $p_{\min}(v) \ge \min_{u \to v}(p_{\min}(u) + g)$.
+
+\emph{(c)} The column of a path is written in the sorted row order of its node, and the sort is a fixed function of the remaining totals. So each path gives one partial table in the original order, two paths that differ at their first different column give different tables, and the value is the same because the functions $g_{il}$ are the same inside a group.
+\end{proof}
+
+\begin{lemma}[Counts]\label{lem:dpcounts}
+Let $d = r - 1$ and $V_m = v_m(\rho + \sqrt m/2)^m$. Under the conditions of Theorem~\ref{thm:dpmitm}:
+\begin{enumerate}[label=(\alph*),nosep]
+  \item \emph{Kept prefixes.} If a prefix $\pi$ of $j$ columns reaches a node $u$ and $P(\pi) + \ell(u) < t'$, then $\pi = y_{\cdot, 1..j}$ for a real table $y \ge 0$ with the margins and $\|y - e\| < \rho$. If a prefix $\pi$ and a suffix $\sigma$ from the same node have $P(\pi) + (\text{rest value of }\sigma) < t'$, the table $(\pi, \sigma)$ is in $B(\rho)$.
+  \item \emph{Open nodes.} An open node of stage $j$ has $|\rho_i(u) - R_iS_j/N| < \sqrt j\,\rho$ for all $i$; there are at most $(2\sqrt j\rho + 1)^d$ open nodes at stage $j$.
+  \item \emph{Columns of an open node.} $s(u) \le \Theta + 1$. Every listed value has $|x_i - x^\ast_i| \le 1 + 3\rho$, where $x^\ast_i$ minimizes $\mathrm{pen}_i$ on $\{0, \dots, \kappa_{i,j+1}\}$, and an open node lists at most $(6\rho + 3)^d$ columns, without the runs of (N2).
+  \item \emph{Minimizers.} $|x^\ast_i - \rho_i(u)C_{j+1}/S_j| \le 1$ for $X^2$, and $\le 2 + 3\rho$ for the probability statistic.
+  \item \emph{All nodes.} The nodes of stage $j + 1$ (made by the listed columns of the open nodes of stage $j$) have $|\rho_i(v) - R_iS_{j+1}/N| \le (\sqrt j + 6)\rho + 3$, so there are $O(\rho^d)$ of them.
+  \item \emph{Lists.} $f_a \le V_{d(a+1)}$, $|L_{a+1}| \le f_a$, $\varphi_b \le V_{d(c - b + 1)}$, $|F_{b-1}| \le \varphi_b$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+\emph{(a)} Let $y = (\pi, z^\star)$, with $z^\star$ of Lemma~\ref{lem:restbound} for the remaining totals of $\pi$ (a permutation inside the groups of $\rho(u)$, which does not change $\ell$, by Lemma~\ref{lem:reps}(c)). For $X^2$, $X^2(y) = P(\pi) + \min_{\R}(\text{rest}) \le P(\pi) + \ell(u) < t' \le t + 1$. For the probability statistic, $\sum q(y) \le P(\pi) + Q^\star(u) \le P(\pi) + \ell(u) + \gamma_0 < t' + \gamma_0 \le Q^\star + \Theta + 1$, because $h \ge q$ on the cells of $\pi$ and $\Theta \ge t - Q^\star + \gamma_0$. Lemma~\ref{lem:center} gives $\|y - e\| < \rho$. For the second claim, $T(\pi, \sigma) < t' $; for $X^2$ this is $X^2 < t + 1$, and for the probability statistic $\sum q \le T < t' \le Q^\star + \Theta + 1$.
+
+\emph{(b)} Take $\pi$ of Lemma~\ref{lem:reps}(b) and $y$ of (a). Then $\rho_i(u) - R_iS_j/N = -\sum_{l \le j}(\pi_{il} - e_{il})$ (up to a permutation inside a group, whose rows have the same $R_i$), and this is at most $\sqrt j\|y - e\|$ in absolute value. The node is fixed by $\rho_1, \dots, \rho_{r-1}$.
+
+\emph{(c)} For $X^2$: $p_{\min}(u) \ge 0$ (pasts are sums of squares, Lemma~\ref{lem:reps}(b)) and $\ell(u) \ge 0$, so $s(u) \le t' \le \Theta + 1$. For the probability statistic: for each $\pi$ of Lemma~\ref{lem:reps}(b), $P(\pi) + \ell(u) \ge \sum_{\pi}q + Q^\star(u) - \gamma_0 \ge Q^\star - \gamma_0$, because $(\pi, z^\star)$ is a real table with the margins; so $s(u) \le t' - Q^\star + \gamma_0 \le \Theta + 1$. A listed column has $\mathrm{pen}_i(x_i) < s(u)$ for each $i$, and Lemma~\ref{lem:pen} gives the claim. The last row is fixed by the others.
+
+\emph{(d)} For $X^2$, $x^\ast_i$ is the integer minimizer of a quadratic with real minimizer $\rho_iC_{j+1}/S_j \in [0, \kappa_{i,j+1}]$ (Lemma~\ref{lem:restbound}(a)). For the probability statistic, let $z^\star$ be the real table of Lemma~\ref{lem:restbound}(b) and $\xi$ an integer table with the same margins and $|\xi_{il} - z^\star_{il}| < 1$ (it exists: the polytope of the real tables between $\lfloor z^\star\rfloor$ and $\lceil z^\star\rceil$ with the margins is not empty and its matrix is totally unimodular). Let $\hat x$ be the first column of $\xi$ and $\hat v$ its node. The duals of (N1) are also duals of the rest problem at $\hat v$, with the same multipliers and smaller caps, so
+\[
+  g(\hat x) + \min(\text{rest at } \hat v) \ \ge\ g(\hat x) + D_{\hat v}(\lambda, \mu) \ \ge\ \ell(u) + \sum_i\mathrm{pen}_i(\hat x_i).
+\]
+(The second inequality is the definition of $\mathrm{pen}_i$, the identity $\sum_i(\lambda_i + \mu_{j+1})\hat x_i = \sum_i\lambda_i\hat x_i + \mu_{j+1}C_{j+1}$, and $m'_{il} \ge m_{il}$ for smaller caps.) The left side is at most $\sum_{il}h(\xi_{il})$, and for each cell $h(\xi) \le q(\xi) + \frac12\log(N + 1) + 1$ (Stirling) and $q(\xi) \le q(z^\star) + \log(N) + 1$ (convexity of $q$, $|\xi - z^\star| < 1$). So $\sum_i\mathrm{pen}_i(\hat x_i) \le Q^\star(u) + rc(\frac32\log(N + 1) + 2) - \ell(u) \le \Gamma$, and Lemma~\ref{lem:pen} with $\Gamma \le \Theta$ gives $|\hat x_i - x^\ast_i| \le 1 + 3\rho$.
+
+\emph{(e)} $\rho_i(v) = \rho_i(u) - x_i$ and $\rho_i(u) - \rho_i(u)C_{j+1}/S_j = \rho_i(u)S_{j+1}/S_j$. With (b), (c), (d): $|\rho_i(v) - R_iS_{j+1}/N| \le (S_{j+1}/S_j)\sqrt j\rho + (1 + 3\rho) + (2 + 3\rho)$.
+
+\emph{(f)} A pair of a forward step is an entry of $L_a(u)$ and a kept transition $u \to v$ with $P + g + \ell(v) < t'$. Its prefix (representative plus column) has $a + 1$ columns, is kept in the sense of (a), and fixes the pair (Lemma~\ref{lem:reps}(a),(c)). By (a) it is the restriction of a real table of $B(\rho)$, and it is fixed by its rows $1, \dots, r - 1$. Lemma~\ref{lem:reallattice} with $(r - 1)(a + 1)$ coordinates gives $f_a \le V_{d(a+1)}$. A pair of a backward step is a transition $u \to v$ from an open node $u$ and an entry of $F_b(v)$ with $p_{\min}(u) + g + w' < t'$; with the prefix $\pi$ of Lemma~\ref{lem:reps}(b), $P(\pi) + g + w' < t'$, so the suffix of $c - b + 1$ columns is the restriction of an integer table of $B(\rho)$ (second claim of (a)); the suffix fixes its node and its pair. The center $e$ restricted to the suffix does not change under a permutation of rows inside a group. A merge does not make more entries than pairs.
+\end{proof}
+
+\begin{lemma}[Tail sums]\label{lem:drawtail}
+In exact arithmetic, a sum of the tail of a hypergeometric law with $M \le N$ draws, from a start $x_s$ outward, with the stop rule of the package (after the mode, ratio $q < 1$ and $\tau_jq/(1 - q) < 10^{-18}$ times the sum), has at most $|x_s - \mathrm{mode}| + 3 + \sqrt{(N + 2)(18\log 10 + \log(N + 2))/2}$ terms. In the listing of a column (N2), $|x_0 - \mathrm{mode}| \le r(4 + 6\rho)$ for every row, so each row that is not the last one costs $O(\rho + \sqrt{N\log N})$ operations for its two tails.
+\end{lemma}
+\begin{proof}
+The first claim is Step~3 of the proof of Proposition~\ref{prop:tailpass}(a), with $18$ in place of $17$ and Lemma~\ref{lem:hterms}(b) for the hypergeometric law; the terms before the mode are at most $|x_s - \mathrm{mode}| + 1$. For the second claim, the tail starts next to the interval of the row, which contains the clipped minimizer $x_0$. In row $i$, the draw has $\mathrm{rem} = C_{j+1} - \sum_{i' < i}x_{i'}$ draws, $\rho_i$ successes and $\mathrm{pop} = \sum_{i' \ge i}\rho_{i'}$ items, so its mode is within $2$ of $\mathrm{rem}\,\rho_i/\mathrm{pop}$. By Lemma~\ref{lem:dpcounts}(c),(d), each listed $x_{i'}$ is within $4 + 6\rho$ of $\rho_{i'}C_{j+1}/S_j$. For a run of $L$ rows, only the sum $t$ of the run enters $\mathrm{rem}$, and $t$ is listed only if the even spread $t/L$ has a penalty below $s(u)$, so $t$ is within $L(4 + 6\rho)$ of $L\rho_{i'}C_{j+1}/S_j$; the values inside the run do not enter $\mathrm{rem}$. So $|\mathrm{rem} - C_{j+1}\,\mathrm{pop}/S_j| \le i(4 + 6\rho)$ and $|\mathrm{rem}\,\rho_i/\mathrm{pop} - \rho_iC_{j+1}/S_j| \le i(4 + 6\rho)$. The clip to the support of the draw moves $x_0$ toward the mode. The draw of the sum of a run is the same with $L\rho_i$ successes.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:dpmitm}]
+Let $d = r - 1$. Every count below is a number of operations of $O(1)$ cost, up to the hash tables (one operation each) and the sorts. By Lemma~\ref{lem:dpcounts}(b),(e), each stage has $O(\rho^d)$ nodes and $O(\rho^d)$ open nodes, and $\log N \le 2\log\rho$ because $\rho^2 \ge 4N$.
+
+\emph{Step 1: set-up.} The tables $\log v!$ and $g_{il}$ cost $O(rN)$, and the bound of the package without search $O(rc\log(rc))$. This is $O(\rho^2)$.
+
+\emph{Step 2: bounds of the nodes.} Each node costs $O(rc(n_{\mathrm{bis}} + E))$ for $\ell$ and $O(rc\log(rc))$ for $h$, with $E = O(\log N)$ expansions (a bracket reaches all the caps after $O(\log N)$ expansions by $e^2$). With $O(\rho^d)$ nodes per stage, this is $O(c\rho^d\log N)$.
+
+\emph{Step 3: discovery without runs.} An open node lists $O(\rho^d)$ columns (Lemma~\ref{lem:dpcounts}(c)); the scans of the intervals add at most $2$ values per row call. The row calls that are not on the last row are the partial columns of rows $1, \dots, r - 2$: $O(\rho^{d-1})$, each with two tails of $O(\rho + \sqrt{N\log N})$ terms (Lemma~\ref{lem:drawtail}). The transitions of a node are sorted in $O(\rho^d\log\rho)$, and each is tested in $O(1)$. So a stage costs $O(\rho^d \cdot \rho^d\log\rho + \rho^d\cdot\rho^{d-1}\sqrt{N\log N}) = O(\rho^{2d}\log\rho)$, and the kept transitions of a stage are $T_j = O(\rho^{2d})$.
+
+\emph{Step 4: runs.} Let an open node have $q$ runs of equal remaining totals inside groups, of lengths $L_1, \dots, L_q$ ($\sum L_m = r$; rows not in a run are runs of length $1$). The listing of a run of length $L$ takes the sum of the run in an interval of $O(L\rho)$ values (the even spread minimizes the sum of the convex $\mathrm{pen}$, and Lemma~\ref{lem:pen}), except for the last run, whose sum is fixed, and then all its non-increasing sequences: at most $(N + 1)^{L - 1}$. So the node costs $O\bigl(\rho^{q-1}(N + 1)^{r - q}\bigr)$, plus the tails of its non-last calls, $O\bigl(\rho^{q-2}(N + 1)^{r-q}(\rho + \sqrt{N\log N})\bigr)$. The open nodes with $q$ runs have their remaining totals equal inside each run, so by Lemma~\ref{lem:dpcounts}(b) they are $O(\rho^{q-1})$. With $N + 1 = O(\rho^2)$, the runs cost $O(\rho^{2q - 2 + 2(r - q)}\log\rho) = O(\rho^{2d}\log\rho)$ per stage.
+
+\emph{Step 5: steps of the lists.} A forward step $a \to a + 1$ costs $O(|L_a| + |S_a| + |S_{a+1}|)$ for its suffix sums and loops over the nodes, $O(T_a\log\rho)$ for two searches per transition, $f_a$ hash additions, and $O(f_a\log(f_a + 2))$ for the sorts of the new lists. A backward step costs the same with $\varphi_b$ and $T_{b-1}$. The evaluations of $f_a$ and $\varphi_b$ in (N5) cost $O(T\log\rho)$ each, and there are at most $c + 2$ of them. By (N5), the step made at $(a, b)$ costs at most $\min(f_a, \varphi_b)$ pairs, and by Lemma~\ref{lem:dpcounts}(f) this is at most $\min(V_{d(a+1)}, V_{d(c - b + 1)})$. Because $a < b$, $(a + 1) + (c - b + 1) \le c + 1$, so $\min(a + 1, c - b + 1) \le \lceil c/2\rceil$, and each step costs $O(\rho^{d\lceil c/2\rceil}\log\rho)$. The lists $L_a$ and $F_b$ are at most the pairs of the step that made them. There are at most $c$ steps.
+
+\emph{Step 6: join.} One pass over the two lists of each node of the meeting stage: $O(|L_a| + |F_a| + |S_a|)$, at most the cost of the steps that made them.
+
+\emph{Step 7: total.} Steps 1 to 6 give $O\bigl(c\rho^{d\lceil c/2\rceil}\log\rho + c\rho^{2d}\log\rho + c\rho^d\log N + rN\bigr)$. For $c \ge 3$, $\lceil c/2\rceil \ge 2$, so $\rho^{2d} \le \rho^{d\lceil c/2\rceil}$, and the total is $O(\rho^{d\lceil c/2\rceil}\log\rho)$.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:dpmitm}]
+\emph{(a)} For $X^2$, $\Theta = \max(t, 0)$. By the proof of Lemma~\ref{lem:pradiusfull}(a), $t < \frac{8k}{3}L$ with $L = \log(4k/p) \le (1 + \log 4k)\log(e/p)$ when $L \le c_1 n$ and $n \ge n_0$. So $\rho^2 = 2N(\Theta + 2) = O(n\log(e/p))$, because $N \le n/\gamma$.
+
+\emph{(b)} Part~(b) of the paragraph on $r \times c$ tables gives $t \le \frac{8rc}{3}\log\frac{2rc}{p}$ for $\log(1/p) \le c_1N$, so again $\rho^2 = O(N\log(e/p))$.
+
+\emph{(c)} Let $K = \sum_i\log R_i! + \sum_j\log C_j! - \log N!$, so $T(x) = K - \log\Pr(X = x)$, and $\Lambda = t - Q^\star = (K - Q^\star) + \log(1/\Pr(X = x^{\mathrm{obs}})) - \tau$.
+With $\sigma(v) = \log v! - v\log v + v \in [\frac12\log(2\varpi v), \frac12\log(2\varpi v) + \frac1{12v}]$ for $v \ge 1$, $K - Q^\star = \sum_i\sigma(R_i) + \sum_j\sigma(C_j) - \sigma(N) \le \frac{r + c - 1}{2}\log(2\varpi N) + \frac{r + c}{12}$.
+The tail $\{T \ge t\}$ is the set of the tables with $\Pr(X = x) \le e^\tau\Pr(X = x^{\mathrm{obs}})$. There are at most $(N + 1)^{(r-1)(c-1)}$ tables, so $p \le (N + 1)^{(r-1)(c-1)}e^\tau\Pr(X = x^{\mathrm{obs}})$, and
+\[
+  \Lambda \le \log(1/p) + (r - 1)(c - 1)\log(N + 1) + \frac{r + c - 1}{2}\log(2\varpi N) + \frac{r + c}{12}.
+\]
+So $\Theta \le \max(\Lambda, 0) + \Gamma = \log(1/p) + O(rc\log N) + \gamma_{\mathrm{bis}}$, and $\rho^2 = O(N(\log(e/p) + rc\log N))$ when $\gamma_{\mathrm{bis}} = O(1)$. These bounds need no condition on the margins.
+\end{proof}
+
+\begin{remark}[Underflow in the tail sums]\label{rem:underflow}
+In floating point, a term of a tail sum below the smallest positive double is $0$. The stop rule of the package needs a positive previous term, so a tail sum that starts in this region runs to the end of the support of the draw, $O(N)$ terms. This can happen only when the start is more than about $\sqrt{1490\operatorname{Var}}$ from the mode, that is for $\Theta$ above several hundred ($p$ far below $10^{-100}$). It changes the cost, not the result. A stop at the first zero term after the mode removes this case.
+\end{remark}
+
+\paragraph{Rank tests.}
+\begin{proof}[Proof of Proposition~\ref{prop:ranklist}]
+Let $H = \{x : \log\Pr(X = x) > -L_{\mathrm{gap}}\}$ and $m = n_1c/N$. The groups are $A$ (the $a = \lceil k/2\rceil$ levels of largest total) and $B$ (the others); $F_P$ is the smallest sum of $-\log\binom{c_i}{x_i}$ for a given total (Lemma~\ref{lem:sums}, exact for these convex functions).
+
+\emph{Step 1: dropped mass.} A pair $(x_A, x_B)$ is not counted only if $x_A$ or $x_B$ is not listed. If $x_A$ is not listed, $-\sum_{A}\log\binom{c_i}{x_i} \ge L_{\mathrm{cut}} - F_P^B(n_1 - r)$, so $x \notin H$; the same holds for $B$. The outcomes are at most $\prod_i(c_i + 1)$, so the mass outside $H$ is at most $\prod_i(c_i + 1)e^{-L_{\mathrm{gap}}} = 10^{-25}$. This bounds the error of each tail.
+
+\emph{Step 2: radius.} For $x \in H$, Lemma~\ref{lem:hradius}(c), first claim (which needs no condition on the margins), gives $e^{-L_{\mathrm{gap}}} < \frac{e^2}{\sqrt{2\varpi}}\sigma e^{-G(x)/2}$, so $G(x) < 2(L_{\mathrm{gap}} + \log\sigma + 1.09)$, and Lemma~\ref{lem:hradius}(b) gives $\|x - m\|^2 \le NG(x)/4 < \rho_L^2$.
+
+\emph{Step 3: every call is a prefix of $H$.} For a call on the levels $i, i - 1, \dots$ of a group with total $M$ left, prefix counts $x_{>i}$ in the group and the key $r$, the call is made only if $\min_s\phi_P(s) < \lim_P$ (at the top, $p_a + p_b < L_{\mathrm{cut}}$; below, the test $\phi_P(s) < \lim_P$ of the parent loop). This says that the prefix, completed by the smallest sums of its group and of the other group, is in $H$. In the same way, each value $s$ of a loop with $\phi_P(s) < \lim_P$ is the next count of a point of $H$. So the calls and the loop values of level $i$ in group $A$ are fixed by $(S_A, x_{i+1}, \dots, x_{a})$ for a point of $H$; this map is $\sqrt a$-Lipschitz, and Lemma~\ref{lem:reallattice} bounds their number by $O(\rho_L^{a - i + 1})$ over all keys. The leaves (one count left) are $O(\rho_L^a)$, the other calls $O(\rho_L^{a-1})$, and the same for $B$ with $\lfloor k/2\rfloor \le a$.
+
+\emph{Step 4: cost of a call.} A call walks from $s_0 = \mathrm{round}(Mc_i/\mathrm{cap}_i)$ to a minimizer $s^\ast$ of the convex $\phi_P$, then scans its two loops. The scan visits the values with $\phi_P(s) < \lim_P$, counted in Step~3, plus two. For the walk, $s^\ast$ is a coordinate of a point $x$ of $H$ (Step 3), $M$ is the sum of the coordinates of $x$ on the levels left in the group, and $\sum_{\text{these levels}}m_l\,c_i/\mathrm{cap}_i = m_i$; so $|s_0 - s^\ast| \le |Mc_i/\mathrm{cap}_i - m_i| + |m_i - s^\ast| + 1 \le (\sqrt k + 1)\rho_L + 1$. The non-leaf calls are $O(\rho_L^{a-1})$, so the walks cost $O(\rho_L^a)$. Under (H), Lemma~\ref{lem:hguess} bounds each walk by a constant.
+
+\emph{Step 5: keys, sorts and searches.} The loop over the keys has at most $N + 1$ values, each with $O(1)$ tests. A key $r$ with a listing has $r = S_A(x)$ for some $x \in H$. For each key, the list of $B$ is sorted ($O(|L_B|\log|L_B|)$), and each leaf of $A$ makes one search (two for the two-sided test) in it, $O(\log\rho_L)$. With Step~3 this is $O(\rho_L^a\log\rho_L)$.
+
+\emph{Step 6: tables.} The smallest sums of each group cost $O(k^2N)$ (greedy over the group for each total up to $n_1$), and the table of $\log j!$ costs $O(N)$.
+
+Steps 3 to 6 give the bound. With $L_{\mathrm{gap}} \le k\log(N + 1) + 57.6$ and $\log\sigma \le \frac12\log N$, $\rho_L^2 = O(kN\log N)$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:rankdp}]
+Write $J_c$ and $S_c$ for the count of the first sample and its partial score sum after $c$ levels of the pass, $C_c$ for the number of items of these levels, and $L = L_\eta$. The scores of the package are $T_l = 2\,\mathrm{midrank}_l - (N + 1)$, integers; the scores of the first $C_c$ items of a pass lie in an interval of width $w_c \le 2C_c \le 2N$.
+
+\emph{Step 1: computed values.} Each computed entry is the sum of the probabilities of the paths that were not dropped, so it is at most $\Pr(J_c = j, S_c = s)$, and each computed row mass is at most $\Pr(J_c = j) \le 1$.
+
+\emph{Step 2: concentration.} Under the null law, $J_c$ is hypergeometric, and its law is the same if the roles of the draws and of the marked items, or of the two samples, are exchanged. By the inequality of \citet{hoeffding1963} for draws without replacement, $\Pr(|J_c - \mathrm EJ_c| \ge v) \le 2e^{-2v^2/n_\ast}$. Given $J_c = j$, the first sample takes a uniform set of $j$ of the $C_c$ items, so, with $m_j = \min(j, C_c - j) \le n_\ast$ (the complement has $C_c - j$ items and the same sum up to a constant), $\Pr(|S_c - \mathrm E[S_c \mid j]| \ge v \mid J_c = j) \le 2e^{-2v^2/(m_jw_c^2)}$. Given $J_{c-1} = j$, the count $X_c$ of the level is hypergeometric with $c_i$ draws, and $\Pr(|X_c - \mathrm E| \ge v) \le 2e^{-2v^2/c_i}$.
+
+\emph{Step 3: sizes.} After the trim, a non-empty row has its two end entries at least $\eta$; by Step~1 these states have $\Pr(J_c = j, S_c = s) \ge \eta$, so $\Pr(J_c = j) \ge \eta$ and $\Pr(S_c = s \mid j) \ge \eta$. Step~2 gives at most $\bar R = \sqrt{2n_\ast L} + 1$ rows, each of length at most $\bar L = w_c\sqrt{2n_\ast L} + 1 \le 2N\sqrt{2n_\ast L} + 1$. A step $(j, x)$ is kept only if $w\cdot\mathrm{mass} \ge \eta$, so $\Pr(X_c = x \mid j) \ge \eta$, and a row has at most $X_i = \min(c_i + 1, \sqrt{2c_iL} + 1)$ kept steps. Before the trim, a new row is the union of the shifted source rows: the sources lie within $w_{c-1}\sqrt{n_\ast L/2}$ of $j\mu_{c-1}$ ($\mu_{c-1}$ the mean score of the first $C_{c-1}$ items), and $s + T_ix = j'\mu_{c-1} + x(T_i - \mu_{c-1}) + (s - j\mu_{c-1})$ with $|T_i - \mu_{c-1}| \le 2N$ and at most $\bar R$ values of $x$ for a fixed $j' = j + x$; so a new row has at most $2\bar L$ entries, and the new rows are at most $\bar R$ (their $j'$ has $\Pr(J_c = j') \ge \eta$).
+
+\emph{Step 4: work of a level.} The level evaluates $\Pr(X_c = x \mid j)$ for every row and every $x$: $\bar R(c_i + 1)$. The multiply-adds are at most $\bar R\bar L X_i$. The allocation and the trim are at most $2\bar R\bar L$. The sort of the steps costs $O(\bar RX_i\log(\bar RX_i))$. Over the levels, with $\sum_iX_i \le \min(N + k,\ k + \sqrt{2L}\sum_i\sqrt{c_i})$ and $\sum_i\sqrt{c_i} \le \sqrt{kN}$, and $\bar R\bar L = O(Nn_\ast L)$, the pass costs $O\bigl(Nn_\ast L(k + \min(N, \sqrt{kNL}))\bigr)$.
+
+\emph{Step 5: dropped mass.} The package drops only steps with mass $w\cdot\mathrm{mass} < \eta$ and end entries below $\eta$. Each is counted in the work of Step~4, so the dropped mass is at most $\eta W$. The descendants of a dropped mass would have the same total mass, because the steps of a row have probabilities that sum to $1$. So the computed $\Pr(W_2 \le w)$ is at most the true value and at least the true value minus the dropped mass of the forward pass, plus the dropped mass of the backward pass: in the join, the backward row $n_1 - j$ is divided by $\Pr(J_B = n_1 - j) = \Pr(J_A = j)$ and multiplied by a forward mass of at most $\Pr(J_A = j)$.
+
+\emph{Step 6: the rest.} The join costs one pass over the rows of the two passes, $O(\bar R\bar L)$; the choice of the split by the cost model costs $O(k^2)$; the table of $\log j!$ costs $O(N)$. All are $O(W + k^2)$.
+\end{proof}
 
 \section{Implementation}\label{app:impl}
 
