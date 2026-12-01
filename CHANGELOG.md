@@ -2,6 +2,9 @@
 
 ## 0.2.0 (unreleased)
 
+- Tables (`rxc.hpp`, `Draw::tail`): a hypergeometric tail sum stops at its
+  first term that underflows to 0 after the mode. Before, it ran to the end
+  of the range (O(N) terms) for p far below 1e-100. Results do not change.
 - Removed from the public interface (Python and R): `maxz_test` and
   `box_probability`. The paper no longer uses them; the C++ functions
   (`maxz_1sample`, the box probabilities) stay in the core, with their tests.

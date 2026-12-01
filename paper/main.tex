@@ -1736,7 +1736,7 @@ the smallest value of $\sum_{ij}q(y_{ij})$ over the real tables $y \ge 0$ with t
 \]
 where $\Gamma = \gamma_0 + rc\bigl(\tfrac32\log(N + 1) + 2\bigr)$, $\gamma_0 = \tfrac{r + c}{2} + \tfrac{rc}{4} + \gamma_{\mathrm{bis}}$, and $\gamma_{\mathrm{bis}}$ is the loss of the bisections of the dual bound (Lemma~\ref{lem:restbound}(c)).
 
-The conditions of Theorem~\ref{thm:dpmitm} are the following. Assume that the search is not stopped (no time limit, fewer than $10^8$ transitions), that each operation on a hash table costs $O(1)$, that the stop rule of the tail sums is evaluated in exact arithmetic (Remark~\ref{rem:underflow}), and that the margin $\delta$ of the bound tests is at most $1$ (true for $N \le 10^8$, the limit of the package).
+The conditions of Theorem~\ref{thm:dpmitm} are the following. Assume that the search is not stopped (no time limit, fewer than $10^8$ transitions), that each operation on a hash table costs $O(1)$, and that the margin $\delta$ of the bound tests is at most $1$ (true for $N \le 10^8$, the limit of the package).
 
 \paragraph{Tables.}
 
@@ -1891,7 +1891,7 @@ So $\Theta \le \max(\Lambda, 0) + \Gamma = \log(1/p) + O(rc\log N) + \gamma_{\ma
 \end{proof}
 
 \begin{remark}[Underflow in the tail sums]\label{rem:underflow}
-In floating point, a term of a tail sum below the smallest positive double is $0$. The stop rule of the package needs a positive previous term, so a tail sum that starts in this region runs to the end of the support of the draw, $O(N)$ terms. This can happen only when the start is more than about $\sqrt{1490\operatorname{Var}}$ from the mode, that is for $\Theta$ above several hundred ($p$ far below $10^{-100}$). It changes the cost, not the result. A stop at the first zero term after the mode removes this case.
+In floating point, a term of a tail sum below the smallest positive double is $0$. The ratio test of the stop rule needs a positive previous term, so without care a tail sum that starts in this region would run to the end of the support of the draw, $O(N)$ terms. This can happen only when the start is more than about $\sqrt{1490\operatorname{Var}}$ from the mode, that is for $\Theta$ above several hundred ($p$ far below $10^{-100}$). The package stops a tail sum at its first zero term after the mode: the terms decrease after the mode, so all the next terms are $0$ too. So Lemma~\ref{lem:drawtail} also holds in floating point.
 \end{remark}
 
 \paragraph{Rank tests.}

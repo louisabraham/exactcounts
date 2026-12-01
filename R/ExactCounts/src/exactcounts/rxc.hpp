@@ -233,6 +233,9 @@ struct Draw {
       double t = std::exp(lh(x));
       acc += t;
       bool past = step > 0 ? x > mode : x < mode;
+      // past the mode the terms decrease (log-concave law): a term that
+      // underflows to 0 means that all the rest are 0 too
+      if (past && t == 0) break;
       if (past && prev > 0) {
         double q = t / prev;
         if (q < 1 && t * q / (1 - q) < 1e-18 * acc) break;
