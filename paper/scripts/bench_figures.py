@@ -62,8 +62,11 @@ def load_points():
 
 
 def slope(ds):
-    """Exponent of n fitted on the points with time >= 1 ms (at most the 5 largest n)."""
-    xy = [(math.log(d["n"]), math.log(d["t"])) for d in ds if d["status"] == "ok" and d["t"] and d["t"] >= 1e-3]
+    """Exponent of n fitted on the doubling points (n a power of 2) with time >= 1 ms (at most the 5 largest n).
+
+    The bisection points near the time limit cover a factor of only 1.1 to 1.5 in n, so they are not used."""
+    xy = [(math.log(d["n"]), math.log(d["t"])) for d in ds if d["status"] == "ok" and d["t"] and d["t"] >= 1e-3
+          and d["n"] & (d["n"] - 1) == 0]
     xy = xy[-5:]
     if len(xy) < 3:
         return None

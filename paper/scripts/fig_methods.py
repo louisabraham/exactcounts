@@ -1,4 +1,11 @@
-"""Figure 2: rows, meet in the middle and dynamic programming, on small examples.
+"""Figures of the three techniques: rows, meet in the middle and dynamic programming.
+
+Stand-alone figures, one per section (k = 4, n = 3 for the last three):
+  fig_rows_plane.pdf  rows in the plane of outcomes (k = 3, n = 30, X^2)
+  fig_rows_tree.pdf   the recursion tree; full enumeration ends at the leaves, rows one level earlier
+  fig_mitm.pdf        meet in the middle: tree of A from the left, tree of B from the right, join on S_A
+  fig_dp.pdf          dynamic programming: one row of states S_c per level, arrows = steps x_{c+1}
+The old 4-panel figure fig_methods.pdf is no longer written (its panel functions stay for reference).
 
 (a) Rows: k = 3, n = 30, Pearson X^2. The outcomes less extreme than the
     observation form a convex set; each row meets it in an interval, whose
@@ -37,7 +44,7 @@ def x2(x, p):
     return sum((a - n * q) ** 2 / (n * q) for a, q in zip(x, p))
 
 
-def panel_rows(ax):
+def panel_rows(ax, text_y=-4.3):
     n, p, xo = 30, (0.6, 0.3, 0.1), (13, 12, 5)
     t = x2(xo, p) * (1 - 1e-8)
     h = math.sqrt(3) / 2
@@ -58,7 +65,7 @@ def panel_rows(ax):
     ax.set_aspect("equal")
     ax.axis("off")
     ax.set_title("(a) Rows", fontsize=8.5, pad=2)
-    ax.text(24.5, -4.3, f"{rows} rows, one binomial probability each", ha="right", va="bottom",
+    ax.text(24.5, text_y, f"{rows} rows, one binomial probability each", ha="right", va="bottom",
             fontsize=7, color=INK2)
 
 
@@ -169,15 +176,207 @@ def panel_dp(ax):
     ax.set_title("(d) Dynamic programming:\none stored mass per state", fontsize=8.5, pad=2)
 
 
+# ---------------------------------------------------------------------------------------------
+# Stand-alone figures, one per section: fig_rows_plane, fig_rows_tree, fig_mitm, fig_dp.
+# Each figure has one axes that fills it, with data units in inches (so circles stay round).
+
+
+def inch_axes(w, h):
+    fig = plt.figure(figsize=(w, h))
+    ax = fig.add_axes([0, 0, 1, 1])
+    ax.set_xlim(0, w)
+    ax.set_ylim(0, h)
+    ax.axis("off")
+    return fig, ax
+
+
+def fig_rows_plane():
+    fig = plt.figure(figsize=(3.6, 3.6 * 13.4 / 21))
+    ax = fig.add_axes([0, 0, 1, 1])
+    panel_rows(ax, text_y=-2.2)
+    ax.set_title("")
+    ax.set_ylim(-2.4, 11)
+    fig.savefig(OUT / "fig_rows_plane.pdf")
+    plt.close(fig)
+
+
+def fig_rows_tree():
+    W, H = 5.7, 2.35
+    fig, ax = inch_axes(W, H)
+    levels = tree_nodes()  # prefixes (x_4,), (x_4, x_3), (x_4, x_3, x_2)
+    leaves = levels[3]
+    x0, dx = 0.5, 0.18
+    xs = {lf: x0 + dx * i for i, lf in enumerate(leaves)}
+    for lev in (2, 1, 0):
+        for nd in levels[lev]:
+            ch = [c for c in levels[lev + 1] if c[:lev] == nd]
+            xs[nd] = sum(xs[c] for c in ch) / len(ch)
+    ys = {0: 2.12, 1: 1.6, 2: 1.08, 3: 0.56}
+    for lev in range(3):
+        for nd in levels[lev + 1]:
+            ax.plot([xs[nd[:lev]], xs[nd]], [ys[lev], ys[lev + 1]], color=MUTED, lw=0.6, zorder=1)
+    # nodes, with the value of their count
+    ax.plot(xs[()], ys[0], "o", ms=3.2, color=INK2, mec="none", zorder=2)
+    for lev in (1, 2, 3):
+        for nd in levels[lev]:
+            col = ROW if lev == 2 else INK2
+            ax.plot(xs[nd], ys[lev], "o", ms=3.6 if lev == 2 else 3.0, color=col, mec="none", zorder=3)
+            if lev == 3:
+                ax.text(xs[nd], ys[lev] - 0.07, str(nd[-1]), ha="center", va="top", fontsize=6, color=INK2)
+            else:
+                ax.text(xs[nd] - 0.05, ys[lev] + 0.03, str(nd[-1]), ha="right", va="bottom", fontsize=6,
+                        color=ROW if lev == 2 else INK2, zorder=4,
+                        bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
+    # rows: each node of level x_3 covers the interval of its leaves with one closed-form term
+    for nd in levels[2]:
+        ch = [c for c in leaves if c[:2] == nd]
+        a, b = xs[ch[0]], xs[ch[-1]]
+        ax.plot([a - 0.06, b + 0.06], [0.28, 0.28], color=ROW, lw=2.2, solid_capstyle="round", zorder=3)
+    # level names on the left
+    for lev, lab in zip(range(4), ["start", "$x_4$", "$x_3$", "$x_2$"]):
+        ax.text(0.3, ys[lev], lab, ha="right", va="center", fontsize=7.5, color=INK)
+    # what each level measures, on the right
+    xr = x0 + dx * (len(leaves) - 1) + 0.25
+    ax.text(xr, ys[2], "rows stop here:\none term $P(x_1, x_2 \\mid x_3, x_4)$\n"
+            "per node, a binomial\ninterval (bar); " f"{len(levels[2])} terms",
+            ha="left", va="center", fontsize=6.8, color=ROW, linespacing=1.25)
+    ax.text(xr, ys[3] - 0.12, "full enumeration:\none term $P(x_1, x_2, x_3, x_4)$\n"
+            "per leaf, with\n$x_1 = n - x_4 - x_3 - x_2$; " f"{len(leaves)} terms",
+            ha="left", va="center", fontsize=6.8, color=INK2, linespacing=1.25)
+    fig.savefig(OUT / "fig_rows_tree.pdf")
+    plt.close(fig)
+
+
+# meet in the middle: k = 4, n = 3, Pearson X^2 with pi = (0.3, 0.25, 0.25, 0.2), threshold t = 5
+MITM_PI, MITM_T = (0.3, 0.25, 0.25, 0.2), 5.0
+
+
+def fig_mitm():
+    n = N_T
+    m = [n * q for q in MITM_PI]
+
+    def g(i, s):  # term of category i + 1 of X^2; kappa = -n
+        return s * s / m[i]
+
+    W, H = 5.7, 4.0
+    fig, ax = inch_axes(W, H)
+    xa_root, xa_key, xa_leaf = 0.2, 0.95, 1.5
+    xb_leaf, xb_key, xb_root = W - 1.5, W - 0.95, W - 0.2
+    xa_txt, xb_txt = xa_leaf + 0.08, xb_leaf - 0.08
+    sp, gap, ytop = 0.19, 0.16, 3.45
+    blocks, y = [], ytop
+    for r in range(n + 1):
+        h = max(r + 1, n - r + 1)
+        ya = [y - sp * (i + (h - (r + 1)) / 2) for i in range(r + 1)]
+        yb = [y - sp * (i + (h - (n - r + 1)) / 2) for i in range(n - r + 1)]
+        blocks.append((r, y, y - sp * (h - 1), ya, yb))
+        y -= sp * h + gap
+    yroot = (ytop + blocks[-1][2]) / 2
+    ax.plot(xa_root, yroot, "o", ms=3.2, color=INK2, mec="none", zorder=3)
+    ax.plot(xb_root, yroot, "o", ms=3.2, color=INK2, mec="none", zorder=3)
+    ax.text(xa_root, yroot - 0.09, "start", ha="center", va="top", fontsize=6, color=INK2)
+    ax.text(xb_root, yroot - 0.09, "start", ha="center", va="top", fontsize=6, color=INK2)
+    for r, yt, yb_, ya, yb in blocks:
+        ymid = (yt + yb_) / 2
+        # band of the key, across the middle
+        ax.add_patch(plt.Rectangle((xa_leaf - 0.1, yb_ - sp / 2 - 0.01), xb_leaf - xa_leaf + 0.2,
+                                   yt - yb_ + sp + 0.02, facecolor=CELL, edgecolor="none", alpha=0.55, zorder=0))
+        # A: start -> key M_A = r -> leaves (x_4, x_3)
+        ax.plot([xa_root, xa_key], [yroot, ymid], color=MUTED, lw=0.6, zorder=1)
+        ax.plot(xa_key, ymid, "o", ms=3.0, color=BLUE, mec="none", zorder=3)
+        ax.text(xa_key - 0.06, ymid, f"$S_A{{=}}{r}$", ha="right", va="center", fontsize=6, color=BLUE, zorder=4,
+                bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
+        a_out = []
+        for x4, yy in zip(range(r + 1), ya):
+            x3 = r - x4
+            ax.plot([xa_key, xa_leaf], [ymid, yy], color=MUTED, lw=0.6, zorder=1)
+            ax.plot(xa_leaf, yy, "o", ms=2.6, color=BLUE, mec="none", zorder=3)
+            ax.text(xa_txt, yy, f"$({x4}, {x3})$", ha="left", va="center", fontsize=6.5, color=BLUE)
+            a_out.append((yy, g(3, x4) + g(2, x3)))
+        # B: start -> key M_B = n - r -> leaves (x_2, x_1), sorted by T_B
+        nb = n - r
+        b_out = sorted(((g(1, x2) + g(0, nb - x2), x2) for x2 in range(nb + 1)))
+        ax.plot([xb_root, xb_key], [yroot, ymid], color=MUTED, lw=0.6, zorder=1)
+        ax.plot(xb_key, ymid, "o", ms=3.0, color=ROW, mec="none", zorder=3)
+        ax.text(xb_key + 0.06, ymid, f"$S_B{{=}}{nb}$", ha="left", va="center", fontsize=6, color=ROW, zorder=4,
+                bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
+        for (tb, x2), yy in zip(b_out, yb):
+            ax.plot([xb_key, xb_leaf], [ymid, yy], color=MUTED, lw=0.6, zorder=1)
+            ax.plot(xb_leaf, yy, "o", ms=2.6, color=ROW, mec="none", zorder=3)
+            ax.text(xb_txt, yy, f"$({x2}, {nb - x2})$", ha="right", va="center", fontsize=6.5, color=ROW)
+        # join: each leaf of A searches the sorted list of B with the same key
+        xl, xr = xa_txt + 0.42, xb_txt - 0.45
+        for yy, ta in a_out:
+            j = sum(tb < MITM_T + n - ta for tb, _ in b_out)
+            ycut = yb[0] + sp / 2 - j * sp
+            ax.annotate("", xy=(xr - 0.03, ycut), xytext=(xl, yy),
+                        arrowprops=dict(arrowstyle="-|>", color=SET, lw=0.7, mutation_scale=6,
+                                        shrinkA=0, shrinkB=0))
+            ax.plot([xr - 0.03, xb_leaf + 0.05], [ycut, ycut], color=SET, lw=1.1, zorder=2)
+    # headers
+    yh = ytop + 0.34
+    ax.text(xa_root - 0.1, yh, "group $A = (x_4, x_3)$, listed", ha="left", va="center", fontsize=7, color=BLUE)
+    ax.text(xb_root + 0.1, yh, "group $B = (x_2, x_1)$,\nsorted by $T_B$ for each key",
+            ha="right", va="center", fontsize=7, color=ROW, linespacing=1.2)
+    ax.text(W / 2, yh, "join on the key", ha="center", va="center", fontsize=7, color=SET)
+    ax.text(W / 2, blocks[-1][2] - sp / 2 - 0.12,
+            "each leaf of $A$: one search in the sorted list of $B$ with the same key (green tick);\n"
+            "the leaves of $B$ above the tick have $T_A + T_B < t - \\kappa$: their probability is one cumulative sum",
+            ha="center", va="top", fontsize=6.5, color=INK2, linespacing=1.3)
+    fig.savefig(OUT / "fig_mitm.pdf")
+    plt.close(fig)
+
+
+def fig_dp():
+    n, k = N_T, K_T
+    W, H = 4.9, 3.95
+    fig, ax = inch_axes(W, H)
+    xs = {s: 1.25 + 0.95 * s for s in range(n + 1)}
+    ys = {c: 3.5 - 0.76 * c for c in range(k + 1)}
+    bw, bh = 0.56, 0.24
+
+    def states(c):
+        return [0] if c == 0 else [n] if c == k else list(range(n + 1))
+
+    hl_c, hl_s = 2, 2  # the state whose incoming paths are shown
+    for c in range(k):
+        for s in states(c):
+            for s2 in states(c + 1):
+                if s2 < s:
+                    continue
+                hl = c + 1 == hl_c and s2 == hl_s
+                ax.annotate("", xy=(xs[s2], ys[c + 1] + bh / 2), xytext=(xs[s], ys[c] - bh / 2),
+                            arrowprops=dict(arrowstyle="-|>", color=SET if hl else MUTED, lw=1.0 if hl else 0.5,
+                                            mutation_scale=5, shrinkA=0, shrinkB=0),
+                            zorder=3 if hl else 1)
+                if hl:
+                    t = 0.3
+                    xm = xs[s] + t * (xs[s2] - xs[s])
+                    ym = ys[c] - bh / 2 + t * (ys[c + 1] + bh / 2 - ys[c] + bh / 2)
+                    ax.text(xm, ym, f"$x_{c + 1}{{=}}{s2 - s}$", ha="center", va="center", fontsize=5.8, color=SET,
+                            bbox=dict(boxstyle="round,pad=0.08", fc="white", ec="none"), zorder=4)
+    for c in range(k + 1):
+        for s in states(c):
+            hl = (c, s) == (hl_c, hl_s)
+            ax.add_patch(plt.Rectangle((xs[s] - bw / 2, ys[c] - bh / 2), bw, bh, facecolor=SET_LIGHT,
+                                       edgecolor=SET if hl else INK2, lw=1.0 if hl else 0.5, zorder=5))
+            ax.text(xs[s], ys[c], f"$v_{c}({s})$", ha="center", va="center", fontsize=7, color=INK, zorder=6)
+        ax.text(0.12, ys[c], f"$c = {c}$" + (" (start)" if c == 0 else ""), ha="left", va="center",
+                fontsize=7, color=INK)
+    for s in range(n + 1):
+        ax.text(xs[s], ys[0] + 0.3, f"$S_c = {s}$", ha="center", va="bottom", fontsize=7, color=INK2)
+    ax.text(xs[n] + bw / 2 + 0.08, ys[k], "$= P(\\Omega_t)$", ha="left", va="center", fontsize=7, color=INK)
+    ax.text(0.12, 0.06, "state $S_c = x_1 + \\dots + x_c$; an arrow adds $x_{c+1}$ = its step; "
+            "the green paths merge in $v_2(2)$", ha="left", va="bottom", fontsize=6.5, color=INK2)
+    fig.savefig(OUT / "fig_dp.pdf")
+    plt.close(fig)
+
+
 def main():
-    fig = plt.figure(figsize=(6.4, 4.4))
-    gs = fig.add_gridspec(2, 3, height_ratios=[1, 1.05], width_ratios=[1.2, 1, 1])
-    panel_rows(fig.add_subplot(gs[0, 0]))
-    panel_recursion(fig.add_subplot(gs[0, 1:]))
-    panel_mitm(fig.add_subplot(gs[1, 0:2]))
-    panel_dp(fig.add_subplot(gs[1, 2]))
-    fig.subplots_adjust(left=0.02, right=0.99, top=0.94, bottom=0.09, wspace=0.3, hspace=0.3)
-    fig.savefig(OUT / "fig_methods.pdf")
+    fig_rows_plane()
+    fig_rows_tree()
+    fig_mitm()
+    fig_dp()
 
 
 if __name__ == "__main__":

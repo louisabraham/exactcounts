@@ -55,18 +55,20 @@ TABLE_FAMILIES = ("contingency_2xk", "contingency_rxc", "unconditional_2x2")
 
 
 def small_table(r):
-    """2 x 2, 2 x 3 and 3 x 2 tables: left out of every analysis (every exact tool solves them at once)."""
+    """2 x 2, 2 x 3 and 3 x 2 tables: left out of the timing results only (trivial cases, explicit formula)."""
     if r["test_family"] not in TABLE_FAMILIES:
         return False
     shape = tuple(sorted((r.get("r") or 2, r.get("k") or 0)))
     return shape in ((2, 2), (2, 3))
 
 
-ROWS = [r for r in ALL_ROWS if not small_table(r)]
+ROWS = ALL_ROWS
 SMALL = [r for r in ALL_ROWS if small_table(r)]
 WITH = [r for r in ROWS if r.get("counts_public") is not False and r["test_family"] != "power"
         and r.get("in_paper") is not False]
 SIZE = [r for r in ROWS if r.get("counts_public") is False]
+WITH_T = [r for r in WITH if not small_table(r)]  # timing results: without the trivial tables
+SIZE_T = [r for r in SIZE if not small_table(r)]
 M = {}
 
 
@@ -113,7 +115,7 @@ def fig_hero():
     inside = Counter()
     for ax, (title, fams, bf, xr, xs, xl) in zip(axes.flat, PANELS):
         pts = []
-        for r in WITH + SIZE:
+        for r in WITH_T + SIZE_T:
             if r["test_family"] not in fams or not r.get("n"):
                 continue
             if r["test_family"] == "ks_discrete" and r.get("counts_public") is not False and not is_ks(r):
@@ -369,8 +371,7 @@ def montecarlo():
     M["mc_tests"] = len(mc)
     M["mc_papers"] = len({r["doi"] for r in mc})
     pm = REPO / "data" / "published_tests" / "paper_method.csv"
-    keep = {r["id"] for r in ROWS}
-    rows = [r for r in csv.DictReader(open(pm)) if r["id"] in keep] if pm.exists() else []
+    rows = list(csv.DictReader(open(pm))) if pm.exists() else []
     M["mc_recomputed"] = len(rows)
     errs = []
     for r in rows:
@@ -400,7 +401,7 @@ def montecarlo():
 def fig_times():
     fig, ax = plt.subplots(figsize=(3.4, 3.1))
     lo, hi = 3e-7, 300
-    for r in WITH:
+    for r in WITH_T:
         te, to = r.get("time_existing_exact_s"), r.get("time_ours_s")
         se, so = r.get("existing_exact_status") or "", r.get("exact_status") or ""
         if se in ("no exact tool", "") or so in ("out of scope", ""):
@@ -476,8 +477,20 @@ def numbers():
         for f, v in by.items():
             M[f"{g}_fam_{f}"] = v
         M[f"{g}_fam_change"] = dict(Counter(r["test_family"] for r in R if r.get("decision_change")))
-    both = [r for r in WITH if r.get("exact_status") == "ok" and (r.get("existing_exact_status") or "").startswith("ok")
+    both = [r for r in WITH_T if r.get("exact_status") == "ok" and (r.get("existing_exact_status") or "").startswith("ok")
             and r.get("time_ours_s") and r.get("time_existing_exact_s")]
+    # share of the published tests with counts that each tool solves in BUDGET s, on the observation itself
+    obs = [r for r in WITH_T if (r.get("exact_status") or "") != "out of scope"]
+    def solved(r, tool):
+        if tool == "ours":
+            return r.get("exact_status") == "ok" and (r.get("time_ours_s") or 1e9) < BUDGET
+        st = r.get("existing_exact_status") or ""
+        return st.startswith("ok") and (r.get("time_existing_exact_s") or 1e9) < BUDGET
+    M["obs_all"] = len(obs)
+    M["obs_existing"] = sum(solved(r, "existing") for r in obs)
+    M["obs_ours"] = sum(solved(r, "ours") for r in obs)
+    M["obs_existing_pct"] = round(100 * M["obs_existing"] / len(obs))
+    M["obs_ours_pct"] = round(100 * M["obs_ours"] / len(obs))
     M["speed_rows"] = len(both)
     M["speed_median"] = statistics.median(r["time_existing_exact_s"] / r["time_ours_s"] for r in both) if both else None
     small = [r for r in WITH if p_exact(r) is not None and 0 < p_exact(r) < 1e-6 and r.get("approx_p")
@@ -546,9 +559,6 @@ def random_sample():
     for r in R:
         by[r["doi"]].append(r)
     M["rs_tests"], M["rs_test_papers"] = len(R), len(by)
-    # papers of the sample whose tests are all 2 x 2, 2 x 3 or 3 x 2 tables: not in the base
-    M["rs_small_only_papers"] = len({r["doi"] for r in SMALL if r["audit"] == "random_pmc" and r.get("counts_public") is not False
-         and r["test_family"] != "power" and r.get("in_paper") is not False} - set(by))
     meth = Counter(r.get("method_reported") or "unspecified" for r in R)
     for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
         M[f"rs_method_{k}_pct"] = 100 * meth[k] / len(R)
@@ -567,33 +577,73 @@ def random_sample():
     per_paper("error", lambda r: r.get("reporting_error"))
     per_paper("repchange", lambda r: r.get("reported_vs_exact_change"))
     per_paper("slow", lambda r: (r.get("time_existing_exact_s") or 0) > 10 or not (r.get("existing_exact_status") or "ok").startswith("ok"))
-    # the 2 x 2 and 2 x 3 tables of the sample, left out above: a separate remark (Section 5.3)
-    S = [r for r in SMALL if r["audit"] == "random_pmc" and r.get("counts_public") is not False
-         and r["test_family"] != "power" and r.get("in_paper") is not False]
-    sby = defaultdict(list)
-    for r in S:
-        sby[r["doi"]].append(r)
-    M["rs_small_tests"], M["rs_small_papers"] = len(S), len(sby)
-    smeth = Counter(r.get("method_reported") or "unspecified" for r in S)
-    for k in ("asymptotic", "exact", "unspecified"):
-        M[f"rs_small_{k}_pct"] = 100 * smeth[k] / len(S)
-    def small_per_paper(name, pred):
-        k = sum(any(pred(r) for r in rs) for rs in sby.values())
-        M[f"rs_small_{name}_tests"] = sum(bool(pred(r)) for r in S)
-        M[f"rs_small_{name}_papers"] = k
-        M[f"rs_small_{name}_pct"] = 100 * k / len(sby)
-        M[f"rs_small_{name}_lo"], M[f"rs_small_{name}_hi"] = wilson(k, len(sby))
-    small_per_paper("approx", lambda r: r.get("decision_change"))
-    # the same, only for the tests whose paper names the asymptotic method
-    small_per_paper("approxnamed", lambda r: r.get("decision_change") and r.get("method_reported") == "asymptotic")
     M["rs_ours_max_s"] = max((r.get("time_ours_s") or 0) for r in R)
     M["rs_ours_over1"] = sum((r.get("time_ours_s") or 0) > 1 for r in R)
     M["rs_cause"] = dict(Counter(r.get("decision_change_cause") for r in R if r.get("reported_vs_exact_change")))
     M["rs_fam"] = dict(Counter(r["test_family"] for r in R))
 
 
+# ------------------------------------------------------------ rates of the random sample over time
+PERIODS = [(2006, 2015), (2016, 2020), (2021, 2022), (2023, 2024), (2025, 2026)]
+
+
+def logistic_slope(xs, ys):
+    """Logistic regression of ys (0/1) on xs by Newton steps: slope, its standard error, two-sided p (Wald)."""
+    import numpy as np
+    from scipy.stats import norm
+    X = np.column_stack([np.ones(len(xs)), np.asarray(xs, float)])
+    y = np.asarray(ys, float)
+    b = np.zeros(2)
+    for _ in range(50):
+        mu = 1 / (1 + np.exp(-X @ b))
+        H = X.T @ (X * (mu * (1 - mu))[:, None])
+        step = np.linalg.solve(H, X.T @ (y - mu))
+        b += step
+        if abs(step).max() < 1e-10:
+            break
+    se = math.sqrt(np.linalg.inv(H)[1, 1])
+    return b[1], se, 2 * norm.sf(abs(b[1] / se))
+
+
+def trend():
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+    by = defaultdict(list)
+    for r in R:
+        by[r["doi"]].append(r)
+    papers = [(int(v[0]["year"]), any(r.get("reporting_error") for r in v), any(r.get("decision_change") for r in v))
+              for v in by.values() if v[0].get("year")]
+    fig, ax = plt.subplots(figsize=(3.6, 2.4))
+    for j, (name, col, mk, lab) in enumerate((("error", OURS, "o", "reporting error"),
+                                               ("approx", EXIST, "s", "approximation changes the decision"))):
+        ix = 1 if name == "error" else 2
+        xs, ys, lo, hi = [], [], [], []
+        for a, b in PERIODS:
+            sel = [p for p in papers if a <= p[0] <= b]
+            k = sum(p[ix] for p in sel)
+            l, h = wilson(k, len(sel))
+            M[f"trend_{name}_{a}_pct"] = 100 * k / len(sel)
+            M[f"trend_{name}_{a}_n"] = len(sel)
+            xs.append(PERIODS.index((a, b)) + (j - 0.5) * 0.12); ys.append(100 * k / len(sel)); lo.append(l); hi.append(h)
+        ax.errorbar(xs, ys, yerr=[[y - l for y, l in zip(ys, lo)], [h - y for y, h in zip(ys, hi)]],
+                    fmt=mk + "-", color=col, ms=3.5, lw=1, capsize=2, label=lab)
+        slope, se, pv = logistic_slope([p[0] for p in papers], [p[ix] for p in papers])
+        M[f"trend_{name}_or10"] = math.exp(10 * slope)  # odds ratio per 10 years
+        M[f"trend_{name}_p"] = pv
+    ax.set_xticks(range(len(PERIODS)))
+    ax.set_xticklabels([f"{a}\u2013{str(b)[2:]}" for a, b in PERIODS], fontsize=6.5)
+    ax.set_ylabel("papers (%)")
+    ax.set_ylim(0, 75)
+    ax.grid(True, axis="y", color=GRID, lw=0.4)
+    ax.set_xlabel("year of the paper")
+    ax.legend(frameon=False, fontsize=6.5, loc="upper center", ncol=1)
+    fig.tight_layout()
+    fig.savefig(FIG / "fig_trend.pdf")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     random_sample()
+    trend()
     fig_hero()
     fig_pvalues()
     fig_times()
