@@ -70,12 +70,19 @@
 // is convex in one count y, so its tail is y <= a or y >= b, two sums of a
 // hypergeometric law. This removes the stage c - 1 nodes and transitions.
 //
-// Stopped search. When max_seconds > 0, the exact search has 0.7 max_seconds.
-// When it stops (time, or the memory limit), the bound search (see
-// bound_search) uses the rest of the time, and the result is a certified
-// bound (exact = false): [p_lower, min(p_upper, exp(log_bound))]. When
-// log_bound is already below 1e-10 before the search, the exact search stops
-// after at most 1 s and the result is [0, exp(log_bound)] (search_seconds).
+// Stopped search. When max_seconds > 0 (times from the start of the call):
+//  1. Chernoff bounds with Hoelder (rxc_bounds.hpp), up to 0.05 max_seconds;
+//     the upper bound is also at most exp(log_bound).
+//  2. The exact search, until 0.45 max_seconds; when the upper bound of 1 is
+//     below 1e-10, the decision does not depend on the exact value: the
+//     search stops after at most 1 s and the result is the bounds of 1
+//     (search_seconds).
+//  3. When the search stops (time, or the memory limit): the bounds of
+//     rxc_bounds.hpp (Fourier method and Chernoff bounds on the lattice of
+//     the partial sums), until 0.9 max_seconds, then the bound search (see
+//     bound_search) until max_seconds, unless the interval is already
+//     narrow (width <= 2 % of p_upper). The result is the intersection of
+//     all the certified intervals (exact = false).
 //
 // Memory: the transitions of all stages are kept (24 bytes each); more than
 // 1e8 transitions stop the search ("memory limit", a bound as above).
@@ -97,6 +104,7 @@
 #include <vector>
 
 #include "result.hpp"
+#include "rxc_bounds.hpp"
 
 namespace exactcounts {
 namespace detail_rxc {
@@ -233,6 +241,9 @@ struct Draw {
       double t = std::exp(lh(x));
       acc += t;
       bool past = step > 0 ? x > mode : x < mode;
+      // past the mode the terms decrease (log-concave law): a term that
+      // underflows to 0 means that all the rest are 0 too
+      if (past && t == 0) break;
       if (past && prev > 0) {
         double q = t / prev;
         if (q < 1 && t * q / (1 - q) < 1e-18 * acc) break;
@@ -313,9 +324,10 @@ inline int argmin(const F& f, int lo, int hi, int h) {
 }
 
 // Time of the exact search when the call has a time limit (max_seconds > 0).
-// When the certified bound (log_bound) is already below 1e-10, the decision
-// does not depend on the exact value: the search stops after at most 1 s
-// and the bound is returned.
+// When the log of a certified upper bound (log_bound, or the bounds of
+// rxc_bounds.hpp) is already below log 1e-10, the decision does not depend on
+// the exact value: the search stops after at most 1 s and the bound is
+// returned.
 inline double search_seconds(double max_seconds, double log_bound) {
   if (max_seconds > 0 && log_bound < std::log(1e-10)) return std::min(max_seconds, 1.0);
   return max_seconds;
@@ -1047,7 +1059,8 @@ struct Net {
   // x_{r-1} = rem - y: psi(y) = phi_{r-2}(y) + phi_{r-1}(rem - y) is convex, so
   // the tail is y <= a or y >= b, two sums of the hypergeometric law of y.
   // A listing of a row goes out from the mode and stops when the rest of
-  // the mass is below 1e-18 of the sum found (geometric bound).
+  // the mass is below 1e-18 of the sum found, or below 1e-300 of the mass
+  // listed (geometric bound): at most O(sqrt(N log N)) values per row.
   const int* q_rho = nullptr;
   std::vector<int> q_ha, q_hb, q_hm;  // hints of the searches
   double phi2(int i, int x) const { return g[i][c - 2][x] + g[i][c - 1][q_rho[i] - x]; }
@@ -1079,14 +1092,19 @@ struct Net {
       acc.add(t * rows2(i + 1, pop - q_rho[i], rem - x, thr - phi2(i, x)));
       return t;
     };
-    // from the mode outward; stop when the rest (geometric bound) < 1e-18 of the sum
+    // from the mode outward; stop when the rest (geometric bound) < 1e-18 of
+    // the sum, or < 1e-300 of the mass listed (when the tail found is 0 or
+    // tiny: then at most O(sqrt(N log N)) values, and the mass left out is
+    // below 1e-300 of the mass of the entry)
+    double listed = 0;
     for (int dir = -1; dir <= 1; dir += 2) {
       double prev = -1;
       for (int x = dir < 0 ? d.mode : d.mode + 1; x >= d.lo && x <= d.hi; x += dir) {
         const double t = one(x);
+        listed += t;
         if (prev > 0) {
           const double q = t / prev;
-          if (q < 1 && t * q / (1 - q) < 1e-18 * acc.val()) break;
+          if (q < 1 && t * q / (1 - q) < std::max(1e-18 * acc.val(), 1e-300 * listed)) break;
         }
         prev = t;
       }
@@ -1373,6 +1391,18 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
   return true;
 }
 
+// The problem of rxc_bounds.hpp for the network: same sorted margins, cell
+// statistic g, log factorials, threshold lim, and margin (a bound of the
+// rounding of T: the cells are >= 0 and their sum has relative error far
+// below 1e-11).
+inline detail_rxcb::Prob bounds_problem(const Net& P) {
+  detail_rxcb::Prob q;
+  q.r = P.r; q.c = P.c; q.N = P.N; q.R = P.R; q.C = P.C;
+  q.g = &P.g; q.lf = &P.lf;
+  q.lim = P.lim; q.margin = P.margin; q.chisq = P.chisq;
+  return q;
+}
+
 // The certified bounds of the bound search with a cap on its work (no
 // exact search before). For the tests: a stop at any point gives valid
 // bounds. Returns {p_lower, p_upper}.
@@ -1392,14 +1422,15 @@ inline std::pair<double, double> bound_search_capped(const std::vector<std::vect
 // Exact conditional test of independence for an r x c table given both
 // margins. stat: "prob" (Fisher-Freeman-Halton; statistic = -log P(x |
 // margins)) or "chisq" (Pearson X^2). threads >= 1 (the list steps use the
-// threads; the discovery uses one thread). max_seconds > 0: when the exact
-// search stops (see "Stopped search" above), the result is a certified bound
-// (exact = false, p_lower <= p <= p_upper, pvalue = p_upper).
+// threads; the discovery and the bounds use one thread). max_seconds > 0:
+// when the exact search stops (see "Stopped search" above), the result is a
+// certified bound (exact = false, p_lower <= p <= p_upper, pvalue = p_upper).
 // Rows and columns with zero total are dropped; a table that then has fewer
 // than 2 rows or columns gives p = 1.
 inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const std::string& stat = "prob",
                             int threads = 1, double max_seconds = 0) {
   namespace d = detail_rxc;
+  namespace b = detail_rxcb;
   const std::string method = "rxc-network";
   if (stat != "prob" && stat != "chisq") throw std::invalid_argument("table_rxc: stat must be \"prob\" or \"chisq\"");
   if (threads < 1) throw std::invalid_argument("table_rxc: threads must be >= 1");
@@ -1421,26 +1452,86 @@ inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const st
   d::Net P;
   double statistic = 0, lb = 0;
   if (!d::setup_net(table, chisq, threads, total, P, statistic, lb)) return exact_result(0.0, 1.0, 0, method);
-  // time of the exact search: 0.7 max_seconds (the rest is for the bound
-  // search), or 1 s when log_bound < log 1e-10 (see search_seconds)
-  const double quick = d::search_seconds(max_seconds, lb);
-  P.maxsec = quick < max_seconds ? quick : 0.7 * max_seconds;
-  P.t0 = std::chrono::steady_clock::now();
-  double p;
-  try {
-    p = std::min(1.0, std::max(0.0, P.solve()));
-  } catch (const std::runtime_error& e) {
-    const std::string w = e.what();
-    if (w != "time limit" && w != "memory limit") throw;
-    const double ub = lb < 0 ? std::exp(lb) : 1.0;
-    if (quick < max_seconds) return bounds_result(statistic, 0.0, ub, P.work, "rxc-bound (" + w + ")");
-    // bound search in the rest of the time
-    P.maxsec = max_seconds;
-    const auto bs = P.bound_search();
-    const double hi = std::min(ub, bs.second);
-    return bounds_result(statistic, std::min(bs.first, hi), hi, P.work + P.bwork_, "rxc-bound (" + w + ")");
+  if (!(max_seconds > 0)) {  // no time limit: the exact search only
+    P.maxsec = 0;
+    P.t0 = std::chrono::steady_clock::now();
+    try {
+      const double p = std::min(1.0, std::max(0.0, P.solve()));
+      return exact_result(statistic, p, P.work, method);
+    } catch (const std::runtime_error& e) {
+      if (std::string(e.what()) != "memory limit") throw;
+      // no time limit but too many transitions: the cheap Chernoff bounds of
+      // rxc_bounds.hpp (no lattice: that needs a time limit), then the bound
+      // search, as before
+      b::Prob bp = d::bounds_problem(P);
+      b::Options o;
+      o.lattice = false;
+      o.fourier = false;
+      const b::Bounds bb = b::tail_bounds(bp, o);
+      double hi = std::min(bb.hi, lb < 0 ? std::exp(lb) : 1.0), lo = std::min(bb.lo, hi);
+      std::string how = bb.how;
+      long long work = P.work + bb.work;
+      if (hi - lo > 0.02 * hi) {
+        const auto bs = P.bound_search();
+        work += P.bwork_;
+        if (bs.second < hi || bs.first > lo) how += "; bound search";
+        hi = std::min(hi, bs.second);
+        lo = std::max(lo, std::min(bs.first, hi));
+      }
+      return bounds_result(statistic, lo, hi, work, "rxc-bound (memory limit; " + how + ")");
+    }
   }
-  return exact_result(statistic, p, P.work, method);
+  const auto start = std::chrono::steady_clock::now();
+  auto at = [&](double frac) {
+    return start + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
+                       std::chrono::duration<double>(frac * max_seconds));
+  };
+  auto since = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
+  // 1. Chernoff bounds with Hoelder (cheap)
+  b::Prob bp = d::bounds_problem(P);
+  bp.has_deadline = true;
+  bp.deadline = at(0.05);
+  b::Options quick_opt;
+  quick_opt.lattice = false;
+  quick_opt.fourier = false;
+  const b::Bounds q = b::tail_bounds(bp, quick_opt);
+  double lo = q.lo, hi = std::min(q.hi, lb < 0 ? std::exp(lb) : 1.0);
+  std::string how = q.how;
+  long long work = q.work;
+  // 2. the exact search: 0.45 max_seconds, or 1 s when hi < 1e-10
+  const double quick = d::search_seconds(max_seconds, hi > 0 ? std::log(hi) : -1e300);
+  const bool short_search = quick < max_seconds;
+  P.t0 = start;
+  P.maxsec = short_search ? since() + quick : 0.45 * max_seconds;
+  std::string stop;
+  try {
+    const double p = std::min(1.0, std::max(0.0, P.solve()));
+    return exact_result(statistic, p, P.work + work, method);
+  } catch (const std::runtime_error& e) {
+    stop = e.what();
+    if (stop != "time limit" && stop != "memory limit") throw;
+  }
+  work += P.work;
+  auto result = [&]() {
+    lo = std::min(lo, hi);
+    return bounds_result(statistic, std::max(0.0, lo), std::min(1.0, hi), work, "rxc-bound (" + stop + "; " + how + ")");
+  };
+  if (short_search) return result();
+  // 3. the bounds of rxc_bounds.hpp, then the bound search
+  bp.deadline = at(0.9);
+  const b::Bounds nb = b::tail_bounds(bp);
+  work += nb.work;
+  if (nb.hi < hi || nb.lo > lo) how = nb.how;
+  hi = std::min(hi, nb.hi);
+  lo = std::max(lo, nb.lo);
+  if (hi - lo <= 0.02 * hi) return result();
+  P.maxsec = max_seconds;
+  const auto bs = P.bound_search();
+  work += P.bwork_;
+  if (bs.second < hi || bs.first > lo) how += "; bound search";
+  hi = std::min(hi, bs.second);
+  lo = std::max(lo, std::min(bs.first, hi));
+  return result();
 }
 
 }  // namespace exactcounts

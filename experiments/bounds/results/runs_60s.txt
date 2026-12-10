@@ -1,0 +1,29 @@
+econ_h-cruz-1 stat 76.4688 p 1.61466e-09 lo 1.3693e-30 hi 1.61466e-09 exact 0 method rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search) time 60.01
+medicine_h-akhtar-gov stat 21.3192 p 0.128108 lo 0.124656 hi 0.128108 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 60.00
+medicine_h-akhtar-noparking stat 23.1253 p 0.00610637 lo 0.00596035 hi 0.00610637 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 60.00
+medicine_h-akhtar-speedtix stat 41.9263 p 1.136e-05 lo 2.70949e-27 hi 1.136e-05 exact 0 method rxc-bound (memory limit; lower: none; upper: fourier; bound search) time 60.00
+psych_h-anand19_i7 stat 52.9252 p 9.44938e-07 lo 2.95297e-07 hi 9.44938e-07 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 60.02
+random_pmc-175-21 stat 52.1092 p 6.01523e-08 lo 1.22039e-10 hi 6.01523e-08 exact 0 method rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search) time 60.01
+random_pmc-232-14 stat 5.3913 p 0.857112 lo 0.738244 hi 0.857112 exact 0 method rxc-bound (time limit; lower: fourier; upper: fourier) time 59.30
+random_pmc-232-16 stat 13.6569 p 0.164541 lo 0.109053 hi 0.164541 exact 0 method rxc-bound (time limit; lower: fourier; upper: fourier) time 54.94
+random_pmc-232-24 stat 26.1874 p 0.0290433 lo 1.34086e-16 hi 0.0290433 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder; bound search) time 52.88
+random_pmc-232-26 stat 9.95092 p 0.569058 lo 0.188165 hi 0.569058 exact 0 method rxc-bound (time limit; lower: fourier; upper: fourier) time 56.92
+random_pmc-232-3 stat 329.184 p 5.90152e-18 lo 0 hi 5.90152e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.04
+random_pmc-232-35 stat 68.2382 p 4.89149e-11 lo 0 hi 4.89149e-11 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.05
+random_pmc-301-2 stat 23.722 p 0.0221792 lo 0.0219115 hi 0.0221792 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 38.55
+random_pmc-326-1 stat 32.8492 p 0.00306919 lo 0.00298098 hi 0.00306919 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 60.00
+random_pmc-326-7 stat 83.262 p 1.52103e-10 lo 8.56825e-74 hi 1.52103e-10 exact 0 method rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search) time 60.00
+random_pmc-678-10 stat 59.5317 p 7.13777e-07 lo 3.72328e-11 hi 7.13777e-07 exact 0 method rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search) time 60.00
+random_pmc-678-11 stat 207.866 p 1.75607e-17 lo 0 hi 1.75607e-17 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.03
+random_pmc-678-12 stat 105.436 p 5.95828e-11 lo 0 hi 5.95828e-11 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.04
+random_pmc-678-7 stat 537.553 p 1.16283e-17 lo 0 hi 1.16283e-17 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.04
+random_pmc-678-8 stat 328.494 p 2.62351e-17 lo 0 hi 2.62351e-17 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.05
+random_pmc-678-9 stat 117.898 p 1.67505e-06 lo 1.19804e-32 hi 1.67505e-06 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder; bound search) time 60.00
+random_pmc-859-3 stat 1207.27 p 6.95988e-18 lo 0 hi 6.95988e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.06
+random_pmc-859-4 stat 835.083 p 2.56094e-17 lo 0 hi 2.56094e-17 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.18
+random_pmc-b149-17 stat 60.5766 p 1.42269e-08 lo 6.02645e-13 hi 1.42269e-08 exact 0 method rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search) time 60.01
+random_pmc-b149-28 stat 117.637 p 6.43814e-18 lo 0 hi 6.43814e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.03
+random_pmc-b149-34 stat 147.941 p 5.54013e-18 lo 0 hi 5.54013e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.02
+random_pmc-b149-40 stat 31.0202 p 0.000140299 lo 0.000138261 hi 0.000140299 exact 0 method rxc-bound (memory limit; lower: fourier; upper: fourier) time 21.16
+random_pmc-b149-5 stat 187.082 p 4.36514e-18 lo 0 hi 4.36514e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.03
+random_pmc-b149-6 stat 155.631 p 5.63088e-18 lo 0 hi 5.63088e-18 exact 0 method rxc-bound (time limit; lower: none; upper: chernoff-hoelder) time 1.06

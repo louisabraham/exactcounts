@@ -1229,7 +1229,7 @@
     "duplicate_of": "ranks_h-psoter-1"
    }
   ],
-  "generated": "2026-11-30T02:17:01",
+  "generated": "2026-12-10T19:26:23",
   "licence": "CC BY 4.0"
  },
  "rows": [
@@ -47118,7 +47118,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.056737072409457266,
+   "bound_p": 6.015229905613074e-08,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -47129,21 +47129,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: medication count ≤4, 5–7, 8–9, ≥10; columns: never, current, past",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.3070655670460298e-10,
-     0.056737072409457266
+     1.2031046796857208e-10,
+     6.015229905613074e-08
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 191.17286320468781,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -47151,7 +47153,7 @@
     "variant_stat_g": 49.81303294478886
    },
    "input_hash": "7f0e446c396f41c7",
-   "computed_at": "2026-11-30T00:00:34"
+   "computed_at": "2026-12-10T19:02:00"
   },
   {
    "id": "random_pmc-175-22",
@@ -112223,8 +112225,8 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0.0497, 1]",
-   "bound_p": 1.0,
+   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [0.223, 1]",
+   "bound_p": 0.857112410741332,
    "exact_over_approx": null,
    "time_ours_s": null,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -112235,21 +112237,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     0.04968878132879074,
-     1.0
+     0.7382441039755752,
+     0.857112410741332
     ],
+    "decision_exact_from": "lower bound >= alpha (certified)",
     "min_expected": 63.19639924935491,
     "rows": 4,
     "time_ours_protocol": "",
@@ -112257,7 +112261,7 @@
     "variant_stat_g": 5.2967473842493575
    },
    "input_hash": "d9040c15614e3ff4",
-   "computed_at": "2026-11-30T00:06:33"
+   "computed_at": "2026-12-10T19:14:10"
   },
   {
    "id": "random_pmc-232-15",
@@ -112410,8 +112414,8 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [1.04e-10, 1]",
-   "bound_p": 1.0,
+   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [1.04e-10, 0.816]",
+   "bound_p": 0.1645414851294875,
    "exact_over_approx": null,
    "time_ours_s": null,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -112422,21 +112426,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.0377799982058163e-10,
-     1.0
+     0.10905325413362979,
+     0.1645414851294875
     ],
+    "decision_exact_from": "lower bound >= alpha (certified)",
     "min_expected": 78.38523340370631,
     "rows": 4,
     "time_ours_protocol": "",
@@ -112444,7 +112450,7 @@
     "variant_stat_g": 13.300276335873448
    },
    "input_hash": "86c10aa54a6c0d24",
-   "computed_at": "2026-11-30T00:06:48"
+   "computed_at": "2026-12-10T19:14:11"
   },
   {
    "id": "random_pmc-232-17",
@@ -113229,7 +113235,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 0.029043317195285332,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -113240,21 +113246,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      1.340861741059157e-16,
-     1.0
+     0.029043317195285332
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 74.79761904761905,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -113262,7 +113270,7 @@
     "variant_stat_g": 26.506827983159184
    },
    "input_hash": "cadacc363fe3e91c",
-   "computed_at": "2026-11-30T00:07:58"
+   "computed_at": "2026-12-10T19:01:54"
   },
   {
    "id": "random_pmc-232-25",
@@ -113416,7 +113424,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [5.54e-06, 1]",
-   "bound_p": 1.0,
+   "bound_p": 0.5690577289551076,
    "exact_over_approx": null,
    "time_ours_s": null,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -113427,21 +113435,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     5.537347565323099e-06,
-     1.0
+     0.18816492569231136,
+     0.5690577289551076
     ],
+    "decision_exact_from": "lower bound >= alpha (certified)",
     "min_expected": 107.69334975369458,
     "rows": 4,
     "time_ours_protocol": "",
@@ -113449,7 +113459,7 @@
     "variant_stat_g": 10.010867349031514
    },
    "input_hash": "5d4e0b96827446d6",
-   "computed_at": "2026-11-30T00:08:19"
+   "computed_at": "2026-12-10T19:14:24"
   },
   {
    "id": "random_pmc-232-27",
@@ -113784,8 +113794,8 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
-   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [6.71e-254, 1]",
-   "bound_p": 1.0,
+   "exact_status": "failed: RuntimeError: no exact p (memory limit); certified bound [6.71e-254, 5.9e-18]",
+   "bound_p": 5.9015241064429475e-18,
    "exact_over_approx": null,
    "time_ours_s": null,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -113796,21 +113806,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     6.714254939748447e-254,
-     1.0
+     0.0,
+     5.9015241064429475e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 69.08207248416608,
     "rows": 4,
     "time_ours_protocol": "",
@@ -113818,7 +113830,7 @@
     "variant_stat_g": 315.7552328261718
    },
    "input_hash": "d092e43f090abaa7",
-   "computed_at": "2026-11-30T00:08:30"
+   "computed_at": "2026-12-10T19:13:28"
   },
   {
    "id": "random_pmc-232-30",
@@ -114306,7 +114318,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.9934840809950959,
+   "bound_p": 4.8914890803644365e-11,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -114317,21 +114329,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: levels of the characteristic; columns: 4 BMI groups. ",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.60934005819994e-17,
-     0.9934840809950959
+     0.0,
+     4.8914890803644365e-11
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 395.7212643678161,
     "rows": 3,
     "time_ours_protocol": "stopped at 60 s",
@@ -114339,7 +114353,7 @@
     "variant_stat_g": 67.97084030206307
    },
    "input_hash": "752f57041340e2b5",
-   "computed_at": "2026-11-30T00:09:05"
+   "computed_at": "2026-12-10T19:02:04"
   },
   {
    "id": "random_pmc-232-36",
@@ -160288,7 +160302,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.35166571893293397,
+   "bound_p": 0.022179249653202882,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -160299,21 +160313,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: no / occasionally / 1-3 units/day / >3 units/day; columns: clusters",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     0.0010000825262759686,
-     0.35166571893293397
+     0.021911501040004673,
+     0.022179249653202882
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 5.070224719101123,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -160321,7 +160337,7 @@
     "variant_stat_g": 22.297789760155695
    },
    "input_hash": "6d69b6c03447c6e0",
-   "computed_at": "2026-11-30T00:14:01"
+   "computed_at": "2026-12-10T19:03:33"
   },
   {
    "id": "random_pmc-301-3",
@@ -178897,7 +178913,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 0.0030691897502146998,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -178908,21 +178924,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: age classes; columns: areas",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     7.571457191443608e-16,
-     1.0
+     0.0029809771204781545,
+     0.0030691897502146998
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 209.93599782736612,
     "rows": 8,
     "time_ours_protocol": "stopped at 60 s",
@@ -178930,7 +178948,7 @@
     "variant_stat_g": 32.45461729395362
    },
    "input_hash": "786b61876dbf8717",
-   "computed_at": "2026-11-30T00:16:09"
+   "computed_at": "2026-12-10T19:03:57"
   },
   {
    "id": "random_pmc-326-10",
@@ -179561,7 +179579,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.6541034335597029,
+   "bound_p": 1.5210321001785307e-10,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -179572,21 +179590,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: 7 risk classes as printed (the class '<40%' is likely '>40%'); columns: areas. The 7 classes sum to 10,208, 4,227 and 7,656",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      8.568254788810834e-74,
-     0.6541034335597029
+     1.5210321001785307e-10
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 1.339414241093658,
     "rows": 7,
     "time_ours_protocol": "stopped at 60 s",
@@ -179594,7 +179614,7 @@
     "variant_stat_g": 83.61157255859297
    },
    "input_hash": "c528b72dc1f864b0",
-   "computed_at": "2026-11-30T00:16:13"
+   "computed_at": "2026-12-10T19:03:59"
   },
   {
    "id": "random_pmc-326-8",
@@ -377752,7 +377772,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.14675288040884696,
+   "bound_p": 7.13776994058395e-07,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -377763,21 +377783,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": true,
    "reporting_error_note": "reported X2(12)=58.77 but counts give 59.53",
    "notes": "rows: age cohorts 17-19 to 70+; columns: profiles in table order; 50-59 Creative-Reliable printed 88 (Creative character row: 77)",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      3.72327938338271e-11,
-     0.14675288040884696
+     7.13776994058395e-07
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 41.236497545008184,
     "rows": 7,
     "time_ours_protocol": "stopped at 60 s",
@@ -377785,7 +377807,7 @@
     "variant_stat_g": 60.971229550908035
    },
    "input_hash": "5ce8315e0b84adbb",
-   "computed_at": "2026-11-30T00:41:11"
+   "computed_at": "2026-12-10T19:05:29"
   },
   {
    "id": "random_pmc-678-11",
@@ -377902,7 +377924,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 1.7560729872486456e-17,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -377913,21 +377935,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": true,
    "reporting_error_note": "reported X2(75)=257.79 but counts give 207.9",
    "notes": "rows: education levels primary to tertiary; columns: profiles in table order",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.4017523806172282e-63,
-     1.0
+     0.0,
+     1.7560729872486456e-17
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 11.78668871434477,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -377935,7 +377959,7 @@
     "variant_stat_g": 206.1802966668326
    },
    "input_hash": "7cce32b5653ae602",
-   "computed_at": "2026-11-30T00:39:40"
+   "computed_at": "2026-12-10T19:03:02"
   },
   {
    "id": "random_pmc-678-12",
@@ -378020,7 +378044,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 5.958281747934582e-11,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -378031,21 +378055,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": true,
    "reporting_error_note": "reported X2(35)=128.04 but counts give 105.4",
    "notes": "rows: education levels primary to tertiary; columns: profiles in table order",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     2.8929356136930436e-36,
-     1.0
+     0.0,
+     5.958281747934582e-11
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 25.75609756097561,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -378053,7 +378079,7 @@
     "variant_stat_g": 104.74820755555662
    },
    "input_hash": "1eba29ed18cfd0b9",
-   "computed_at": "2026-11-30T00:39:40"
+   "computed_at": "2026-12-10T19:03:07"
   },
   {
    "id": "random_pmc-678-13",
@@ -378706,7 +378732,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.18680043802345192,
+   "bound_p": 1.16282762089825e-17,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -378717,21 +378743,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: Emotional-Unreliable, Organized-Reliable, Creative-Reliable; columns: 16 temperament profiles in Table 7 order",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      0.0,
-     0.18680043802345192
+     1.16282762089825e-17
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 11.216216216216216,
     "rows": 3,
     "time_ours_protocol": "stopped at 60 s",
@@ -378739,7 +378767,7 @@
     "variant_stat_g": 562.5584870209473
    },
    "input_hash": "280630f675f3ce41",
-   "computed_at": "2026-11-30T00:42:03"
+   "computed_at": "2026-12-10T19:05:16"
   },
   {
    "id": "random_pmc-678-8",
@@ -378910,7 +378938,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 2.6235136711033418e-17,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -378921,21 +378949,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: age cohorts 17-19 to 70+; columns: profiles in table order",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     5.561508622536859e-73,
-     1.0
+     0.0,
+     2.6235136711033418e-17
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 4.45945945945946,
     "rows": 7,
     "time_ours_protocol": "stopped at 60 s",
@@ -378943,7 +378973,7 @@
     "variant_stat_g": 335.4370913847488
    },
    "input_hash": "634626652642c31b",
-   "computed_at": "2026-11-30T00:41:32"
+   "computed_at": "2026-12-10T19:04:09"
   },
   {
    "id": "random_pmc-678-9",
@@ -379058,7 +379088,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 1.675046549414047e-06,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -379069,21 +379099,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: age cohorts 17-19 to 70+; columns: profiles in table order",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      1.1980386842766303e-32,
-     1.0
+     1.675046549414047e-06
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 9.64864864864865,
     "rows": 7,
     "time_ours_protocol": "stopped at 60 s",
@@ -379091,7 +379123,7 @@
     "variant_stat_g": 119.14366320334247
    },
    "input_hash": "a02a02b9706fa700",
-   "computed_at": "2026-11-30T00:41:42"
+   "computed_at": "2026-12-10T19:05:35"
   },
   {
    "id": "random_pmc-679-s1",
@@ -485660,7 +485692,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 6.959879838847776e-18,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -485671,21 +485703,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: married, widowed, never married, divorced, separated; columns: levels of the variable",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      0.0,
-     1.0
+     6.959879838847776e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 0.867683226758485,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -485693,7 +485727,7 @@
     "variant_stat_g": 1093.711384824632
    },
    "input_hash": "be5c60d50a3ac6dc",
-   "computed_at": "2026-11-30T00:54:29"
+   "computed_at": "2026-12-10T19:05:00"
   },
   {
    "id": "random_pmc-859-30",
@@ -486424,7 +486458,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 2.560936785528833e-17,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -486435,21 +486469,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: married, widowed, never married, divorced, separated; columns: levels of the variable; some rows of the separated group do not sum to 441 as printed",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      0.0,
-     1.0
+     2.560936785528833e-17
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 0.18303984259714706,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -486457,7 +486493,7 @@
     "variant_stat_g": 856.234325196456
    },
    "input_hash": "7f760f5567cc6919",
-   "computed_at": "2026-11-30T00:54:47"
+   "computed_at": "2026-12-10T19:05:02"
   },
   {
    "id": "random_pmc-859-5",
@@ -533177,7 +533213,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.2959362951003049,
+   "bound_p": 1.4226892067926898e-08,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -533188,21 +533224,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: wealth quintiles (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
      6.026450106853667e-13,
-     0.2959362951003049
+     1.4226892067926898e-08
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 155.92852220143743,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -533210,7 +533248,7 @@
     "variant_stat_g": 59.39249766540584
    },
    "input_hash": "0fd5499bd67b1a68",
-   "computed_at": "2026-11-30T01:00:30"
+   "computed_at": "2026-12-10T19:06:11"
   },
   {
    "id": "random_pmc-b149-18",
@@ -534246,7 +534284,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.2013084221334949,
+   "bound_p": 6.4381377544409e-18,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -534257,21 +534295,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: wealth quintiles (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     3.4003639034691524e-25,
-     0.2013084221334949
+     0.0,
+     6.4381377544409e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 116.20752152242864,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -534279,7 +534319,7 @@
     "variant_stat_g": 116.87994473039495
    },
    "input_hash": "823a56b821ce320f",
-   "computed_at": "2026-11-30T01:01:28"
+   "computed_at": "2026-12-10T19:06:02"
   },
   {
    "id": "random_pmc-b149-29",
@@ -534868,7 +534908,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.2894958903360478,
+   "bound_p": 5.540127270563958e-18,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -534879,21 +534919,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: wealth quintiles (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     4.5985134702492204e-32,
-     0.2894958903360478
+     0.0,
+     5.540127270563958e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 164.69414532621482,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -534901,7 +534943,7 @@
     "variant_stat_g": 155.70699433162747
    },
    "input_hash": "a6ff8f74773a6bf7",
-   "computed_at": "2026-11-30T01:02:30"
+   "computed_at": "2026-12-10T19:06:04"
   },
   {
    "id": "random_pmc-b149-35",
@@ -535496,7 +535538,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.287147623521296,
+   "bound_p": 0.0001402991779714968,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -535507,21 +535549,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: wealth quintiles (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.739252602704585e-06,
-     0.287147623521296
+     0.00013826116831089924,
+     0.0001402991779714968
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 152.03661162957644,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -535529,7 +535573,7 @@
     "variant_stat_g": 31.171645417098475
    },
    "input_hash": "b6b1195c774e2201",
-   "computed_at": "2026-11-30T01:02:41"
+   "computed_at": "2026-12-10T19:06:39"
   },
   {
    "id": "random_pmc-b149-5",
@@ -535594,7 +535638,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.8540657148104995,
+   "bound_p": 4.365136060102482e-18,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -535605,21 +535649,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: education levels (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     2.406480199275425e-41,
-     0.8540657148104995
+     0.0,
+     4.365136060102482e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 289.094093998277,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -535627,7 +535673,7 @@
     "variant_stat_g": 193.77423479016227
    },
    "input_hash": "9f4deb17865381c5",
-   "computed_at": "2026-11-30T01:02:54"
+   "computed_at": "2026-12-10T19:06:31"
   },
   {
    "id": "random_pmc-b149-6",
@@ -535697,7 +535743,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.8622981389995208,
+   "bound_p": 5.630875888814278e-18,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -535708,21 +535754,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: wealth quintiles (missing row excluded); columns: HIV negative / unknown / positive",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (time limit; lower: none; upper: chernoff-hoelder)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     2.5531457509770124e-35,
-     0.8622981389995208
+     0.0,
+     5.630875888814278e-18
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 766.9681764721971,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -535730,7 +535778,7 @@
     "variant_stat_g": 156.19486165996787
    },
    "input_hash": "88bcd4ac62495787",
-   "computed_at": "2026-11-30T01:03:29"
+   "computed_at": "2026-12-10T19:06:38"
   },
   {
    "id": "random_pmc-b149-7",
@@ -691781,7 +691829,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.0,
+   "bound_p": 0.12810817193270285,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -691792,21 +691840,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": false,
    "decision_at_reported_alpha_approx": false,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "Farwaniya 3+ cell printed as '17b.5)' (footnote mark inside the cell); 17 (8.5%) agrees with the row total 201; text says governorate was the only significant demographic, but the table prints 0.127",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     3.338335236785958e-08,
-     1.0
+     0.12465584708819533,
+     0.12810817193270285
     ],
+    "decision_exact_from": "lower bound >= alpha (certified)",
     "min_expected": 7.884297520661157,
     "rows": 6,
     "time_ours_protocol": "stopped at 60 s",
@@ -691814,7 +691864,7 @@
     "variant_stat_g": 21.053194361441356
    },
    "input_hash": "a454985ea9d625b1",
-   "computed_at": "2026-11-30T01:27:19"
+   "computed_at": "2026-12-10T19:08:04"
   },
   {
    "id": "medicine_h-akhtar-nation",
@@ -691968,7 +692018,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.7235712156603952,
+   "bound_p": 0.0061063658471186945,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -691979,21 +692029,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": null,
    "reporting_error_note": null,
    "notes": "rows: exposure levels; columns: RTCs 0, 1, 2, 3+; the printed p is from a trend test, which the row does not model",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     6.706014770842753e-05,
-     0.7235712156603952
+     0.005960347037272546,
+     0.0061063658471186945
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 6.559006211180124,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -692001,7 +692053,7 @@
     "variant_stat_g": 22.973156773575866
    },
    "input_hash": "e90de44f31fd1986",
-   "computed_at": "2026-11-30T01:27:19"
+   "computed_at": "2026-12-10T19:08:06"
   },
   {
    "id": "medicine_h-akhtar-parktix",
@@ -692695,7 +692747,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.7764828160885872,
+   "bound_p": 1.1360022794416402e-05,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -692706,21 +692758,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "rows: speeding tickets 0 / 1 / 2 / 3+; columns: RTCs 0, 1, 2, 3+",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: fourier; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.4977119179015123e-24,
-     0.7764828160885872
+     2.7117096218544013e-27,
+     1.1360022794416402e-05
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 7.006901311249138,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -692728,7 +692782,7 @@
     "variant_stat_g": 37.76190472401257
    },
    "input_hash": "922cd370882f42b0",
-   "computed_at": "2026-11-30T01:27:25"
+   "computed_at": "2026-12-10T19:08:12"
   },
   {
    "id": "medicine_h-asil-postach",
@@ -720945,7 +720999,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.22825783460400384,
+   "bound_p": 9.449382565323828e-07,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -720956,21 +721010,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "inconsistent",
    "p_check": "consistent",
    "reporting_error": true,
    "reporting_error_note": "reported χ2=52.3, df=12 but counts give 52.93",
    "notes": "rows: answers; columns: I-IV MBBS, interns",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: fourier; upper: fourier)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.7547599856248804e-10,
-     0.22825783460400384
+     2.952969382013441e-07,
+     9.449382565323828e-07
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 3.133879781420765,
     "rows": 4,
     "time_ours_protocol": "stopped at 60 s",
@@ -720978,7 +721034,7 @@
     "variant_stat_g": 55.44792363981469
    },
    "input_hash": "f43dfe5174b54930",
-   "computed_at": "2026-11-30T01:33:50"
+   "computed_at": "2026-12-10T19:09:52"
   },
   {
    "id": "psych_h-anand19_rel",
@@ -752785,7 +752841,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.table_test(stat='chisq'): chain and two groups (network over the columns, meet in the middle; state = sorted remaining row totals)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 0.5259788774016926,
+   "bound_p": 1.614662398458975e-09,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R fisher.test (FEXACT network algorithm, probability ordering, two-sided)",
@@ -752796,21 +752852,23 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": "consistent",
    "p_check": "consistent",
    "reporting_error": false,
    "reporting_error_note": null,
    "notes": "decimal comma in the statistic (76.469)",
    "extra": {
-    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (exact search, then a forward bound search; Stirling bound)",
+    "bound_detail": "rxc-bound (memory limit; lower: none; upper: chernoff-lattice; bound search)",
+    "bound_method": "exactcounts.table_test(stat='chisq', max_seconds=60): certified bounds (Chernoff bounds of the conditional law, exact search, then the Fourier method and Chernoff bounds on the lattice of partial sums, then a forward bound search)",
     "bounds": [
-     1.3029834849890387e-30,
-     0.5259788774016926
+     1.2539579623771555e-30,
+     1.614662398458975e-09
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "min_expected": 8.562691131498472,
     "rows": 5,
     "time_ours_protocol": "stopped at 60 s",
@@ -752818,7 +752876,7 @@
     "variant_stat_g": 76.6427430943353
    },
    "input_hash": "c1560f510de2f616",
-   "computed_at": "2026-11-30T01:46:43"
+   "computed_at": "2026-12-10T19:09:54"
   },
   {
    "id": "econ_h-cruz-2",
@@ -837985,9 +838043,9 @@
    "paired": null,
    "in_paper": true,
    "counts_public": true,
-   "k": null,
+   "k": 4,
    "r": 1,
-   "n": null,
+   "n": 100,
    "n_tests_same_size": null,
    "why_not_exact": null,
    "data_availability": null,
@@ -838012,39 +838070,45 @@
    "reported_significant": null,
    "data_source": "text, section Examples (16, 25, 22, 37)",
    "reconstruction_note": null,
-   "statistic_name": null,
-   "statistic_recomputed": null,
-   "approx_p": null,
-   "approx_method": null,
-   "exact_p": null,
-   "exact_stat_used": null,
-   "exact_method": null,
-   "exact_status": null,
+   "statistic_name": "one-sample discrete Brown U_d2 (grouped Watson U2)",
+   "statistic_recomputed": 0.14145833333333335,
+   "approx_p": 0.12253500149958295,
+   "approx_method": "limit law of the continuous Watson U^2 at U_d^2: 2 sum (-1)^(m-1) exp(-2 m^2 pi^2 u)",
+   "exact_p": 0.09277636996808487,
+   "exact_stat_used": "U_d2",
+   "exact_method": "exactcounts.watson_test(variant='brown'): lists of the pairs (A, B) of the chain (exact p); else a certified upper bound from the grid of Watson's U^2 (U_d^2 <= U^2 + C0)",
+   "exact_status": "ok",
    "bound_p": null,
-   "exact_over_approx": null,
-   "time_ours_s": null,
-   "existing_exact_tool": null,
+   "exact_over_approx": 0.7571417866951317,
+   "time_ours_s": 0.00023913593382363254,
+   "existing_exact_tool": "none (Monte Carlo only)",
    "existing_exact_p": null,
-   "existing_exact_status": null,
+   "existing_exact_status": "no exact tool",
    "time_existing_exact_s": null,
    "existing_exact_setting": null,
    "speedup_existing_over_ours": null,
-   "decision_reported": null,
-   "decision_at_reported_alpha_approx": null,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_reported": false,
+   "decision_at_reported_alpha_approx": false,
+   "decision_exact": false,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
-   "p_check": null,
+   "p_check": "inconsistent",
    "reporting_error": null,
-   "reporting_error_note": null,
+   "reporting_error_note": "The paper prints p = 0.24 (simulation) for Brown's U_d^2; its eq. 4 has a printed typo in the upper limit of a sum, and no reading of eq. 4 that we tried gives 0.24 (our exact p for eq. 4-5 with the limit j - 1: 0.0928). Not checkable.",
    "notes": "Brown's U_d^2 (paper eq. 5, with half-cell correction), not the Choulakian U^2. p by simulation: fraction of 1000 uniform samples with a statistic at least as large.",
    "extra": {
-    "compute_error": "ValueError: exact_stat brown_ud2 is not supported for ks_discrete"
+    "bounds": [
+     0.09277636996808487,
+     0.09277636996808487
+    ],
+    "method_package": "brown-markov-chain-list-dp",
+    "statistic_package": 0.14145833333333332,
+    "time_ours_protocol": "median of 5 x mean of 423"
    },
-   "input_hash": "151b205e1c382322",
-   "computed_at": "2026-11-30T02:04:33"
+   "input_hash": "724d14406d76b4e6",
+   "computed_at": "2026-12-10T19:26:23"
   },
   {
    "id": "cvm_h-humphreys17_marriages_ug2",
@@ -838147,9 +838211,9 @@
    "paired": null,
    "in_paper": true,
    "counts_public": true,
-   "k": null,
+   "k": 8,
    "r": 1,
-   "n": null,
+   "n": 253,
    "n_tests_same_size": null,
    "why_not_exact": null,
    "data_availability": null,
@@ -838182,39 +838246,46 @@
    "reported_significant": null,
    "data_source": "text, section Examples (N = 36, NE = 53, E = 38, SE = 31, S = 26, SW = 21, W = 13, NW = 35)",
    "reconstruction_note": null,
-   "statistic_name": null,
-   "statistic_recomputed": null,
-   "approx_p": null,
-   "approx_method": null,
+   "statistic_name": "one-sample discrete Brown U_d2 (grouped Watson U2)",
+   "statistic_recomputed": 0.6561058959156786,
+   "approx_p": 4.747634351402551e-06,
+   "approx_method": "limit law of the continuous Watson U^2 at U_d^2: 2 sum (-1)^(m-1) exp(-2 m^2 pi^2 u)",
    "exact_p": null,
-   "exact_stat_used": null,
-   "exact_method": null,
-   "exact_status": null,
-   "bound_p": null,
+   "exact_stat_used": "U_d2",
+   "exact_method": "exactcounts.watson_test(variant='brown'): lists of the pairs (A, B) of the chain (exact p); else a certified upper bound from the grid of Watson's U^2 (U_d^2 <= U^2 + C0)",
+   "exact_status": "bound only",
+   "bound_p": 1.2390677771376505e-05,
    "exact_over_approx": null,
-   "time_ours_s": null,
-   "existing_exact_tool": null,
+   "time_ours_s": 4.76511187502183,
+   "existing_exact_tool": "none (Monte Carlo only)",
    "existing_exact_p": null,
-   "existing_exact_status": null,
+   "existing_exact_status": "no exact tool",
    "time_existing_exact_s": null,
    "existing_exact_setting": null,
    "speedup_existing_over_ours": null,
-   "decision_reported": null,
-   "decision_at_reported_alpha_approx": null,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_reported": true,
+   "decision_at_reported_alpha_approx": true,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
-   "p_check": null,
-   "reporting_error": null,
+   "p_check": "consistent",
+   "reporting_error": false,
    "reporting_error_note": null,
    "notes": "Brown's U_d^2 (paper eq. 5, with half-cell correction), not the Choulakian U^2. p by simulation: fraction of 1000 uniform samples with a statistic at least as large.",
    "extra": {
-    "compute_error": "ValueError: exact_stat brown_ud2 is not supported for ks_discrete"
+    "bounds": [
+     0.0,
+     1.2390677771376505e-05
+    ],
+    "decision_exact_from": "bound_p < alpha (certified)",
+    "method_package": "brown-watson-bound",
+    "statistic_package": 0.6561058959156786,
+    "time_ours_protocol": "median of 5 x mean of 1"
    },
    "input_hash": "a4fdd64e16069359",
-   "computed_at": "2026-11-30T02:04:34"
+   "computed_at": "2026-12-10T19:07:10"
   },
   {
    "id": "cvm_h-humphreys17_martins_ug2",
@@ -838836,11 +838907,11 @@
    "approx_method": "R dgof::cvm.test(type='U2') (asymptotic law of Choulakian et al. 1994)",
    "exact_p": null,
    "exact_stat_used": "U2",
-   "exact_method": "exactcounts.watson_test: certified bounds (chain over (S, A, B)), exact_p = midpoint",
+   "exact_method": "exactcounts.watson_test: certified bounds (chain over (S, A, B)), exact_p = midpoint; grid of 2e8 cells when the bounds of 1e8 cells contain alpha",
    "exact_status": "bound only",
-   "bound_p": 0.05304586578661928,
+   "bound_p": 0.0475109887925319,
    "exact_over_approx": null,
-   "time_ours_s": 3.463256207993254,
+   "time_ours_s": 6.693803625006694,
    "existing_exact_tool": "none (Monte Carlo or the asymptotic law only)",
    "existing_exact_p": null,
    "existing_exact_status": "no exact tool",
@@ -838849,10 +838920,10 @@
    "speedup_existing_over_ours": null,
    "decision_reported": true,
    "decision_at_reported_alpha_approx": true,
-   "decision_exact": null,
-   "decision_change": null,
-   "reported_vs_exact_change": null,
-   "decision_change_cause": null,
+   "decision_exact": true,
+   "decision_change": false,
+   "reported_vs_exact_change": false,
+   "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "consistent",
    "reporting_error": false,
@@ -838860,15 +838931,22 @@
    "notes": "Discrete CvM statistics of Choulakian, Lockhart and Stephens (1994) with weights t_j = (p_j + p_(j+1))/2 (Lesperance eq.); p from the asymptotic law. Same table: LR p=0.023, Pearson X2 p=0.018 (out of scope here).",
    "extra": {
     "bounds": [
+     0.030053167496350897,
+     0.0475109887925319
+    ],
+    "bounds_cells_1e8": [
      0.02783720681694278,
      0.05304586578661928
     ],
+    "decision_exact_from": "bound_p < alpha (certified)",
     "dgof_status": "ok",
-    "time_dgof_s": 0.000736328,
+    "grid_refined": "cells=2e8: the bounds with cells=1e8 contain alpha",
+    "time_cells_1e8_s": 3.4267622500192374,
+    "time_dgof_s": 0.000769531,
     "time_ours_protocol": "median of 5 x mean of 1"
    },
    "input_hash": "9ed8e41de60f33f1",
-   "computed_at": "2026-11-30T02:04:59"
+   "computed_at": "2026-12-10T19:08:16"
   },
   {
    "id": "cvm_h-lesperance16_w2",

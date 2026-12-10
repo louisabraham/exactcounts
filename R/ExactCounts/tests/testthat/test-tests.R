@@ -42,6 +42,14 @@ test_that("bounds are ordered and box probability is a probability", {
   expect_true(wg$p.bounds[["lower"]] <= w$p.value && w$p.value <= wg$p.bounds[["upper"]])
   expect_error(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
                            cells = 1e4, method = "lists"))
+  # Brown's U_d^2: exact by the lists (full enumeration: 0.0927763699680...),
+  # upper bound by the grid
+  b <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), variant = "brown")
+  expect_null(b$p.bounds)
+  expect_lt(abs(b$p.value - 0.09277636996808197), 1e-9)
+  bg <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), cells = 2e6, method = "grid", variant = "brown")
+  expect_equal(bg$p.bounds[["lower"]], 0)
+  expect_true(b$p.value <= bg$p.bounds[["upper"]])
   u <- gof_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8), method = "chain")
   expect_null(u$p.bounds)
   expect_lt(abs(u$p.value - gof_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),

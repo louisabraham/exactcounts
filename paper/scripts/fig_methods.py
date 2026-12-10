@@ -3,7 +3,7 @@
 Stand-alone figures, one per section (k = 4, n = 3 for the last three):
   fig_rows_plane.pdf  rows in the plane of outcomes (k = 3, n = 30, X^2)
   fig_rows_tree.pdf   the recursion tree; full enumeration ends at the leaves, rows one level earlier
-  fig_mitm.pdf        meet in the middle: tree of A from the left, tree of B from the right, join on S_A
+  fig_mitm.pdf        meet in the middle: outcomes of A grouped by S_A, of B grouped by S_B, joined
   fig_dp.pdf          dynamic programming: one row of states S_c per level, arrows = steps x_{c+1}
 The old 4-panel figure fig_methods.pdf is no longer written (its panel functions stay for reference).
 
@@ -252,77 +252,69 @@ MITM_PI, MITM_T = (0.3, 0.25, 0.25, 0.2), 5.0
 
 
 def fig_mitm():
+    """Meet in the middle, k = 4, n = 3: the outcomes of A grouped by S_A (left), the outcomes of B grouped by
+    S_B = n - S_A and sorted by T_B (right); the group S_A = r is joined to the group S_B = n - r."""
+    from matplotlib.patches import FancyBboxPatch
     n = N_T
     m = [n * q for q in MITM_PI]
 
     def g(i, s):  # term of category i + 1 of X^2; kappa = -n
         return s * s / m[i]
 
-    W, H = 5.7, 4.0
+    W, H = 5.7, 4.05
     fig, ax = inch_axes(W, H)
-    xa_root, xa_key, xa_leaf = 0.2, 0.95, 1.5
-    xb_leaf, xb_key, xb_root = W - 1.5, W - 0.95, W - 0.2
-    xa_txt, xb_txt = xa_leaf + 0.08, xb_leaf - 0.08
-    sp, gap, ytop = 0.19, 0.16, 3.45
-    blocks, y = [], ytop
+    xa0, xa1 = 0.62, 1.92          # box of A
+    xb0, xb1 = W - 1.92, W - 0.62  # box of B
+    sp, gap, ytop = 0.185, 0.15, 3.42
+    y = ytop
     for r in range(n + 1):
-        h = max(r + 1, n - r + 1)
-        ya = [y - sp * (i + (h - (r + 1)) / 2) for i in range(r + 1)]
-        yb = [y - sp * (i + (h - (n - r + 1)) / 2) for i in range(n - r + 1)]
-        blocks.append((r, y, y - sp * (h - 1), ya, yb))
-        y -= sp * h + gap
-    yroot = (ytop + blocks[-1][2]) / 2
-    ax.plot(xa_root, yroot, "o", ms=3.2, color=INK2, mec="none", zorder=3)
-    ax.plot(xb_root, yroot, "o", ms=3.2, color=INK2, mec="none", zorder=3)
-    ax.text(xa_root, yroot - 0.09, "start", ha="center", va="top", fontsize=6, color=INK2)
-    ax.text(xb_root, yroot - 0.09, "start", ha="center", va="top", fontsize=6, color=INK2)
-    for r, yt, yb_, ya, yb in blocks:
-        ymid = (yt + yb_) / 2
-        # band of the key, across the middle
-        ax.add_patch(plt.Rectangle((xa_leaf - 0.1, yb_ - sp / 2 - 0.01), xb_leaf - xa_leaf + 0.2,
-                                   yt - yb_ + sp + 0.02, facecolor=CELL, edgecolor="none", alpha=0.55, zorder=0))
-        # A: start -> key M_A = r -> leaves (x_4, x_3)
-        ax.plot([xa_root, xa_key], [yroot, ymid], color=MUTED, lw=0.6, zorder=1)
-        ax.plot(xa_key, ymid, "o", ms=3.0, color=BLUE, mec="none", zorder=3)
-        ax.text(xa_key - 0.06, ymid, f"$S_A{{=}}{r}$", ha="right", va="center", fontsize=6, color=BLUE, zorder=4,
-                bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
+        nb = n - r
+        h = max(r + 1, nb + 1)
+        ytb, ybb = y + sp / 2 + 0.02, y - sp * (h - 1) - sp / 2 - 0.02
+        ya = [y - sp * i for i in range(r + 1)]   # both lists start at the top of their box
+        yb = [y - sp * i for i in range(nb + 1)]
+        # the join band between the two groups of this key
+        ax.add_patch(plt.Rectangle((xa1, ybb + 0.02), xb0 - xa1, ytb - ybb - 0.04, facecolor=CELL,
+                                   edgecolor="none", alpha=0.6, zorder=0))
+        # group of A with S_A = r
+        ax.add_patch(FancyBboxPatch((xa0, ybb), xa1 - xa0, ytb - ybb, boxstyle="round,pad=0,rounding_size=0.05",
+                                    facecolor="white", edgecolor=BLUE, lw=0.8, zorder=2))
+        ax.text(xa0 - 0.06, (ytb + ybb) / 2, f"$S_A{{=}}{r}$", ha="right", va="center", fontsize=7, color=BLUE)
         a_out = []
         for x4, yy in zip(range(r + 1), ya):
             x3 = r - x4
-            ax.plot([xa_key, xa_leaf], [ymid, yy], color=MUTED, lw=0.6, zorder=1)
-            ax.plot(xa_leaf, yy, "o", ms=2.6, color=BLUE, mec="none", zorder=3)
-            ax.text(xa_txt, yy, f"$({x4}, {x3})$", ha="left", va="center", fontsize=6.5, color=BLUE)
-            a_out.append((yy, g(3, x4) + g(2, x3)))
-        # B: start -> key M_B = n - r -> leaves (x_2, x_1), sorted by T_B
-        nb = n - r
+            ta = g(3, x4) + g(2, x3)
+            ax.text(xa0 + 0.07, yy, f"$({x4}, {x3})$", ha="left", va="center", fontsize=6.5, color=BLUE, zorder=3)
+            ax.text(xa1 - 0.07, yy, f"$T_A{{=}}{ta:.1f}$", ha="right", va="center", fontsize=5.8, color=INK2, zorder=3)
+            a_out.append((yy, ta))
+        # group of B with S_B = n - r, sorted by T_B
         b_out = sorted(((g(1, x2) + g(0, nb - x2), x2) for x2 in range(nb + 1)))
-        ax.plot([xb_root, xb_key], [yroot, ymid], color=MUTED, lw=0.6, zorder=1)
-        ax.plot(xb_key, ymid, "o", ms=3.0, color=ROW, mec="none", zorder=3)
-        ax.text(xb_key + 0.06, ymid, f"$S_B{{=}}{nb}$", ha="left", va="center", fontsize=6, color=ROW, zorder=4,
-                bbox=dict(boxstyle="square,pad=0.05", fc="white", ec="none"))
+        ax.add_patch(FancyBboxPatch((xb0, ybb), xb1 - xb0, ytb - ybb, boxstyle="round,pad=0,rounding_size=0.05",
+                                    facecolor="white", edgecolor=ROW, lw=0.8, zorder=2))
+        ax.text(xb1 + 0.06, (ytb + ybb) / 2, f"$S_B{{=}}{nb}$", ha="left", va="center", fontsize=7, color=ROW)
         for (tb, x2), yy in zip(b_out, yb):
-            ax.plot([xb_key, xb_leaf], [ymid, yy], color=MUTED, lw=0.6, zorder=1)
-            ax.plot(xb_leaf, yy, "o", ms=2.6, color=ROW, mec="none", zorder=3)
-            ax.text(xb_txt, yy, f"$({x2}, {nb - x2})$", ha="right", va="center", fontsize=6.5, color=ROW)
-        # join: each leaf of A searches the sorted list of B with the same key
-        xl, xr = xa_txt + 0.42, xb_txt - 0.45
+            ax.text(xb0 + 0.07, yy, f"$T_B{{=}}{tb:.1f}$", ha="left", va="center", fontsize=5.8, color=INK2, zorder=3)
+            ax.text(xb1 - 0.07, yy, f"$({x2}, {nb - x2})$", ha="right", va="center", fontsize=6.5, color=ROW, zorder=3)
+        # join: each outcome of A searches the sorted list of B with the same key
         for yy, ta in a_out:
             j = sum(tb < MITM_T + n - ta for tb, _ in b_out)
             ycut = yb[0] + sp / 2 - j * sp
-            ax.annotate("", xy=(xr - 0.03, ycut), xytext=(xl, yy),
+            ax.annotate("", xy=(xb0 - 0.02, ycut), xytext=(xa1 + 0.03, yy),
                         arrowprops=dict(arrowstyle="-|>", color=SET, lw=0.7, mutation_scale=6,
-                                        shrinkA=0, shrinkB=0))
-            ax.plot([xr - 0.03, xb_leaf + 0.05], [ycut, ycut], color=SET, lw=1.1, zorder=2)
-    # headers
-    yh = ytop + 0.34
-    ax.text(xa_root - 0.1, yh, "group $A = (x_4, x_3)$, listed", ha="left", va="center", fontsize=7, color=BLUE)
-    ax.text(xb_root + 0.1, yh, "group $B = (x_2, x_1)$,\nsorted by $T_B$ for each key",
-            ha="right", va="center", fontsize=7, color=ROW, linespacing=1.2)
-    ax.text(W / 2, yh, "join on the key", ha="center", va="center", fontsize=7, color=SET)
-    ax.text(W / 2, blocks[-1][2] - sp / 2 - 0.12,
-            "each leaf of $A$: one search in the sorted list of $B$ with the same key (green tick);\n"
-            "the leaves of $B$ above the tick have $T_A + T_B < t - \\kappa$: their probability is one cumulative sum",
-            ha="center", va="top", fontsize=6.5, color=INK2, linespacing=1.3)
+                                        shrinkA=0, shrinkB=0), zorder=4)
+            ax.plot([xb0, xb1], [ycut, ycut], color=SET, lw=1.1, zorder=4)
+        y = ybb - gap - sp / 2 - 0.02
+    yh = ytop + 0.36
+    ax.text((xa0 + xa1) / 2, yh, "group $A$: outcomes $(x_4, x_3)$,\ngrouped by $S_A = x_4 + x_3$",
+            ha="center", va="center", fontsize=6.8, color=BLUE, linespacing=1.2)
+    ax.text((xb0 + xb1) / 2, yh, "group $B$: outcomes $(x_2, x_1)$, grouped by\n$S_B = x_2 + x_1$, sorted by $T_B$",
+            ha="center", va="center", fontsize=6.8, color=ROW, linespacing=1.2)
+    ax.text(W / 2, yh, f"join on the key:\n$S_A + S_B = {n}$", ha="center", va="center", fontsize=6.8, color=SET,
+            linespacing=1.2)
+    ax.text(W / 2, 0.05,
+            "each outcome of $A$: one search in the sorted group of $B$ with the same key (green line);\n"
+            "the outcomes of $B$ above the line have $T_A + T_B < t - \\kappa$: their probability is one cumulative sum",
+            ha="center", va="bottom", fontsize=6.3, color=INK2, linespacing=1.3)
     fig.savefig(OUT / "fig_mitm.pdf")
     plt.close(fig)
 

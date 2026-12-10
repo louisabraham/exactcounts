@@ -4,7 +4,13 @@
 \alias{watson_test}
 \title{Discrete Watson test for circular categories}
 \usage{
-watson_test(x, p, cells = 1e+08, method = c("auto", "lists", "grid"))
+watson_test(
+  x,
+  p,
+  cells = 1e+08,
+  method = c("auto", "lists", "grid"),
+  variant = c("choulakian", "brown")
+)
 }
 \arguments{
 \item{x}{Counts per category, in the natural order.}
@@ -15,6 +21,13 @@ watson_test(x, p, cells = 1e+08, method = c("auto", "lists", "grid"))
 as 1/cells; the default uses about 3 s and 5 GB of memory.}
 
 \item{method}{\code{"auto"}, \code{"lists"} or \code{"grid"}.}
+
+\item{variant}{\code{"choulakian"} (default): \eqn{U^2} of Choulakian,
+Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
+\eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
+Ruxton 2017). For \code{"brown"} the lists give the exact p-value; the
+grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
+(lower bound 0).}
 }
 \value{
 An object of class \code{"htest"}; \code{p.bounds} is present
@@ -31,4 +44,5 @@ the grid when they stop.
 }
 \examples{
 watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
+watson_test(c(16, 25, 22, 37), rep(1 / 4, 4), variant = "brown")
 }

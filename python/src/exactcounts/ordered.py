@@ -79,7 +79,7 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     return TestResult._from_core(_core.cvm_2sample(_ints(x), _ints(y, "y"), int(grid), method))
 
 
-def watson_test(x, p, *, cells=1e8, method="auto"):
+def watson_test(x, p, *, cells=1e8, method="auto", variant="choulakian"):
     """Discrete Watson U^2 test for circular categories (months, directions).
 
     method="lists": each state of the chain keeps the pairs of partial sums
@@ -90,6 +90,14 @@ def watson_test(x, p, *, cells=1e8, method="auto"):
     n = 73 with the default, which uses about 3 s and 5 GB of memory; use
     cells=2e7, 1 GB, for a quick, wider result). method="auto" (default):
     the lists, and the grid when they stop.
+
+    variant="choulakian" (default): U^2 of Choulakian, Lockhart and Stephens
+    (1994). variant="brown": Brown's (1994) U_d^2 for grouped data
+    (equations 4 and 5 of Humphreys and Ruxton 2017); the lists give the
+    exact p-value, the grid only an upper bound (U_d^2 <= U^2 + C0, so
+    p_lower = 0).
     """
     _check_method(method)
-    return TestResult._from_core(_core.watson_1sample(_ints(x), _probs(p), float(cells), method))
+    if variant not in ("choulakian", "brown"):
+        raise ValueError("variant must be 'choulakian' or 'brown'")
+    return TestResult._from_core(_core.watson_1sample(_ints(x), _probs(p), float(cells), method, variant))

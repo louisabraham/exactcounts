@@ -36,11 +36,14 @@
 #' @param table A matrix of counts.
 #' @param stat \code{"prob"} or \code{"chisq"}.
 #' @param threads Threads for tables with at least 3 rows and 3 columns.
-#' @param max_seconds If positive, the call stops after this time. The
-#'   exact search has 0.7 \code{max_seconds}; when it does not finish, a
-#'   bound search uses the rest of the time (after 1 s when a certified bound
-#'   below 1e-10 is known), and the result gives certified bounds
-#'   \code{p.bounds} (lower, upper); \code{p.value} is the upper bound.
+#' @param max_seconds If positive, the call stops after this time. First
+#'   Chernoff bounds of the conditional law, then the exact search until
+#'   0.45 \code{max_seconds} (1 s when a certified bound below 1e-10 is
+#'   known); when it does not finish, certified bounds from the conditional
+#'   law of the statistic (Fourier method, Chernoff bounds on the lattice of
+#'   partial sums) and a bound search use the rest of the time. The result
+#'   then gives certified bounds \code{p.bounds} (lower, upper);
+#'   \code{p.value} is the upper bound.
 #' @return An object of class \code{"htest"}.
 #' @examples
 #' table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
@@ -208,14 +211,25 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
 #' @param cells Size of the grid of states. The width of the bounds falls
 #'   as 1/cells; the default uses about 3 s and 5 GB of memory.
 #' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @param variant \code{"choulakian"} (default): \eqn{U^2} of Choulakian,
+#'   Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
+#'   \eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
+#'   Ruxton 2017). For \code{"brown"} the lists give the exact p-value; the
+#'   grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
+#'   (lower bound 0).
 #' @return An object of class \code{"htest"}; \code{p.bounds} is present
 #'   when the p-value is not exact.
 #' @examples
 #' watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
+#' watson_test(c(16, 25, 22, 37), rep(1 / 4, 4), variant = "brown")
 #' @export
-watson_test <- function(x, p, cells = 1e8, method = c("auto", "lists", "grid")) {
+watson_test <- function(x, p, cells = 1e8, method = c("auto", "lists", "grid"),
+                        variant = c("choulakian", "brown")) {
   method <- match.arg(method)
+  variant <- match.arg(variant)
   dname <- deparse1(substitute(x))
-  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells), method)
-  .htest(r, "U2", paste0("Discrete Watson test, ", .kind(r)), dname)
+  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells), method, variant)
+  .htest(r, if (variant == "brown") "Ud2" else "U2",
+         paste0(if (variant == "brown") "Brown's grouped Watson test, " else "Discrete Watson test, ", .kind(r)),
+         dname)
 }

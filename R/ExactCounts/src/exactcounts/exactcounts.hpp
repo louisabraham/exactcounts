@@ -4,6 +4,7 @@
 //   multinomial.hpp    goodness of fit: rows, meet in the middle, chain bounds
 //   table2k.hpp        2 x k tables, conditional on the margins
 //   rxc.hpp            r x c tables
+//   rxc_bounds.hpp     certified bounds of r x c tables from the conditional law
 //   ranks.hpp          Mann-Whitney / Wilcoxon with ties
 //   unconditional.hpp  Barnard and Boschloo 2 x 2 tests
 //   ordered.hpp        KS, CvM, Anderson-Darling, Watson, boxes

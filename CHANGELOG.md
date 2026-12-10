@@ -2,6 +2,36 @@
 
 ## 0.2.0 (unreleased)
 
+- Tables with a time limit (`table_rxc`, `table_test(max_seconds > 0)`): new
+  certified bounds from the conditional law of the statistic
+  (`rxc_bounds.hpp`; proofs in `experiments/bounds/README.md`). (1) Chernoff
+  bounds with an upper bound of the conditional moment generating function
+  by Young's inequality over the rows (or columns): 1-D convolutions only.
+  (2) The same with the exact conditional law: the convolution of the
+  columns on the lattice of the partial row sums, periodized, by FFT (the
+  aliased terms are >= 0; the rounding of the FFT is bounded). (3) A Fourier
+  method: the characteristic function of the statistic from the same
+  lattice, and the trigonometric polynomials of Vaaler (1985) above and
+  below the indicator of the tail, for two-sided bounds. Cells outside a
+  window of their hypergeometric law are bounded separately. The time
+  limit now goes: Chernoff bounds (up to 5 %), the exact search (to 45 %;
+  1 s when the upper bound is below 1e-10, as before), the new bounds (to
+  90 %), the old bound search (rest); the result is the intersection. On
+  the 29 r x c tables of the dataset that had no decision, the 60 s limit
+  now gives a certified decision for all (for example X^2 of a 4 x 4
+  table, N = 1449: [0.00596, 0.00611]; N = 34104, p near 0.13:
+  [0.109, 0.165]). The old a priori bound (`log_bound`) stays as one more
+  upper bound. Memory: up to 1 GB for the lattice.
+- Watson test: `variant = "brown"` gives Brown's (1994) U_d^2 for grouped
+  circular data (Humphreys and Ruxton 2017, eq. 4 and 5). U_d^2 = U^2 -
+  sum p_j D_j^2 / (6 n) + C0: the lists of the Watson chain give the exact
+  p-value (a term of each step); when they stop, the grid of U^2 gives a
+  certified upper bound (p_lower = 0).
+- 3 x 3 tables (`rxc.hpp`, closed form of the last two columns): the listing
+  of the first count of the second column also stops when the rest of its
+  mass is below 1e-300 of the mass listed. Before, when the tail found was
+  still 0, it ran over the whole range of the count. Results do not change;
+  the cost of 3 x 3 tables now has a proved bound (Theorem 3 of the paper).
 - Tables (`rxc.hpp`, `Draw::tail`): a hypergeometric tail sum stops at its
   first term that underflows to 0 after the mode. Before, it ran to the end
   of the range (O(N) terms) for p far below 1e-100. Results do not change.
@@ -35,7 +65,7 @@
   bins, with the mass split into "surely in the tail", "surely below" and
   "uncertain"; a lower bound of the terms of the other cells moves states
   into the tail early. The grid grows until `p_upper - p_lower <= tol *
-  p_upper` (`tol = 1e-3`) or until `max_seconds`. k = 9, n = 7683: width
+p_upper` (`tol = 1e-3`) or until `max_seconds`. k = 9, n = 7683: width
   below 1e-4 in about 1 s. New `max_seconds` for `method="auto"`: if the
   predicted time of the exact method is above `max_seconds`, the chain has
   all the time; else the exact method has `max_seconds / 2`, then the chain

@@ -268,6 +268,195 @@ int main(int argc, char** argv) {
     }
   }
 
+  // 2g. bounds of rxc_bounds.hpp against full enumeration (long double) on
+  //     the sorted table of the network: E[e^{sT} 1_G] (Hoelder and the
+  //     lattice, also with heavy aliasing), the characteristic function
+  //     chi(w) within its error bound, and the intervals of tail_bounds
+  //     (each method alone, small lattices, few frequencies)
+  {
+    namespace B = detail_rxcb;
+    int ntab = 0;
+    for (int cs = 0; cs < ncases / 2; ++cs) {
+      const int r = 2 + rng() % 3, c = 2 + rng() % 3, n = 4 + rng() % 50;
+      Table t(r, std::vector<int>(c, 0));
+      const int kind = rng() % 3;
+      for (int q = 0; q < n; ++q) {
+        const int i = rng() % r;
+        t[i][kind == 1 && rng() % 2 ? i % c : rng() % c]++;
+      }
+      for (const char* stat : {"chisq", "prob"}) {
+        long long tot = 0;
+        for (auto& row : t)
+          for (int v : row) tot += v;
+        detail_rxc::Net N;
+        double statistic = 0, lb = 0;
+        if (!detail_rxc::setup_net(t, std::string(stat) == "chisq", 1, tot, N, statistic, lb)) continue;
+        B::Prob P = detail_rxc::bounds_problem(N);
+        const double Bw = 3 + rng() % 12;  // narrow windows: G matters
+        const B::Grid G = B::make_windows(P, Bw);
+        // enumeration: p, P(G), E[e^{sT} 1_G] for a few s, chi(w) on G
+        const std::vector<double> ss = {-1.0, -0.3, 0.1, 0.3, 0.45};
+        const double w = 0.37;
+        long double pex = 0, pG = 0, pnotG = 0;
+        std::vector<long double> mg(ss.size(), 0.0L);
+        long double chr = 0, chi = 0;
+        long double lconst = -lgammal(N.N + 1.0L);
+        for (int v : N.R) lconst += lgammal(v + 1.0L);
+        for (int v : N.C) lconst += lgammal(v + 1.0L);
+        std::vector<int> rem = N.R;
+        Table x(N.r, std::vector<int>(N.c, 0));
+        long long count = 0;
+        std::function<bool(int, int, int)> go = [&](int j, int i, int left) -> bool {
+          if (j == N.c - 1) {
+            long double T = 0, lp = lconst;
+            bool inG = true;
+            for (int a = 0; a < N.r; ++a) {
+              x[a][j] = rem[a];
+              for (int b = 0; b < N.c; ++b) {
+                T += N.g[a][b][x[a][b]];
+                lp -= lgammal(x[a][b] + 1.0L);
+                const B::Win& wn = G.at(a, b);
+                if (x[a][b] < wn.lo || x[a][b] > wn.hi) inG = false;
+              }
+            }
+            if (++count > 2000000) return false;
+            const long double pr = expl(lp);
+            if (T >= N.lim) pex += pr;
+            if (!inG) pnotG += pr;
+            if (inG) {
+              pG += pr;
+              for (size_t q = 0; q < ss.size(); ++q) mg[q] += expl(lp + ss[q] * T);
+              chr += pr * cosl(w * T);
+              chi += pr * sinl(w * T);
+            }
+            return true;
+          }
+          if (i == N.r - 1) {
+            if (left > rem[i]) return true;
+            x[i][j] = left; rem[i] -= left;
+            const bool ok = go(j + 1, 0, N.C[j + 1]);
+            rem[i] += left;
+            return ok;
+          }
+          int later = 0;
+          for (int a = i + 1; a < N.r; ++a) later += rem[a];
+          for (int v = std::max(0, left - later); v <= std::min(rem[i], left); ++v) {
+            x[i][j] = v; rem[i] -= v;
+            const bool ok = go(j, i + 1, left - v);
+            rem[i] += v;
+            if (!ok) return false;
+          }
+          return true;
+        };
+        if (!go(0, 0, N.C[0])) continue;
+        ++ntab;
+        char msg[400];
+        std::snprintf(msg, sizeof msg, "%s B=%.0f p=%.6Lg P(G)=%.6Lg eps=%.3g %s", stat, Bw, pex, pG, G.eps,
+                      show(t).c_str());
+        // the mass of the tables not in G, summed directly (1 - P(G) has the
+        // rounding of the whole sum: long double is double on some machines)
+        check(pnotG <= G.eps * (1 + 1e-9) + 1e-14, std::string("eps_G >= P(not G): ") + msg);
+        for (size_t q = 0; q < ss.size(); ++q) {
+          if (mg[q] <= 0) continue;
+          const double lm = (double)logl(mg[q]);
+          B::Tilt tl;
+          B::fit_tilt(P, G, ss[q], tl);
+          const double hl = B::holder_log2(P, G, tl, ss[q]);
+          check(hl >= lm - 1e-9 * (std::fabs(lm) + 1), std::string("Hoelder >= E[e^{sT} 1_G]: ") + msg);
+          for (double delta : {1e-6, 0.5}) {  // delta 0.5: small periods, heavy aliasing
+            B::Lattice L;
+            if (!B::plan_best(P, G, tl, ss[q], delta, 1 << 16, L)) continue;
+            const double ll = B::lattice_log_mgf(P, G, L, tl, ss[q]);
+            check(ll >= lm - 1e-9 * (std::fabs(lm) + 1), std::string("lattice >= E[e^{sT} 1_G]: ") + msg);
+            if (delta < 1e-3)
+              check(ll <= lm + 0.05, std::string("lattice close to E[e^{sT} 1_G] (small aliasing): ") + msg);
+          }
+        }
+        {  // characteristic function on G
+          B::Tilt t0;
+          B::fit_tilt(P, G, 0.0, t0);
+          for (double delta : {1e-6, 0.3}) {
+            B::Lattice L;
+            if (!B::plan_best(P, G, t0, 0.0, delta, 1 << 16, L)) continue;
+            const B::View V{&P, L.rows};
+            std::vector<double> A, N2;
+            const B::LatVal r0 = B::lattice_conv(L, G, B::real_factors(P, G, t0, 0.0, V), A, N2, true);
+            double ew = 0;
+            const double lw0 = B::log_w0(P, t0, &ew);
+            const double scale = std::exp(r0.lscale - lw0);
+            const double alias = std::max(0.0, scale * std::exp(ew + 1e-12) * (r0.val.real() + r0.err) - (1 - G.eps));
+            double cph = 0, cphe = 0;
+            const B::LatVal r = B::lattice_conv(L, G, B::char_factors(P, G, t0, w, V, cph, cphe), A, N2, false);
+            const std::complex<double> cv = scale * r.val * std::complex<double>(std::cos(cph), std::sin(cph));
+            const double e = scale * std::exp(ew + 1e-12) * r.err + alias + std::abs(cv) * (1e-10 + cphe) + 1e-14;
+            const double dist = std::abs(cv - std::complex<double>((double)chr, (double)chi));
+            check(dist <= e, std::string("chi(w) within its error bound: ") + msg);
+            if (alias < 1e-9) check(dist <= 1e-8, std::string("chi(w) close (no aliasing): ") + msg);
+          }
+        }
+        // the intervals of tail_bounds: each method, and all of them
+        for (int mode = 0; mode < 4; ++mode) {
+          B::Options o;
+          o.lattice = mode >= 1;
+          o.fourier = mode >= 2;
+          o.hmax = mode == 3 ? 8 : 64;
+          o.nmax = mode == 3 ? 256 : (1 << 16);
+          o.fourier_min = 0;
+          const B::Bounds bb = B::tail_bounds(P, o);
+          char m2[500];
+          std::snprintf(m2, sizeof m2, "tail_bounds mode %d [%.10g, %.10g] (%s) %s", mode, bb.lo, bb.hi, bb.how.c_str(), msg);
+          check(bb.lo <= (double)pex * (1 + 1e-9) + 1e-300 && (double)pex <= bb.hi * (1 + 1e-9) + 1e-300 &&
+                    bb.lo <= bb.hi * (1 + 1e-12) + 1e-300,
+                m2);
+        }
+      }
+    }
+    std::printf("bounds of rxc_bounds.hpp: %d tables enumerated\n", ntab);
+    // Vaaler: S- <= indicator of the arc (1/2 at the ends) <= S+ on a fine grid
+    for (int H : {1, 4, 13, 64}) {
+      for (double al : {0.0, 0.137, 0.5, 0.91}) {
+        const double be = std::min(1.0, al + 0.31 + 0.2 * (H % 3));
+        double worst = 0;
+        const int ng = 4000;
+        for (int k = 0; k < ng; ++k) {
+          const double y = (k + 0.5) / ng;
+          double sp = be - al + 1.0 / (H + 1), sm = be - al - 1.0 / (H + 1);
+          for (int m = 1; m <= H; ++m) {
+            const std::complex<double> e = std::exp(std::complex<double>(0, 2 * M_PI * m * y));
+            sp += 2 * (B::vaaler_coef(m, H, al, be, true) * e).real();
+            sm += 2 * (B::vaaler_coef(m, H, al, be, false) * e).real();
+          }
+          const double in = (y > al && y < be) ? 1.0 : 0.0;
+          worst = std::max(worst, std::max(in - sp, sm - in));
+        }
+        char msg[200];
+        std::snprintf(msg, sizeof msg, "Vaaler S- <= 1_arc <= S+ (H=%d, arc [%g, %g]): worst %.3g", H, al, be, worst);
+        check(worst <= 1e-12, msg);
+      }
+    }
+  }
+
+  // 2h. table_rxc with a time limit on tables whose exact search stops:
+  //     the certified interval contains the exact p (computed without limit)
+  {
+    const std::vector<Table> hard = {
+        {{20, 14, 9, 5}, {12, 19, 8, 9}, {7, 10, 16, 8}, {4, 9, 7, 13}},
+        {{25, 10, 6}, {14, 22, 9}, {9, 11, 18}, {5, 8, 12}},
+        {{30, 12, 8, 4, 2}, {11, 20, 9, 7, 3}, {6, 9, 15, 8, 6}},
+    };
+    for (auto& t : hard)
+      for (const char* stat : {"chisq", "prob"}) {
+        const TestResult ex = table_rxc(t, stat);
+        const TestResult bd = table_rxc(t, stat, 1, 0.02);
+        char msg[300];
+        std::snprintf(msg, sizeof msg, "table_rxc max_seconds 0.02 %s: exact %.10g in [%.10g, %.10g] (%s) %s", stat,
+                      ex.pvalue, bd.p_lower, bd.p_upper, bd.method.c_str(), show(t).c_str());
+        check(bd.exact ? std::fabs(bd.pvalue - ex.pvalue) <= 1e-9 * ex.pvalue
+                       : (bd.p_lower <= ex.pvalue * (1 + 1e-9) && ex.pvalue <= bd.p_upper * (1 + 1e-9)),
+              msg);
+      }
+  }
+
   // 3. degenerate tables: one row or one column left after dropping the zeros
   for (const Table& t : std::vector<Table>{{{0, 0, 0}, {1, 2, 3}}, {{0, 4}, {0, 5}, {0, 1}}, {{0, 0}, {0, 0}}}) {
     for (const char* stat : {"prob", "chisq"}) {

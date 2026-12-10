@@ -133,7 +133,7 @@ Computed columns (by `recompute.py`):
 | `approx_p`, `approx_method`                                                                  | asymptotic p-value from scipy (for `power`: noncentral chi-square power, as G*Power)                                                                                                                                                                                             |
 | `exact_p`, `exact_stat_used`, `exact_method`                                                 | exact p-value, the ordering statistic used, and the algorithm (for `power`: exact power)                                                                                                                                                                                         |
 | `exact_status`                                                                               | `ok`; `timeout > 60 s` (our tool stopped at the limit; `exact_p` empty, `time_ours_s` = 60)                                                                                                                                                                                      |
-| `bound_p`                                                                                    | certified upper bound on the exact p when our exact computation stopped at 60 s (GOF: Chernoff bound from `multinomial.pvalue(theta=1.0)`; KS: DKW-Massart)                                                                                                                      |
+| `bound_p`                                                                                    | certified upper bound on the exact p when our exact computation stopped at 60 s (GOF: Chernoff bound from `multinomial.pvalue(theta=1.0)`; KS: DKW-Massart; tables: `table_test(max_seconds=60)`)                                                                                                                      |
 | `exact_over_approx`                                                                          | `exact_p / approx_p`                                                                                                                                                                                                                                                             |
 | `time_ours_s`                                                                                | seconds per exact computation with our tools (protocol below)                                                                                                                                                                                                                    |
 | `existing_exact_tool`, `existing_exact_p`, `time_existing_exact_s`, `existing_exact_setting` | the existing exact tool, its output, its time, its settings (workspace, theta, timelimit)                                                                                                                                                                                        |
@@ -173,9 +173,13 @@ Computed columns (by `recompute.py`):
   `dgof::cvm.test` (asymptotic law). `cvm2`: two-sample CvM with ties, `exactcounts.cvm_test(y=...)` (permutation law given the
   pooled counts); approximate p: `scipy.stats.cramervonmises_2samp(method='asymptotic')`. `watson_u2`: Watson U^2, certified bounds by `exactcounts.watson_test` (chain over (S, A, B);
   A exact on a lattice for a uniform null, width about 0.002-0.007; rounded otherwise, width up to 0.03);
-  approximate p: `dgof::cvm.test(type='U2')`. A lower bound above alpha gives the exact decision
-  (`extra.decision_exact_from`). `brown_ud2` (Brown's U_d^2): the papers do not define it; these rows have
-  `compute_error` and no computed columns.
+  approximate p: `dgof::cvm.test(type='U2')`. When the bounds of 1e8 cells contain alpha, one more call with 2e8
+  cells (same 60 s limit; `extra.grid_refined`, the first bounds in `extra.bounds_cells_1e8`). A lower bound above
+  alpha gives the exact decision (`extra.decision_exact_from`). `brown_ud2`: Brown's (1994) U_d^2 for grouped
+  circular data (Humphreys and Ruxton 2017, eq. 4 and 5, with Y_j = sum_{i<j} D_i + D_j / 2),
+  `exactcounts.watson_test(variant='brown')`: the lists of the Watson chain give the exact p; when they stop, a
+  certified upper bound from Watson's U^2 (U_d^2 <= U^2 + C0, `bound_p`, `exact_status = bound only`). Approximate
+  p: the limit law of the continuous Watson U^2 at U_d^2.
 - `maxz_box`: largest Nigrini z (continuity corrected) or largest |Pearson residual| over the k cells;
   exact family-wise p = 1 - P(all cells inside the box) by Levin's convolution (`exactcounts.maxz_test`; `tools/maxz.py` for Pearson residuals). Approximate p:
   Bonferroni.
@@ -185,7 +189,11 @@ Computed columns (by `recompute.py`):
   Pearson. The Fisher p is in `extra.exact_p_fisher`.
 - `contingency_rxc` (r >= 3 rows): exact conditional test by meet in the middle over the columns, with the vector
   of partial row sums as the key (`exactcounts.table_test`), ordering by probability or Pearson X2
-  (the other ordering is in `extra`); R `fisher.test` (under the 60 s limit) as the existing tool.
+  (the other ordering is in `extra`); R `fisher.test` (under the 60 s limit) as the existing tool. When the exact
+  computation stops (60 s or the memory limit), `exactcounts.table_test(max_seconds=60)` gives certified bounds
+  (`extra.bounds`, `bound_p` = upper bound, `extra.bound_detail` = the methods): Chernoff bounds of the
+  conditional law, the Fourier method and Chernoff bounds on the lattice of partial sums, and a bound search
+  (`experiments/bounds/README.md`).
 - `gof_multinomial` rows whose exact computation stops at 60 s get `bound_p` from
   `multinomial.pvalue(..., theta=1.0, full=True)`: a certified upper bound (Chernoff), useful for extreme tails
   (for p near 1 it is near 1 and says nothing).

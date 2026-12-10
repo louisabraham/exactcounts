@@ -50,6 +50,16 @@ plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": "
                      "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42})
 
+def save(fig, name):
+    """Save a figure; scatter markers become a 600 dpi bitmap so that printers do not run out of memory."""
+    from matplotlib.collections import PathCollection
+    for ax in fig.axes:
+        for c in ax.collections:
+            if isinstance(c, PathCollection):
+                c.set_rasterized(True)
+    fig.savefig(FIG / name, dpi=600)
+
+
 ALL_ROWS = json.load(open(DATA))["rows"]
 TABLE_FAMILIES = ("contingency_2xk", "contingency_rxc", "unconditional_2x2")
 
@@ -175,7 +185,7 @@ def fig_hero():
                Line2D([], [], marker="o", ls="", mfc="none", color=INK2, ms=4, label="published test, size only")]
     fig.legend(handles=handles, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.01))
     fig.tight_layout(rect=(0, 0.08, 1, 1), h_pad=1.0, w_pad=0.8)
-    fig.savefig(FIG / "fig_hero.pdf")
+    save(fig, "fig_hero.pdf")
     plt.close(fig)
     for (bf, tool), v in inside.items():
         M[f"inside_{bf}_{tool}"] = v
@@ -223,7 +233,7 @@ def fig_pvalues():
                for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r in rows)]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
-    fig.savefig(FIG / "fig_pvalues.pdf")
+    save(fig, "fig_pvalues.pdf")
     plt.close(fig)
 
 
@@ -265,7 +275,7 @@ def fig_errsize():
     handles.append(Line2D([], [], color=INK, lw=1.0, label="median (not KS)"))
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=1.5)
-    fig.savefig(FIG / "fig_errsize.pdf")
+    save(fig, "fig_errsize.pdf")
     plt.close(fig)
 
 
@@ -311,7 +321,7 @@ def fig_ordering():
                for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r, _ in pairs)]
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
-    fig.savefig(FIG / "fig_ordering.pdf")
+    save(fig, "fig_ordering.pdf")
     plt.close(fig)
     M["ord_tests"] = len(pairs)
     M["ord_papers"] = len({r["doi"] for r, _ in pairs})
@@ -355,6 +365,13 @@ def unified():
     M["u_stop"] = len(stop)
     M["u_stop_median_n"] = int(statistics.median([r["n"] for r in stop if r.get("n")]))
     M["u_stop_bound"] = sum(r.get("decision_exact") is not None for r in stop)
+    # all the tests with counts: share with a decision at the level of the paper (exact p-value or
+    # certified bounds); the others: no decision (search stopped, or a statistic that we do not support)
+    M["decided"] = sum(r.get("decision_exact") is not None for r in WITH)
+    M["decided_total"] = len(WITH)
+    M["undecided"] = len(WITH) - M["decided"]
+    # one decimal, so that a share below 100% is not printed as 100
+    M["decided_pct"] = "100" if not M["undecided"] else f"{100 * M['decided'] / len(WITH):.1f}"
     nk = [r for r in big if not is_ks(r) and r.get("n")]
     for name, lo, hi in (("small", 0, 30), ("mid", 100, 1000), ("large", 1000, 10**12)):
         v = [abs(r["approx_p"] - p_exact(r)) for r in nk if lo <= r["n"] < hi]
@@ -428,7 +445,7 @@ def fig_times():
     ax.text(hi * 0.5, lo * 30, "our package\nstopped", ha="right", fontsize=6.5, color=INK2)
     ax.set_xlabel("ours (s)"); ax.set_ylabel("existing exact tool (s)")
     fig.tight_layout()
-    fig.savefig(FIG / "fig_times.pdf")
+    save(fig, "fig_times.pdf")
     plt.close(fig)
 
 
@@ -576,6 +593,17 @@ def random_sample():
     per_paper("approx", lambda r: r.get("decision_change"))
     per_paper("error", lambda r: r.get("reporting_error"))
     per_paper("repchange", lambda r: r.get("reported_vs_exact_change"))
+    # the printed decision of the paper differs from the exact one because of the approximation, and
+    # among these: a significant result in the paper that the exact p-value does not support
+    per_paper("revapprox", lambda r: r.get("decision_change_cause") == "approximation")
+    per_paper("revsig", lambda r: r.get("decision_change_cause") == "approximation"
+              and r.get("decision_reported") is True and r.get("decision_exact") is False)
+    ch = [r for r in R if r.get("decision_change")]
+    M["rs_approx_sig_to_ns"] = sum(r.get("decision_at_reported_alpha_approx") is True and r.get("decision_exact") is False
+                                   for r in ch)
+    M["rs_approx_ns_to_sig"] = sum(r.get("decision_at_reported_alpha_approx") is False and r.get("decision_exact") is True
+                                   for r in ch)
+    M["rs_approx_small_tables"] = sum(r["test_family"] == "contingency_2xk" and r.get("k") in (2, 3) for r in ch)
     per_paper("slow", lambda r: (r.get("time_existing_exact_s") or 0) > 10 or not (r.get("existing_exact_status") or "ok").startswith("ok"))
     M["rs_ours_max_s"] = max((r.get("time_ours_s") or 0) for r in R)
     M["rs_ours_over1"] = sum((r.get("time_ours_s") or 0) > 1 for r in R)
@@ -637,7 +665,7 @@ def trend():
     ax.set_xlabel("year of the paper")
     ax.legend(frameon=False, fontsize=6.5, loc="upper center", ncol=1)
     fig.tight_layout()
-    fig.savefig(FIG / "fig_trend.pdf")
+    save(fig, "fig_trend.pdf")
     plt.close(fig)
 
 

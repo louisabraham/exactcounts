@@ -31,13 +31,15 @@ def table_test(table, stat="prob", *, threads=1, max_seconds=0.0):
     of the last two columns (sums of hypergeometric tails); larger tables use
     a network algorithm (threads > 1 splits the list steps).
     max_seconds > 0: the call stops after this time. For tables with 3 rows
-    and 3 columns or more, the exact search has 0.7 max_seconds; when it does
-    not finish, a bound search uses the rest of the time. The result is then
-    a certified bound: exact is False, p_lower <= p <= p_upper (mass found in
-    the tail, and 1 - mass found out of the tail, also at most a bound from
-    the counts of tables), and pvalue is p_upper. When a certified upper
-    bound below 1e-10 is known before the search, the search stops after 1 s
-    and p_lower is 0.
+    and 3 columns or more (also 2 x k with k >= 4): first Chernoff bounds of
+    the conditional law (a few percent of the time), then the exact search
+    until 0.45 max_seconds; when it does not finish, certified bounds from
+    the conditional law of the statistic (Fourier method and Chernoff bounds
+    on the lattice of partial sums) until 0.9 max_seconds, then a bound
+    search. The result is then a certified bound: exact is False,
+    p_lower <= p <= p_upper (the intersection of all the bounds), and pvalue
+    is p_upper. When a certified upper bound below 1e-10 is known before the
+    search, the search stops after 1 s.
     """
     if stat not in _TABLE_STATS:
         raise ValueError("stat must be 'prob' or 'chisq'")

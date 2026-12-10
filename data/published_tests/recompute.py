@@ -420,7 +420,9 @@ def table_bounds(T, stat, out, extra):
         extra["bounds"] = [float(res.pvalue), float(res.pvalue)]
     else:
         extra["bound_method"] = (f"exactcounts.table_test(stat='{stat}', max_seconds={LIMIT:.0f}): certified bounds "
-                                 "(exact search, then a forward bound search; Stirling bound)")
+                                 "(Chernoff bounds of the conditional law, exact search, then the Fourier method and "
+                                 "Chernoff bounds on the lattice of partial sums, then a forward bound search)")
+        extra["bound_detail"] = res.method
         extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
     out["bound_p"] = extra["bounds"][1]
 
@@ -604,6 +606,8 @@ def do_ks(r, counts, null, stat):
         return do_cvm2(r, counts)
     if stat == "watson_u2":
         return do_watson1(r, counts, null)
+    if stat == "brown_ud2":
+        return do_brown1(r, counts, null)
     if stat not in ("ks1",):
         raise ValueError(f"exact_stat {stat} is not supported for ks_discrete")
     p = np.array(null, float) / sum(null)
@@ -696,10 +700,18 @@ def do_watson1(r, counts, null):
     import dp
     x = ints(counts); n = sum(x); p = np.array(null, float) / sum(null)
     u = float(ec.watson_test(x, list(p), cells=1e4).statistic)
-    def f():
-        q = ec.watson_test(x, list(p), cells=1e8)
+    def f(cells=1e8):
+        q = ec.watson_test(x, list(p), cells=cells)
         return (q.p_lower, q.p_upper)
     b, t, how, est = ours_py(f)
+    alpha = fnum(r.get("alpha")) or 0.05
+    refined = None
+    if b is not None and b[0] < alpha <= b[1] and b[1] > b[0]:
+        # the bounds contain alpha: one more call with a finer grid (2e8 cells, 3 GB), under the same limit
+        b2, t2, how2, est2 = ours_py(lambda: f(2e8))
+        if b2 is not None:
+            refined = {"bounds_cells_1e8": [float(b[0]), float(b[1])], "time_cells_1e8_s": t}
+            b, t, how, est = b2, t2, how2, est2
     ap, ta, ast = (None, None, "not run") if not ARGS.existing or n > 100000 else r_dgof_cvm(x, p, "U2")
     out = dict(k=len(p), n=n, statistic_name="one-sample discrete Watson U2", statistic_recomputed=u,
                approx_p=ap, approx_method="R dgof::cvm.test(type='U2') (asymptotic law of Choulakian et al. 1994)",
@@ -708,8 +720,57 @@ def do_watson1(r, counts, null):
                existing_exact_tool="none (Monte Carlo or the asymptotic law only)", existing_exact_status="no exact tool")
     extra = {"time_ours_protocol": how, "bounds": None if b is None else [float(b[0]), float(b[1])],
              "time_dgof_s": ta, "dgof_status": ast}
+    if refined:
+        extra.update(refined)
+        extra["grid_refined"] = "cells=2e8: the bounds with cells=1e8 contain alpha"
+        out["exact_method"] += "; grid of 2e8 cells when the bounds of 1e8 cells contain alpha"
     if b is not None and b[1] > 1.1 * b[0]:
         out.update(exact_p=None, bound_p=float(b[1]), exact_status="bound only")
+    return out, extra
+
+
+def watson_limit_sf(u):
+    """P(U^2 > u) for the limit law of the continuous Watson U^2: 2 sum_{m>=1} (-1)^(m-1) exp(-2 m^2 pi^2 u)."""
+    if u <= 0:
+        return 1.0
+    s = 0.0
+    for m in range(1, 200):
+        t = math.exp(-2 * m * m * math.pi ** 2 * u)
+        s += t if m % 2 else -t
+        if t < 1e-300:
+            break
+    return min(1.0, max(0.0, 2 * s))
+
+
+def brown_ud2(x, p):
+    """Brown (1994) U_d^2, equations 4 and 5 of Humphreys and Ruxton (2017)."""
+    x = np.asarray(x, float); p = np.asarray(p, float); n = x.sum()
+    D = x - n * p
+    Y = np.cumsum(D) - D / 2
+    return float(((p * Y ** 2).sum() - (p * Y).sum() ** 2) / n + (p ** 2 * (1 - p / 2)).sum() / 6
+                 + (p * D ** 2).sum() / (12 * n))
+
+
+def do_brown1(r, counts, null):
+    """One-sample Brown (1994) U_d^2 for grouped circular data: exactcounts.watson_test(variant='brown'), the lists
+    (exact p) or, when they stop, a certified upper bound from Watson's U^2 (U_d^2 <= U^2 + C0, p_lower = 0).
+    Approximation: the limit law of the continuous Watson U^2 (the grouping correction of Brown aims at it)."""
+    x = ints(counts); n = sum(x); p = np.array(null, float) / sum(null)
+    u = brown_ud2(x, p)
+    def f():
+        q = ec.watson_test(x, list(p), cells=1e8, variant="brown")
+        return (q.p_lower, q.p_upper, q.exact, q.statistic, q.method)
+    b, t, how, est = ours_py(f)
+    out = dict(k=len(p), n=n, statistic_name="one-sample discrete Brown U_d2 (grouped Watson U2)", statistic_recomputed=u,
+               approx_p=watson_limit_sf(u), approx_method="limit law of the continuous Watson U^2 at U_d^2: 2 sum (-1)^(m-1) exp(-2 m^2 pi^2 u)",
+               exact_p=None if b is None else float(b[1]), exact_status=est, exact_stat_used="U_d2",
+               exact_method="exactcounts.watson_test(variant='brown'): lists of the pairs (A, B) of the chain (exact p); else a certified upper bound from the grid of Watson's U^2 (U_d^2 <= U^2 + C0)",
+               time_ours_s=t, existing_exact_tool="none (Monte Carlo only)", existing_exact_status="no exact tool")
+    extra = {"time_ours_protocol": how, "bounds": None if b is None else [float(b[0]), float(b[1])]}
+    if b is not None:
+        extra["statistic_package"] = float(b[3]); extra["method_package"] = b[4]
+        if not b[2]:
+            out.update(exact_p=None, bound_p=float(b[1]), exact_status="bound only")
     return out, extra
 
 

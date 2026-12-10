@@ -74,8 +74,9 @@ def slope(ds):
     return float(np.polyfit(x, y, 1)[0])
 
 
-SHOW = {"gof": [3, 5, 8, 12], "t2k": [3, 6, 10], "rxc": [[3, 3], [4, 4], [6, 6]], "ranks": [3, 10, 50],
-        "ks1": [10, 50], "ks2": [10, 50], "barnard": [2]}
+# in the order of the tests of the paper: goodness of fit, ordered categories, tables, rank tests, Barnard
+SHOW = {"gof": [3, 5, 8, 12], "ks1": [10, 50], "ks2": [10, 50], "t2k": [3, 6, 10],
+        "rxc": [[3, 3], [4, 4], [6, 6]], "ranks": [3, 10, 50], "barnard": [2]}
 
 
 def fig_scaling(pts):
@@ -123,7 +124,7 @@ def table_frontier(front):
     for d in front:
         by[(d["family"], json.dumps(d["shape"]))][d["tool"]] = d
     lines, ratios = [], {}
-    order = ["gof", "t2k", "rxc", "ranks", "ks1", "ks2", "barnard"]
+    order = ["gof", "ks1", "ks2", "t2k", "rxc", "ranks", "barnard"]
     for fam in order:
         keys = sorted([k for k in by if k[0] == fam], key=lambda k: json.loads(k[1]) if fam != "rxc" else tuple(json.loads(k[1])))
         first = True
@@ -156,10 +157,10 @@ def table_correctness(c):
         return f"${m} \\times 10^{{{int(e)}}}$"
 
     rows = [("Goodness of fit, $X^2$", "gof_chisq"), ("Goodness of fit, $G$", "gof_llr"),
-            ("Goodness of fit, probability", "gof_prob"), (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
-            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("Rank test with ties", "ranks"),
-            ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
-            ("Cram\\'er--von Mises", "cvm"), ("Watson", "watson")]
+            ("Goodness of fit, probability", "gof_prob"), ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
+            ("Cram\\'er--von Mises", "cvm"), ("Watson", "watson"),
+            (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
+            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("Rank test with ties", "ranks")]
     lines = []
     for a, b in rows:
         if b not in c:

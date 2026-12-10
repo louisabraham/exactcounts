@@ -169,6 +169,28 @@ static double st_watson(const IVec &x, const Vec &p) {
   return (B - A * A) / n;
 }
 
+// Brown's U_d^2, eq. 4 and 5 of Humphreys and Ruxton (2017), written directly
+static double st_brown(const IVec &x, const Vec &p) {
+  const size_t k = x.size();
+  double n = 0;
+  for (int v : x) n += v;
+  Vec D(k), Y(k);
+  for (size_t j = 0; j < k; ++j) D[j] = x[j] - n * p[j];
+  for (size_t j = 0; j < k; ++j) {
+    double s = 0;
+    for (size_t i = 0; i < j; ++i) s += D[i];
+    Y[j] = s + 0.5 * D[j];
+  }
+  double a = 0, b = 0, c = 0, e = 0;
+  for (size_t j = 0; j < k; ++j) {
+    a += p[j] * Y[j] * Y[j];
+    b += p[j] * Y[j];
+    c += p[j] * p[j] * (1 - 0.5 * p[j]);
+    e += p[j] * D[j] * D[j];
+  }
+  return (a - b * b) / n + c / 6 + e / (12 * n);
+}
+
 static double st_ks2(const IVec &x, const IVec &y) {
   double n1 = 0, n2 = 0, S1 = 0, S2 = 0, D = 0;
   for (int v : x) n1 += v;
@@ -312,6 +334,17 @@ int main() {
                   "watson_1sample auto, small cells " + tag);
             check(throws_any([&] { watson_1sample(x, p, 1000, "lists"); }), "watson lists stop " + tag);
           }
+        }
+        // Brown's U_d^2: lists exact, grid an upper bound (from Watson's U^2)
+        {
+          TestResult l = watson_1sample(x, p, 2e6, "lists", "brown");
+          const double ex = tail(p, n, l.statistic, [&](const IVec &z) { return st_brown(z, p); });
+          check(std::fabs(l.statistic - st_brown(x, p)) <= 1e-12 * (1 + l.statistic), "brown statistic " + tag);
+          check(l.exact && std::fabs(l.pvalue - ex) <= tolx,
+                "watson_1sample brown lists " + tag + " p=" + std::to_string(l.pvalue) + " ex=" + std::to_string(ex));
+          TestResult g = watson_1sample(x, p, 2e6, "grid", "brown");
+          check(!g.exact && g.p_lower == 0 && ex <= g.p_upper + tolb,
+                "watson_1sample brown grid " + tag + " hi=" + std::to_string(g.p_upper) + " ex=" + std::to_string(ex));
         }
         // max z, with and without the continuity correction
         for (bool cc : {true, false}) {
@@ -465,6 +498,7 @@ int main() {
   check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "xx"); }), "throw: method");
   check(throws([] { cvm_2sample({1, 2, 3}, {3, 2, 1}, 100, "xx"); }), "throw: method (two samples)");
   check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "xx"); }), "throw: method (Watson)");
+  check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "auto", "xx"); }), "throw: variant (Watson)");
   check(throws([] { maxz_1sample({1, 2, 3}, {1.0, 0.0, 0.0}); }), "throw: maxz p");
   check(throws([] { box_hypergeometric({1, 2}, {1, 1}, 3); }), "throw: n > N");
 

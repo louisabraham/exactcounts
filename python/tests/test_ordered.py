@@ -131,6 +131,33 @@ def test_watson_bounds_contain_exact():
     assert e.exact and g.p_lower <= e.pvalue <= g.p_upper
 
 
+def brown(x, p):
+    """Brown's U_d^2, equations 4 and 5 of Humphreys and Ruxton (2017)."""
+    n = x.sum()
+    D = x - n * p
+    Y = np.cumsum(D) - D / 2
+    return float(((p * Y ** 2).sum() - (p * Y).sum() ** 2) / n + (p ** 2 * (1 - p / 2)).sum() / 6
+                 + (p * D ** 2).sum() / (12 * n))
+
+
+def test_brown_lists_exact_grid_upper():
+    rng = random.Random(5)
+    for k, n in [(3, 12), (4, 15), (5, 10)]:
+        for _ in range(3):
+            p = np.array([rng.uniform(0.5, 2) for _ in range(k)])
+            p /= p.sum()
+            x = np.array(rng.choice(list(outcomes(k, n))))
+            r = watson_test(x.tolist(), p.tolist(), variant="brown")
+            assert r.statistic == pytest.approx(brown(x, p), rel=1e-10, abs=1e-12)
+            e = enum_p(lambda y: brown(y, p), k, n, p, r.statistic)
+            assert r.exact and r.method == "brown-markov-chain-list-dp"
+            assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
+            g = watson_test(x.tolist(), p.tolist(), cells=2e6, method="grid", variant="brown")
+            assert not g.exact and g.p_lower == 0 and e <= g.p_upper + 1e-12
+    with pytest.raises(ValueError):
+        watson_test([1, 2, 3], [0.2, 0.3, 0.5], variant="watson")
+
+
 def tables_2row(c, n1):
     def rec(i, left):
         if i == len(c) - 1:

@@ -466,6 +466,33 @@ inline double watson_stat(const std::vector<int> &x, const std::vector<double> &
   return (B - A * A) / n;
 }
 
+// Brown (1994) U_d^2 for grouped circular data (Humphreys and Ruxton 2017, eq. 4
+// and 5): with D_j = O_j - n p_j and Y_j = sum_{i<j} D_i + D_j / 2,
+// U_d^2 = (sum p_j Y_j^2 - (sum p_j Y_j)^2) / n + (1/6) sum p_j^2 (1 - p_j / 2)
+//         + sum p_j D_j^2 / (12 n).
+// With S_j = sum_{i<=j} D_i (S_k = 0) and t_j = (p_j + p_{j+1}) / 2:
+// sum p_j Y_j = sum t_j S_j = A and sum p_j Y_j^2 = sum t_j S_j^2 - sum p_j D_j^2 / 4,
+// so U_d^2 = (B - A^2) / n + C0 with B = sum t_j S_j^2 - sum p_j D_j^2 / 6 (Watson's
+// A and B, and a term of each cell) and C0 = (1/6) sum p_j^2 (1 - p_j / 2).
+inline double brown_c0(const std::vector<double> &p) {
+  double c = 0;
+  for (double q : p) c += q * q * (1 - q / 2);
+  return c / 6;
+}
+inline double brown_stat(const std::vector<int> &x, const std::vector<double> &p) {
+  const std::size_t k = x.size();
+  double n = 0;
+  for (int v : x) n += v;
+  double S = 0, A = 0, B = 0;  // S: sum of D before cell j
+  for (std::size_t c = 0; c < k; ++c) {
+    const double D = x[c] - n * p[c], Y = S + D / 2;
+    A += p[c] * Y;
+    B += p[c] * Y * Y + p[c] * D * D / 12;
+    S += D;
+  }
+  return (B - A * A) / n + brown_c0(p);
+}
+
 inline double zstat(int j, double p, double n, bool cc) {
   double dev = std::fabs(j / n - p);
   double num = dev;
@@ -1546,12 +1573,17 @@ inline std::int64_t point_key(double x, int &edge) {
 // false when a step has more than max_points points or the work is above max_work: the
 // cost is that of a list of the outcomes, unless many paths have the same (A, B) (a
 // lattice: uniform p).  Else lo <= p <= hi, hi - lo = mass removed by the cuts.
+// brown = true: Brown's U_d^2 (brown_stat): the term -p_c D_c^2 / 6 of a cell depends on
+// the step (D_c = O_c - n p_c, O_c = destination - source), and the last cell
+// (D = n - destination - n p_{k-1}) adds its own at the last step; U_d^2 >= u when
+// B - A^2 >= n (u - C0).
 inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::size_t max_points,
-                          std::int64_t max_work, double &lo, double &hi, std::int64_t &work) {
+                          std::int64_t max_work, double &lo, double &hi, std::int64_t &work,
+                          bool brown = false) {
   const int k = static_cast<int>(p.size());
   std::vector<double> P = cumsum(p), r = chain_ratios(p), t(k);
   for (int i = 0; i < k; ++i) t[i] = (p[i] + p[(i + 1) % k]) / 2;
-  const double v = n * u * (1 - kRtol);
+  const double v = brown ? n * (u * (1 - kRtol) - brown_c0(p)) : n * u * (1 - kRtol);
   if (!(v > 0)) {
     lo = hi = 1.0;
     return true;
@@ -1602,12 +1634,25 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
       work += static_cast<std::int64_t>(T);
       if (work - work0 > max_work) return false;
       const double Z = j - n * P[c], da = t[c] * Z, db = t[c] * (Z * Z);
+      // Brown: the term of cell c for the step from source i (and of the last cell)
+      const auto dbi = [&](std::size_t i) {
+        if (!brown) return db;
+        const double D = (j - src[i]) - n * p[c];
+        double v2 = db - p[c] * D * D / 6;
+        if (last) {
+          const double Dl = (n - j) - n * p[k - 1];
+          v2 -= p[k - 1] * Dl * Dl / 6;
+        }
+        return v2;
+      };
       if (last) {  // the statistic of each point
-        for (const auto &iw : in)
+        for (const auto &iw : in) {
+          const double dbs = dbi(iw.first);
           for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
-            const double a = PA[e] + da, b = PB[e] + db;
+            const double a = PA[e] + da, b = PB[e] + dbs;
             if (b - a * a >= v) tail += iw.second * PM[e];
           }
+        }
         continue;
       }
       if (T > 0x7FFFFFF0u) return false;
@@ -1629,9 +1674,9 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
         return q;
       };
       for (const auto &iw : in) {
-        const double w = iw.second;
+        const double w = iw.second, dbs = dbi(iw.first);
         for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
-          const double a = PA[e] + da, b = PB[e] + db;
+          const double a = PA[e] + da, b = PB[e] + dbs;
           int ea, eb;
           const std::int64_t xa = point_key(a, ea), xb = point_key(b, eb);
           std::size_t q = slot(xa, xb);
@@ -1686,7 +1731,7 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
     if (last) break;
     src.swap(nsrc); off.swap(noff); PA.swap(nPA); PB.swap(nPB); PM.swap(nPM); mass.swap(nmass);
   }
-  if (steps == 0) tail = 0.0;  // k = 1: U^2 = 0 < u
+  if (steps == 0) tail = brown && v <= 0 ? 1.0 : 0.0;  // k = 1: U^2 = 0
   lo = std::min(1.0, tail);
   hi = std::min(1.0, tail + lost);
   return true;
@@ -1826,26 +1871,41 @@ inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> 
 // with an error above cells / 16 pairs in one step or 2 * cells operations.  "grid":
 // certified bounds; `cells` is the number of grid cells of the state (memory: about
 // 8 bytes x cells x 2).  "auto": the lists, and the grid when they stop.
+// variant "brown": Brown's (1994) U_d^2 for grouped data (brown_stat). The lists give
+// the exact p-value; the grid gives only an upper bound: U_d^2 = U^2 - sum p_j D_j^2 /
+// (6 n) + C0 <= U^2 + C0, so P(U_d^2 >= u) <= P(U^2 >= u - C0) (p_lower = 0).
 inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<double> &p,
-                                 double cells = 1e8, const std::string &method = "auto") {
+                                 double cells = 1e8, const std::string &method = "auto",
+                                 const std::string &variant = "choulakian") {
   namespace d = detail_ordered;
   if (!(cells >= 1e3) || !std::isfinite(cells))
     throw std::invalid_argument("watson_1sample: cells must be >= 1000");
   d::check_chain_method(method, "watson_1sample");
+  if (variant != "choulakian" && variant != "brown")
+    throw std::invalid_argument("watson_1sample: variant must be \"choulakian\" or \"brown\"");
+  const bool brown = variant == "brown";
   const int n = d::total(x, "watson_1sample");
   const std::vector<double> q = d::normalized(p, x.size(), "watson_1sample");
-  const double u = d::watson_stat(x, q);
+  const double u = brown ? d::brown_stat(x, q) : d::watson_stat(x, q);
+  const std::string tag = brown ? "brown-" : "";
   std::int64_t work = 0;
   if (method != "grid") {
     double lo = 0, hi = 1;
     const double pts = std::min(cells / 16, 4e9), ops = std::min(2 * cells, 4e18);
     if (d::watson1_lists(u, q, n, static_cast<std::size_t>(pts), static_cast<std::int64_t>(ops),
-                         lo, hi, work))
-      return hi - lo <= 1e-12 * lo ? exact_result(u, hi, work, "markov-chain-list-dp")
-                                   : bounds_result(u, lo, hi, work, "markov-chain-list-dp");
+                         lo, hi, work, brown))
+      return hi - lo <= 1e-12 * lo ? exact_result(u, hi, work, tag + "markov-chain-list-dp")
+                                   : bounds_result(u, lo, hi, work, tag + "markov-chain-list-dp");
     if (method == "lists")
       throw std::runtime_error("watson_1sample: too many pairs for the lists; use a larger "
                                "`cells` or method = \"auto\"");
+  }
+  if (brown) {
+    // P(U_d^2 >= u) <= P(U^2 >= u - C0); the ties of U^2 at u - C0 are in the tail
+    const double u2 = u * (1 - d::kRtol) - d::brown_c0(q);
+    if (!(u2 > 0)) return bounds_result(u, 0.0, 1.0, work, "brown-watson-bound");
+    auto b = d::watson1_bounds(u2 * (1 - 2 * d::kRtol), q, n, cells, work);
+    return bounds_result(u, 0.0, b.second, work, "brown-watson-bound");
   }
   auto b = d::watson1_bounds(u, q, n, cells, work);
   return bounds_result(u, b.first, b.second, work, "markov-chain-grid-dp");
