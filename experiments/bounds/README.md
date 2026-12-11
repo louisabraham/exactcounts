@@ -445,8 +445,12 @@ P(U_d^2 >= u) <= P(U^2 >= u - C0) (since U_d^2 <= U^2 + C0), with p_lower = 0.
   equal to a full enumeration of the 176851 outcomes). Not significant at
   0.05, as in the paper. The paper gives p = 0.24 by simulation. Other
   readings of eq. 4 give other values (0.042 with the printed upper limit
-  "j = 1", 0.032 with sum_{i<=j}); none gives 0.24. The dataset marks the
-  difference as a p inconsistency (column p_check).
+  "j = 1", 0.032 with sum_{i<=j}); none gives 0.24. With 1000 samples the
+  Monte Carlo standard error is 0.009, so 0.24 is 16 standard errors from
+  0.0928. The dataset marks the difference as a p inconsistency (column
+  p_check) and counts it as a reporting error (reporting_error_manual =
+  true). If the constant C0 is removed from the observed statistic only, the
+  exact p is 0.226: a possible cause.
 - martins (k = 8, n = 253): the lists stop; upper bound 1.24e-5 from U^2.
   Significant, as in the paper (p < 0.001).
 

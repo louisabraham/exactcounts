@@ -1229,7 +1229,7 @@
     "duplicate_of": "ranks_h-psoter-1"
    }
   ],
-  "generated": "2026-12-10T19:26:23",
+  "generated": "2026-12-11T02:50:39",
   "licence": "CC BY 4.0"
  },
  "rows": [
@@ -838080,7 +838080,7 @@
    "exact_status": "ok",
    "bound_p": null,
    "exact_over_approx": 0.7571417866951317,
-   "time_ours_s": 0.00023913593382363254,
+   "time_ours_s": 0.00023812967285657494,
    "existing_exact_tool": "none (Monte Carlo only)",
    "existing_exact_p": null,
    "existing_exact_status": "no exact tool",
@@ -838095,8 +838095,8 @@
    "decision_change_cause": "none",
    "statistic_check": null,
    "p_check": "inconsistent",
-   "reporting_error": null,
-   "reporting_error_note": "The paper prints p = 0.24 (simulation) for Brown's U_d^2; its eq. 4 has a printed typo in the upper limit of a sum, and no reading of eq. 4 that we tried gives 0.24 (our exact p for eq. 4-5 with the limit j - 1: 0.0928). Not checkable.",
+   "reporting_error": true,
+   "reporting_error_note": "The paper prints p = 0.24 (simulation, 1000 samples) for Brown's U_d^2. The exact p of eq. 4-5 is 0.0928 (the printed upper limit of the sum in eq. 4 is a typo, read as j - 1), and the asymptotic p is 0.123. With 1000 samples the Monte Carlo standard error is 0.009, so 0.24 is 16 standard errors away. Other readings of eq. 4 give smaller p-values. If the constant (1/6) sum p_j^2 (1 - p_j/2) of eq. 5 is removed from the observed statistic only, the exact p is 0.226 (a possible cause). The decision at 5% does not change.",
    "notes": "Brown's U_d^2 (paper eq. 5, with half-cell correction), not the Choulakian U^2. p by simulation: fraction of 1000 uniform samples with a statistic at least as large.",
    "extra": {
     "bounds": [
@@ -838105,10 +838105,10 @@
     ],
     "method_package": "brown-markov-chain-list-dp",
     "statistic_package": 0.14145833333333332,
-    "time_ours_protocol": "median of 5 x mean of 423"
+    "time_ours_protocol": "median of 5 x mean of 428"
    },
-   "input_hash": "724d14406d76b4e6",
-   "computed_at": "2026-12-10T19:26:23"
+   "input_hash": "5e229028793b77fe",
+   "computed_at": "2026-12-11T02:50:38"
   },
   {
    "id": "cvm_h-humphreys17_marriages_ug2",
