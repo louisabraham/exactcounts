@@ -1,0 +1,1 @@
+P(741,'developmental biology (zebrafish, transcriptomics)','no_counts',2,0,'two chi-square tests on gene classes (maternal-zygotic / pure zygotic / maternal; coding vs non-coding), P < 2.22e-16; gene counts only in Venn diagrams of Fig. 2E (image), not in the text; no sizes rows (n not in the text); KS / Wilcoxon on expression values not on counts')

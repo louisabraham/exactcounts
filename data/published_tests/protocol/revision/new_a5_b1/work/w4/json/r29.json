@@ -1,0 +1,391 @@
+[
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), age (60-70, 71-80, 81-90), CF vs non-CF (2x3)",
+"counts": [
+[
+52,
+56,
+3
+],
+[
+66,
+64,
+5
+]
+],
+"reported_statistic": "X2=0.379",
+"reported_p": "0.84",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 0.3791 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-1"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), gender (man, woman), CF vs non-CF (2x2)",
+"counts": [
+[
+94,
+17
+],
+[
+99,
+36
+]
+],
+"reported_statistic": "X2=4.644",
+"reported_p": "0.031",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 4.6441 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-2"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), marital status (married, other), CF vs non-CF (2x2)",
+"counts": [
+[
+90,
+21
+],
+[
+114,
+21
+]
+],
+"reported_statistic": "X2=0.487",
+"reported_p": "0.485",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 0.4871 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-3"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), educational attainment (4 levels), CF vs non-CF (2x4)",
+"counts": [
+[
+60,
+34,
+15,
+2
+],
+[
+85,
+34,
+7,
+9
+]
+],
+"reported_statistic": "X2=9.422",
+"reported_p": "0.024",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 9.4221 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-4"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), polypharmacy (<5, >=5), CF vs non-CF (2x2)",
+"counts": [
+[
+108,
+3
+],
+[
+131,
+4
+]
+],
+"reported_statistic": "X2=0.000",
+"reported_p": "1.000",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 0.0001 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-5"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), tumor stage (I-IV), CF vs non-CF (2x4)",
+"counts": [
+[
+2,
+14,
+35,
+60
+],
+[
+3,
+15,
+47,
+70
+]
+],
+"reported_statistic": "X2=0.522",
+"reported_p": "0.935",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 0.5221 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-6"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), chemotherapy cycles (<3, >=3), CF vs non-CF (2x2)",
+"counts": [
+[
+40,
+71
+],
+[
+75,
+60
+]
+],
+"reported_statistic": "X2=9.323",
+"reported_p": "0.002",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 9.3231 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-7"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), dietary habits (normal, unhealthy), CF vs non-CF (2x2)",
+"counts": [
+[
+67,
+44
+],
+[
+96,
+39
+]
+],
+"reported_statistic": "X2=3.149",
+"reported_p": "0.076",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 3.1491 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-8"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), Charlson comorbidity index (moderate, high, severe; low risk 0/0 dropped), CF vs non-CF (2x3)",
+"counts": [
+[
+38,
+57,
+16
+],
+[
+50,
+70,
+15
+]
+],
+"reported_statistic": "X2=0.664",
+"reported_p": "0.717",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 0.6641 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-9"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), nutritional risk (no, yes), CF vs non-CF (2x2)",
+"counts": [
+[
+47,
+64
+],
+[
+75,
+60
+]
+],
+"reported_statistic": "X2=4.254",
+"reported_p": "0.039",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 4.2541 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-10"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), sleep disturbance (no, yes), CF vs non-CF (2x2)",
+"counts": [
+[
+13,
+98
+],
+[
+34,
+101
+]
+],
+"reported_statistic": "X2=7.155",
+"reported_p": "0.007",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 7.1551 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-11"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), depression (no, yes), CF vs non-CF (2x2)",
+"counts": [
+[
+15,
+96
+],
+[
+43,
+92
+]
+],
+"reported_statistic": "X2=11.369",
+"reported_p": "<0.001",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 11.3691 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-12"
+},
+{
+"field": "oncology nursing (cognitive frailty)",
+"doi": "10.3389/fonc.2026.1843050",
+"citation": "Wang et al. 2026",
+"journal": "Front Oncol",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "¹Chi-square test. When the assumptions of the chi-square test were not met, continuity correction chi-square test or Fisher’s exact test was applied. For larger tables with multiple rows and columns, the Fisher–Freeman–Halton exact test was used.",
+"method_quote_location": "table footnote",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test (continuity-corrected or Fisher / Fisher-Freeman-Halton when assumptions not met), participation in cognitive training (no, yes), CF vs non-CF (2x2)",
+"counts": [
+[
+76,
+35
+],
+[
+48,
+87
+]
+],
+"reported_statistic": "X2=26.396",
+"reported_p": "<0.001",
+"notes": "rows: CF group (n=111) / non-CF (n=135); columns: levels; statistic printed as 26.3961 with the footnote mark ¹ attached",
+"id": "random_pmc-b29-13"
+}
+]

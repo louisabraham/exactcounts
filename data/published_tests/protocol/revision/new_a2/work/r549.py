@@ -1,0 +1,8 @@
+P=dict(status='counts',field='child mental health services (survey)',ntc='5',nwc='5',sw='Stata 17',
+ note='Table 1, caregiver did not respond (N=4531) vs responded (N=1124); Pearson chi-square; unweighted frame counts; Table 2-3 use survey-weighted regression (not in scope)',
+ q='Proportions tested using Pearson chi-square test of independence',ql='table footnote')
+R=[dict(test='Pearson chi-square test of independence, level of need CANS (0-3), non-responders vs responders (2x4)',counts=[[1626,1965,417,523],[424,500,88,112]],p='0.172',ds='table 1, exact',notes='rows: did not respond / responded; columns: CANS 0, 1, 2, 3'),
+ dict(test='Pearson chi-square test of independence, youth gender (male, female, other, unknown), non-responders vs responders (2x4)',counts=[[2264,2221,31,15],[559,557,7,1]],p='0.577',ds='table 1, exact',notes='rows: did not respond / responded; columns: male, female, other gender identity, unknown'),
+ dict(test='Pearson chi-square test of independence, youth ethnicity (non-Hispanic, Hispanic, unknown), non-responders vs responders (2x3)',counts=[[3060,804,667],[785,172,167]],p='0.148',ds='table 1, exact',notes='rows: did not respond / responded; columns: non-Hispanic, Hispanic, unknown'),
+ dict(test='Pearson chi-square test of independence, youth race (of color, white, unknown), non-responders vs responders (2x3)',counts=[[917,3210,404],[212,809,103]],p='0.583',ds='table 1, exact',notes='rows: did not respond / responded; columns: youth of color, white, unknown'),
+ dict(test='Pearson chi-square test of independence, youth age (5-9, 10-14, 15+), non-responders vs responders (2x3)',counts=[[1077,1891,1563],[275,479,370]],p='0.605',ds='table 1, exact',notes='rows: did not respond / responded; columns: 5-9, 10-14, 15+ years')]

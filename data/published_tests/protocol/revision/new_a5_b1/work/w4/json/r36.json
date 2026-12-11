@@ -1,0 +1,350 @@
+[
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, sex (male, female), BAET vs COT (2x2)",
+"counts": [
+[
+14,
+36
+],
+[
+15,
+35
+]
+],
+"reported_statistic": "χ2=0.05",
+"reported_p": "0.83",
+"notes": "rows: BAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-1"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, sex (male, female), TOETVA vs COT (2x2)",
+"counts": [
+[
+10,
+40
+],
+[
+15,
+35
+]
+],
+"reported_statistic": "χ2=1.33",
+"reported_p": "0.25",
+"notes": "rows: TOETVA (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-2"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, sex (male, female), AAET vs COT (2x2)",
+"counts": [
+[
+9,
+41
+],
+[
+15,
+35
+]
+],
+"reported_statistic": "χ2=1.97",
+"reported_p": "0.16",
+"notes": "rows: AAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-3"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, obesity BMI>=24 (yes, no), BAET vs COT (2x2)",
+"counts": [
+[
+22,
+28
+],
+[
+24,
+26
+]
+],
+"reported_statistic": "χ2=0.16",
+"reported_p": "0.69",
+"notes": "rows: BAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-4"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, obesity BMI>=24 (yes, no), TOETVA vs COT (2x2)",
+"counts": [
+[
+15,
+35
+],
+[
+24,
+26
+]
+],
+"reported_statistic": "χ2=3.41",
+"reported_p": "0.07",
+"notes": "rows: TOETVA (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-5"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, obesity BMI>=24 (yes, no), AAET vs COT (2x2)",
+"counts": [
+[
+16,
+34
+],
+[
+24,
+26
+]
+],
+"reported_statistic": "χ2=2.67",
+"reported_p": "0.10",
+"notes": "rows: AAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-6"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, tumor diameter (>=1 cm, <1 cm), BAET vs COT (2x2)",
+"counts": [
+[
+20,
+30
+],
+[
+23,
+27
+]
+],
+"reported_statistic": "χ2=0.37",
+"reported_p": "0.55",
+"notes": "rows: BAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-7"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, tumor diameter (>=1 cm, <1 cm), TOETVA vs COT (2x2)",
+"counts": [
+[
+21,
+29
+],
+[
+23,
+27
+]
+],
+"reported_statistic": "χ2=0.16",
+"reported_p": "0.69",
+"notes": "rows: TOETVA (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-8"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, tumor diameter (>=1 cm, <1 cm), AAET vs COT (2x2)",
+"counts": [
+[
+16,
+34
+],
+[
+23,
+27
+]
+],
+"reported_statistic": "χ2=2.06",
+"reported_p": "0.15",
+"notes": "rows: AAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-9"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, central lymph node metastasis (yes, no), BAET vs COT (2x2)",
+"counts": [
+[
+23,
+27
+],
+[
+21,
+29
+]
+],
+"reported_statistic": "χ2=0.16",
+"reported_p": "0.69",
+"notes": "rows: BAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-10"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, central lymph node metastasis (yes, no), TOETVA vs COT (2x2)",
+"counts": [
+[
+22,
+28
+],
+[
+21,
+29
+]
+],
+"reported_statistic": "χ2=0.04",
+"reported_p": "0.84",
+"notes": "rows: TOETVA (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-11"
+},
+{
+"field": "surgery (endoscopic thyroidectomy)",
+"doi": "10.3389/fonc.2025.1677239",
+"citation": "Qin et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "No significant differences were observed in gender, BMI, tumor diameter, and central lymph node metastasis among the groups, as determined by the chi-square test, indicating that the groups were comparable (Table 1).",
+"method_quote_location": "results text",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test, central lymph node metastasis (yes, no), AAET vs COT (2x2)",
+"counts": [
+[
+19,
+31
+],
+[
+21,
+29
+]
+],
+"reported_statistic": "χ2=0.17",
+"reported_p": "0.68",
+"notes": "rows: AAET (n=50) / COT (n=50); columns: levels",
+"id": "random_pmc-b36-12"
+}
+]

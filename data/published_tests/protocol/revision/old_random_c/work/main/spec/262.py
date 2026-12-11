@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-262-1":("Fisher's exact test or the chi-square test was used to compare the clinical features, characteristics, outcome, and pathologic findings of the children who survived with those who died.","methods")}

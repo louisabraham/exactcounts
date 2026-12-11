@@ -1,0 +1,851 @@
+[
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, gender (male, female), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+66,
+39
+],
+[
+55,
+44
+]
+],
+"reported_statistic": "χ2=1.126",
+"reported_p": "0.289",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-1"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, age (<50, >=50 years), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+52,
+53
+],
+[
+37,
+62
+]
+],
+"reported_statistic": "χ2=3.059",
+"reported_p": "0.080",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-2"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, body mass index (<18.5, 18.5-22.9, >=23), high-risk vs low-risk GIST, internal validation set (2x3)",
+"counts": [
+[
+30,
+45,
+30
+],
+[
+26,
+54,
+19
+]
+],
+"reported_statistic": "χ2=3.400",
+"reported_p": "0.183",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-3"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, smoking (no, yes), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+61,
+44
+],
+[
+59,
+40
+]
+],
+"reported_statistic": "χ2=0.470",
+"reported_p": "0.828",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-4"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, drinking (no, yes), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+69,
+36
+],
+[
+73,
+26
+]
+],
+"reported_statistic": "χ2=1.550",
+"reported_p": "0.213",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-5"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, gastrointestinal disease family history (no, yes), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+67,
+38
+],
+[
+84,
+15
+]
+],
+"reported_statistic": "χ2=11.729",
+"reported_p": "0.001",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-6"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, clinical symptoms (exist, none), high-risk vs low-risk GIST, internal validation set (2x2)",
+"counts": [
+[
+61,
+44
+],
+[
+26,
+73
+]
+],
+"reported_statistic": "χ2=21.110",
+"reported_p": "0.000",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-7"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, location (cardia and fundus, body, sinus), high-risk vs low-risk GIST, internal validation set (2x3)",
+"counts": [
+[
+24,
+53,
+28
+],
+[
+22,
+57,
+20
+]
+],
+"reported_statistic": "χ2=1.390",
+"reported_p": "0.499",
+"data_source": "table 1, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-8"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, gender (male, female), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+16,
+13
+],
+[
+13,
+9
+]
+],
+"reported_statistic": "χ2=0.078",
+"reported_p": "0.780",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-9"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, age (<50, >=50 years), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+10,
+19
+],
+[
+7,
+15
+]
+],
+"reported_statistic": "χ2=0.040",
+"reported_p": "0.842",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-10"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, body mass index (<18.5, 18.5-22.9, >=23), high-risk vs low-risk GIST, external validation set (2x3)",
+"counts": [
+[
+9,
+8,
+12
+],
+[
+7,
+8,
+7
+]
+],
+"reported_statistic": "χ2=0.617",
+"reported_p": "0.735",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-11"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, smoking (no, yes), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+16,
+13
+],
+[
+14,
+8
+]
+],
+"reported_statistic": "χ2=0.370",
+"reported_p": "0.543",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-12"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, drinking (no, yes), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+17,
+12
+],
+[
+13,
+9
+]
+],
+"reported_statistic": "χ2=0.001",
+"reported_p": "0.973",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-13"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, gastrointestinal disease family history (no, yes), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+11,
+18
+],
+[
+16,
+6
+]
+],
+"reported_statistic": "χ2=6.080",
+"reported_p": "0.014",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-14"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, clinical symptoms (exist, none), high-risk vs low-risk GIST, external validation set (2x2)",
+"counts": [
+[
+20,
+9
+],
+[
+10,
+12
+]
+],
+"reported_statistic": "χ2=2.855",
+"reported_p": "0.091",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-15"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, location (cardia and fundus, body, sinus), high-risk vs low-risk GIST, external validation set (2x3)",
+"counts": [
+[
+12,
+12,
+5
+],
+[
+9,
+9,
+4
+]
+],
+"reported_statistic": "χ2=0.008",
+"reported_p": "0.946",
+"data_source": "table 2, exact",
+"notes": "rows: high-risk (n=29) / low-risk (n=22); columns: levels",
+"id": "random_pmc-867-16"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, maximum tumor diameter (<5, >=5 cm), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+29,
+76
+],
+[
+54,
+45
+]
+],
+"reported_statistic": "χ2=15.309",
+"reported_p": "0.000",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-17"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, tumor boundaries (clear, unclear), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+40,
+65
+],
+[
+53,
+46
+]
+],
+"reported_statistic": "χ2=4.897",
+"reported_p": "0.027",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-18"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, echo pattern (homogeneous, inhomogeneous), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+50,
+55
+],
+[
+60,
+39
+]
+],
+"reported_statistic": "χ2=3.459",
+"reported_p": "0.063",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-19"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, calcification (exist, none), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+27,
+78
+],
+[
+15,
+84
+]
+],
+"reported_statistic": "χ2=3.477",
+"reported_p": "0.062",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-20"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, necrotic cystic degeneration (exist, none), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+39,
+66
+],
+[
+16,
+83
+]
+],
+"reported_statistic": "χ2=11.391",
+"reported_p": "0.001",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-21"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, blood flow signals (exist, none), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+57,
+48
+],
+[
+47,
+52
+]
+],
+"reported_statistic": "χ2=0.946",
+"reported_p": "0.331",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-22"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, tumor rupture (exist, none), high-risk vs low-risk GIST, ultrasound features (2x2)",
+"counts": [
+[
+15,
+90
+],
+[
+1,
+98
+]
+],
+"reported_statistic": "χ2=12.425",
+"reported_p": "0.000",
+"data_source": "table 3, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-23"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, maximum tumor diameter (<5, >=5 cm), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+27,
+78
+],
+[
+53,
+46
+]
+],
+"reported_statistic": "χ2=16.546",
+"reported_p": "0.000",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-24"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, tumor boundaries (clear, unclear), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+32,
+73
+],
+[
+65,
+34
+]
+],
+"reported_statistic": "χ2=25.287",
+"reported_p": "0.000",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-25"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, echo pattern (homogeneous, inhomogeneous), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+42,
+63
+],
+[
+55,
+44
+]
+],
+"reported_statistic": "χ2=4.944",
+"reported_p": "0.026",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-26"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, calcification (exist, none), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+32,
+73
+],
+[
+13,
+86
+]
+],
+"reported_statistic": "χ2=8.916",
+"reported_p": "0.003",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-27"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, necrotic cystic degeneration (exist, none), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+49,
+56
+],
+[
+16,
+83
+]
+],
+"reported_statistic": "χ2=21.841",
+"reported_p": "0.000",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-28"
+},
+{
+"field": "radiology (gastrointestinal stromal tumors, ultrasound)",
+"doi": "10.3389/fonc.2025.1590432",
+"citation": "Yang et al. 2025",
+"journal": "Front Oncol",
+"year": "2025",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "An independent samples t-test, Mann-Whitney U test, or chi-square test was performed to compare the clinical and ultrasound features in the high-risk and low-risk groups.|χ2",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-square test, tumor rupture (exist, none), high-risk vs low-risk GIST, endoscopic ultrasound features (2x2)",
+"counts": [
+[
+25,
+80
+],
+[
+2,
+97
+]
+],
+"reported_statistic": "χ2=21.067",
+"reported_p": "0.000",
+"data_source": "table 4, exact",
+"notes": "rows: high-risk (n=105) / low-risk (n=99); columns: levels",
+"id": "random_pmc-867-29"
+}
+]

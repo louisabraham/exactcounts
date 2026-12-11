@@ -1,0 +1,496 @@
+[
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), sex, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+333,
+760
+],
+[
+41,
+50
+]
+],
+"reported_p": "0.004",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: male, female",
+"id": "random_pmc-b14-1"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), fall risk, no bleeding vs bleeding (2x3)",
+"counts": [
+[
+42,
+734,
+317
+],
+[
+3,
+54,
+34
+]
+],
+"reported_p": "0.245",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: low, moderate, high",
+"id": "random_pmc-b14-2"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), alcohol frequency, no bleeding vs bleeding (2x4)",
+"counts": [
+[
+905,
+63,
+82,
+43
+],
+[
+69,
+7,
+6,
+9
+]
+],
+"reported_p": "0.048",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: never, occasional, regular, cessation",
+"id": "random_pmc-b14-3"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), smoke frequency, no bleeding vs bleeding (2x4)",
+"counts": [
+[
+895,
+10,
+99,
+89
+],
+[
+69,
+2,
+3,
+17
+]
+],
+"reported_p": "0.002",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: never, occasional, regular, cessation",
+"id": "random_pmc-b14-4"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), pregnancy status, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+683,
+410
+],
+[
+73,
+18
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, yes",
+"id": "random_pmc-b14-5"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), hypertension, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+779,
+314
+],
+[
+52,
+39
+]
+],
+"reported_p": "0.005",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, yes",
+"id": "random_pmc-b14-6"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), diabetes, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+949,
+144
+],
+[
+82,
+9
+]
+],
+"reported_p": "0.369",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, yes",
+"id": "random_pmc-b14-7"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), cancer, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+855,
+238
+],
+[
+69,
+22
+]
+],
+"reported_p": "0.595",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, yes",
+"id": "random_pmc-b14-8"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), cardiac insufficiency, no bleeding vs bleeding (2x2)",
+"counts": [
+[
+1052,
+41
+],
+[
+79,
+12
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, yes",
+"id": "random_pmc-b14-9"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), number of concomitant drugs, no bleeding vs bleeding (2x5)",
+"counts": [
+[
+795,
+234,
+35,
+12,
+17
+],
+[
+57,
+22,
+7,
+2,
+3
+]
+],
+"reported_p": "0.071",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: 0, 1, 2, 3, >=4",
+"id": "random_pmc-b14-10"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), surgery site, no bleeding vs bleeding (2x6)",
+"counts": [
+[
+173,
+546,
+19,
+165,
+169,
+21
+],
+[
+41,
+23,
+3,
+4,
+14,
+6
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: no, pelvic cavity, abdomen, blood vessel, chest, others",
+"id": "random_pmc-b14-11"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), heparin type, no bleeding vs bleeding (2x3)",
+"counts": [
+[
+855,
+199,
+39
+],
+[
+72,
+9,
+10
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: dalteparin, nadroparin, others; in Table 2 the dalteparin and nadroparin totals (927, 208) are swapped compared with Table 1 (208, 927); labels copied as printed",
+"id": "random_pmc-b14-12"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), duration, no bleeding vs bleeding (2x4)",
+"counts": [
+[
+320,
+736,
+31,
+6
+],
+[
+27,
+57,
+6,
+1
+]
+],
+"reported_p": "0.212",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: 1-3 days, 4-7 days, 8-14 days, >=15 days",
+"id": "random_pmc-b14-13"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), eGFR pre, no bleeding vs bleeding (2x5)",
+"counts": [
+[
+892,
+161,
+24,
+5,
+11
+],
+[
+57,
+19,
+6,
+7,
+2
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: G1, G2, G3a, G3b, >=G4",
+"id": "random_pmc-b14-14"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), liver function grade, no bleeding vs bleeding (2x4)",
+"counts": [
+[
+957,
+119,
+15,
+2
+],
+[
+73,
+18,
+0,
+0
+]
+],
+"reported_p": "0.053",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: normal, mild, moderate, severe",
+"id": "random_pmc-b14-15"
+},
+{
+"field": "medicine (pharmacology, bleeding risk)",
+"doi": "10.1038/s41598-026-52178-3",
+"citation": "Chen et al. 2026",
+"journal": "Sci Rep",
+"year": "2026",
+"software_reported": "R 4.4.1 (tableone)",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were analyzed using the chi-square (χ²) test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 2, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), indication, no bleeding vs bleeding (2x5)",
+"counts": [
+[
+41,
+1003,
+13,
+2,
+34
+],
+[
+16,
+70,
+3,
+0,
+2
+]
+],
+"reported_p": "< 0.001",
+"notes": "rows: no bleeding (n=1093) / bleeding (n=91) in the training cohort; columns: VTE treatment, VTE prevention, atrial fibrillation, ATE treatment, ATE prevention",
+"id": "random_pmc-b14-16"
+}
+]

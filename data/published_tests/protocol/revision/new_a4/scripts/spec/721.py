@@ -1,0 +1,4 @@
+P(721,'veterinary epidemiology (hepatitis E, foxes)','counts',5,2,'Fisher exact tests: sex and age (Table 1, text says no significant difference); year-to-year comparisons in Figure 1 only (per-year counts not printed, about 3 tests)')
+q="Differences in prevalences were compared by the Fisher exact test."
+R("Fisher exact test, HEV seroprevalence, male vs female foxes",[[367,91],[236,53]],"n.s.",method='exact',es='prob',sig='false',sw='R',notes='rows: male / female (unknown sex excluded, an assumption); columns: positive, negative; text: no statistically significant sex-associated difference',q=q,ql='methods')
+R("Fisher exact test, HEV seroprevalence, adult vs juvenile foxes",[[522,130],[70,11]],"n.s.",method='exact',es='prob',sig='false',sw='R',notes='rows: adult / juvenile (unknown age excluded, an assumption); columns: positive, negative; text: no statistically significant age-associated difference',q=q,ql='methods')

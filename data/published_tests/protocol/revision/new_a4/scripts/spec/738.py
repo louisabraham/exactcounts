@@ -1,0 +1,9 @@
+P(738,'psychiatry (gender dysphoria)','counts',6,6,'Table 1: 6 tests on counts across 3 groups (untreated, GAHT, GAHT-MAST); test per row not stated (Pearson or Fisher)')
+q="Frequencies were compared using Pearson’s and Fisher’s exact tests."
+n="rows: levels; columns: untreated (n=121), GAHT (n=84), GAHT-MAST (n=64)"
+R("Pearson chi-square or Fisher exact test (not stated per row), marital status single / in a relationship by group (2x3)",[[115,77,57],[6,7,7]],"0.314",method='unspecified',es='',notes=n,q=q,ql='methods',sw='SPSS 21.0')
+R("Pearson chi-square or Fisher exact test (not stated per row), employed / unemployed by group (2x3)",[[70,54,36],[51,30,25]],"0.545",method='unspecified',es='',notes=n+"; GAHT-MAST column sums to 61, not 64",q=q,ql='methods',sw='SPSS 21.0')
+R("Pearson chi-square or Fisher exact test (not stated per row), income < / > 3000 TL by group (2x3)",[[41,22,18],[80,62,46]],"0.460",method='unspecified',es='',notes=n,q=q,ql='methods',sw='SPSS 21.0')
+R("Pearson chi-square or Fisher exact test (not stated per row), social health insurance yes/no by group (2x3)",[[117,80,59],[4,4,5]],"0.397",method='unspecified',es='',notes=n,q=q,ql='methods',sw='SPSS 21.0')
+R("Pearson chi-square or Fisher exact test (not stated per row), current lifestyle legal gender / gender you want to be by group (2x3)",[[3,2,0],[118,82,100]],"0.451",method='unspecified',es='',notes=n+"; GAHT-MAST 'gender you want to be' printed as 100 (100%) although n = 64; copied as printed",q=q,ql='methods',sw='SPSS 21.0')
+R("Pearson chi-square or Fisher exact test (not stated per row), sexual orientation (heterosexual, homosexual, bisexual, other) by group (3x4)",[[118,1,1,1],[84,0,0,0],[64,0,0,0]],"0.716",fam='contingency_rxc',method='unspecified',es='',notes="rows: untreated, GAHT, GAHT-MAST; columns: heterosexual, homosexual, bisexual, other (asexual all 0, dropped)",q=q,ql='methods',sw='SPSS 21.0')

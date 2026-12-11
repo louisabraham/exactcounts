@@ -1,0 +1,3 @@
+P=dict(status='counts',field='nuclear medicine (brain PET)',ntc='1',nwc='1',note='Table 1 women (40) vs men (67), hybrid PET/MR scans; chi-square for categorical variables in methods',
+ q='t -Tests were performed for the comparison of means between two quantitative variables with normal distribution and Chi-square tests for comparison between two categorical variables.',ql='methods')
+R=[dict(test='Chi-square test, hybrid PET/MR scan, women vs men (2x2)',counts=[[19,21],[22,45]],p='0.13',ds='table 1, derived: n minus yes',notes='rows: women (n=40) / men (n=67); columns: hybrid PET/MR / PET only')]

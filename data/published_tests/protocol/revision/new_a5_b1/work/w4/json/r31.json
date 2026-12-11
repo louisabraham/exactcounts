@@ -1,0 +1,1082 @@
+[
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by age (4 levels) (2x4)",
+"counts": [
+[
+20,
+85,
+71,
+6
+],
+[
+5,
+34,
+24,
+2
+]
+],
+"reported_p": "0.858",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: < 20, 20–25, 26–30, 31-49",
+"id": "random_pmc-b31-1"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by religion (4 levels) (2x4)",
+"counts": [
+[
+125,
+52,
+3,
+2
+],
+[
+47,
+17,
+0,
+1
+]
+],
+"reported_p": "0.600",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Hindu, Buddhist, Christian, Islam",
+"id": "random_pmc-b31-2"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by ethnicity (6 levels) (2x6)",
+"counts": [
+[
+22,
+46,
+21,
+2,
+56,
+35
+],
+[
+9,
+15,
+5,
+1,
+21,
+14
+]
+],
+"reported_p": "0.938",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Brahmin, Chhetri/Thakuri, Madhesi, Muslim, Aadibasi/Janajati, Dalit",
+"id": "random_pmc-b31-3"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by marital status (4 levels) (2x4)",
+"counts": [
+[
+68,
+112,
+1,
+1
+],
+[
+18,
+46,
+1,
+0
+]
+],
+"reported_p": "0.336",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Married, Unmarried, Separated, Widowed",
+"id": "random_pmc-b31-4"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by education level (6 levels) (2x6)",
+"counts": [
+[
+3,
+34,
+64,
+41,
+24,
+12
+],
+[
+6,
+9,
+21,
+21,
+10,
+2
+]
+],
+"reported_p": "0.043",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Unable to read/write, Can read and write, Primary, Secondary, Higher Secondary, Bachelor and above",
+"id": "random_pmc-b31-5"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by occupation (8 levels) (2x8)",
+"counts": [
+[
+25,
+6,
+21,
+39,
+18,
+16,
+50,
+7
+],
+[
+5,
+4,
+5,
+18,
+4,
+9,
+20,
+0
+]
+],
+"reported_p": "0.220",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Housewife, Agriculture, Government service, Private service, Business, Labor, Student, Foreign employment",
+"id": "random_pmc-b31-6"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by family type (3 levels) (2x3)",
+"counts": [
+[
+59,
+77,
+46
+],
+[
+18,
+37,
+10
+]
+],
+"reported_p": "0.990",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: Nuclear, Joint, Extended",
+"id": "random_pmc-b31-7"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, awareness of menstruation before onset by monthly income (4 levels) (2x4)",
+"counts": [
+[
+38,
+67,
+33,
+22
+],
+[
+38,
+33,
+10,
+6
+]
+],
+"reported_p": "0.002",
+"data_source": "table 4, exact",
+"notes": "rows: aware / not aware; columns: < 30,000 NPR, 30,000–60,000 NPR, 61,000–90,000 NPR, > 90,000 NPR",
+"id": "random_pmc-b31-8"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by age (4 levels) (2x4)",
+"counts": [
+[
+21,
+113,
+89,
+6
+],
+[
+4,
+6,
+6,
+2
+]
+],
+"reported_p": "0.054",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: < 20, 20–25, 26–30, 31-49",
+"id": "random_pmc-b31-9"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by religion (4 levels) (2x4)",
+"counts": [
+[
+157,
+62,
+2,
+3
+],
+[
+15,
+7,
+1,
+0
+]
+],
+"reported_p": "0.439",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Hindu, Buddhist, Christian, Islam",
+"id": "random_pmc-b31-10"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by ethnicity (6 levels) (2x6)",
+"counts": [
+[
+30,
+55,
+22,
+3,
+69,
+42
+],
+[
+1,
+6,
+4,
+0,
+8,
+7
+]
+],
+"reported_p": "0.288",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Brahmin, Chhetri/Thakuri, Madhesi, Muslim, Aadibasi/Janajati, Dalit",
+"id": "random_pmc-b31-11"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by marital status (4 levels) (2x4)",
+"counts": [
+[
+81,
+148,
+1,
+1
+],
+[
+5,
+10,
+0,
+1
+]
+],
+"reported_p": "0.206",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Married, Unmarried, Widowed, Separated",
+"id": "random_pmc-b31-12"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by education status (6 levels) (2x6)",
+"counts": [
+[
+5,
+33,
+70,
+54,
+30,
+12
+],
+[
+4,
+10,
+15,
+8,
+4,
+2
+]
+],
+"reported_p": "0.558",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Unable to read/write, Can read and write, Primary level, Secondary level, Higher secondary level, Bachelor and above",
+"id": "random_pmc-b31-13"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by occupation (8 levels) (2x8)",
+"counts": [
+[
+29,
+9,
+21,
+51,
+18,
+19,
+63,
+7
+],
+[
+1,
+1,
+5,
+6,
+4,
+6,
+7,
+0
+]
+],
+"reported_p": "0.551",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Housewife, Agriculture, Government services, Private services, Business, Labor, Student, Foreign employment",
+"id": "random_pmc-b31-14"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by family type (3 levels) (2x3)",
+"counts": [
+[
+69,
+108,
+54
+],
+[
+8,
+6,
+2
+]
+],
+"reported_p": "0.294",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: Nuclear, Joint, Extended",
+"id": "random_pmc-b31-15"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, perceived adequacy of explanation of menstruation by monthly income (npr) (4 levels) (2x4)",
+"counts": [
+[
+52,
+89,
+37,
+25
+],
+[
+24,
+11,
+6,
+3
+]
+],
+"reported_p": "0.040",
+"data_source": "table 5, exact",
+"notes": "rows: adequate / inadequate; columns: < 30,000, 30,000–60,000, 61,000–90,000, > 90,000; p marked * (significant) in the table",
+"id": "random_pmc-b31-16"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by age (4 levels) (2x4)",
+"counts": [
+[
+9,
+38,
+33,
+2
+],
+[
+16,
+81,
+62,
+6
+]
+],
+"reported_p": "0.931",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: < 20, 20–25, 26–30, 31-49",
+"id": "random_pmc-b31-17"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by religion (4 levels) (2x4)",
+"counts": [
+[
+52,
+27,
+2,
+1
+],
+[
+120,
+42,
+1,
+1
+]
+],
+"reported_p": "0.212",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Hindu, Buddhist, Christian, Islam",
+"id": "random_pmc-b31-18"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by ethnicity (6 levels) (2x6)",
+"counts": [
+[
+10,
+27,
+2,
+2,
+31,
+10
+],
+[
+21,
+34,
+24,
+1,
+46,
+39
+]
+],
+"reported_p": "0.001",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Brahmin, Chhetri/Thakuri, Madhesi, Muslim, Aadibasi/Janajati, Dalit; p marked * (significant) in the table",
+"id": "random_pmc-b31-19"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by marital status (4 levels) (2x4)",
+"counts": [
+[
+34,
+47,
+1,
+0
+],
+[
+52,
+111,
+0,
+2
+]
+],
+"reported_p": "0.132",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Married, Unmarried, Widowed, Separated",
+"id": "random_pmc-b31-20"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by education status (6 levels) (2x6)",
+"counts": [
+[
+5,
+15,
+34,
+18,
+6,
+4
+],
+[
+4,
+28,
+51,
+44,
+28,
+10
+]
+],
+"reported_p": "0.139",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Unable to read/write, Can read and write, Primary level, Secondary level, Higher secondary level, Bachelor and above",
+"id": "random_pmc-b31-21"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by occupation (8 levels) (2x8)",
+"counts": [
+[
+9,
+2,
+8,
+18,
+16,
+7,
+17,
+0
+],
+[
+21,
+8,
+18,
+39,
+6,
+18,
+53,
+7
+]
+],
+"reported_p": "0.001",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Housewife, Agriculture, Government services, Private services, Business, Labor, Student, Foreign employment; p marked * (significant) in the table",
+"id": "random_pmc-b31-22"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by family type (3 levels) (2x3)",
+"counts": [
+[
+29,
+35,
+18
+],
+[
+48,
+79,
+38
+]
+],
+"reported_p": "0.609",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: Nuclear, Joint, Extended",
+"id": "random_pmc-b31-23"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, hand wash practice by monthly income (npr) (4 levels) (2x4)",
+"counts": [
+[
+45,
+20,
+5,
+7
+],
+[
+31,
+80,
+38,
+21
+]
+],
+"reported_p": "0.001",
+"data_source": "table 6, exact",
+"notes": "rows: water only / soap and water; columns: < 30,000, 30,000–60,000, 61,000–90,000, > 90,000; p marked * (significant) in the table",
+"id": "random_pmc-b31-24"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by age (4 levels) (2x4)",
+"counts": [
+[
+9,
+38,
+33,
+2
+],
+[
+16,
+81,
+62,
+6
+]
+],
+"reported_p": "0.931",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: < 20, 20–25, 26–30, 31-49; Table 7 is identical to Table 6 (same counts and p-values)",
+"id": "random_pmc-b31-25"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by religion (4 levels) (2x4)",
+"counts": [
+[
+52,
+27,
+2,
+1
+],
+[
+120,
+42,
+1,
+1
+]
+],
+"reported_p": "0.212",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Hindu, Buddhist, Christian, Islam; Table 7 is identical to Table 6 (same counts and p-values)",
+"id": "random_pmc-b31-26"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by ethnicity (6 levels) (2x6)",
+"counts": [
+[
+10,
+27,
+2,
+2,
+31,
+10
+],
+[
+21,
+34,
+24,
+1,
+46,
+39
+]
+],
+"reported_p": "0.001",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Brahmin, Chhetri/Thakuri, Madhesi, Muslim, Aadibasi/Janajati, Dalit; Table 7 is identical to Table 6 (same counts and p-values); p marked * (significant) in the table",
+"id": "random_pmc-b31-27"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by marital status (4 levels) (2x4)",
+"counts": [
+[
+34,
+47,
+1,
+0
+],
+[
+52,
+111,
+0,
+2
+]
+],
+"reported_p": "0.132",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Married, Unmarried, Widowed, Separated; Table 7 is identical to Table 6 (same counts and p-values)",
+"id": "random_pmc-b31-28"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by education status (6 levels) (2x6)",
+"counts": [
+[
+5,
+15,
+34,
+18,
+6,
+4
+],
+[
+4,
+28,
+51,
+44,
+28,
+10
+]
+],
+"reported_p": "0.139",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Unable to read/write, Can read and write, Primary level, Secondary level, Higher secondary level, Bachelor and above; Table 7 is identical to Table 6 (same counts and p-values)",
+"id": "random_pmc-b31-29"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by occupation (8 levels) (2x8)",
+"counts": [
+[
+9,
+2,
+8,
+18,
+16,
+7,
+17,
+0
+],
+[
+21,
+8,
+18,
+39,
+6,
+18,
+53,
+7
+]
+],
+"reported_p": "0.001",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Housewife, Agriculture, Government services, Private services, Business, Labor, Student, Foreign employment; Table 7 is identical to Table 6 (same counts and p-values); p marked * (significant) in the table",
+"id": "random_pmc-b31-30"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by family type (3 levels) (2x3)",
+"counts": [
+[
+29,
+35,
+18
+],
+[
+48,
+79,
+38
+]
+],
+"reported_p": "0.609",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: Nuclear, Joint, Extended; Table 7 is identical to Table 6 (same counts and p-values)",
+"id": "random_pmc-b31-31"
+},
+{
+"field": "public health (menstrual hygiene)",
+"doi": "10.1371/journal.pone.0336321",
+"citation": "Niraula et al. 2026",
+"journal": "PLoS One",
+"year": "2026",
+"software_reported": "SPSS 16",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Associations between menstrual hygiene practices and independent variables were examined using Chi-square tests.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cleaning of external genitals by monthly income (npr) (4 levels) (2x4)",
+"counts": [
+[
+45,
+20,
+5,
+7
+],
+[
+31,
+80,
+38,
+21
+]
+],
+"reported_p": "0.001",
+"data_source": "table 7, exact",
+"notes": "rows: water only / soap and water; columns: < 30,000, 30,000–60,000, 61,000–90,000, > 90,000; Table 7 is identical to Table 6 (same counts and p-values); p marked * (significant) in the table",
+"id": "random_pmc-b31-32"
+}
+]

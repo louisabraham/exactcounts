@@ -1,0 +1,1 @@
+P(760,'gastroenterology (alcoholic hepatitis, microbiome)','no_counts','~4',0,'Fisher exact tests of severe vs moderate disease (MELD > 21) on sex, ethnicity, geography and fibrosis stage are in Supplementary Table 1 only (not in the full text); Table 1 gives overall counts only; no sizes rows')

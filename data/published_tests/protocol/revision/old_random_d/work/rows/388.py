@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-388-1":("The Chi-square test results and p-values for the number and gender distribution of individuals across all groups are presented in Table 2, along with the differences between the groups. | For comparisons between categorical variables, the Chi-square test and Fisher’s Exact test were employed.","results text|methods")}

@@ -1,0 +1,466 @@
+[
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), obesity, women vs men (2x2)",
+"counts": [
+[
+28,
+51
+],
+[
+29,
+60
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-1"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), arterial hypertension, women vs men (2x2)",
+"counts": [
+[
+32,
+47
+],
+[
+29,
+60
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-2"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), diabetes, women vs men (2x2)",
+"counts": [
+[
+17,
+62
+],
+[
+15,
+74
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-3"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), kidney transplant, women vs men (2x2)",
+"counts": [
+[
+11,
+68
+],
+[
+18,
+71
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-4"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), fully vaccinated, women vs men (2x2)",
+"counts": [
+[
+48,
+31
+],
+[
+48,
+41
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-5"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), micturition by bladder catheter (vs spontaneous), women vs men (2x2)",
+"counts": [
+[
+1,
+78
+],
+[
+1,
+88
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-6"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), intensive care, women vs men (2x2)",
+"counts": [
+[
+20,
+59
+],
+[
+20,
+69
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-7"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), orotracheal intubation, women vs men (2x2)",
+"counts": [
+[
+2,
+77
+],
+[
+4,
+85
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-8"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), dialysis, women vs men (2x2)",
+"counts": [
+[
+0,
+79
+],
+[
+1,
+88
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-9"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.|No statistically significant differences were observed between men and women for any of the variables presented.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), pulmonary involvement >= 50%, women vs men (2x2)",
+"counts": [
+[
+7,
+72
+],
+[
+12,
+77
+]
+],
+"reported_p": "n.s. (table footnote)",
+"reported_significant": "false",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no (derived); Table 1 prints no p-values; footnote: no statistically significant differences between men and women for any variable",
+"id": "random_pmc-b18-10"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), urgency (ICIQ-OAB) at baseline, women vs men (2x2)",
+"counts": [
+[
+41,
+38
+],
+[
+30,
+59
+]
+],
+"reported_p": "0.008",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-11"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), urgency urinary incontinence at baseline, women vs men (2x2)",
+"counts": [
+[
+29,
+50
+],
+[
+14,
+75
+]
+],
+"reported_p": "0.006",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-12"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), OAB symptoms at baseline, women vs men (2x2)",
+"counts": [
+[
+38,
+41
+],
+[
+24,
+65
+]
+],
+"reported_p": "0.005",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-13"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), urinary incontinence (ICIQ-UI SF) at baseline, women vs men (2x2)",
+"counts": [
+[
+37,
+42
+],
+[
+18,
+71
+]
+],
+"reported_p": "< 0.001",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-14"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), stress urinary incontinence at baseline, women vs men (2x2)",
+"counts": [
+[
+30,
+49
+],
+[
+3,
+86
+]
+],
+"reported_p": "< 0.001",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-15"
+},
+{
+"field": "medicine (urology, COVID-19)",
+"doi": "10.1002/nau.70201",
+"citation": "de Souza et al. 2026",
+"journal": "Neurourol Urodyn",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "GraphPad Prism 9.03",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables were compared using the Chi‐squared test or Fisher′s exact test when appropriate.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared or Fisher exact test (as appropriate), LUTS-related QoL impairment at baseline, women vs men (2x2)",
+"counts": [
+[
+11,
+68
+],
+[
+13,
+76
+]
+],
+"reported_p": "0.807",
+"data_source": "rebuilt: from % of women (n=79) and men (n=89), results text",
+"reconstruction_note": "each count is the only integer that gives the printed % with n = 79 or 89",
+"notes": "rows: women (n=79) / men (n=89); columns: yes / no",
+"id": "random_pmc-b18-16"
+}
+]

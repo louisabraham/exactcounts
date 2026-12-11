@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "839",
+  "pmcid": "PMC4884805",
+  "status": "counts",
+  "n_tests_on_counts": "50",
+  "n_with_counts": "30",
+  "note": "Table 3: 10 symptoms x 5 sociodemographic variables; age and education columns give only p (20 tests without counts, no sizes rows because the paper has counts)",
+  "stratum": "A",
+  "n_recorded": "30",
+  "doi": "10.1155/2016/6943852",
+  "year": "2016",
+  "journal": "Scientifica (Cairo)",
+  "field": "medicine (gynaecology, premenstrual symptoms)"
+ }
+]

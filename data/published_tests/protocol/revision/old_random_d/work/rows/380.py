@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-380-1":("using the Annova one-factor test to compare the means between the four groups, as well as the Chi-square test. | Therefore, the risk of worsening BC thresholds tends to be higher in patients with extensive lesions (p = 0.001, Pearson Chi-square).","methods|results text")}

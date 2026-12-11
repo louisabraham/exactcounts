@@ -1,0 +1,2222 @@
+[
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, race (White, Black, Asian, multiple/other), PPHN vs control (2x4)",
+"counts": [
+[
+17,
+2,
+8,
+23
+],
+[
+25,
+2,
+8,
+18
+]
+],
+"reported_p": "0.07",
+"data_source": "table 2, exact",
+"notes": "rows: PPHN (50 with race) / control (53); columns: White, Black, Asian, multiple/other; control multiple/other printed 18 (34.9%)",
+"id": "random_pmc-b13-1"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, race (White, Black, Asian, multiple/other), developmental vs typical PPHN (2x4)",
+"counts": [
+[
+12,
+1,
+6,
+19
+],
+[
+5,
+1,
+2,
+4
+]
+],
+"reported_p": "0.03",
+"data_source": "table 2, exact",
+"notes": "rows: developmental PPHN (38 with race) / typical PPHN (12); columns: White, Black, Asian, multiple/other",
+"id": "random_pmc-b13-2"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, chronic hypertension, PPHN vs control (2x2)",
+"counts": [
+[
+3,
+50
+],
+[
+3,
+50
+]
+],
+"reported_p": "1.00",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-3"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, chronic hypertension, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+2,
+39
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.65",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-4"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, gestational hypertension, PPHN vs control (2x2)",
+"counts": [
+[
+17,
+36
+],
+[
+9,
+44
+]
+],
+"reported_p": "0.04",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived); control printed 9 (15.1%): 9/53 = 17.0%; recorded with n = 53",
+"id": "random_pmc-b13-5"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, gestational hypertension, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+9,
+32
+],
+[
+8,
+4
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-6"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, preeclampsia, PPHN vs control (2x2)",
+"counts": [
+[
+7,
+46
+],
+[
+2,
+48
+]
+],
+"reported_p": "0.10",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=50); columns: yes / no (derived); control denominator 50 rebuilt from 2 (4.0%)",
+"id": "random_pmc-b13-7"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, preeclampsia, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+4,
+37
+],
+[
+3,
+9
+]
+],
+"reported_p": "0.17",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-8"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, pregestational diabetes, PPHN vs control (2x2)",
+"counts": [
+[
+2,
+51
+],
+[
+1,
+52
+]
+],
+"reported_p": "0.56",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-9"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, pregestational diabetes, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+2,
+39
+],
+[
+0,
+12
+]
+],
+"reported_p": "0.44",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-10"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, gestational diabetes, PPHN vs control (2x2)",
+"counts": [
+[
+2,
+51
+],
+[
+5,
+48
+]
+],
+"reported_p": "0.24",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-11"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, gestational diabetes, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+2,
+39
+],
+[
+0,
+12
+]
+],
+"reported_p": "0.44",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-12"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, BMI > 30 kg/m2, PPHN vs control (2x2)",
+"counts": [
+[
+20,
+33
+],
+[
+6,
+44
+]
+],
+"reported_p": "< 0.01",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=50); columns: yes / no (derived); control denominator 50 rebuilt from 6 (12.0%)",
+"id": "random_pmc-b13-13"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, BMI > 30 kg/m2, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+17,
+24
+],
+[
+3,
+9
+]
+],
+"reported_p": "0.30",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-14"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, substance use, PPHN vs control (2x2)",
+"counts": [
+[
+2,
+51
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.17",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-15"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, substance use, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+1,
+40
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.35",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-16"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, smoking, PPHN vs control (2x2)",
+"counts": [
+[
+4,
+49
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.05",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-17"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, smoking, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+3,
+38
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.91",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-18"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, IVF pregnancy, PPHN vs control (2x2)",
+"counts": [
+[
+3,
+50
+],
+[
+8,
+41
+]
+],
+"reported_p": "0.08",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=49); columns: yes / no (derived); control denominator 49 rebuilt from 8 (16.3%)",
+"id": "random_pmc-b13-19"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, IVF pregnancy, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+2,
+39
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.65",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-20"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, advanced maternal age, PPHN vs control (2x2)",
+"counts": [
+[
+15,
+38
+],
+[
+26,
+27
+]
+],
+"reported_p": "0.03",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-21"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, advanced maternal age, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+9,
+32
+],
+[
+6,
+6
+]
+],
+"reported_p": "0.06",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-22"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, no comorbidities, PPHN vs control (2x2)",
+"counts": [
+[
+11,
+42
+],
+[
+15,
+38
+]
+],
+"reported_p": "0.37",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-23"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, no comorbidities, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+9,
+32
+],
+[
+2,
+10
+]
+],
+"reported_p": "0.69",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-24"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, multiple pregnancy, PPHN vs control (2x2)",
+"counts": [
+[
+3,
+50
+],
+[
+3,
+50
+]
+],
+"reported_p": "1.00",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-25"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, multiple pregnancy, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+3,
+38
+],
+[
+0,
+12
+]
+],
+"reported_p": "0.34",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-26"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, oligohydramnios, PPHN vs control (2x2)",
+"counts": [
+[
+6,
+47
+],
+[
+1,
+47
+]
+],
+"reported_p": "0.07",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=48); columns: yes / no (derived); control denominator 48 rebuilt from 1 (2.1%)",
+"id": "random_pmc-b13-27"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, oligohydramnios, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+5,
+36
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.71",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-28"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, fetal growth restriction, PPHN vs control (2x2)",
+"counts": [
+[
+11,
+42
+],
+[
+3,
+47
+]
+],
+"reported_p": "0.03",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=50); columns: yes / no (derived); control denominator 50 rebuilt from 3 (6.0%)",
+"id": "random_pmc-b13-29"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, fetal growth restriction, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+11,
+30
+],
+[
+0,
+12
+]
+],
+"reported_p": "0.04",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-30"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, chorioamnionitis, PPHN vs control (2x2)",
+"counts": [
+[
+9,
+44
+],
+[
+6,
+44
+]
+],
+"reported_p": "0.47",
+"data_source": "rebuilt: table 2, denominators from %",
+"notes": "rows: PPHN (n=53) / control (n=50); columns: yes / no (derived); control denominator 50 rebuilt from 6 (12.0%)",
+"id": "random_pmc-b13-31"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, chorioamnionitis, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+5,
+36
+],
+[
+4,
+8
+]
+],
+"reported_p": "0.09",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-32"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, C-section delivery, PPHN vs control (2x2)",
+"counts": [
+[
+24,
+29
+],
+[
+21,
+32
+]
+],
+"reported_p": "0.56",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-33"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, C-section delivery, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+16,
+25
+],
+[
+8,
+4
+]
+],
+"reported_p": "0.09",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-34"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, preterm delivery (<37 wk), PPHN vs control (2x2)",
+"counts": [
+[
+6,
+47
+],
+[
+2,
+51
+]
+],
+"reported_p": "0.14",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-35"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, preterm delivery (<37 wk), developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+5,
+36
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.71",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-36"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, small for gestational age, PPHN vs control (2x2)",
+"counts": [
+[
+10,
+43
+],
+[
+5,
+48
+]
+],
+"reported_p": "0.16",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-37"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, small for gestational age, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+8,
+33
+],
+[
+2,
+10
+]
+],
+"reported_p": "0.83",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-38"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, infant sex male, PPHN vs control (2x2)",
+"counts": [
+[
+30,
+23
+],
+[
+29,
+24
+]
+],
+"reported_p": "0.85",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-39"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, infant sex male, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+24,
+17
+],
+[
+6,
+6
+]
+],
+"reported_p": "0.60",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-40"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, congenital heart disease, PPHN vs control (2x2)",
+"counts": [
+[
+21,
+32
+],
+[
+0,
+53
+]
+],
+"reported_p": "<0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-41"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, congenital diaphragmatic hernia, PPHN vs control (2x2)",
+"counts": [
+[
+23,
+30
+],
+[
+0,
+53
+]
+],
+"reported_p": "<0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-42"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, fetal renal disease, PPHN vs control (2x2)",
+"counts": [
+[
+3,
+50
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.08",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-43"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, meconium aspiration syndrome, PPHN vs control (2x2)",
+"counts": [
+[
+7,
+46
+],
+[
+3,
+50
+]
+],
+"reported_p": "0.46",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-44"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, sepsis, PPHN vs control (2x2)",
+"counts": [
+[
+1,
+52
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.32",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-45"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, sepsis, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+0,
+41
+],
+[
+1,
+11
+]
+],
+"reported_p": "0.06",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-46"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, idiopathic PPHN, PPHN vs control (2x2)",
+"counts": [
+[
+5,
+48
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.02",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-47"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, ECMO, PPHN vs control (2x2)",
+"counts": [
+[
+7,
+46
+],
+[
+0,
+53
+]
+],
+"reported_p": "<0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-48"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, ECMO, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+5,
+36
+],
+[
+2,
+10
+]
+],
+"reported_p": "0.69",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-49"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, NICU admission, PPHN vs control (2x2)",
+"counts": [
+[
+53,
+0
+],
+[
+12,
+41
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-50"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, death, PPHN vs control (2x2)",
+"counts": [
+[
+9,
+44
+],
+[
+0,
+53
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-51"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.",
+"method_quote_location": "methods",
+"test_reported": "Chi-squared test, death, developmental PPHN vs typical PPHN (2x2)",
+"counts": [
+[
+7,
+34
+],
+[
+2,
+10
+]
+],
+"reported_p": "0.97",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / typical PPHN (n=12); columns: yes / no (derived)",
+"id": "random_pmc-b13-52"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal vascular malperfusion, PPHN vs control (2x2)",
+"counts": [
+[
+16,
+37
+],
+[
+5,
+48
+]
+],
+"reported_p": "<0.01",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-53"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal vascular malperfusion, PPHN vs control (2x2)",
+"counts": [
+[
+18,
+35
+],
+[
+9,
+44
+]
+],
+"reported_p": "0.05",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-54"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, placental inflammation, PPHN vs control (2x2)",
+"counts": [
+[
+35,
+18
+],
+[
+20,
+33
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-55"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal inflammatory response, PPHN vs control (2x2)",
+"counts": [
+[
+28,
+25
+],
+[
+17,
+36
+]
+],
+"reported_p": "0.03",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-56"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal inflammatory response, PPHN vs control (2x2)",
+"counts": [
+[
+23,
+30
+],
+[
+3,
+50
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-57"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, meconium, PPHN vs control (2x2)",
+"counts": [
+[
+23,
+30
+],
+[
+8,
+45
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-58"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, chorangiosis, PPHN vs control (2x2)",
+"counts": [
+[
+4,
+49
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.04",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-59"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, intervillous thrombi, PPHN vs control (2x2)",
+"counts": [
+[
+4,
+49
+],
+[
+2,
+51
+]
+],
+"reported_p": "0.40",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-60"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Characteristics of the PPHN groups were compared to each other (typical versus developmental) and PPHN cases to controls via t-test for continuous variables and by chi-squared analysis for categorical variables.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, no lesions, PPHN vs control (2x2)",
+"counts": [
+[
+4,
+49
+],
+[
+21,
+32
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: PPHN (n=53) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-61"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal vascular malperfusion, developmental PPHN vs control (2x2)",
+"counts": [
+[
+12,
+29
+],
+[
+5,
+48
+]
+],
+"reported_p": "0.01",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-62"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal vascular malperfusion, developmental PPHN vs control (2x2)",
+"counts": [
+[
+14,
+27
+],
+[
+9,
+44
+]
+],
+"reported_p": "0.06",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-63"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, placental inflammation, developmental PPHN vs control (2x2)",
+"counts": [
+[
+26,
+15
+],
+[
+20,
+33
+]
+],
+"reported_p": "0.01",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-64"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal inflammatory response, developmental PPHN vs control (2x2)",
+"counts": [
+[
+19,
+22
+],
+[
+17,
+36
+]
+],
+"reported_p": "0.16",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-65"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal inflammatory response, developmental PPHN vs control (2x2)",
+"counts": [
+[
+15,
+26
+],
+[
+3,
+50
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-66"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, meconium, developmental PPHN vs control (2x2)",
+"counts": [
+[
+14,
+27
+],
+[
+8,
+45
+]
+],
+"reported_p": "0.03",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-67"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, chorangiosis, developmental PPHN vs control (2x2)",
+"counts": [
+[
+2,
+39
+],
+[
+0,
+53
+]
+],
+"reported_p": "0.10",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-68"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, intervillous thrombi, developmental PPHN vs control (2x2)",
+"counts": [
+[
+3,
+38
+],
+[
+2,
+51
+]
+],
+"reported_p": "0.45",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-69"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, no lesions, developmental PPHN vs control (2x2)",
+"counts": [
+[
+4,
+37
+],
+[
+21,
+32
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4a, derived: n minus yes",
+"notes": "rows: developmental PPHN (n=41) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-70"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal vascular malperfusion, typical PPHN vs control (2x2)",
+"counts": [
+[
+4,
+8
+],
+[
+5,
+48
+]
+],
+"reported_p": "0.03",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-71"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal vascular malperfusion, typical PPHN vs control (2x2)",
+"counts": [
+[
+4,
+8
+],
+[
+9,
+44
+]
+],
+"reported_p": "0.20",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-72"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, placental inflammation, typical PPHN vs control (2x2)",
+"counts": [
+[
+9,
+3
+],
+[
+20,
+33
+]
+],
+"reported_p": "0.02",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-73"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, maternal inflammatory response, typical PPHN vs control (2x2)",
+"counts": [
+[
+9,
+3
+],
+[
+17,
+36
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-74"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, fetal inflammatory response, typical PPHN vs control (2x2)",
+"counts": [
+[
+8,
+4
+],
+[
+3,
+50
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-75"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, meconium, typical PPHN vs control (2x2)",
+"counts": [
+[
+9,
+3
+],
+[
+8,
+45
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-76"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, chorangiosis, typical PPHN vs control (2x2)",
+"counts": [
+[
+2,
+10
+],
+[
+0,
+53
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-77"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, intervillous thrombi, typical PPHN vs control (2x2)",
+"counts": [
+[
+1,
+11
+],
+[
+2,
+51
+]
+],
+"reported_p": "0.50",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived); Table 4 labels: the 'Other Findings' row is meconium, the unlabelled row is chorangiosis, the 'Meconium-Chorangiosis-Intervillous thrombi' row is intervillous thrombi (order of Table 3)",
+"id": "random_pmc-b13-78"
+},
+{
+"field": "medicine (neonatology, placental pathology)",
+"doi": "10.1016/j.placenta.2026.06.024",
+"citation": "Tsoi et al. 2026",
+"journal": "Placenta",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Secondary exploratory stratified analyses comparing placental findings for each etiology of PPHN (developmental or typical) to controls included chi-squared analysis and logistic regression modeling.|Univariate analyses by chi-squared and univariate logistic regression.",
+"method_quote_location": "methods|table header",
+"test_reported": "Chi-squared test, no lesions, typical PPHN vs control (2x2)",
+"counts": [
+[
+0,
+12
+],
+[
+21,
+32
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 4b, derived: n minus yes",
+"notes": "rows: typical PPHN (n=12) / control (n=53); columns: yes / no (derived)",
+"id": "random_pmc-b13-79"
+}
+]

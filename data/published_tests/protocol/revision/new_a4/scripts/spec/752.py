@@ -1,0 +1,1 @@
+P(752,'oncology (endometrial cancer, mouse model)','no_counts','~20',0,'right-tailed Fisher exact tests of Ingenuity Pathway Analysis (top 10 pathways in two comparisons, figure only, gene counts per pathway not printed); Table 1 (image, read) gives incidences without a test; Mann-Whitney on measurements; no sizes rows')

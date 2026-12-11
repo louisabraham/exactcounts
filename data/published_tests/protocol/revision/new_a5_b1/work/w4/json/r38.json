@@ -1,0 +1,58 @@
+[
+{
+"field": "paediatric rheumatology (chronic nonbacterial osteomyelitis)",
+"doi": "10.3390/children13101410",
+"citation": "Özaslan et al. 2026",
+"journal": "Children (Basel)",
+"year": "2026",
+"software_reported": "SPSS 32",
+"method_reported": "exact",
+"exact_stat": "prob",
+"test_family": "contingency_2xk",
+"method_quote": "To assess significant differences in baseline patient characteristics among CTPs, either the Mann–Whitney U test or Fisher’s exact test was applied.",
+"method_quote_location": "methods",
+"test_reported": "Fisher's exact test, sex (female, male), csDMARD only vs switched to TNFi (2x2)",
+"counts": [
+[
+36,
+46
+],
+[
+31,
+52
+]
+],
+"reported_p": "0.391",
+"data_source": "table 4, exact",
+"notes": "rows: csDMARD (n=82) / TNFi (n=83); columns: female / male",
+"id": "random_pmc-b38-1"
+},
+{
+"field": "paediatric rheumatology (chronic nonbacterial osteomyelitis)",
+"doi": "10.3390/children13101410",
+"citation": "Özaslan et al. 2026",
+"journal": "Children (Basel)",
+"year": "2026",
+"software_reported": "SPSS 32",
+"method_reported": "exact",
+"exact_stat": "prob",
+"test_family": "contingency_2xk",
+"method_quote": "To assess significant differences in baseline patient characteristics among CTPs, either the Mann–Whitney U test or Fisher’s exact test was applied.",
+"method_quote_location": "methods",
+"test_reported": "Fisher's exact test, active spinal lesion, csDMARD only vs switched to TNFi (2x2)",
+"counts": [
+[
+11,
+71
+],
+[
+23,
+60
+]
+],
+"reported_p": "0.020",
+"data_source": "table 4, derived: n minus yes",
+"notes": "rows: csDMARD (n=82) / TNFi (n=83); columns: yes / no (derived)",
+"id": "random_pmc-b38-2"
+}
+]

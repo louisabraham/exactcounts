@@ -1,0 +1,258 @@
+[
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by sexual no vs yes (2x4)",
+"counts": [
+[
+551,
+225,
+234,
+467
+],
+[
+11,
+1,
+5,
+7
+]
+],
+"reported_p": "0.424",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-1"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by cesarean section no vs yes (2x4)",
+"counts": [
+[
+549,
+222,
+235,
+451
+],
+[
+13,
+4,
+4,
+23
+]
+],
+"reported_p": "0.26",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-2"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by intravenous drug use no vs yes (2x4)",
+"counts": [
+[
+497,
+226,
+196,
+450
+],
+[
+65,
+0,
+43,
+24
+]
+],
+"reported_p": "0.000",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-3"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by blood transfusion no vs yes (2x4)",
+"counts": [
+[
+420,
+167,
+196,
+348
+],
+[
+142,
+59,
+43,
+126
+]
+],
+"reported_p": "0.071",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-4"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by surgery no vs yes (2x4)",
+"counts": [
+[
+457,
+171,
+198,
+372
+],
+[
+105,
+55,
+41,
+102
+]
+],
+"reported_p": "0.165",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-5"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by dental procedure no vs yes (2x4)",
+"counts": [
+[
+490,
+193,
+204,
+418
+],
+[
+72,
+33,
+35,
+56
+]
+],
+"reported_p": "0.641",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-6"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by intrafamilial no vs yes (2x4)",
+"counts": [
+[
+549,
+222,
+232,
+463
+],
+[
+13,
+4,
+7,
+11
+]
+],
+"reported_p": "0.876",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-7"
+},
+{
+"field": "medicine (hepatitis C genotypes)",
+"doi": "10.1186/s13104-015-1310-x",
+"citation": "Daw et al. 2015",
+"journal": "BMC Res Notes",
+"year": "2015",
+"software_reported": "SPSS 11.5",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Data were analysed by using the Chi square test with Yates’ correction or Student’s t-test for univariate analysis.",
+"method_quote_location": "methods",
+"data_source": "table 3, exact",
+"test_reported": "Chi-square test (Yates), HCV genotype 1-4 by haemodialysis no vs yes (2x4)",
+"counts": [
+[
+551,
+225,
+234,
+460
+],
+[
+11,
+1,
+5,
+14
+]
+],
+"reported_p": "0.185",
+"notes": "rows: risk factor no / yes; columns: genotype 1, 2, 3, 4",
+"id": "random_pmc-851-8"
+}
+]

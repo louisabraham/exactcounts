@@ -1,0 +1,4 @@
+P(817,'ophthalmology (high myopia, choroidal thickness)','counts',2,2,'Tables 1 and 4: gender by group, chi-square (footnote)')
+q="Categorical variables were assessed individually using the Chi-squared test, and the Fisher exact test was used for samples with an expectation of <5.|The gender assessed individually with the Chi-square test, other factors assessed with independent sample t-test."
+R("Chi-square test, gender male/female, highly myopic vs normal eyes",[[37,66],[89,138]],"0.569",notes="rows: highly myopic (N = 135 eyes; gender sums to 103) / normal (N = 227); columns: male, female",q=q,ql='methods|table footnote')
+R("Chi-square test, gender male/female, staphyloma vs no staphyloma (highly myopic eyes)",[[7,25],[19,19]],"0.015",ds='table 4, exact',notes="rows: staphyloma / no staphyloma; columns: male, female",q=q,ql='methods|table footnote')

@@ -1,0 +1,756 @@
+[
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, male, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    34,
+    10
+   ],
+   [
+    274,
+    203
+   ]
+  ],
+  "reported_p": "0.01",
+  "data_source": "table 1, derived: n minus yes",
+  "reconstruction_note": "",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no; late-onset % printed 42.6% (274/477 = 57.4%)",
+  "id": "random_pmc-846-1"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, new-onset DM (<=2 y), early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    35,
+    9
+   ],
+   [
+    217,
+    246
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "rebuilt: table 1, denominators 44 and 463 from % (missing data)",
+  "reconstruction_note": "early onset PC: 35 of 44; late onset PC: 217 of 463; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-2"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, heavy weight loss (>=5 kg), early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    31,
+    11
+   ],
+   [
+    243,
+    185
+   ]
+  ],
+  "reported_p": "0.033",
+  "data_source": "rebuilt: table 1, denominators 42 and 428 from % (missing data)",
+  "reconstruction_note": "early onset PC: 31 of 42; late onset PC: 243 of 428; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-3"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, smoking, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    24,
+    16
+   ],
+   [
+    168,
+    281
+   ]
+  ],
+  "reported_p": "0.005",
+  "data_source": "rebuilt: table 1, denominators 40 and 449 from % (missing data)",
+  "reconstruction_note": "early onset PC: 24 of 40; late onset PC: 168 of 449; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-4"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, alcohol drinking, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    23,
+    18
+   ],
+   [
+    128,
+    318
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "rebuilt: table 1, denominators 41 and 446 from % (missing data)",
+  "reconstruction_note": "early onset PC: 23 of 41; late onset PC: 128 of 446; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-5"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, family history of DM, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    12,
+    30
+   ],
+   [
+    72,
+    372
+   ]
+  ],
+  "reported_p": "0.043",
+  "data_source": "rebuilt: table 1, denominators 42 and 444 from % (missing data)",
+  "reconstruction_note": "early onset PC: 12 of 42; late onset PC: 72 of 444; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no; denominator chosen with the Total column (or Table 2 group sizes)",
+  "id": "random_pmc-846-6"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, family history of PC, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    4,
+    38
+   ],
+   [
+    6,
+    471
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "rebuilt: table 1, denominators 42 and 477 from % (missing data)",
+  "reconstruction_note": "early onset PC: 4 of 42; late onset PC: 6 of 477; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-7"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, position of tumor (head), early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    26,
+    17
+   ],
+   [
+    280,
+    188
+   ]
+  ],
+  "reported_p": "0.935",
+  "data_source": "rebuilt: table 1, denominators 43 and 468 from % (missing data)",
+  "reconstruction_note": "early onset PC: 26 of 43; late onset PC: 280 of 468; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-8"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, remote metastasis, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    9,
+    29
+   ],
+   [
+    82,
+    322
+   ]
+  ],
+  "reported_p": "0.622",
+  "data_source": "rebuilt: table 1, denominators 38 and 404 from % (missing data)",
+  "reconstruction_note": "early onset PC: 9 of 38; late onset PC: 82 of 404; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no; denominator chosen with the Total column (or Table 2 group sizes)",
+  "id": "random_pmc-846-9"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, TNM III-IV, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    9,
+    28
+   ],
+   [
+    89,
+    309
+   ]
+  ],
+  "reported_p": "0.837",
+  "data_source": "rebuilt: table 1, denominators 37 and 398 from % (missing data)",
+  "reconstruction_note": "early onset PC: 9 of 37; late onset PC: 89 of 398; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no; denominator chosen with the Total column (or Table 2 group sizes)",
+  "id": "random_pmc-846-10"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, pathology low grade, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    7,
+    13
+   ],
+   [
+    106,
+    175
+   ]
+  ],
+  "reported_p": "0.808",
+  "data_source": "rebuilt: table 1, denominators 20 and 281 from % (missing data)",
+  "reconstruction_note": "early onset PC: 7 of 20; late onset PC: 106 of 281; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-11"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, radical surgery, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    17,
+    22
+   ],
+   [
+    263,
+    201
+   ]
+  ],
+  "reported_p": "0.114",
+  "data_source": "rebuilt: table 1, denominators 39 and 464 from % (missing data)",
+  "reconstruction_note": "early onset PC: 17 of 39; late onset PC: 263 of 464; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-12"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, chemotherapy, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    20,
+    2
+   ],
+   [
+    216,
+    93
+   ]
+  ],
+  "reported_p": "0.035",
+  "data_source": "rebuilt: table 1, denominators 22 and 309 from % (missing data)",
+  "reconstruction_note": "early onset PC: 20 of 22; late onset PC: 216 of 309; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-13"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, metformin, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    14,
+    20
+   ],
+   [
+    93,
+    308
+   ]
+  ],
+  "reported_p": "0.019",
+  "data_source": "rebuilt: table 1, denominators 34 and 401 from % (missing data)",
+  "reconstruction_note": "early onset PC: 14 of 34; late onset PC: 93 of 401; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no; denominator chosen with the Total column (or Table 2 group sizes)",
+  "id": "random_pmc-846-14"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, insulin, early onset PC vs late onset PC (2x2)",
+  "counts": [
+   [
+    13,
+    22
+   ],
+   [
+    202,
+    224
+   ]
+  ],
+  "reported_p": "0.241",
+  "data_source": "rebuilt: table 1, denominators 35 and 426 from % (missing data)",
+  "reconstruction_note": "early onset PC: 13 of 35; late onset PC: 202 of 426; denominators from printed % (unique integer)",
+  "notes": "rows: early onset PC (n=44) / late onset PC (n=477); columns: yes / no",
+  "id": "random_pmc-846-15"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, male, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    65,
+    26
+   ],
+   [
+    205,
+    146
+   ]
+  ],
+  "reported_p": "0.023",
+  "data_source": "table 2, derived: n minus yes",
+  "reconstruction_note": "",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-16"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, long-term DM (>2 y), metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    46,
+    42
+   ],
+   [
+    168,
+    175
+   ]
+  ],
+  "reported_p": "0.582",
+  "data_source": "rebuilt: table 2, denominators 88 and 343 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 46 of 88; localized PC: 168 of 343; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-17"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, heavy weight loss (>=5 kg), metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    55,
+    24
+   ],
+   [
+    178,
+    148
+   ]
+  ],
+  "reported_p": "0.015",
+  "data_source": "rebuilt: table 2, denominators 79 and 326 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 55 of 79; localized PC: 178 of 326; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-18"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, smoking, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    40,
+    39
+   ],
+   [
+    127,
+    209
+   ]
+  ],
+  "reported_p": "0.036",
+  "data_source": "rebuilt: table 2, denominators 79 and 336 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 40 of 79; localized PC: 127 of 336; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-19"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, position of tumor (head), metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    38,
+    50
+   ],
+   [
+    223,
+    127
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "rebuilt: table 2, denominators 88 and 350 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 38 of 88; localized PC: 223 of 350; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-20"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, TNM III-IV, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    90,
+    1
+   ],
+   [
+    8,
+    343
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "reconstruction_note": "",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-21"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, pathology low grade, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    14,
+    19
+   ],
+   [
+    92,
+    157
+   ]
+  ],
+  "reported_p": "0.569",
+  "data_source": "rebuilt: table 2, denominators 33 and 249 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 14 of 33; localized PC: 92 of 249; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-22"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, radical surgery, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    21,
+    64
+   ],
+   [
+    241,
+    103
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "rebuilt: table 2, denominators 85 and 344 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 21 of 85; localized PC: 241 of 344; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-23"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, chemotherapy, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    52,
+    12
+   ],
+   [
+    164,
+    75
+   ]
+  ],
+  "reported_p": "0.047",
+  "data_source": "rebuilt: table 2, denominators 64 and 239 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 52 of 64; localized PC: 164 of 239; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-24"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, metformin, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    16,
+    55
+   ],
+   [
+    77,
+    230
+   ]
+  ],
+  "reported_p": "0.653",
+  "data_source": "rebuilt: table 2, denominators 71 and 307 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 16 of 71; localized PC: 77 of 307; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-25"
+ },
+ {
+  "field": "medicine (pancreatic cancer, diabetes)",
+  "doi": "10.1111/1753-0407.13259",
+  "citation": "Ma et al. 2022",
+  "journal": "J Diabetes",
+  "year": "2022",
+  "software_reported": "not stated",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "method_quote": "Categorical variables were expressed as counts/percentiles (%), and Pearson\u2019s \u03c72\u2010test was used to compare the difference between groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Pearson chi-square test, insulin, metastatic PC vs localized PC (2x2)",
+  "counts": [
+   [
+    39,
+    36
+   ],
+   [
+    149,
+    174
+   ]
+  ],
+  "reported_p": "0.359",
+  "data_source": "rebuilt: table 2, denominators 75 and 323 from % (missing data)",
+  "reconstruction_note": "metastatic PC: 39 of 75; localized PC: 149 of 323; denominators from printed % (unique integer)",
+  "notes": "rows: metastatic PC (n=91) / localized PC (n=351); columns: yes / no",
+  "id": "random_pmc-846-26"
+ }
+]

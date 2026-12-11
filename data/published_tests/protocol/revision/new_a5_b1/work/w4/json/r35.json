@@ -1,0 +1,314 @@
+[
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "not stated",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, age group (<=55, >55 years), healthy controls vs BLCA patients (2x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+64,
+49
+],
+[
+68,
+44
+]
+],
+"reported_p": "0.535",
+"data_source": "table 1, exact",
+"notes": "rows: controls (n=113) / BLCA (n=112); columns: <=55 / >55 years",
+"method_quote": "Lastly, statistical assessments were operated using two-sample Wilcoxon rank-sum and Chi-square (χ2) tests with p < 0.05, which has been regarded as statistically significant [17].|Chi-square (χ2) and two-sample Wilcoxon rank-sum tests were applied.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b35-1"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs4898 genotype T/C vs T/T, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+65,
+22
+],
+[
+41,
+59
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: T/C / T/T",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-2"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs4898 genotype C/C vs T/T, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+26,
+22
+],
+[
+12,
+59
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: C/C / T/T",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-3"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs4898 allele C vs T, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+117,
+109
+],
+[
+65,
+159
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: C / T allele; allele counts (2 per person)",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-4"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs11551797 genotype C/T vs C/C, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+23,
+88
+],
+[
+25,
+86
+]
+],
+"reported_p": "0.744",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: C/T / C/C",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-5"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs11551797 genotype T/T vs C/C, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+2,
+88
+],
+[
+1,
+86
+]
+],
+"reported_p": "0.581",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: T/T / C/C",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-6"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher's exact test, TIMP1 rs11551797 allele T vs C, healthy controls vs BLCA (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+27,
+199
+],
+[
+27,
+197
+]
+],
+"reported_p": "0.972",
+"data_source": "table 2, exact",
+"notes": "rows: controls / BLCA; columns: T / C allele; allele counts (2 per person)",
+"method_quote": "Data are expressed as numbers with percentages. Fisher’s exact test was applied.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-b35-7"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "gof_multinomial",
+"test_reported": "Chi-square test of Hardy-Weinberg equilibrium, TIMP1 rs4898 genotypes, healthy controls",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+22,
+65,
+26
+],
+"null_probs": [
+0.232614,
+0.499373,
+0.268012
+],
+"reported_statistic": "χ2 = 2.61",
+"reported_p": "0.134",
+"data_source": "table 2, exact",
+"notes": "HWE chi-square with the null from the sample allele frequency (estimated parameter; df not stated); the printed p does not match the asymptotic 1-df p of the printed χ2 (can be an exact HWE p); quote is the table cell (row 'HWE')",
+"method_quote": "χ2 = 2.61, p = 0.134",
+"method_quote_location": "table header",
+"id": "random_pmc-b35-8"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "gof_multinomial",
+"test_reported": "Chi-square test of Hardy-Weinberg equilibrium, TIMP1 rs4898 genotypes, BLCA patients",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+59,
+41,
+12
+],
+"null_probs": [
+0.503846,
+0.41195,
+0.084204
+],
+"reported_statistic": "χ2 = 1.39",
+"reported_p": "0.253",
+"data_source": "table 2, exact",
+"notes": "HWE chi-square with the null from the sample allele frequency (estimated parameter; df not stated); the printed p does not match the asymptotic 1-df p of the printed χ2 (can be an exact HWE p); quote is the table cell (row 'HWE')",
+"method_quote": "χ2 = 1.39, p = 0.253",
+"method_quote_location": "table header",
+"id": "random_pmc-b35-9"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "gof_multinomial",
+"test_reported": "Chi-square test of Hardy-Weinberg equilibrium, TIMP1 rs11551797 genotypes, healthy controls",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+88,
+23,
+2
+],
+"null_probs": [
+0.775335,
+0.210392,
+0.014273
+],
+"reported_statistic": "χ2 = 0.12",
+"reported_p": "0.654",
+"data_source": "table 2, exact",
+"notes": "HWE chi-square with the null from the sample allele frequency (estimated parameter; df not stated); the printed p does not match the asymptotic 1-df p of the printed χ2 (can be an exact HWE p); quote is the table cell (row 'HWE')",
+"method_quote": "χ2 = 0.12, p = 0.654",
+"method_quote_location": "table header",
+"id": "random_pmc-b35-10"
+},
+{
+"field": "genetics (bladder carcinoma, TIMP1 variants)",
+"doi": "10.3390/jpm16110579",
+"citation": "Elshazli et al. 2026",
+"journal": "J Pers Med",
+"year": "2026",
+"software_reported": "SNPassoc R package",
+"test_family": "gof_multinomial",
+"test_reported": "Chi-square test of Hardy-Weinberg equilibrium, TIMP1 rs11551797 genotypes, BLCA patients",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+86,
+25,
+1
+],
+"null_probs": [
+0.773457,
+0.212014,
+0.014529
+],
+"reported_statistic": "χ2 = 0.31",
+"reported_p": "0.576",
+"data_source": "table 2, exact",
+"notes": "HWE chi-square with the null from the sample allele frequency (estimated parameter; df not stated); the printed p does not match the asymptotic 1-df p of the printed χ2 (can be an exact HWE p); quote is the table cell (row 'HWE')",
+"method_quote": "χ2 = 0.31, p = 0.576",
+"method_quote_location": "table header",
+"id": "random_pmc-b35-11"
+}
+]

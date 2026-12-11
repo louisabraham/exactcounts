@@ -1,0 +1,1 @@
+P(739,'bioinformatics (pathway analysis methods)','not_counts',0,0,'review and benchmark of pathway methods; Wilcoxon tests on ranks, p-values and AUCs of methods; Fisher exact test only as a method under study; no test on counts with a result')

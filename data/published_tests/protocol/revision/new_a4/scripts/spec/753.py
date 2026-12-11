@@ -1,0 +1,7 @@
+P(753,'gastroenterology (pancreatic pseudocyst, national inpatient sample)','no_counts',17,0,'Table 2: 17 chi-square tests across 4 drainage groups; only percentages of weighted national estimates printed (NIS, weighted n = 6330), so the tested counts are not printed; sizes rows use the weighted n')
+q="The chi-square test was used to compare categorical variables, and the Student t-test was used to compare linear variables."
+nt="only percentages printed; weighted national estimates (NIS 20% sample, weighted n = 6330; the unweighted n is not printed); groups: percutaneous 1805, endoscopic 1425, laparoscopic 1970, open 1130 (weighted)"
+Z("Chi-square test, binary variables (sex, teaching hospital, 10 comorbidities, inpatient mortality) by drainage group (4 groups)",4,2,6330,ntss=13,q=q,ql='methods',notes=nt,avail='Nationwide Inpatient Sample (licensed)')
+Z("Chi-square test, race (6 categories) by drainage group (4 groups)",6,4,6330,fam='contingency_rxc',q=q,ql='methods',notes=nt,avail='Nationwide Inpatient Sample (licensed)')
+Z("Chi-square test, insurance (4), hospital region (4) and Charlson index class (4) by drainage group (4 groups)",4,4,6330,fam='contingency_rxc',ntss=3,q=q,ql='methods',notes=nt,avail='Nationwide Inpatient Sample (licensed)')
+Z("Chi-square test, hospital bed size (small, medium, large) by drainage group (4 groups)",3,4,6330,fam='contingency_rxc',q=q,ql='methods',notes=nt,avail='Nationwide Inpatient Sample (licensed)')

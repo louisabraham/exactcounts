@@ -1,0 +1,150 @@
+audit,doi,n_rows,first_id,citation,journal
+genetics,10.1038/s41598-025-87666-5,12,gen-01,Mishra et al. 2025,Scientific Reports
+genetics,10.1038/s41598-025-26681-y,1,gen-13,Pu et al. 2025,Scientific Reports
+genetics,10.1186/s12864-025-12347-6,4,gen-14,Gao et al. 2026,BMC Genomics
+genetics,10.1038/s41598-025-17328-z,5,gen-18,Li et al. 2025,Scientific Reports
+genetics,10.1371/journal.pgen.1011451,16,gen-23,Ricou et al. 2025,PLOS Genetics
+genetics,10.1038/s41598-025-98008-w,1,gen-39,Song et al. 2025,Scientific Reports
+genetics,10.1038/s41598-024-80011-2,1,gen-40,Lv et al. 2024,Scientific Reports
+genetics,10.1038/s41598-026-38387-w,1,gen-41,Miguel-Batuecas et al. 2026,Scientific Reports
+genetics,10.1038/s41598-026-58792-5,3,gen-42,Ciećwież et al. 2026,Scientific Reports
+genetics,10.1038/s41598-025-06437-4,1,gen-45,Xie et al. 2025,Scientific Reports
+genetics,10.1038/s41598-024-67090-x,2,gen-46,Singh et al. 2024,Scientific Reports
+genetics,10.1038/s41598-024-77499-z,6,gen-48,Liu et al. 2024,Scientific Reports
+genetics,10.1038/s41598-025-20238-9,1,gen-54,Kotb et al. 2025,Scientific Reports
+genetics,10.1038/s41598-026-43217-0,1,gen-55,Erdoğdu et al. 2026,Scientific Reports
+ecology,10.1002/ece3.11012,1,eco-1,Barnas et al. 2024,Ecology and Evolution
+ecology,10.1002/ece3.73948,2,eco-2a,Baltag et al. 2026,Ecology and Evolution
+ecology,10.1002/ece3.11693,4,eco-3a,Yu et al. 2024,Ecology and Evolution
+ecology,10.1002/ece3.74583,2,eco-4a,Basile et al. 2026,Ecology and Evolution
+ecology,10.1002/ece3.74100,1,eco-5,Koo et al. 2026,Ecology and Evolution
+ecology,10.1038/s41598-026-41296-7,2,eco-6a,Moniuszko et al. 2026,Scientific Reports
+ecology,10.1002/ece3.73627,1,eco-7,Chang et al. 2026,Ecology and Evolution
+ecology,10.1098/rsos.250180,1,eco-8,Isaksson et al. 2025,Royal Society Open Science
+ecology,10.1371/journal.pone.0306362,1,eco-9,Kornreich et al. 2024,PLOS ONE
+medicine,10.1038/s41598-024-52925-4,2,med-LongCOVID_T3,Romero-Ibarguengoitia et al. 2024,Scientific Reports
+medicine,10.1038/s41598-025-24714-0,4,med-TB_viralload,Comella-del-Barrio et al. 2025,Scientific Reports
+medicine,10.1371/journal.pone.0333389,1,med-Sugar_grade,Lee et al. 2025,PLOS ONE
+medicine,10.1371/journal.pone.0318169,1,med-MedDiet_adherence,Brabo et al. 2025,PLOS ONE
+medicine,10.1371/journal.pone.0357811,2,med-Appendix_wound,Shakhshir et al. 2026,PLOS ONE
+medicine,10.1038/s41598-026-54205-9,3,med-TENS_day2,Jamil et al. 2026,Scientific Reports
+medicine,10.1038/s41598-025-85885-4,1,med-Denture_night,Tosun et al. 2025,Scientific Reports
+medicine,10.1371/journal.pone.0297167,2,med-Neurosurg_age_mort,Chavush et al. 2024,PLOS ONE
+medicine,10.1371/journal.pone.0326116,2,med-Immun_occupation,Khan et al. 2025,PLOS ONE
+medicine,10.1186/s12916-025-04327-0,2,med-TVads_total,Wanjohi et al. 2025,BMC Medicine
+medicine,10.1038/s41598-026-37578-9,2,med-NOA_pref,Pittet et al. 2026,Scientific Reports
+medicine,10.1038/s41598-026-39248-2,2,med-mRS_EC_vs_GA,Merlino et al. 2026,Scientific Reports
+medicine,10.1371/journal.pone.0297976,1,med-Power_B12,Al Jassem et al. 2024,PLOS ONE
+medicine,10.1038/s41598-025-02137-1,1,med-Power_PA,Khobkhun et al. 2025,Scientific Reports
+medicine,10.1371/journal.pone.0360395,1,med-Power_LEA,André et al. 2026,PLOS ONE
+medicine,10.1186/s12889-025-24894-4,1,med-Power_menstrual,Sözlü et al. 2025,BMC Public Health
+medicine,10.1371/journal.pone.0300055,1,med-Power_T1DM,Smudja et al. 2024,PLOS ONE
+medicine,10.1038/s41598-024-74590-3,1,med-Power_psychedelic,Véliz-García et al. 2024,Scientific Reports
+economics,10.1371/journal.pone.0292011,3,econ-01,López-Pérez et al. 2024,PLOS ONE
+economics,10.1371/journal.pone.0299196,2,econ-04,Liu et al. 2024,PLOS ONE
+economics,10.1371/journal.pone.0303558,6,econ-06,Tian et al. 2024,PLOS ONE
+economics,10.1038/s41598-024-83361-z,1,econ-12,Huijsmans et al. 2024,Scientific Reports
+economics,10.1098/rsos.240425,2,econ-13,Hurlstone et al. 2025,Royal Society Open Science
+economics,10.1371/journal.pone.0313611,4,econ-15,Hassan et al. 2024,PLOS ONE
+genetics_h,10.1186/1471-2350-11-21,6,genetics_h-salih10-hw-hausa-0_15,Salih et al. 2010,BMC Medical Genetics
+genetics_h,10.1186/1471-2350-11-25,6,genetics_h-varkonyi10-t1-primipara,Varkonyi et al. 2010,BMC Medical Genetics
+genetics_h,10.1186/1471-2350-11-152,6,genetics_h-penyige10-t1-male,Penyige et al. 2010,BMC Medical Genetics
+genetics_h,10.1590/s1415-4757382220140142,6,genetics_h-tan15-rs760761-allele,Tan et al. 2015,Genetics and Molecular Biology
+genetics_h,10.1534/g3.119.400537,2,genetics_h-shorinola19-f2-c0062,Shorinola et al. 2019,G3: Genes|Genomes|Genetics
+genetics_h,10.1534/g3.118.200977,6,genetics_h-ma19-b73f2-31,Ma et al. 2019,G3: Genes|Genomes|Genetics
+genetics_h,10.7717/peerj.7957,3,genetics_h-wang19-t1-gender,Wang et al. 2019,PeerJ
+genetics_h,10.7717/peerj.7340,1,genetics_h-ogorevc19-hwe,Ogorevc et al. 2019,PeerJ
+genetics_h,10.7717/peerj.4416,6,genetics_h-kusza18-hwe-666806435-saanen,Kusza et al. 2018,PeerJ
+genetics_h,10.1186/s41065-016-0023-z,1,genetics_h-manoharan17-f2-9331,Manoharan et al. 2017,Hereditas
+genetics_h,10.3389/fgene.2019.00513,6,genetics_h-yin19-rs2958182-geno,Yin et al. 2019,Frontiers in Genetics
+genetics_h,10.1186/s12711-016-0232-y,1,genetics_h-michot16-t2-geno,Michot et al. 2016,Genetics Selection Evolution
+genetics_h,10.1186/s12863-019-0731-2,6,genetics_h-korec19-sex-1,Korec et al. 2019,BMC Genetics
+genetics_h,10.1186/s12863-014-0091-x,6,genetics_h-ntd14-t1-apob,Nakouzi et al. 2014,BMC Genetics
+genetics_h,10.1186/s40246-016-0067-1,6,genetics_h-cpg16-rs16944-geno,Chen et al. 2016,Human Genomics
+genetics_h,10.1186/s40246-015-0051-1,3,genetics_h-pisanu15-t1-sex,Pisanu et al. 2015,Human Genomics
+genetics_h,10.1186/s40246-016-0065-3,6,genetics_h-cyrus16-t1-sex,Cyrus et al. 2016,Human Genomics
+genetics_h,10.3389/fgene.2019.00706,6,genetics_h-wu19-t2-gender,Wu et al. 2019,Frontiers in Genetics
+genetics_h,10.1186/1471-2350-8-76,5,genetics_h-grewal07-t1-gender,Grewal et al. 2007,BMC Medical Genetics
+genetics_h,10.1590/s1415-47572013005000024,6,genetics_h-guo13-t1-male,Guo et al. 2013,Genetics and Molecular Biology
+genetics_h,10.1590/s1415-47572012005000024,6,genetics_h-balaji12-smoking,Balaji et al. 2012,Genetics and Molecular Biology
+genetics_h,10.1590/s1415-475738420150097,5,genetics_h-bergamaschi15-hw-ILH,Bergamaschi et al. 2015,Genetics and Molecular Biology
+genetics_h,10.1590/s1415-475738120140146,6,genetics_h-montenegro15-hw-CGA1,Montenegro et al. 2015,Genetics and Molecular Biology
+genetics_h,10.1534/g3.119.400684,1,genetics_h-jin19-segdist-scan,Jin et al. 2019,G3: Genes|Genomes|Genetics
+genetics_h,10.1534/g3.116.030031,5,genetics_h-manrique16-sd-DRH,Manrique-Carpintero et al. 2016,G3: Genes|Genomes|Genetics
+genetics_h,10.7717/peerj.6755,6,genetics_h-yang19-hwe-rs737865-total,Yang et al. 2019,PeerJ
+genetics_h,10.3389/fgene.2019.01307,7,genetics_h-ambrocio20-hwe-rs562047-SWOC,Ambrocio-Ortiz et al. 2020,Frontiers in Genetics
+genetics_h,10.1186/s40246-016-0077-z,1,genetics_h-zholdybayeva16-hwe-scan,Zholdybayeva et al. 2016,Human Genomics
+genetics_h,10.1186/s41065-018-0059-3,6,genetics_h-too18-seg-Sb5_236,Too et al. 2018,Hereditas
+genetics_h,10.1186/s12863-019-0767-3,1,genetics_h-iqbal19-segdist-scan,Iqbal et al. 2019,BMC Genetics
+genetics_h,10.1186/1471-2350-8-12,6,genetics_h-zhu07-hwe-rs652021-nhw,Zhu et al. 2007,BMC Medical Genetics
+medicine_h,10.1186/s12879-017-2590-7,4,medicine_h-tissera-amik,Tissera et al. 2017,BMC Infectious Diseases
+medicine_h,10.1186/s12879-016-1647-3,4,medicine_h-nicoli-IgG,Nicoli et al. 2016,BMC Infectious Diseases
+medicine_h,10.1186/1471-2334-8-102,1,medicine_h-simonA-malig,Simon et al. 2008,BMC Infectious Diseases
+medicine_h,10.1186/1471-2334-8-70,3,medicine_h-simonB-age,Simon et al. 2008,BMC Infectious Diseases
+medicine_h,10.1186/s13063-021-05511-2,5,medicine_h-reynaud-educ,Reynaud et al. 2021,Trials
+medicine_h,10.3201/eid1312.070384,3,medicine_h-vanloo-source,van Loo et al. 2007,Emerging Infectious Diseases
+medicine_h,10.1097/md.0000000000003235,5,medicine_h-asil-posthypo,Asil et al. 2016,Medicine (Baltimore)
+medicine_h,10.1097/md.0000000000005513,5,medicine_h-soyer-sex,Soyer et al. 2017,Medicine (Baltimore)
+medicine_h,10.1186/1471-2407-14-126,1,medicine_h-cao-sites,Cao et al. 2014,BMC Cancer
+medicine_h,10.1136/bmjopen-2014-005554,6,medicine_h-vinluan-adverse,Vinluan et al. 2014,BMJ Open
+medicine_h,10.1136/bmjopen-2013-003541,1,medicine_h-kurashima-death,Kurashima et al. 2013,BMJ Open
+medicine_h,10.3390/ijerph16040529,6,medicine_h-lauer-age,Lauer et al. 2019,International Journal of Environmental Research and Public Health
+medicine_h,10.1371/journal.pmed.1003565,6,medicine_h-jvr-anc,Janse van Rensburg et al. 2021,PLOS Medicine
+medicine_h,10.1371/journal.pmed.1000352,1,medicine_h-spurling-units,Spurling et al. 2010,PLOS Medicine
+medicine_h,10.1186/1471-2458-12-521,4,medicine_h-jalal-age,Jalaludin et al. 2012,BMC Public Health
+medicine_h,10.1186/1471-2458-6-93,7,medicine_h-stewart-any,Stewart et al. 2006,BMC Public Health
+medicine_h,10.1186/s12874-021-01497-2,6,medicine_h-akhtar-age,Akhtar et al. 2022,BMC Medical Research Methodology
+medicine_h,10.1186/1471-2288-9-27,3,medicine_h-korde-eligible,Korde et al. 2009,BMC Medical Research Methodology
+medicine_h,10.3201/eid1204.051016,6,medicine_h-hanin-ffh,Hanincová et al. 2006,Emerging Infectious Diseases
+medicine_h,10.3201/eid2704.203366,1,medicine_h-markowicz-engorg,Markowicz et al. 2021,Emerging Infectious Diseases
+medicine_h,10.1186/1471-2407-9-436,2,medicine_h-lipska-PL,Lipska et al. 2009,BMC Cancer
+medicine_h,10.1186/1471-2407-6-276,1,medicine_h-troester-subtype,Troester et al. 2006,BMC Cancer
+ecology_h,10.7717/peerj.5252,4,ecology_h-zamia-ET1,Lazcano-Lara et al. 2018,PeerJ
+ecology_h,10.7717/peerj.7196,4,ecology_h-cyclemys-SE,Seateun et al. 2019,PeerJ
+ecology_h,10.7717/peerj.6601,5,ecology_h-thamno-Zemp,Valencia-Flores et al. 2019,PeerJ
+ecology_h,10.7717/peerj.439,6,ecology_h-artemia-KAZ,Maccari et al. 2014,PeerJ
+ecology_h,10.1093/jisesa/iex108,2,ecology_h-roach-facing,Laurent Salazar et al. 2018,Journal of Insect Science
+ecology_h,10.1093/jisesa/iez014,4,ecology_h-bicyclus-M1Cu1,Huq et al. 2019,Journal of Insect Science
+ecology_h,10.1098/rsbl.2016.0693,3,ecology_h-trout-SR,Moran et al. 2016,Biology Letters
+ecology_h,10.3390/ani11041101,1,ecology_h-pica-early,Kinsman et al. 2021,Animals
+ecology_h,10.1093/beheco/aru143,3,ecology_h-mouse-lost,Auclair et al. 2014,Behavioral Ecology
+ecology_h,10.1186/s12898-018-0182-z,5,ecology_h-figworm-plants,Woodruff and Phillips 2018,BMC Ecology
+ecology_h,10.1186/1471-2156-9-3,7,ecology_h-frog-Helsinki,Matsuba et al. 2008,BMC Genetics
+ecology_h,10.1100/2012/579051,2,ecology_h-cichlid-SR,de Araujo et al. 2012,The Scientific World Journal
+ecology_h,10.1289/ehp.0901418,4,ecology_h-atrazine-ATZ01,Langlois et al. 2009,Environmental Health Perspectives
+ecology_h,10.3390/ani3030670,2,ecology_h-elephant2-habitat,Sitompul et al. 2013,Animals
+ecology_h,10.3390/insects11110760,6,ecology_h-lacewing-pupation,Gutierrez-Cardenas et al. 2020,Insects
+ecology_h,10.3390/insects11060391,2,ecology_h-housefly-BS,Zahn and Gerry 2020,Insects
+ecology_h,10.1186/1471-2148-9-53,6,ecology_h-malawi-NBSB,Blais et al. 2009,BMC Evolutionary Biology
+ecology_h,10.1673/031.013.1401,7,ecology_h-carrion-Calb,Martin-Vega and Baz 2013,Journal of Insect Science
+ecology_h,10.1186/s13071-015-0831-4,5,ecology_h-culex-blackbird,Rizzoli et al. 2015,Parasites & Vectors
+ecology_h,10.1186/1746-4269-3-9,6,ecology_h-cetacean-lifeform,Souza and Begossi 2007,Journal of Ethnobiology and Ethnomedicine
+ecology_h,10.3390/ani12101323,1,ecology_h-wombat-BACI,Coulson and Bendun 2022,Animals
+ecology_h,10.1093/jisesa/iey102,1,ecology_h-sz-dichelops-choice,Panizzi et al. 2018,Journal of Insect Science
+ecology_h,10.1093/jisesa/iew044,1,ecology_h-sz-dinocampus-choice,de Castro-Guedes et al. 2016,Journal of Insect Science
+ecology_h,10.1093/jisesa/iex084,1,ecology_h-sz-bmsb-kernel,Lara et al. 2017,Journal of Insect Science
+ecology_h,10.1098/rsbl.2009.0742,1,ecology_h-sz-lion-age,Krumm et al. 2009,Biology Letters
+ecology_h,10.3390/ani12010011,3,ecology_h-sz-zoophoto-gender,Shaw et al. 2021,Animals
+ecology_h,10.1093/beheco/arv103,1,ecology_h-sz-polyandry-exp23,Burdfield-Steel et al. 2015,Behavioral Ecology
+ecology_h,10.1093/beheco/aru037,1,ecology_h-sz-mice2-mate,Ramm and Stockley 2014,Behavioral Ecology
+ecology_h,10.1093/beheco/aru076,1,ecology_h-sz-hihi-diet,Walker et al. 2014,Behavioral Ecology
+ecology_h,10.1186/s12898-019-0242-z,2,ecology_h-sz-desertbirds-days,Milesi et al. 2019,BMC Ecology
+ecology_h,10.1186/s12898-016-0105-9,1,ecology_h-sz-elephant-parts,Koirala et al. 2016,BMC Ecology
+ecology_h,10.1186/s12898-017-0136-x,2,ecology_h-sz-aphid-surv,Kovacs et al. 2017,BMC Ecology
+ecology_h,10.1007/s00442-017-3895-3,1,ecology_h-sz-deer-litter,Stephan et al. 2017,Oecologia
+ecology_h,10.3897/zookeys.176.2355,3,ecology_h-sz-isopod-species,Quadros et al. 2012,ZooKeys
+ecology_h,10.1100/2012/810532,1,ecology_h-sz-prochilodus-SR,Gurgel et al. 2012,The Scientific World Journal
+ecology_h,10.1007/s00227-012-1994-6,1,ecology_h-sz-shrimp-gof,Ory et al. 2012,Marine Biology
+ecology_h,10.1002/ece3.638,2,ecology_h-sz-squirrel-cover,Stevenson et al. 2013,Ecology and Evolution
+ecology_h,10.3390/insects11120884,2,ecology_h-sz-bees-ytube,Zhang et al. 2020,Insects
+ecology_h,10.3390/insects11100695,1,ecology_h-sz-ladybeetle-comp,Pan et al. 2020,Insects
+ecology_h,10.3390/insects10030068,1,ecology_h-sz-dsuzukii-sex,Bonneau et al. 2019,Insects
+ecology_h,10.3390/insects11110725,1,ecology_h-sz-dbm-olf,Hussain et al. 2020,Insects
+ecology_h,10.1186/1471-2148-14-81,1,ecology_h-sz-barnacle-pat,Plough et al. 2014,BMC Evolutionary Biology
+ecology_h,10.1186/1471-2148-13-29,1,ecology_h-sz-beetle-mated,Kerstes et al. 2013,BMC Evolutionary Biology
+ecology_h,10.1186/1471-2148-12-33,2,ecology_h-sz-crab-pref,Zhu et al. 2012,BMC Evolutionary Biology
+ecology_h,10.1093/jisesa/iew043,1,ecology_h-sz-mealybug-SR,Aguirre et al. 2016,Journal of Insect Science
+ecology_h,10.1093/jisesa/iew087,1,ecology_h-sz-groth-SR,Groth et al. 2016,Journal of Insect Science
+ecology_h,10.1186/s12862-016-0697-x,1,ecology_h-sz-dispersal-age,Recapet et al. 2016,BMC Evolutionary Biology
+ecology_h,10.3390/ani7100073,2,ecology_h-sz-cats-food,Kogan et al. 2017,Animals
+ecology_h,10.1098/rsos.171553,1,ecology_h-sz-wolves-init,Cafazzo et al. 2018,Royal Society Open Science

@@ -1,0 +1,2 @@
+BASE=dict(field="epidemiology (diabetes, education, CVD)",doi="10.2147/clep.s177437",journal="Clin Epidemiol",year="2018")
+PAPER=dict(rank="833",pmcid="PMC6208565",status="counts_no_result",n_tests_on_counts="~21",n_with_counts="0",note="chi-squared named for baseline comparisons by educational level; Table 1 prints counts (3 groups) but no p-value or test result | owner: counts printed, no test result printed")

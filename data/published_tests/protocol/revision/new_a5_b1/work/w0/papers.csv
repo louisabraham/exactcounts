@@ -1,0 +1,3 @@
+rank,pmcid,doi,year,journal,field,status,n_tests_on_counts,n_with_counts,n_recorded,note,stratum
+821,PMC10556274,10.1002/jbm4.10799,2023,JBMR Plus,"medicine (bone, microindentation)",no_counts,~6,0,0,"Kruskal-Wallis and Mann-Whitney on VAS pain scores (operators, sex); only medians and IQR printed, no per-level counts; scale range not stated, no sizes rows; KS only as normality test",A
+822,PMC8259942,10.2147/idr.s311231,2021,Infect Drug Resist,pharmacology (vancomycin),not_counts,0,0,0,Mann-Whitney U only on continuous measurements (ICU vs non-ICU); Table 1 counts have no test,A

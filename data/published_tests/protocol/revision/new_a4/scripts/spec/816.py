@@ -1,0 +1,9 @@
+P(816,'radiology (COVID-19 HRCT, vaccination)','counts',9,6,'Tables 1-4, 6, 7: chi-square tests vaccinated vs nonvaccinated with the statistic printed under each table; Table 5 (one vs two doses, p < 0.05 per severity row) and Table 8 (unilateral involvement, CT severity, p < 0.05) have an unclear layout, not recorded; the methods name no test')
+def T(t,a,b,stat,p,tab,qq,extra=''):
+    R("Chi-square test, "+t+", vaccinated vs nonvaccinated"+(f" (2x{len(a)})" if len(a)>2 else ""),[a,b],p,stat="X2="+stat,ds=tab+', exact',notes=extra,q=qq,ql='table footnote')
+T("age group (<40, 41-50, 51-60, 61-70)",[35,140,103,242],[10,80,30,30],"44.929","<0.001",'table 1',"Chi-square test=44.929; df=3; p <0.001; highly significant","rows: nonvaccinated (n=520) / vaccinated (n=150)")
+T("comorbidity no/yes",[99,51],[312,208],"1.767","0.184",'table 2',"Chi-square test=1.767; df=1; p =0.184; not significant","rows: vaccinated / nonvaccinated; columns: no comorbidity, comorbidity")
+T("HRCT category (negative, typical, atypical, indeterminate)",[7,83,18,42],[50,320,67,83],"13.212","0.004",'table 3',"Chi-square test=13.212; df=3; p =0.004; significant","rows: vaccinated (n=150) / nonvaccinated (n=520)")
+T("CT severity score (mild, moderate, severe), typical HRCT cases",[29,35,19],[76,99,145],"13.809","0.001",'table 4',"Chi-square test=13.809; df=2; p =0.001; significant","rows: vaccinated (n=83) / nonvaccinated (n=320)")
+T("lung involvement (hilar, peripheral, diffuse)",[8,43,32],[51,90,179],"7.628","0.006",'table 6',"Chi-square test=7.628; df=1; p =0.006; significant","rows: vaccinated (n=83) / nonvaccinated (n=320); printed df = 1 for a 2x3 table")
+T("HRCT pattern (GGO, consolidation, both)",[46,12,25],[62,78,180],"42.695","<0.001",'table 7',"Chi-square test=42.695; df=2; p <0.001; highly significant","rows: vaccinated (n=83) / nonvaccinated (n=320)")

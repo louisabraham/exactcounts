@@ -1,0 +1,182 @@
+[
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, gender male, UN vs HC, stage I (2x2)",
+"counts": [
+[
+22,
+32
+],
+[
+26,
+25
+]
+],
+"reported_p": "0.392",
+"data_source": "table 1, derived: n minus male",
+"notes": "rows: UN (n=54) / HC (n=51); columns: male / female (derived); Method column of Table 1: χ2 test; p fits the Yates-corrected chi-square",
+"id": "random_pmc-850-1"
+},
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, gender male, UN vs HC, stage II (2x2)",
+"counts": [
+[
+5,
+6
+],
+[
+5,
+5
+]
+],
+"reported_p": "1",
+"data_source": "table 1, derived: n minus male",
+"notes": "rows: UN (n=11) / HC (n=10); columns: male / female (derived)",
+"id": "random_pmc-850-2"
+},
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, delivery pattern (cesarean, vaginal, ND), UN vs HC, stage I (2x3)",
+"counts": [
+[
+24,
+30,
+0
+],
+[
+21,
+24,
+6
+]
+],
+"reported_p": "0.034",
+"data_source": "table 1, exact",
+"notes": "rows: UN / HC; columns: cesarean, vaginally, not detected; the ND column is needed to give p = 0.034",
+"id": "random_pmc-850-3"
+},
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, delivery pattern (cesarean, vaginal, ND), UN vs HC, stage II (2x3)",
+"counts": [
+[
+6,
+5,
+0
+],
+[
+5,
+4,
+1
+]
+],
+"reported_p": "0.561",
+"data_source": "table 1, exact",
+"notes": "rows: UN / HC; columns: cesarean, vaginally, not detected",
+"id": "random_pmc-850-4"
+},
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, feeding pattern (breast, formula, mixed, ND), UN vs HC, stage I (2x4)",
+"counts": [
+[
+29,
+6,
+11,
+8
+],
+[
+22,
+3,
+19,
+7
+]
+],
+"reported_p": "0.253",
+"data_source": "table 1, exact",
+"notes": "rows: UN / HC; columns: breastfeeding, formula, mixed, not detected",
+"id": "random_pmc-850-5"
+},
+{
+"field": "microbiology (childhood undernutrition, gut microbiome)",
+"doi": "10.3389/fmicb.2019.02635",
+"citation": "Li et al. 2019",
+"journal": "Front Microbiol",
+"year": "2019",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "χ2 test",
+"method_quote_location": "table header",
+"test_reported": "Chi-square test, feeding pattern (breast, formula, mixed, ND), UN vs HC, stage II (2x4)",
+"counts": [
+[
+7,
+1,
+2,
+1
+],
+[
+5,
+0,
+4,
+1
+]
+],
+"reported_p": "0.581",
+"data_source": "table 1, exact",
+"notes": "rows: UN / HC; columns: breastfeeding, formula, mixed, not detected",
+"id": "random_pmc-850-6"
+}
+]

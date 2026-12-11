@@ -1,0 +1,484 @@
+[
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, age (<60, >=60 years), XPO7 low vs high (2x2)",
+"counts": [
+[
+71,
+68
+],
+[
+22,
+30
+]
+],
+"reported_p": "0.359",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-1"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, sex (male, female), XPO7 low vs high (2x2)",
+"counts": [
+[
+88,
+51
+],
+[
+32,
+20
+]
+],
+"reported_p": "0.954",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-2"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, location (proximal, distal), XPO7 low vs high (2x2)",
+"counts": [
+[
+79,
+60
+],
+[
+25,
+27
+]
+],
+"reported_p": "0.358",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-3"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, growth pattern (polypoid, nodular, infiltrative; n=183), XPO7 low vs high (2x3)",
+"counts": [
+[
+25,
+8,
+99
+],
+[
+8,
+4,
+39
+]
+],
+"reported_p": "0.817",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-4"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, histological subtype (tubular, non-tubular), XPO7 low vs high (2x2)",
+"counts": [
+[
+126,
+13
+],
+[
+48,
+4
+]
+],
+"reported_p": "0.942",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-5"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, grade (low, high), XPO7 low vs high (2x2)",
+"counts": [
+[
+112,
+27
+],
+[
+33,
+19
+]
+],
+"reported_p": "0.023",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-6"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, LVI (absent, present), XPO7 low vs high (2x2)",
+"counts": [
+[
+67,
+72
+],
+[
+25,
+27
+]
+],
+"reported_p": "1.000",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-7"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, predisposing condition (absent, present), XPO7 low vs high (2x2)",
+"counts": [
+[
+123,
+16
+],
+[
+48,
+4
+]
+],
+"reported_p": "0.616",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-8"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, pancreatic invasion (absent, present), XPO7 low vs high (2x2)",
+"counts": [
+[
+87,
+52
+],
+[
+35,
+17
+]
+],
+"reported_p": "0.664",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-9"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, perineural invasion (absent, present), XPO7 low vs high (2x2)",
+"counts": [
+[
+95,
+44
+],
+[
+33,
+19
+]
+],
+"reported_p": "0.641",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-10"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, pT category (pTis-pT2, pT3, pT4), XPO7 low vs high (2x3)",
+"counts": [
+[
+13,
+45,
+81
+],
+[
+6,
+16,
+30
+]
+],
+"reported_p": "0.898",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-11"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, pN category (pN0, pN1+pN2; n=173), XPO7 low vs high (2x2)",
+"counts": [
+[
+67,
+61
+],
+[
+17,
+28
+]
+],
+"reported_p": "0.131",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-12"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, stage group (0-I, II, III; n=173), XPO7 low vs high (2x3)",
+"counts": [
+[
+10,
+57,
+61
+],
+[
+5,
+12,
+28
+]
+],
+"reported_p": "0.108",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-13"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, MSI status (MSS, MSI-H), XPO7 low vs high (2x2)",
+"counts": [
+[
+105,
+34
+],
+[
+40,
+12
+]
+],
+"reported_p": "0.993",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-14"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, KRAS genotype (WT, MT; n=186), XPO7 low vs high (2x2)",
+"counts": [
+[
+96,
+40
+],
+[
+30,
+20
+]
+],
+"reported_p": "0.233",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-15"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, adjuvant chemotherapy (absent, present; n=187), XPO7 low vs high (2x2)",
+"counts": [
+[
+84,
+51
+],
+[
+31,
+21
+]
+],
+"reported_p": "0.872",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-16"
+},
+{
+"field": "pathology (small intestinal adenocarcinoma)",
+"doi": "10.3390/life16071193",
+"citation": "Kim et al. 2026",
+"journal": "Life (Basel)",
+"year": "2026",
+"software_reported": "IBM SPSS Statistics 29.0",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Continuous variables were compared using the paired or unpaired Student’s t-test, while associations between categorical clinicopathological features were evaluated using the χ2 test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-square test or Fisher's exact test, survival status (alive, deceased), XPO7 low vs high (2x2)",
+"counts": [
+[
+53,
+86
+],
+[
+8,
+44
+]
+],
+"reported_p": "0.005",
+"notes": "rows: XPO7low (n=139) / XPO7high (n=52); columns: levels",
+"id": "random_pmc-b44-17"
+}
+]

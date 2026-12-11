@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-362-1":("The characteristics of these patients were compared with those of patients who were excluded from the analysis using the chi-square test (gender), the independent-samples t-test (age) and the EQ-5D score (Mann-Whitney U test).","methods")}

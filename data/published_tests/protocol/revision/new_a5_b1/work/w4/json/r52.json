@@ -1,0 +1,170 @@
+[
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, high BP, men vs women (2x2)",
+"counts": [
+[
+6536,
+7432
+],
+[
+2558,
+5246
+]
+],
+"id": "random_pmc-b52-1"
+},
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, high FPG, men vs women (2x2)",
+"counts": [
+[
+2063,
+11905
+],
+[
+535,
+7269
+]
+],
+"id": "random_pmc-b52-2"
+},
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, high TG, men vs women (2x2)",
+"counts": [
+[
+6320,
+7648
+],
+[
+2043,
+5761
+]
+],
+"id": "random_pmc-b52-3"
+},
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, low HDL-C, men vs women (2x2)",
+"counts": [
+[
+3021,
+10947
+],
+[
+454,
+7350
+]
+],
+"id": "random_pmc-b52-4"
+},
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, high WC, men vs women (2x2)",
+"counts": [
+[
+7115,
+6853
+],
+[
+1935,
+5869
+]
+],
+"id": "random_pmc-b52-5"
+},
+{
+"field": "medicine (obesity, metabolic syndrome)",
+"doi": "10.1159/000548333",
+"citation": "Liu et al. 2026",
+"journal": "Obes Facts",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"method_quote": "One-way analysis of variance or chi-square tests were used to explore differences between groups.",
+"method_quote_location": "methods",
+"notes": "rows: men (n=13,968) / women (n=7,804); columns: yes / no (derived)",
+"test_reported": "Chi-square test, MetS, men vs women (2x2)",
+"counts": [
+[
+4123,
+9845
+],
+[
+820,
+6984
+]
+],
+"id": "random_pmc-b52-6"
+}
+]

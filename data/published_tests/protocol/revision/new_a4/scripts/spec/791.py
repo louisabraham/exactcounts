@@ -1,0 +1,4 @@
+P(791,'intensive care (delirium, mortality prediction)','counts',3,2,'Table 1: urgent admission and death, delirium vs no delirium, test not named (methods name only t-test and Mann-Whitney); male row not recorded (134 (21.1) and 198 (17.9) do not fit the group sizes 1408 and 332); Hosmer-Lemeshow and AUC z-tests not in scope')
+n="rows: non-delirium (n=1408) / delirium (n=332), group sizes from Table 2 (332 delirious of 1740); test for categorical variables not named"
+R("Test not named, urgent admission yes/no, non-delirium vs delirium within 24 h",[[708,700],[253,79]],"< 0.0001",method='unspecified',es='',ds='table 1, derived (no = group n minus yes)',notes=n,q='none',ql='')
+R("Test not named, died yes/no, non-delirium vs delirium within 24 h",[[80,1328],[54,278]],"< 0.0001",method='unspecified',es='',ds='table 1, derived (no = group n minus yes)',notes=n,q='none',ql='')

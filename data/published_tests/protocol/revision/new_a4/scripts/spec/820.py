@@ -1,0 +1,1 @@
+P(820,'infectious disease (HIV/TB treatment outcome)','no_counts','~6',0,'bivariate chi-square tests of treatment outcome by predictors used to select variables for logistic regression; no chi-square result and no cross-table printed; only adjusted odds ratios; no sizes rows (levels of the screened variables not all stated)')

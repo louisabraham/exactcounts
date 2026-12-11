@@ -1,0 +1,1 @@
+P(717,'medicine (HPV epidemiology)','not_counts',0,0,'all reported p-values are chi-square tests for trend (by diagnosis, by age); 2x2 chi-square named in methods but no 2x2 result printed; trend tests not in scope')

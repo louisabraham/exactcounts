@@ -1,0 +1,176 @@
+[
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, infant <1 year, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+21,
+71
+],
+[
+39,
+78
+]
+],
+"reported_p": "0.096",
+"data_source": "rebuilt: PARDS denominator 92 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 21 (22.8%) fits a denominator of 92; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no",
+"id": "random_pmc-b47-1"
+},
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, male, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+51,
+41
+],
+[
+72,
+45
+]
+],
+"reported_p": "0.373",
+"data_source": "rebuilt: PARDS denominator 92 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 51 (55.4%) fits a denominator of 92; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no",
+"id": "random_pmc-b47-2"
+},
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, comorbidities, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+55,
+37
+],
+[
+68,
+49
+]
+],
+"reported_p": "0.808",
+"data_source": "rebuilt: PARDS denominator 92 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 55 (59.8%) fits a denominator of 92; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no",
+"id": "random_pmc-b47-3"
+},
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, cardiovascular dysfunction, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+53,
+31
+],
+[
+64,
+53
+]
+],
+"reported_p": "0.234",
+"data_source": "rebuilt: PARDS denominator 84 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 53 (63.1%) fits a denominator of 84; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no",
+"id": "random_pmc-b47-4"
+},
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, multiorgan dysfunction, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+56,
+36
+],
+[
+23,
+94
+]
+],
+"reported_p": "<0.001",
+"data_source": "rebuilt: PARDS denominator 92 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 56 (60.9%) fits a denominator of 92; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no; results text prints 56/93 (60.9%), but 56/93 = 60.2%",
+"id": "random_pmc-b47-5"
+},
+{
+"field": "paediatric intensive care (biomarkers)",
+"doi": "10.1136/bmjresp-2025-003630",
+"citation": "Wong et al. 2026",
+"journal": "BMJ Open Respir Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Comparisons were made using the χ2 test for categorical data and Mann-Whitney test for continuous data.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, ICU mortality, PARDS vs non-PARDS critical illness (2x2)",
+"counts": [
+[
+16,
+76
+],
+[
+13,
+104
+]
+],
+"reported_p": "0.192",
+"data_source": "rebuilt: PARDS denominator 92 from the percentage",
+"reconstruction_note": "PARDS group n=93, but 16 (17.4%) fits a denominator of 92; non-PARDS: 117 minus yes",
+"notes": "rows: PARDS / non-PARDS (n=117); columns: yes / no",
+"id": "random_pmc-b47-6"
+}
+]

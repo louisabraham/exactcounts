@@ -1,0 +1,1 @@
+QUOTES={f"random_pmc-268-{i}":("We utilized MedCalc (version 20.015.0) for standard statistical analysis, including Student's t-test or Mann-Whitney U-test for continuous variables (mean ± SD) and the chi-square or Fisher's exact test for categorical variables (ratios).","methods") for i in range(1,3)}

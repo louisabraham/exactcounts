@@ -1,0 +1,1 @@
+P(745,'neurology (Mal de Debarquement syndrome)','counts_no_result',2,0,'chi-square tests on the direction of the OKS stripes and on sex named in methods; no result printed; sex counts printed (81 female / 20 male), direction counts not printed; layout of the tests not clear, so no sizes rows; Wilcoxon / Mann-Whitney on VAS scores (continuous)')

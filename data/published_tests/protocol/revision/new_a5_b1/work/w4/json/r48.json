@@ -1,0 +1,424 @@
+[
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on anterior teeth by age (18-31, 32-45, 46-60) (2x3)",
+"counts": [
+[
+19,
+22,
+2
+],
+[
+20,
+51,
+10
+]
+],
+"reported_statistic": "X2=5.777",
+"reported_p": "0.056",
+"data_source": "table 1, exact",
+"notes": "rows: acceptable / not acceptable; columns: levels of age",
+"id": "random_pmc-b48-1"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on anterior teeth by sex (male, female) (2x2)",
+"counts": [
+[
+4,
+39
+],
+[
+11,
+70
+]
+],
+"reported_statistic": "X2=0.483",
+"reported_p": "0.487",
+"data_source": "table 1, exact",
+"notes": "rows: acceptable / not acceptable; columns: levels of sex",
+"id": "random_pmc-b48-2"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on anterior teeth by education (primary, secondary, higher) (2x3)",
+"counts": [
+[
+3,
+18,
+22
+],
+[
+0,
+31,
+50
+]
+],
+"reported_statistic": "X2=6.283",
+"reported_p": "0.043",
+"data_source": "table 1, exact ('-' read as 0)",
+"notes": "rows: acceptable / not acceptable; columns: levels of education; p marked * (significant) in the table",
+"id": "random_pmc-b48-3"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on posterior teeth by age (18-31, 32-45, 46-60) (2x3)",
+"counts": [
+[
+17,
+22,
+3
+],
+[
+22,
+51,
+9
+]
+],
+"reported_statistic": "X2=2.521",
+"reported_p": "0.284",
+"data_source": "table 2, exact",
+"notes": "rows: acceptable / not acceptable; columns: levels of age",
+"id": "random_pmc-b48-4"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on posterior teeth by sex (male, female) (2x2)",
+"counts": [
+[
+6,
+36
+],
+[
+9,
+73
+]
+],
+"reported_statistic": "X2=0.286",
+"reported_p": "0.593",
+"data_source": "table 2, exact",
+"notes": "rows: acceptable / not acceptable; columns: levels of sex",
+"id": "random_pmc-b48-5"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance of SDF on posterior teeth by education (primary, secondary, higher) (2x3)",
+"counts": [
+[
+3,
+17,
+22
+],
+[
+0,
+32,
+50
+]
+],
+"reported_statistic": "X2=6.225",
+"reported_p": "0.044",
+"data_source": "table 2, exact ('-' read as 0)",
+"notes": "rows: acceptable / not acceptable; columns: levels of education; p marked * (significant) in the table",
+"id": "random_pmc-b48-6"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on anterior teeth by age (18-31, 32-45, 46-60) (2x3)",
+"counts": [
+[
+30,
+49,
+10
+],
+[
+9,
+24,
+2
+]
+],
+"reported_statistic": "X2=2.081",
+"reported_p": "0.353",
+"data_source": "table 3, exact",
+"notes": "rows: favorable / unfavorable; columns: levels of age",
+"id": "random_pmc-b48-7"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on anterior teeth by sex (male, female) (2x2)",
+"counts": [
+[
+10,
+79
+],
+[
+5,
+30
+]
+],
+"reported_statistic": "X2=0.220",
+"reported_p": "0.639",
+"data_source": "table 3, exact",
+"notes": "rows: favorable / unfavorable; columns: levels of sex",
+"id": "random_pmc-b48-8"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on anterior teeth by education (primary, secondary, higher) (2x3)",
+"counts": [
+[
+3,
+36,
+50
+],
+[
+0,
+13,
+22
+]
+],
+"reported_statistic": "X2=1.442",
+"reported_p": "0.486",
+"data_source": "table 3, exact ('-' read as 0)",
+"notes": "rows: favorable / unfavorable; columns: levels of education",
+"id": "random_pmc-b48-9"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on posterior teeth by age (18-31, 32-45, 46-60) (2x3)",
+"counts": [
+[
+31,
+52,
+10
+],
+[
+8,
+21,
+2
+]
+],
+"reported_statistic": "X2=1.416",
+"reported_p": "0.493",
+"data_source": "table 4, exact",
+"notes": "rows: favorable / unfavorable; columns: levels of age",
+"id": "random_pmc-b48-10"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on posterior teeth by sex (male, female) (2x2)",
+"counts": [
+[
+11,
+82
+],
+[
+4,
+27
+]
+],
+"reported_statistic": "X2=0.025",
+"reported_p": "0.874",
+"data_source": "table 4, exact",
+"notes": "rows: favorable / unfavorable; columns: levels of sex",
+"id": "random_pmc-b48-11"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception of SDF on posterior teeth by education (primary, secondary, higher) (2x3)",
+"counts": [
+[
+3,
+38,
+52
+],
+[
+0,
+11,
+20
+]
+],
+"reported_statistic": "X2=1.466",
+"reported_p": "0.480",
+"data_source": "table 4, exact ('-' read as 0)",
+"notes": "rows: favorable / unfavorable; columns: levels of education",
+"id": "random_pmc-b48-12"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, acceptance (not acceptable / acceptable), anterior vs posterior teeth (2x2)",
+"counts": [
+[
+81,
+43
+],
+[
+82,
+42
+]
+],
+"reported_statistic": "X2=0.000",
+"reported_p": "1.000",
+"data_source": "table 5, exact",
+"notes": "rows: anterior / posterior teeth; columns: answer levels; paired data (same 124 parents), tested as independent groups",
+"id": "random_pmc-b48-13"
+},
+{
+"field": "dentistry (paediatric, silver diamine fluoride)",
+"doi": "10.21142/2523-2754-1401-2026-272",
+"citation": "Cruz-Flores et al. 2025",
+"journal": "Rev Cient Odontol (Lima)",
+"year": "2025",
+"software_reported": "SPSS 27.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Additionally, Chi-square tests and p-values were employed to determine the relationship between the variables.|X2= Chi-square",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square test, perception (favorable / unfavorable), anterior vs posterior teeth (2x2)",
+"counts": [
+[
+89,
+35
+],
+[
+93,
+31
+]
+],
+"reported_statistic": "X2=0.186",
+"reported_p": "0.666",
+"data_source": "table 5, exact",
+"notes": "rows: anterior / posterior teeth; columns: answer levels; paired data (same 124 parents), tested as independent groups",
+"id": "random_pmc-b48-14"
+}
+]

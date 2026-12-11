@@ -1,0 +1,1 @@
+P(732,'gynaecology (abnormal uterine bleeding, PRP)','not_counts',0,0,'tables are images (read): only means and t-tests; chi-square named in methods but no categorical comparison; KS as normality test')

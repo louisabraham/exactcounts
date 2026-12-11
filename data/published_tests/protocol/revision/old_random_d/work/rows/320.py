@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-320-1":("Chi-square test (X2 = 0.390; p = 0.5321) showed that the results fit a segregation ratio of 1:1 | Inheritance Chi square analysis was performed using the GraphPad online tool (https://graphpad.com/quickcalcs/chisquared1.cfm).","results text|methods")}

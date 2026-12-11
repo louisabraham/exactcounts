@@ -1,0 +1,13 @@
+P=dict(status='counts',field='intensive care (COVID-19 ECMO)',ntc='16',nwc='16',sw='SPSS version 26.0',
+ note='Table 1 PE/CA/RHF (n=14) vs circulatory failure (n=14): table caption names chi-square for categorical variables (methods: Fisher or chi-square as indicated); several printed % do not match n/14 (CKI 5 (26), RRT 12 (71), ICH 2 (7)); pulmonary embolism 5 vs 5 printed p = 0.87; Table 2 survival 4/4 vs 0/6 with p = 0.39 (Mann-Whitney per caption) looks inconsistent',
+ q='Statistical differences between groups were calculated using Whitney-Man-U Test for continuous variables and Chi-Square test for categorized variables.|Between-group comparisons of categorical and metric variables were performed using Fisher’s exact test or Chi-square test of independence as indicated or the Mann-Whitney U-test.',ql='table header|methods')
+R=[]
+for lab,a,b,p in [('male sex',10,10,'1'),('arterial hypertension',8,7,'0.71'),('diabetes mellitus',1,6,'0.03'),('chronic kidney insufficiency',2,5,'0.19'),('immunosuppression',1,1,'1'),
+ ('vascular disease',1,2,'0.54'),('cardiac disease',2,1,'0.54'),('solid organ transplantation',1,1,'1')]:
+    R.append(dict(test=f'Chi-Square test, {lab}, PE/CA/RHF vs circulatory failure (2x2)',counts=[[a,14-a],[b,14-b]],p=p,ds='table 1, derived: n minus yes',notes='rows: PE/CA/RHF (n=14) / circulatory failure (n=14); columns: yes / no'))
+R.append(dict(test='Chi-Square test, virus variant (wildtype, alpha, delta, omicron), PE/CA/RHF vs circulatory failure (2x4)',counts=[[7,3,3,1],[10,1,2,1]],p='0.63',ds='table 1, exact',notes='rows: PE/CA/RHF / circulatory failure; columns: wildtype, alpha, delta, omicron'))
+for lab,a,b,p in [('acute kidney injury',12,14,'0.14'),('renal replacement therapy',10,12,'0.36'),('intracranial hemorrhage',2,3,'0.25'),('ischemic stroke',0,1,'0.19'),('pulmonary embolism',5,5,'0.87')]:
+    R.append(dict(test=f'Chi-Square test, {lab} during ECMO, PE/CA/RHF vs circulatory failure (2x2)',counts=[[a,14-a],[b,14-b]],p=p,ds='table 1, derived: n minus yes',notes='rows: PE/CA/RHF (n=14) / circulatory failure (n=14); columns: yes / no'+('; equal counts but printed p = 0.87' if lab=='pulmonary embolism' else '')))
+R.append(dict(fam='rank_ties',stat='mwu',test='Whitney-Man-U test, survival (no/yes), CovHF vs SHF',counts=[[0,4],[6,0]],p='0.39',ds='table 2, derived: n minus survivors',
+  notes='per-level counts [died, survived]; rows: CovHF (n=4) / SHF (n=6); caption names Mann-Whitney for all variables; printed p = 0.39 does not fit complete separation',
+  q='Statistical difference between groups was calculated using Whitney-Man-U Test.',ql='table header'))

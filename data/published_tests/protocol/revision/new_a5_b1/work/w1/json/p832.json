@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "832",
+  "pmcid": "PMC8289574",
+  "status": "counts",
+  "n_tests_on_counts": "1",
+  "n_with_counts": "1",
+  "note": "Fisher test of panel positivity before vs after surgery (7 patients); Mann-Whitney only on marker levels",
+  "stratum": "A",
+  "n_recorded": "1",
+  "doi": "10.1155/2021/5592693",
+  "year": "2021",
+  "journal": "Dis Markers",
+  "field": "oncology (skin cancer biomarkers)"
+ }
+]

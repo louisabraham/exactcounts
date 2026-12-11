@@ -1,0 +1,10 @@
+P=dict(status='counts',field='oncology (prostate cancer RCT)',ntc='7',nwc='7',meth='exact',stat='prob',
+ note='Table 1 metformin (n=19) vs placebo (n=17), Fisher per footnote 3; some rows have missing values (ethnicity 17 + 17, stage 15 + 15); metastatic sites first unlabeled row read as no metastasis (rows then sum to 19 and 17); Table 3 PSA <0.2 denominators 11 and 15 from %',
+ q='3 Fisher’s Exact Test.',ql='table footnote')
+R=[dict(test="Fisher's exact test, ethnicity (non-Hispanic, Hispanic), metformin vs placebo (2x2)",counts=[[9,8],[13,4]],p='0.28',ds='table 1, exact',notes='rows: metformin / placebo; columns: non-Hispanic, Hispanic'),
+ dict(test="Fisher's exact test, race (African-American, White), metformin vs placebo (2x2)",counts=[[4,14],[1,16]],p='0.34',ds='table 1, exact',notes='rows: metformin / placebo; columns: African-American, White'),
+ dict(test="Fisher's exact test, ECOG (0, 1, 2), metformin vs placebo (2x3)",counts=[[11,7,1],[9,7,0]],p='1',ds='table 1, exact',notes='rows: metformin / placebo; columns: ECOG 0, 1, 2'),
+ dict(test="Fisher's exact test, stage at diagnosis (I-IV), metformin vs placebo (2x4)",counts=[[2,3,0,10],[0,3,4,8]],p='0.11',ds='table 1, exact',notes='rows: metformin / placebo; columns: I, II, III, IV'),
+ dict(test="Fisher's exact test, metastatic sites at ADT (none, bones, bones+liver+lungs, bones+lymph nodes, lymph nodes), metformin vs placebo (2x5)",counts=[[7,2,1,5,4],[9,4,0,4,0]],p='0.19',ds='table 1, exact',notes='rows: metformin / placebo; first unlabeled row read as no metastasis (interpretation)'),
+ dict(test="Fisher's exact test, progression type (biochemical, biochemical+imaging), metformin vs placebo (2x2)",counts=[[2,3],[2,0]],p='0.43',ds='table 1, exact',notes='rows: metformin / placebo; columns: biochemical, biochemical+imaging'),
+ dict(test="Fisher's exact test, PSA <0.2 at week 28, metformin vs placebo (2x2)",counts=[[5,6],[7,8]],p='1.000',ds='table 3, derived: denominators 11 and 15 from the printed %',notes='rows: metformin / placebo; columns: PSA <0.2 / >=0.2',q='2 Fisher’s Exact test.',ql='table footnote')]

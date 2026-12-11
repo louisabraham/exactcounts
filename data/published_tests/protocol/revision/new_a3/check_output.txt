@@ -1,0 +1,185 @@
+TOKEN random_pmc-613-8 counts ['52'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-613-9 counts ['48'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-620-1 counts ['195'] table 1, derived: n minus male
+TOKEN random_pmc-620-2 counts ['771'] table 1, derived: n minus yes
+TOKEN random_pmc-620-5 counts ['503', '875'] table 1, derived: n minus yes
+TOKEN random_pmc-620-6 counts ['1004', '337', '554'] table 1, derived: n minus yes
+TOKEN random_pmc-625-4 counts ['3188', '6499'] table 1, derived: n minus yes
+TOKEN random_pmc-625-5 counts ['2635', '5822'] table 1, derived: n minus yes
+TOKEN random_pmc-625-6 counts ['1969', '6459'] table 1, derived: n minus yes
+TOKEN random_pmc-625-7 counts ['2068', '6456'] table 1, derived: n minus yes
+TOKEN random_pmc-625-8 counts ['3108'] table 1, derived: n minus yes
+TOKEN random_pmc-625-9 counts ['1867'] table 1, derived: n minus yes
+TOKEN random_pmc-625-10 counts ['3145', '6483'] table 1, derived: n minus yes
+TOKEN random_pmc-625-11 counts ['2962', '6322'] table 1, derived: n minus yes
+TOKEN random_pmc-625-12 counts ['1851', '4534'] table 1, derived: n minus yes
+TOKEN random_pmc-625-13 counts ['2308', '4908'] table 1, derived: n minus yes
+TOKEN random_pmc-625-14 counts ['1982', '4788'] table 1, derived: n minus yes
+TOKEN random_pmc-625-15 counts ['2585', '5804'] table 1, derived: n minus yes
+TOKEN random_pmc-625-16 counts ['3035', '6318'] table 1, derived: n minus yes
+TOKEN random_pmc-625-17 counts ['2733', '6362'] table 1, derived: n minus yes
+TOKEN random_pmc-625-19 counts ['1532', '1565', '1681', '1726'] table 2, derived: quartile n minus asthma
+TOKEN random_pmc-628-8 counts ['3411', '422'] table 4, derived: n minus yes
+TOKEN random_pmc-628-10 counts ['3396', '473'] table 4, derived: n minus yes
+TOKEN random_pmc-634-1 counts ['324'] table 1, derived: n minus yes
+TOKEN random_pmc-634-2 counts ['367'] table 1, derived: n minus yes
+TOKEN random_pmc-634-3 counts ['341', '425'] table 1, derived: n minus yes
+TOKEN random_pmc-634-4 counts ['186'] table 1, derived: n minus yes
+TOKEN random_pmc-634-5 counts ['214', '218'] table 1, derived: n minus yes
+TOKEN random_pmc-634-6 counts ['271'] table 1, derived: n minus yes
+TOKEN random_pmc-634-7 counts ['138', '76'] table 1, derived: n minus yes
+TOKEN random_pmc-634-8 counts ['100', '149'] table 1, derived: n minus yes
+TOKEN random_pmc-634-9 counts ['102', '154'] table 1, derived: n minus yes
+TOKEN random_pmc-634-10 counts ['134'] table 1, derived: n minus yes
+TOKEN random_pmc-634-11 counts ['147'] table 1, derived: n minus yes
+TOKEN random_pmc-638-1 counts ['162'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-3 counts ['191'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-6 counts ['207'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-11 counts ['215'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-12 counts ['200'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-13 counts ['212'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-14 counts ['120'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-15 counts ['130'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-16 counts ['196'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-19 counts ['146'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-23 counts ['114'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-24 counts ['203'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-26 counts ['225'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-28 counts ['171'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-29 counts ['176'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-32 counts ['179'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-34 counts ['187'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-35 counts ['209'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-37 counts ['209'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-38 counts ['140'] table 2, derived: group n minus yes
+TOKEN random_pmc-638-39 counts ['161'] table 2, derived: group n minus yes
+TOKEN random_pmc-645-5 counts ['123'] rebuilt: low sACR >=12.7 printed as 12.3 (53.2%); 231 - 108 = 123
+TOKEN random_pmc-653-6 counts ['104'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-7 counts ['101'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-9 counts ['151', '29'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-10 counts ['153'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-11 counts ['163'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-12 counts ['103'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-13 counts ['130'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-14 counts ['135'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-15 counts ['159'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-20 counts ['167'] table 1, derived: group n minus yes
+TOKEN random_pmc-653-23 counts ['119'] table 1, derived: group n minus yes
+TOKEN random_pmc-661-5 counts ['66'] table 1, derived: denominator from % (n with data) minus yes
+TOKEN random_pmc-666-1 counts ['10893', '19280'] table 1, derived: denominator from age-group sums (26735, 40282) minus yes
+TOKEN random_pmc-666-3 counts ['25294', '37690'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-5 counts ['21307', '30723'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-6 counts ['21439', '32023'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-7 counts ['26331', '39457'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-8 counts ['26431', '39663'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-9 counts ['15305', '22607'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-10 counts ['12537', '19920'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-11 counts ['24440', '34401'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-12 counts ['22660', '31084'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-13 counts ['25170', '36867'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-14 counts ['25748', '38057'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-15 counts ['25819', '37421'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-16 counts ['26394', '39070'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-17 counts ['26157', '38870'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-18 counts ['21662', '29699'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-19 counts ['24716', '36205'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-20 counts ['26402', '39494'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-666-21 counts ['26685', '40160'] table 1, derived: denominator 26735 / 40282 minus yes
+TOKEN random_pmc-667-3 counts ['353'] table 1, derived: n minus male
+TOKEN random_pmc-667-4 counts ['308'] rebuilt: denominators from % (27 = 26.5% of 102; 68 = 18.1% of 376)
+TOKEN random_pmc-667-5 counts ['282'] table 1, derived: n minus male
+TOKEN random_pmc-667-6 counts ['247'] rebuilt: denominators from % (25 = 29.4% of 85; 43 = 14.8% of 290)
+TOKEN random_pmc-675-1 counts ['3322', '39485278', '9530'] table 1, derived: sum of age rows minus level
+TOKEN random_pmc-675-2 counts ['37594311', '9123'] table 1, derived: sum of age rows minus level
+TOKEN random_pmc-675-3 counts ['35347881', '9482'] table 1, derived: sum of age rows minus level
+TOKEN random_pmc-675-4 counts ['10878', '37623097'] table 1, derived: sum of age rows minus level
+TOKEN random_pmc-675-5 counts ['12395', '43636049'] table 1, derived: sum of age rows minus level
+TOKEN random_pmc-675-7 counts ['37660812', '9260'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-8 counts ['23061238', '5845'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-9 counts ['12217', '45914209'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-10 counts ['11743', '43171952'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-11 counts ['34861769', '7576'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-12 counts ['10020', '34760128'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-13 counts ['12711', '47927063'] table 1, derived: group total minus yes
+TOKEN random_pmc-675-14 counts ['43945179', '7804'] table 1, derived: group total minus yes
+TOKEN random_pmc-678-7 counts ['188', '76'] table 7, derived: network rows summed over character profiles
+TOKEN random_pmc-687-7 counts ['83'] table 2, derived: total minus affected
+TOKEN random_pmc-687-8 counts ['111', '118'] table 2, derived: total minus affected
+TOKEN random_pmc-687-9 counts ['82'] table 2, derived: total minus affected
+TOKEN random_pmc-702-3 counts ['77'] table 1, derived: n minus yes
+TOKEN random_pmc-702-4 counts ['52'] table 1, derived: n minus yes
+TOKEN random_pmc-702-9 counts ['57'] table 1, derived: n minus yes
+TOKEN random_pmc-702-13 counts ['77'] table 1, derived: n minus yes
+TOKEN random_pmc-702-15 counts ['83'] table 1, derived: n minus yes
+TOKEN random_pmc-702-20 counts ['83'] table 2, derived: n minus yes
+TOKEN random_pmc-702-24 counts ['83'] table 2, derived: n minus yes
+TOKEN random_pmc-702-28 counts ['105'] table 2, derived: n minus yes
+TOKEN random_pmc-703-3 counts ['13000', '13041'] table 1, derived: n minus yes
+TOKEN random_pmc-703-4 counts ['9497', '9499'] table 1, derived: n minus yes
+TOKEN random_pmc-703-5 counts ['5961', '6059'] table 1, derived: n minus yes
+TOKEN random_pmc-703-6 counts ['3915', '3934'] table 1, derived: n minus yes
+TOKEN random_pmc-703-7 counts ['12257', '12284'] table 1, derived: n minus yes
+TOKEN random_pmc-703-8 counts ['12576', '12896'] table 1, derived: n minus yes
+TOKEN random_pmc-703-9 counts ['9793', '9939'] table 1, derived: n minus yes
+TOKEN random_pmc-703-10 counts ['7268', '7455'] table 1, derived: n minus yes
+TOKEN random_pmc-703-11 counts ['10124', '10400'] table 1, derived: n minus yes
+TOKEN random_pmc-703-12 counts ['1731', '1786'] table 1, derived: n minus yes
+TOKEN random_pmc-703-13 counts ['7698', '7770'] table 1, derived: n minus yes
+TOKEN random_pmc-703-14 counts ['11846', '11861'] table 1, derived: n minus yes
+TOKEN random_pmc-703-15 counts ['13148', '13208'] table 1, derived: n minus yes
+TOKEN random_pmc-703-16 counts ['13392', '13415'] table 1, derived: n minus yes
+TOKEN random_pmc-703-17 counts ['13482', '13696'] table 1, derived: n minus yes
+TOKEN random_pmc-705-4 counts ['102', '114'] table 1, derived: n minus female
+TOKEN random_pmc-705-8 counts ['207'] table 1, derived: n minus yes
+TOKEN random_pmc-705-9 counts ['193'] table 1, derived: n minus yes
+TOKEN random_pmc-705-10 counts ['112', '121'] table 1, derived: n minus yes
+TOKEN random_pmc-686-1 counts ['105', '135', '150', '198'] table 1 (image), exact
+TOKEN random_pmc-686-1 p 0.933 table 1 (image), exact
+TOKEN random_pmc-686-2 counts ['149', '207', '91'] table 1 (image), exact
+TOKEN random_pmc-686-2 p 0.549 table 1 (image), exact
+TOKEN random_pmc-686-3 counts ['121', '169', '179'] table 1 (image), exact
+TOKEN random_pmc-686-3 p 0.867 table 1 (image), exact
+TOKEN random_pmc-686-4 counts ['214', '297', '51'] table 1 (image), exact
+TOKEN random_pmc-686-4 p 0.214 table 1 (image), exact
+TOKEN random_pmc-686-5 counts ['150', '159', '189', '90'] table 1 (image), exact
+TOKEN random_pmc-686-6 counts ['215', '308', '40'] table 1 (image), exact
+TOKEN random_pmc-686-6 p 0.789 table 1 (image), exact
+TOKEN random_pmc-686-7 counts ['126', '145', '174', '98'] table 1 (image), exact
+TOKEN random_pmc-686-8 counts ['133', '200', '33', '59'] table 1 (image), exact
+TOKEN random_pmc-686-8 p 0.587 table 1 (image), exact
+TOKEN random_pmc-686-9 counts ['183', '333', '57'] table 1 (image), exact
+TOKEN random_pmc-686-10 counts ['213', '308', '40'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-686-10 p 1.000 table 1 (image), derived: n minus yes
+TOKEN random_pmc-686-11 counts ['208', '297', '32', '51'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-686-12 counts ['207', '296', '33', '52'] table 1 (image), exact
+TOKEN random_pmc-686-12 p 0.722 table 1 (image), exact
+TOKEN random_pmc-686-13 counts ['134', '145', '214'] table 1 (image), exact
+TOKEN random_pmc-686-13 p 0.797 table 1 (image), exact
+TOKEN random_pmc-686-14 counts ['109', '131', '160', '188'] table 1 (image) counts, p from results text; derived: n minus yes
+TOKEN random_pmc-686-15 counts ['32'] table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-15 p 0.581 table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-16 p 0.277 table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-17 counts ['30', '57'] table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-17 p 0.332 table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-18 counts ['41', '62'] table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-18 p 0.359 table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-19 counts ['32'] table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-20 p 0.449 table 1 (image), derived: denominator from % (48, 80) minus yes
+TOKEN random_pmc-686-21 counts ['30'] table 1 (image), exact
+TOKEN random_pmc-686-21 p 0.481 table 1 (image), exact
+TOKEN random_pmc-707-6 counts ['172', '79'] table 1, derived: n minus yes
+TOKEN random_pmc-707-7 counts ['170'] table 1, derived: n minus yes
+TOKEN random_pmc-707-8 counts ['159'] table 1, derived: n minus yes
+TOKEN random_pmc-707-10 counts ['91'] table 1, derived: n minus yes
+TOKEN random_pmc-707-15 counts ['156'] table 1, derived: n minus yes
+TOKEN random_pmc-712-1 p 0.569 table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-2 counts ['93'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-2 p 0.708 table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-3 counts ['51', '65'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-3 p 0.827 table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-4 counts ['114', '76'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-4 p 0.149 table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-5 counts ['63'] table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-5 p 0.255 table 1 (image), derived: n minus yes
+TOKEN random_pmc-712-6 p 0.416 table 1 (image), derived: n minus yes
+542 rows 184 token fails 0 quote fails

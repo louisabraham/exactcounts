@@ -1,0 +1,10 @@
+P(802,'vascular access surgery (arteriovenous fistula)','counts',30,30,'Table 1 (image, read): maturation failure vs success within BC AVF (11), RC AVF (8; 3 rows printed as -), and all (11); test per row not stated')
+q="Statistical analysis was done by Student t-test, chi-square test, Mann-Whitney test, and Fisher exact test using the IBM SPSS ver. 18.0 (IBM Co., Armonk, NY, USA)."
+for sub,(nf,ns),rows in [("BC AVF",(22,52),[("sex",[12,10],[30,22],"0.803"),("DM",16,30,"0.223"),("HTN",19,43,"0.697"),("CAD",4,2,"0.040"),("hepatitis",2,1,"0.156"),("dyslipidemia",13,37,"0.311"),("ESRD etiology DM",16,27,"0.097"),("ESRD etiology HTN",4,12,"0.642"),("ESRD etiology GN",0,6,"0.099"),("ESRD etiology IgA nephropathy",0,1,"0.515"),("ESRD etiology idiopathic",2,6,"0.758")]),
+  ("RC AVF",(20,16),[("sex",[14,6],[11,5],"0.936"),("DM",13,11,"0.813"),("HTN",17,14,"0.832"),("CAD",4,0,"0.061"),("hepatitis",1,1,"0.873"),("dyslipidemia",15,13,"0.659"),("ESRD etiology DM",13,11,"0.813"),("ESRD etiology HTN",7,5,"0.813")]),
+  ("all AVF",(42,68),[("sex",[26,16],[41,27],"0.866"),("DM",29,41,"0.354"),("HTN",36,57,"0.790"),("CAD",8,2,"0.004"),("hepatitis",3,2,"0.306"),("dyslipidemia",28,50,"0.441"),("ESRD etiology DM",29,38,"0.169"),("ESRD etiology HTN",11,17,"0.889"),("ESRD etiology GN",0,6,"0.049"),("ESRD etiology IgA nephropathy",0,1,"0.432"),("ESRD etiology idiopathic",2,6,"0.428")])]:
+    for t,a,b,p in rows:
+        if t=='sex':
+            R("Chi-square or Fisher exact test (not stated per row), sex male/female, maturation failure vs success, "+sub,[a,b],p,method='unspecified',es='',ds='table 1 (table image), exact',notes=f"rows: maturation failure (n={nf}) / maturation success (n={ns}); columns: male, female",q=q,ql='methods',sw='IBM SPSS 18.0')
+        else:
+            R("Chi-square or Fisher exact test (not stated per row), "+t+" yes/no, maturation failure vs success, "+sub,[[a,nf-a],[b,ns-b]],p,method='unspecified',es='',ds='table 1 (table image), derived (no = group n minus yes)',notes=f"rows: maturation failure (n={nf}) / maturation success (n={ns})",q=q,ql='methods',sw='IBM SPSS 18.0')

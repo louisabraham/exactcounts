@@ -1,0 +1,31 @@
+[
+ {
+  "field": "oncology (skin cancer biomarkers)",
+  "doi": "10.1155/2021/5592693",
+  "citation": "Yang et al. 2021",
+  "journal": "Dis Markers",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, autoantibody panel positive rate before vs after surgical resection (2x2)",
+  "counts": [
+   [
+    7,
+    0
+   ],
+   [
+    2,
+    5
+   ]
+  ],
+  "reported_p": "< 0.05",
+  "data_source": "results text, derived: 7 positive before surgery, 5 of 7 negative after",
+  "reconstruction_note": "before: 7 of 7 positive (selection); after: 5/7 negative, so 2 positive",
+  "notes": "rows: before / after surgery; columns: positive / negative; same 7 patients (paired data), test as written treats them as independent",
+  "method_quote": "We compared positive rates of the autoantibody panel before and after surgical resection in skin cancer patients with Fisher's exact test.",
+  "method_quote_location": "methods",
+  "id": "random_pmc-832-1"
+ }
+]

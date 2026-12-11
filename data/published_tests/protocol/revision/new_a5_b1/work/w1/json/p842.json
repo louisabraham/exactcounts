@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "842",
+  "pmcid": "PMC12371106",
+  "status": "counts",
+  "n_tests_on_counts": "1",
+  "n_with_counts": "1",
+  "note": "one hypergeometric enrichment test (neoantigens among neomers), urn sizes printed; permutation test on mutations not on a count table",
+  "stratum": "A",
+  "n_recorded": "1",
+  "doi": "10.1038/s43856-025-01067-3",
+  "year": "2025",
+  "journal": "Commun Med (Lond)",
+  "field": "genomics (cancer, nullomers)"
+ }
+]

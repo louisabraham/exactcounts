@@ -1,0 +1,857 @@
+[
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by age (<=56 vs >56 years) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+10,
+164
+],
+[
+8,
+162
+]
+],
+"reported_statistic": "",
+"reported_p": "0.81",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.81",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-1"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by gender (male vs female) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+13,
+168
+],
+[
+5,
+158
+]
+],
+"reported_statistic": "",
+"reported_p": "0.069",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.069",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-2"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, postoperative infection by approach (supratentorial, skull base, posterior fossa) (3x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+14,
+2,
+2
+],
+[
+271,
+25,
+30
+]
+],
+"reported_statistic": "X2=0.38",
+"reported_p": "0.83",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: infection yes / no (derived from n/N); columns: levels of the factor",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Chi-squared test= 0.38, p = 0.83",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-3"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by diabetes (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+17,
+317
+],
+[
+1,
+9
+]
+],
+"reported_statistic": "",
+"reported_p": "0.42",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.42",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-4"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by smoking (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+7,
+156
+],
+[
+11,
+170
+]
+],
+"reported_statistic": "",
+"reported_p": "0.48",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.48",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-5"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by overweight or obese (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+5,
+142
+],
+[
+13,
+173
+]
+],
+"reported_statistic": "",
+"reported_p": "0.22",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.22",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-6"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, postoperative infection by pathology (glioma, meningioma, metastasis, other) (4x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+8,
+4,
+2,
+4
+],
+[
+148,
+45,
+71,
+62
+]
+],
+"reported_statistic": "X2=0.19",
+"reported_p": "0.67",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: infection yes / no (derived from n/N); columns: levels of the factor",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Chi-squared test = 0.19,p = 0.67",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-7"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by length of stay (<=4 vs >4 days) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+6,
+183
+],
+[
+12,
+143
+]
+],
+"reported_statistic": "",
+"reported_p": "0.09",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.09",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-8"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by redo surgery (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+14,
+269
+],
+[
+4,
+57
+]
+],
+"reported_statistic": "",
+"reported_p": "0.54",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.54",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-9"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by duration of surgery (<4 vs >=4 hours) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+12,
+229
+],
+[
+6,
+97
+]
+],
+"reported_statistic": "",
+"reported_p": "0.79",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.79",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-10"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by maximum craniotomy diameter (<=46 vs >46 mm) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+5,
+176
+],
+[
+13,
+150
+]
+],
+"reported_statistic": "",
+"reported_p": "0.05",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.05",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-11"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by perioperative hair wash and vancomycin powder (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+18,
+245
+],
+[
+0,
+81
+]
+],
+"reported_statistic": "",
+"reported_p": "0.01",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.01",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-12"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, postoperative infection by skin prep (chlorhexidine, alcoholic betadine, combination) (3x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+0,
+13,
+5
+],
+[
+81,
+199,
+45
+]
+],
+"reported_statistic": "X2=7.17",
+"reported_p": "0.07",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: infection yes / no (derived from n/N); columns: levels of the factor",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Chi-squared test= 7.17, p = 0.07",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-13"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by hair removal (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+6,
+134
+],
+[
+12,
+192
+]
+],
+"reported_statistic": "",
+"reported_p": "0.63",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.63",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-14"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by drain (no vs yes) (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+18,
+317
+],
+[
+0,
+9
+]
+],
+"reported_statistic": "",
+"reported_p": "> 0.99",
+"data_source": "table 2, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p > 0.99",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-15"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by age (<=58 vs >58 years), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+7,
+128
+],
+[
+5,
+127
+]
+],
+"reported_statistic": "",
+"reported_p": "0.77",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.77",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-16"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by gender (male vs female), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+9,
+129
+],
+[
+3,
+126
+]
+],
+"reported_statistic": "",
+"reported_p": "0.14",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.14",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-17"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by diabetes (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+12,
+247
+],
+[
+0,
+8
+]
+],
+"reported_statistic": "",
+"reported_p": "> 0.99",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p > 0.99",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-18"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by smoking (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+4,
+122
+],
+[
+8,
+133
+]
+],
+"reported_statistic": "",
+"reported_p": "0.39",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.39",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-19"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by overweight or obese (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+3,
+115
+],
+[
+9,
+130
+]
+],
+"reported_statistic": "",
+"reported_p": "0.23",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.23",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-20"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, postoperative infection by pathology (glioma, meningioma, metastasis, other), supratentorial subgroup (4x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+7,
+3,
+2,
+0
+],
+[
+142,
+42,
+59,
+12
+]
+],
+"reported_statistic": "X2=1.28",
+"reported_p": "0.73",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: infection yes / no (derived from n/N); columns: levels of the factor",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Chi-squared test= 1.28,p = 0.73",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-21"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by length of stay (<=4 vs >4 days), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+6,
+146
+],
+[
+6,
+109
+]
+],
+"reported_statistic": "",
+"reported_p": "0.78",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.78",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-22"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by redo surgery (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+10,
+207
+],
+[
+2,
+48
+]
+],
+"reported_statistic": "",
+"reported_p": "> 0.99",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p > 0.99",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-23"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by duration of surgery (<4 vs >=4 hours), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+8,
+194
+],
+[
+4,
+61
+]
+],
+"reported_statistic": "",
+"reported_p": "0.49",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.49",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-24"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by maximum craniotomy diameter (<=48 vs >48 mm), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+3,
+131
+],
+[
+9,
+124
+]
+],
+"reported_statistic": "",
+"reported_p": "0.08",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.08",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-25"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by perioperative hair wash and vancomycin powder (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+12,
+184
+],
+[
+0,
+71
+]
+],
+"reported_statistic": "",
+"reported_p": "0.04",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.04",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-26"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, postoperative infection by skin prep (chlorhexidine, alcoholic betadine, combination), supratentorial subgroup (3x2)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+0,
+9,
+3
+],
+[
+71,
+146,
+37
+]
+],
+"reported_statistic": "X2=4.85",
+"reported_p": "0.18",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: infection yes / no (derived from n/N); columns: levels of the factor",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Chi-squared test= 4.85, p = 0.18",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-27"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by hair removal (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+3,
+110
+],
+[
+9,
+145
+]
+],
+"reported_statistic": "",
+"reported_p": "0.25",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p = 0.25",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-28"
+},
+{
+"field": "neurosurgery (surgical site infection)",
+"doi": "10.1055/s-0043-1774720",
+"citation": "Colombo et al. 2023",
+"journal": "Asian J Neurosurg",
+"year": "2023",
+"software_reported": "SPSS 25",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, postoperative infection by drain (no vs yes), supratentorial subgroup (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+12,
+248
+],
+[
+0,
+7
+]
+],
+"reported_statistic": "",
+"reported_p": "> 0.99",
+"data_source": "table 3, derived: n minus infected",
+"notes": "rows: levels of the factor; columns: infection yes / no (derived from n/N)",
+"method_quote": "Factors predictive of postoperative infection (any time point) were evaluated in univariate analysis with Fisher's exact and chi-squared tests.|Fisher's exact test, p > 0.99",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-855-29"
+}
+]

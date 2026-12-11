@@ -1,0 +1,33 @@
+[
+{
+"field": "microbiology (veterinary, antimicrobial resistance)",
+"doi": "10.1128/spectrum.03768-25",
+"citation": "Zekri et al. 2026",
+"journal": "Microbiol Spectr",
+"year": "2026",
+"test_family": "rank_ties",
+"software_reported": "R 4.5.1 (pairwise.wilcox.test)",
+"method_reported": "asymptotic",
+"exact_stat": "mwu",
+"method_quote": "The MIC values of TC, CTC, and OTC against the resistant APEC strains were compared using the Kruskal–Wallis rank-sum test, followed by pairwise Wilcoxon tests to assess overall differences between the molecules and to perform multiple comparisons, respectively.",
+"method_quote_location": "methods",
+"test_reported": "Pairwise Wilcoxon rank-sum test (Benjamini-Hochberg adjusted), MIC of OTC vs MIC of TC, 7 resistant APEC strains",
+"counts": [
+[
+0,
+5,
+2
+],
+[
+1,
+6,
+0
+]
+],
+"reported_p": "0.1088",
+"data_source": "table 1, derived: per-level counts of the MIC values of the 7 strains with tetA/tetB",
+"reconstruction_note": "levels 128, 256, 512 µg/mL; OTC: 512, 512, 256, 256, 256, 256, 256; TC: 256, 256, 256, 128, 256, 256, 256",
+"notes": "rows: OTC / TC; columns: MIC 128, 256, 512; same 7 strains in both rows (paired data, unpaired test); p adjusted by Benjamini-Hochberg over 3 comparisons; R uses the normal approximation with ties",
+"id": "random_pmc-b19-1"
+}
+]

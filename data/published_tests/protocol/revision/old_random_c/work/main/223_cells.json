@@ -1,0 +1,1762 @@
+[
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+27,
+28
+],
+[
+14,
+4
+]
+],
+"stat": "3.4427",
+"p": "0.0635"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+32,
+26
+],
+[
+14,
+4
+]
+],
+"stat": "2.0681",
+"p": "0.1504"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+33,
+26
+],
+[
+15,
+4
+]
+],
+"stat": "2.3175",
+"p": "0.1279"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+34,
+26
+],
+[
+14,
+5
+]
+],
+"stat": "1.1117",
+"p": "0.2917"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+10,
+0
+],
+[
+31,
+32
+]
+],
+"stat": "7.0983",
+"p": "0.0077"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+11,
+1
+],
+[
+35,
+29
+]
+],
+"stat": "4.3395",
+"p": "0.0372"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+11,
+1
+],
+[
+37,
+29
+]
+],
+"stat": "4.0385",
+"p": "0.0445"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+11,
+1
+],
+[
+37,
+30
+]
+],
+"stat": "4.2435",
+"p": "0.0394"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+29,
+9
+],
+[
+12,
+23
+]
+],
+"stat": "11.421",
+"p": "0.0007"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+31,
+8
+],
+[
+15,
+22
+]
+],
+"stat": "10.479",
+"p": "0.0012"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+30,
+10
+],
+[
+18,
+20
+]
+],
+"stat": "5.173",
+"p": "0.0229"
+},
+{
+"table": 4,
+"caption": "Results of hospital efficiency with respect to ownership, ED and ICU (general approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+28,
+11
+],
+[
+20,
+20
+]
+],
+"stat": "3.0732",
+"p": "0.0796"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+25,
+24
+],
+[
+10,
+4
+]
+],
+"stat": "1.1032",
+"p": "0.2936"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+28,
+22
+],
+[
+10,
+4
+]
+],
+"stat": "0.5345",
+"p": "0.4647"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+26,
+25
+],
+[
+12,
+3
+]
+],
+"stat": "2.8964",
+"p": "0.0888"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+28,
+24
+],
+[
+12,
+3
+]
+],
+"stat": "2.3121",
+"p": "0.1284"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+21,
+7
+],
+[
+14,
+21
+]
+],
+"stat": "6.3651",
+"p": "0.0116"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+23,
+6
+],
+[
+15,
+20
+]
+],
+"stat": "7.2911",
+"p": "0.0069"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+22,
+8
+],
+[
+16,
+20
+]
+],
+"stat": "4.4708",
+"p": "0.0345"
+},
+{
+"table": 5,
+"caption": "The efficiency of hospitals with an ICU with respect to the form of ownership and ED (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+22,
+7
+],
+[
+18,
+20
+]
+],
+"stat": "4.4293",
+"p": "0.0353"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+16,
+8
+],
+[
+12,
+1
+]
+],
+"stat": "1.7799",
+"p": "0.1822"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+18,
+7
+],
+[
+12,
+1
+]
+],
+"stat": "1.0762",
+"p": "0.2996"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+17,
+8
+],
+[
+12,
+2
+]
+],
+"stat": "0.694",
+"p": "0.4048"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+16,
+8
+],
+[
+11,
+3
+]
+],
+"stat": "0.1679",
+"p": "0.682"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+10,
+0
+],
+[
+18,
+9
+]
+],
+"stat": "2.78",
+"p": "0.0955"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+9,
+1
+],
+[
+21,
+7
+]
+],
+"stat": "0.2991",
+"p": "0.5844"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+9,
+1
+],
+[
+20,
+9
+]
+],
+"stat": "0.7987",
+"p": "0.3715"
+},
+{
+"table": 6,
+"caption": "Efficiency of hospitals without an ED with respect to the form of ownership and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+9,
+1
+],
+[
+18,
+10
+]
+],
+"stat": "1.2836",
+"p": "0.2572"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+6,
+0
+],
+[
+27,
+22
+]
+],
+"stat": "2.8139",
+"p": "0.0935"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+8,
+0
+],
+[
+29,
+21
+]
+],
+"stat": "3.6056",
+"p": "0.0576"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+8,
+0
+],
+[
+32,
+19
+]
+],
+"stat": "2.8553",
+"p": "0.0911"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+8,
+0
+],
+[
+33,
+19
+]
+],
+"stat": "2.7558",
+"p": "0.0969"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+18,
+6
+],
+[
+15,
+16
+]
+],
+"stat": "2.9601",
+"p": "0.0853"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+19,
+6
+],
+[
+18,
+15
+]
+],
+"stat": "1.9819",
+"p": "0.1592"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+20,
+5
+],
+[
+20,
+14
+]
+],
+"stat": "2.0687",
+"p": "0.1504"
+},
+{
+"table": 7,
+"caption": "Efficiency of public hospitals with respect to ED and ICU (detailed approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+19,
+5
+],
+[
+22,
+14
+]
+],
+"stat": "1.4153",
+"p": "0.2342"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+4,
+57
+],
+[
+4,
+15
+]
+],
+"stat": "1.9634",
+"p": "0.1612"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+4,
+58
+],
+[
+5,
+14
+]
+],
+"stat": "3.9731",
+"p": "0.0462"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+4,
+58
+],
+[
+6,
+14
+]
+],
+"stat": "5.7864",
+"p": "0.0162"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+5,
+59
+],
+[
+4,
+17
+]
+],
+"stat": "1.0885",
+"p": "0.2968"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+1,
+10
+],
+[
+7,
+62
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+1,
+11
+],
+[
+8,
+61
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+1,
+11
+],
+[
+9,
+61
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+1,
+12
+],
+[
+8,
+64
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+5,
+35
+],
+[
+3,
+37
+]
+],
+"stat": "0.1389",
+"p": "0.7094"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+6,
+34
+],
+[
+3,
+38
+]
+],
+"stat": "0.5572",
+"p": "0.4554"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+7,
+34
+],
+[
+3,
+38
+]
+],
+"stat": "1.025",
+"p": "0.3113"
+},
+{
+"table": 8,
+"caption": "Efficiency of hospitals with respect to the form of ownership, ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+6,
+35
+],
+[
+3,
+41
+]
+],
+"stat": "0.6683",
+"p": "0.4136"
+},
+{
+"table": 9,
+"caption": "Efficiency of commercialized hospitals with respect to an ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+6,
+7
+],
+[
+0,
+5
+]
+],
+"stat": "1.6962",
+"p": "0.1928"
+},
+{
+"table": 9,
+"caption": "Efficiency of commercialized hospitals with respect to an ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+6,
+7
+],
+[
+0,
+5
+]
+],
+"stat": "1.6962",
+"p": "0.1928"
+},
+{
+"table": 9,
+"caption": "Efficiency of commercialized hospitals with respect to an ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+8,
+6
+],
+[
+1,
+4
+]
+],
+"stat": "0.8211",
+"p": "0.3649"
+},
+{
+"table": 9,
+"caption": "Efficiency of commercialized hospitals with respect to an ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+6,
+8
+],
+[
+2,
+4
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+2,
+5
+],
+[
+5,
+49
+]
+],
+"stat": "0.7711",
+"p": "0.3799"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+2,
+6
+],
+[
+6,
+48
+]
+],
+"stat": "0.2794",
+"p": "0.5971"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+1,
+7
+],
+[
+7,
+47
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+1,
+8
+],
+[
+6,
+49
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+4,
+22
+],
+[
+3,
+32
+]
+],
+"stat": "0.176",
+"p": "0.6749"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+4,
+22
+],
+[
+4,
+32
+]
+],
+"stat": "0.0124",
+"p": "0.9113"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+3,
+23
+],
+[
+5,
+31
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 10,
+"caption": "Efficiency of public hospitals with respect to an ED and ICU (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+4,
+22
+],
+[
+3,
+35
+]
+],
+"stat": "0.2864",
+"p": "0.5925"
+},
+{
+"table": 11,
+"caption": "Efficiency of hospitals with an ED with respect to the form of ownership (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+9,
+26
+],
+[
+0,
+5
+]
+],
+"stat": "0.512",
+"p": "0.4743"
+},
+{
+"table": 11,
+"caption": "Efficiency of hospitals with an ED with respect to the form of ownership (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+9,
+27
+],
+[
+1,
+4
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 11,
+"caption": "Efficiency of hospitals with an ED with respect to the form of ownership (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+8,
+28
+],
+[
+1,
+4
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 11,
+"caption": "Efficiency of hospitals with an ED with respect to the form of ownership (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+9,
+29
+],
+[
+1,
+5
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+3,
+23
+],
+[
+3,
+11
+]
+],
+"stat": "1.7063",
+"p": "0.1915"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+1,
+25
+],
+[
+5,
+9
+]
+],
+"stat": "3.4699",
+"p": "0.0625"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+1,
+25
+],
+[
+4,
+9
+]
+],
+"stat": "4.9644",
+"p": "0.0259"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+1,
+25
+],
+[
+3,
+10
+]
+],
+"stat": "0.1379",
+"p": "0.7104"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2015",
+"counts": [
+[
+1,
+9
+],
+[
+3,
+26
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2016",
+"counts": [
+[
+1,
+9
+],
+[
+4,
+25
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2017",
+"counts": [
+[
+1,
+9
+],
+[
+5,
+25
+]
+],
+"stat": "0",
+"p": "1"
+},
+{
+"table": 12,
+"caption": "Efficiency of hospitals without ED with respect to the form of ownership and ICU (traditional approach).",
+"block": "ICU",
+"groups": [
+"No ICU",
+"ICU"
+],
+"year": "2018",
+"counts": [
+[
+1,
+10
+],
+[
+5,
+24
+]
+],
+"stat": "0.0221",
+"p": "0.8817"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2015",
+"counts": [
+[
+8,
+46
+],
+[
+4,
+11
+]
+],
+"stat": "0.471",
+"p": "0.4925"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2016",
+"counts": [
+[
+7,
+47
+],
+[
+5,
+10
+]
+],
+"stat": "2.1209",
+"p": "0.1453"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2017",
+"counts": [
+[
+7,
+47
+],
+[
+6,
+10
+]
+],
+"stat": "3.4254",
+"p": "0.0642"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "Form of ownership",
+"groups": [
+"Public",
+"Commercialized"
+],
+"year": "2018",
+"counts": [
+[
+8,
+47
+],
+[
+4,
+13
+]
+],
+"stat": "0.2464",
+"p": "0.6196"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2015",
+"counts": [
+[
+8,
+22
+],
+[
+4,
+35
+]
+],
+"stat": "2.1388",
+"p": "0.1436"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2016",
+"counts": [
+[
+9,
+21
+],
+[
+3,
+36
+]
+],
+"stat": "4.4233",
+"p": "0.0355"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2017",
+"counts": [
+[
+9,
+22
+],
+[
+4,
+35
+]
+],
+"stat": "2.8804",
+"p": "0.0897"
+},
+{
+"table": 13,
+"caption": "Efficiency of hospitals with an ICU with respect to the form of ownership and ED (traditional approach).",
+"block": "ED",
+"groups": [
+"No ED",
+"ED"
+],
+"year": "2018",
+"counts": [
+[
+8,
+22
+],
+[
+4,
+38
+]
+],
+"stat": "2.5714",
+"p": "0.1088"
+}
+]

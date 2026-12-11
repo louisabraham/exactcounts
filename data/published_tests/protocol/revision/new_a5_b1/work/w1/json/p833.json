@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "833",
+  "pmcid": "PMC6208565",
+  "status": "counts_no_result",
+  "n_tests_on_counts": "~21",
+  "n_with_counts": "0",
+  "note": "chi-squared named for baseline comparisons by educational level; Table 1 prints counts (3 groups) but no p-value or test result | owner: counts printed, no test result printed",
+  "stratum": "A",
+  "n_recorded": "0",
+  "doi": "10.2147/clep.s177437",
+  "year": "2018",
+  "journal": "Clin Epidemiol",
+  "field": "epidemiology (diabetes, education, CVD)"
+ }
+]

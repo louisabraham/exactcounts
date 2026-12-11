@@ -1,0 +1,12 @@
+F="P values were calculated using the χ2-test for categorical variables and independent-samples t tests with Welch correction for continuous variables (2-sided)."
+P="Week-2 responder rates were compared using the Pearson χ2-test."
+BASE=dict(field="medicine (acupuncture, knee osteoarthritis RCT)",doi="10.2147/jpr.s634945",citation="Zhang et al. 2026",journal="J Pain Res",year="2026",test_family="contingency_2xk",software_reported="not stated",method_reported="asymptotic",exact_stat="chisq")
+G="rows: MTrP group / control group; "
+R=[
+dict(test_reported="Chi-square test, sex, MTrP vs control (2x2)",counts=[[20,29],[21,27]],reported_p="0.931",data_source="table 1, exact",notes=G+"columns: male / female (n = 49 / 48)",method_quote=F,method_quote_location="table footnote"),
+dict(test_reported="Chi-square test, affected side (1/2), MTrP vs control (2x2)",counts=[[25,24],[25,23]],reported_p="1.000",data_source="table 1, exact",notes=G+"columns: side 1 / side 2",method_quote=F,method_quote_location="table footnote"),
+dict(test_reported="Pearson chi-square test, week-2 composite responder rate (primary outcome, mITT), MTrP vs control (2x2)",counts=[[47,2],[42,6]],reported_p="0.132",data_source="table 2, derived: n minus responders",notes=G+"columns: responder / non-responder (derived); n = 49 / 48",method_quote=P,method_quote_location="methods"),
+dict(test_reported="Pearson chi-square test, week-2 responder rate, ITT sensitivity analysis (missing = non-responder), MTrP vs control (2x2)",counts=[[47,6],[42,11]],reported_p="0.186",data_source="results text, derived: n minus responders",notes=G+"columns: responder / non-responder (derived); n = 53 / 53",method_quote=P,method_quote_location="methods"),
+dict(test_reported="Pearson chi-square test, post hoc responder (VAS >= 3 and WOMAC function >= 8), MTrP vs control (2x2)",counts=[[44,5],[39,9]],reported_p="0.231",data_source="results text, derived: n minus responders",notes=G+"columns: responder / non-responder (derived); the test of the post hoc definitions is assumed to be the responder-rate test",method_quote=P,method_quote_location="methods"),
+dict(test_reported="Pearson chi-square test, post hoc responder (VAS >= 4 and WOMAC function >= 8), MTrP vs control (2x2)",counts=[[28,21],[21,27]],reported_p="0.18",data_source="results text, derived: n minus responders",notes=G+"columns: responder / non-responder (derived)",method_quote=P,method_quote_location="methods"),
+]

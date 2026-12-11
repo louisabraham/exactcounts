@@ -1,0 +1,5 @@
+random_pmc-b87-1 figure 1 image (pie charts, counts per age band), derived: age-band n minus RAS counts not found: 137,74,97
+random_pmc-b149-1 table 1, derived: 25-34 row = n minus the other age rows counts not found: 1478,19302,2389
+random_pmc-b149-7 table 1, derived: 25-34 row = n minus the other age rows counts not found: 154,176,3187
+random_pmc-b149-12 table 1, derived: 25-34 row = n minus the other age rows counts not found: 426,511
+rows with problems: 4

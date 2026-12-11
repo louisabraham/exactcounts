@@ -1,0 +1,34 @@
+doi,old_n_recorded,new_n_recorded,note
+10.1097/js9.0000000000000063,6,18,"Tables 3-4: 12 more Fisher tests. Two tests with 0 events in both groups (autologous with implant: capsular contracture, donor-site complications, P = 1.000) are not recorded (one empty column, no test)."
+10.3233/adr-230086,6,12,"Table 2, analyses 3 and 4: sex, cognitive diagnosis, race"
+10.1371/journal.pone.0095829,6,9,"Table 2 total acceptance, Table 3 lifetime and past-year IPV"
+10.1186/s12913-024-11440-y,6,34,Table 4: 14 more items x 2 pairwise comparisons
+10.1371/journal.pone.0178614,6,14,"Table 1: 6 more baseline tests (NYHA IV, unclassified NYHA, ARB and digitalis have no P); text: 2 tests on IGFBP-1 Q4. Old count 16 included rows without a printed P."
+10.1038/s41598-021-83333-7,6,14,"Table 1: PRA, induction, AB0i; Table 2: eGFR loss (Mann-Whitney on a binary variable), rejection, CMV, BKPyV, NODAT"
+10.1016/j.pmedr.2023.102154,6,14,Table 1 age >= 16 years; Table 2: 7 adverse-event tests on person-times
+10.3389/fmed.2015.00038,6,10,Table 3: 4 more BMI strata
+10.1371/journal.pone.0256267,6,80,Tables 4-13: 80 chi-square tests (factor x year x subgroup)
+10.26603/001c.127137,6,7,Table 1 athletic competition goals
+10.1371/journal.pone.0125422,6,45,Table 1: 4 more; Table 2: 24 wheezing tests (4 types x 6 periods); Table 4: 3; Table 5: 8
+10.1136/lupus-2023-001125,6,16,Table 2: 5 more variables x 2 cohorts
+10.3390/jcm14186556,6,10,"Table 2 surgical technique, Table 3 microbiology, Table 4 mortality, Table 5 no complications"
+10.7759/cureus.56717,6,36,Table 2: 18 more comorbidities; Table 3: 12 count outcomes
+10.1371/journal.pone.0134545,6,11,"Table 3: source of khat; Table 4: 4 prevalence tests with Table 1 denominators. Not recorded: Table 3 'why do you chew' (multiple answers), Table 4 education (Table 1 primary total does not fit), smoking and friends rows (no denominators)"
+10.3389/fpubh.2024.1420452,6,11,Table 1: 5 more chi-square tests
+10.1007/s40617-023-00904-y,6,17,Table 4: 11 more chi-square tests; 'limited training' row not tested (footnote 1)
+10.3201/eid1801.111189,6,19,"Tables 1-2: 13 more proportions; 2 rows with 100% or 0% in both groups (saliva contact, wash with soap) not recorded (one empty column)"
+10.3390/medicina55090608,2,2,third chi-square GOF test (type of congenital malformation) has counts but no printed result; not recorded (as in the first reading)
+10.1038/s41598-024-77781-0,6,9,"Table 1: tumor size, concomitant CIS, hematuria in controls. The training vs validation comparisons use only the general chi-square sentence of the methods."
+10.14744/anatoljcardiol.2018.02779,6,36,"Tables 1-4: 30 more chi-square tests. Not recorded: procedural success (percent only), retry, in-hospital MI and death (0 vs 0, p = 1), transfusion and vascular operation (no p)"
+10.1155/2021/5538323,6,29,"Table 1: married, job category, family history; Table 3: 20 SCD-plus and SCD-I tests (5 Fisher). Decline in memory (100% vs 100%) has no test."
+10.25122/jml-2020-0032,6,10,"Table 3: shift type, job title, E/R ratio, overcommitment"
+10.1186/s12917-019-2046-y,6,7,Table 2: sex across CIN grades. IRIS stage across CIN grades has counts but no result in the text; ICGN vs each CIN grade tests have no printed result; not recorded
+10.1093/pubmed/fdac042,6,19,"Table 1 fertility diagnosis by age; Table 2: 6 tests by diagnosis; Table 3: 6 tests by education. Text test chi2 = 91.97 (Figure 1, percentages only) not recorded"
+10.1590/1518-8345.1775.2904,6,10,"Table 1: pain, SAH, diabetes (Fisher), cancer. The methods sentence names only sociodemographic variables; the quote for these clinical rows is the table footnote."
+10.1371/journal.pone.0285748,6,21,Table 1: 15 more categorical comparisons
+,6,9,"Table III: problem solving, personal social skills, communication"
+10.1186/s40795-022-00522-x,6,45,Table 2: 30 more (smoker and 9 medications x 3 patterns); Table 4: 9 tests (3 scales x 3 patterns). Table 3 (9 tests across mental health categories) not recorded: only 3 of 5 categories are printed and the group sizes are not given
+10.1155/2014/634945,6,14,Table 1 PLUNC; Table 2: 7 markers vs malignant transformation
+10.21037/jtd-23-383,2,2,"third test (lymphocyte/neutrophil > 2.53) has an inconsistent total (119 vs 247); not recorded, as in the first reading"
+10.1371/journal.pone.0251084,6,32,Table 1 occupation; Table 2: 12 factors; Table 3: 13 factors
+10.1161/jaha.124.040490,6,16,Table 1: 10 more categorical variables (stroke row repeats heart failure counts)

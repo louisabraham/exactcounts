@@ -1,0 +1,492 @@
+[
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, cause of infertility (ovulation, tubal, male, complex, unexplained), TEM vs RIF (2x5)",
+"counts": [
+[
+6,
+13,
+12,
+3,
+36
+],
+[
+3,
+4,
+8,
+4,
+22
+]
+],
+"reported_p": "0.6992",
+"data_source": "table 1, exact",
+"notes": "rows: TEM (n=70) / RIF (n=41); columns: causes",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-1"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, biochemical pregnancy per previous ET, TEM vs RIF (2x2)",
+"counts": [
+[
+13,
+203
+],
+[
+18,
+172
+]
+],
+"reported_p": "0.4250",
+"data_source": "table 1, derived: ET cycles minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 216 and 190; unit: previous ET cycles",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-2"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, clinical pregnancy per previous ET, TEM vs RIF (2x2)",
+"counts": [
+[
+19,
+197
+],
+[
+17,
+173
+]
+],
+"reported_p": "0.9985",
+"data_source": "table 1, derived: ET cycles minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 216 and 190; unit: previous ET cycles",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-3"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, implantation failure per previous ET, TEM vs RIF (2x2)",
+"counts": [
+[
+197,
+19
+],
+[
+173,
+17
+]
+],
+"reported_p": "0.9986",
+"data_source": "table 1, derived: ET cycles minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 216 and 190; unit: previous ET cycles",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-4"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, non-receptive ERA, TEM vs RIF (2x2)",
+"counts": [
+[
+12,
+12
+],
+[
+22,
+19
+]
+],
+"reported_p": "0.9602",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 24 and 41; RIF denominator not printed; 22 = 53.7% of 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-5"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, non-Lactobacillus dominant EMMA, TEM vs RIF (2x2)",
+"counts": [
+[
+17,
+7
+],
+[
+26,
+15
+]
+],
+"reported_p": "0.8302",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 24 and 41; RIF denominator not printed; 26 = 63.4% of 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-6"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, positive for antiphospholipid antibodies, TEM vs RIF (2x2)",
+"counts": [
+[
+7,
+62
+],
+[
+10,
+31
+]
+],
+"reported_p": "0.1269",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 69 and 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-7"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, FET cancellation, TEM vs RIF (2x2)",
+"counts": [
+[
+6,
+64
+],
+[
+0,
+41
+]
+],
+"reported_p": "0.1561",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 70 and 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-8"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, beta-hCG positivity after PRP-FET, TEM vs RIF (2x2)",
+"counts": [
+[
+31,
+33
+],
+[
+18,
+23
+]
+],
+"reported_p": "0.6495",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 64 and 41; unit: PRP-FET cycles",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-9"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, biochemical pregnancy after PRP-FET, TEM vs RIF (2x2)",
+"counts": [
+[
+3,
+61
+],
+[
+3,
+38
+]
+],
+"reported_p": "0.8518",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 64 and 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-10"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, clinical pregnancy after PRP-FET, TEM vs RIF (2x2)",
+"counts": [
+[
+28,
+36
+],
+[
+15,
+26
+]
+],
+"reported_p": "0.4664",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 64 and 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-11"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, spontaneous abortion per clinical pregnancy, TEM vs RIF (2x2)",
+"counts": [
+[
+5,
+23
+],
+[
+0,
+15
+]
+],
+"reported_p": "0.1860",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 28 and 15",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-12"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, live birth after PRP-FET, TEM vs RIF (2x2)",
+"counts": [
+[
+23,
+41
+],
+[
+15,
+26
+]
+],
+"reported_p": "0.9463",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: TEM / RIF; columns: yes / no (derived); denominators 64 and 41",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Continuous datasets were compared between the TE and RIF groups using Student's t‐test, and categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-13"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, Gardner grade (4AA, 4AB, 4BA, 4BB), success vs failure, TEM group (2x4)",
+"counts": [
+[
+10,
+8,
+3,
+7
+],
+[
+21,
+2,
+2,
+11
+]
+],
+"reported_p": "0.0523",
+"data_source": "table 3, exact",
+"notes": "rows: success / failure (clinical pregnancy); columns: grades",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-14"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, Gardner grade (4AA, 4AB, 4BA, 4BB), success vs failure, RIF group (2x4)",
+"counts": [
+[
+6,
+3,
+2,
+4
+],
+[
+10,
+3,
+2,
+11
+]
+],
+"reported_p": "0.7014",
+"data_source": "table 3, exact",
+"notes": "rows: success / failure (clinical pregnancy); columns: grades",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-15"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, day of freezing (D+5, D+6), success vs failure, TEM group (2x2)",
+"counts": [
+[
+20,
+8
+],
+[
+22,
+14
+]
+],
+"reported_p": "0.4912",
+"data_source": "table 3, exact",
+"notes": "rows: success / failure (clinical pregnancy); columns: D+5 / D+6",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-16"
+},
+{
+"field": "reproductive medicine (platelet-rich plasma, implantation failure)",
+"doi": "10.1002/rmb2.12565",
+"citation": "Fujii et al. 2024",
+"journal": "Reprod Med Biol",
+"year": "2024",
+"software_reported": "JMP 17.1.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Pearson chi-square test, day of freezing (D+5, D+6), success vs failure, RIF group (2x2)",
+"counts": [
+[
+9,
+6
+],
+[
+11,
+15
+]
+],
+"reported_p": "0.2866",
+"data_source": "table 3, exact",
+"notes": "rows: success / failure (clinical pregnancy); columns: D+5 / D+6",
+"method_quote": "We used Student's t‐test and analysis of variance to compare normally distributed datasets, whereas categorical datasets were compared using Pearson's chi‐square test.|Categorical datasets were compared using Pearson's chi‐square test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-862-17"
+}
+]

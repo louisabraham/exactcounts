@@ -1,0 +1,232 @@
+[
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, gender (female, male), intervention vs control (2x2)",
+"counts": [
+[
+55,
+70
+],
+[
+52,
+73
+]
+],
+"reported_p": "0.701",
+"data_source": "table 2, exact",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-1"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, country of origin (Switzerland, other European, non-European), intervention vs control (2x3)",
+"counts": [
+[
+58,
+24,
+43
+],
+[
+61,
+20,
+43
+]
+],
+"reported_p": "0.804",
+"data_source": "table 2, exact",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels; control column sums to 124 (one missing)",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-2"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, level of education (obligatory, high school, university, non-applicable), intervention vs control (2x4)",
+"counts": [
+[
+53,
+49,
+17,
+6
+],
+[
+11,
+64,
+25,
+25
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, exact",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-3"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, spoken language (French without difficulty, with difficulty or other), intervention vs control (2x2)",
+"counts": [
+[
+102,
+23
+],
+[
+101,
+24
+]
+],
+"reported_p": "0.871",
+"data_source": "table 2, exact",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-4"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, social issues (yes, no), intervention vs control (2x2)",
+"counts": [
+[
+93,
+32
+],
+[
+89,
+36
+]
+],
+"reported_p": "0.570",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-5"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, somatic issues (yes, no), intervention vs control (2x2)",
+"counts": [
+[
+90,
+35
+],
+[
+83,
+42
+]
+],
+"reported_p": "0.338",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-6"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, mental health issues (yes, no), intervention vs control (2x2)",
+"counts": [
+[
+62,
+63
+],
+[
+64,
+61
+]
+],
+"reported_p": "0.800",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-7"
+},
+{
+"field": "health services (emergency department, case management RCT)",
+"doi": "10.1007/s11136-017-1739-6",
+"citation": "Iglesias et al. 2018",
+"journal": "Qual Life Res",
+"year": "2018",
+"software_reported": "Stata 12",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, behavioral issues (yes, no), intervention vs control (2x2)",
+"counts": [
+[
+43,
+82
+],
+[
+37,
+88
+]
+],
+"reported_p": "0.416",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: intervention (n=125) / control (n=125); columns: levels",
+"method_quote": "We computed bivariate associations to detect differences between groups at baseline (Pearson χ2-test, Fisher’s exact tests, t tests, and Mann–Whitney tests depending on the distributions of the variables).|b n and percentages are given. Chi-square tests were computed",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-860-8"
+}
+]

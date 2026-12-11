@@ -1,0 +1,118 @@
+[
+{
+"field": "cancer biology (TAZ, CSE1L, immunohistochemistry)",
+"doi": "10.1016/j.jbc.2021.100803",
+"citation": "Nagashima et al. 2021",
+"journal": "J Biol Chem",
+"year": "2021",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, nuclear TAZ expression (high, low) by CSE1L expression (high, low), lung adenocarcinoma (2x2)",
+"counts": [
+[
+33,
+4
+],
+[
+0,
+8
+]
+],
+"reported_statistic": "chi square=26.757",
+"reported_p": "0.0000002",
+"data_source": "table 1, exact",
+"notes": "rows: CSE1L high / low; columns: nuclear TAZ high / low",
+"method_quote": "(A) (i) Chi square, 26.757, p = 0.0000002",
+"method_quote_location": "table footnote",
+"id": "random_pmc-866-1"
+},
+{
+"field": "cancer biology (TAZ, CSE1L, immunohistochemistry)",
+"doi": "10.1016/j.jbc.2021.100803",
+"citation": "Nagashima et al. 2021",
+"journal": "J Biol Chem",
+"year": "2021",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, nuclear TAZ expression (high, low) by CSE1L expression (high, low), lung squamous cell carcinoma (2x2)",
+"counts": [
+[
+12,
+1
+],
+[
+0,
+3
+]
+],
+"reported_statistic": "chi square=11.077",
+"reported_p": "0.0008741",
+"data_source": "table 1, exact",
+"notes": "rows: CSE1L high / low; columns: nuclear TAZ high / low",
+"method_quote": "(ii) chi square, 11.077, p = 0.0008741.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-866-2"
+},
+{
+"field": "cancer biology (TAZ, CSE1L, immunohistochemistry)",
+"doi": "10.1016/j.jbc.2021.100803",
+"citation": "Nagashima et al. 2021",
+"journal": "J Biol Chem",
+"year": "2021",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, nuclear TAZ expression (high, low) by CSE1L expression (high, low), gastric cancer (2x2)",
+"counts": [
+[
+9,
+0
+],
+[
+20,
+21
+]
+],
+"reported_statistic": "chi square=7.95",
+"reported_p": "0.005",
+"data_source": "table 1, exact",
+"notes": "rows: CSE1L high / low; columns: nuclear TAZ high / low",
+"method_quote": "(B) Chi square, 7.95, p = 0.005",
+"method_quote_location": "table footnote",
+"id": "random_pmc-866-3"
+},
+{
+"field": "cancer biology (TAZ, CSE1L, immunohistochemistry)",
+"doi": "10.1016/j.jbc.2021.100803",
+"citation": "Nagashima et al. 2021",
+"journal": "J Biol Chem",
+"year": "2021",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, nuclear TAZ expression (high, low) by CSE1L expression (high, low), esophageal cancer (2x2)",
+"counts": [
+[
+4,
+3
+],
+[
+1,
+39
+]
+],
+"reported_statistic": "chi square=18.71",
+"reported_p": "0.00002",
+"data_source": "table 1, exact",
+"notes": "rows: CSE1L high / low; columns: nuclear TAZ high / low",
+"method_quote": "(C) chi-square, 18.71, p = 0.00002.",
+"method_quote_location": "table footnote",
+"id": "random_pmc-866-4"
+}
+]

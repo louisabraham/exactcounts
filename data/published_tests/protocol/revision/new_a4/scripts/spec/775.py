@@ -1,0 +1,4 @@
+P(775,'pharmacology (febrile seizures, rats)','no_counts',2,0,'chi-square tests on incidence of tonic-clonic convulsions and death (SAH 0.062 g/kg vs FS group, P < 0.05); counts only in Fig. 2 (n = 20 per group); sizes rows 2x2 n = 40')
+q="Data of incidence of convulsive behaviour and mortality rates were analysed using the chi-square test."
+Z("Chi-square test, tonic-clonic convulsion yes/no, SAH 0.062 g/kg vs FS model group (n = 20 each), P < 0.05",2,2,40,q=q,ql='methods',sw='SPSS 22.0',notes='counts only in Fig. 2A; n = 20 per group from the figure legend; the compared pair of groups is read from the text')
+Z("Chi-square test, death yes/no, SAH 0.062 g/kg vs FS model group (n = 20 each), P < 0.05",2,2,40,q=q,ql='methods',sw='SPSS 22.0',notes='counts not printed; n = 20 per group from the figure legend')

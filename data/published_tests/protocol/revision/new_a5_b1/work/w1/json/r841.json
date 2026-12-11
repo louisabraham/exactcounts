@@ -1,0 +1,872 @@
+[
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for chronic pain, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    44,
+    31
+   ],
+   [
+    12,
+    10
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-1"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for chronic pain, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    12,
+    3
+   ],
+   [
+    17,
+    7
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-2"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for headaches/migraines, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    14,
+    61
+   ],
+   [
+    3,
+    19
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-3"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for headaches/migraines, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    6,
+    9
+   ],
+   [
+    5,
+    19
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-4"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for acute pain, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    29,
+    46
+   ],
+   [
+    6,
+    16
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-5"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for acute pain, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    6,
+    9
+   ],
+   [
+    6,
+    18
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-6"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for sleeping problems, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    60,
+    15
+   ],
+   [
+    10,
+    12
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-7"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for sleeping problems, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    12,
+    3
+   ],
+   [
+    12,
+    12
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-8"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for muscle spasm, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    14,
+    61
+   ],
+   [
+    6,
+    16
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-9"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for muscle spasm, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    6,
+    9
+   ],
+   [
+    6,
+    18
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-10"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for PTSD, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    37,
+    38
+   ],
+   [
+    1,
+    21
+   ]
+  ],
+  "reported_p": "<0.01",
+  "reported_significant": "",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-11"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for PTSD, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    9,
+    6
+   ],
+   [
+    3,
+    21
+   ]
+  ],
+  "reported_p": "<0.01",
+  "reported_significant": "",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-12"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for depression, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    38,
+    37
+   ],
+   [
+    3,
+    19
+   ]
+  ],
+  "reported_p": "<0.01",
+  "reported_significant": "",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-13"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for depression, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    9,
+    6
+   ],
+   [
+    6,
+    18
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-14"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for anxiety, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    54,
+    21
+   ],
+   [
+    4,
+    18
+   ]
+  ],
+  "reported_p": "<0.001",
+  "reported_significant": "",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-15"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for anxiety, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    12,
+    3
+   ],
+   [
+    10,
+    14
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-16"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for arthritis, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    37,
+    38
+   ],
+   [
+    6,
+    16
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-17"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, medical cannabis use for arthritis, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    9,
+    6
+   ],
+   [
+    3,
+    21
+   ]
+  ],
+  "reported_p": "<0.001",
+  "reported_significant": "",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-18"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration oil, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    36,
+    39
+   ],
+   [
+    16,
+    6
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-19"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration oil, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    7,
+    8
+   ],
+   [
+    16,
+    8
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-20"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration edible, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    49,
+    26
+   ],
+   [
+    2,
+    20
+   ]
+  ],
+  "reported_p": "<0.001",
+  "reported_significant": "",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-21"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration edible, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    10,
+    5
+   ],
+   [
+    6,
+    18
+   ]
+  ],
+  "reported_p": "<0.01",
+  "reported_significant": "",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-22"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration tincture, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    6,
+    69
+   ],
+   [
+    1,
+    21
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-23"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration tincture, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    0,
+    15
+   ],
+   [
+    1,
+    23
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-24"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration smoked, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    24,
+    51
+   ],
+   [
+    2,
+    20
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-25"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration smoked, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    2,
+    13
+   ],
+   [
+    3,
+    21
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-26"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration vaporized, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    35,
+    40
+   ],
+   [
+    7,
+    15
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-27"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration vaporized, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    4,
+    11
+   ],
+   [
+    4,
+    20
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-28"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration topical, veterans vs non-veterans (men) (2x2)",
+  "counts": [
+   [
+    9,
+    66
+   ],
+   [
+    2,
+    20
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=75) / non-veterans (N=22); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-29"
+ },
+ {
+  "field": "medicine (medical cannabis, veterans survey)",
+  "doi": "10.1089/imr.2023.0022",
+  "citation": "Valikhanova et al. 2023",
+  "journal": "Integr Med Rep",
+  "year": "2023",
+  "software_reported": "Python 3.10",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "test_family": "contingency_2xk",
+  "test_reported": "Chi-square test, mode of administration topical, veterans vs non-veterans (women) (2x2)",
+  "counts": [
+   [
+    2,
+    13
+   ],
+   [
+    1,
+    23
+   ]
+  ],
+  "reported_p": "n.s. (no asterisk)",
+  "reported_significant": "false",
+  "data_source": "table 4, derived: n minus yes",
+  "notes": "rows: veterans (N=15) / non-veterans (N=24); columns: yes / no (derived); significance only by asterisks and bold",
+  "method_quote": "After stratifying the sample by Veteran status, chi-square tests (for categorical variables) and independent t-tests (for continuous variables) were used to compare the responses of Veterans versus non-Veterans.|The bold values represent all the values that are significantly different.Data are presented as n (%) or mean (median). ** p < 0.01, ***p < 0.001.",
+  "method_quote_location": "methods|table footnote",
+  "id": "random_pmc-841-30"
+ }
+]

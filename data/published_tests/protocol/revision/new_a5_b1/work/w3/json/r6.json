@@ -1,0 +1,1060 @@
+[
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, sex, TKI vs ICI (2x2)",
+"counts": [
+[
+1046,
+2407
+],
+[
+504,
+1280
+]
+],
+"reported_p": ".1",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: female, male",
+"id": "random_pmc-b6-1"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, stage at diagnosis, TKI vs ICI (2x3)",
+"counts": [
+[
+1463,
+1893,
+97
+],
+[
+749,
+984,
+51
+]
+],
+"reported_p": "1",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: I-III, IV, unknown/other",
+"id": "random_pmc-b6-2"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, race, TKI vs ICI (2x6)",
+"counts": [
+[
+2327,
+43,
+280,
+242,
+311,
+250
+],
+[
+1146,
+23,
+121,
+120,
+194,
+180
+]
+],
+"reported_p": ".001",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: White, Asian, Black, Hispanic or Latino, other, unknown",
+"id": "random_pmc-b6-3"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, insurance type, TKI vs ICI (2x6)",
+"counts": [
+[
+1076,
+145,
+612,
+561,
+411,
+648
+],
+[
+749,
+74,
+278,
+298,
+253,
+132
+]
+],
+"reported_p": "<.001",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: commercial, Medicaid, Medicare, Medicare/commercial, other, unknown",
+"id": "random_pmc-b6-4"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, IMDC risk category, TKI vs ICI (2x5)",
+"counts": [
+[
+204,
+712,
+440,
+1226,
+871
+],
+[
+174,
+566,
+269,
+512,
+263
+]
+],
+"reported_p": "<.001",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: favorable, intermediate, poor, poor/intermediate, unknown",
+"id": "random_pmc-b6-5"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, surgery, TKI vs ICI (2x2)",
+"counts": [
+[
+1204,
+2249
+],
+[
+755,
+1029
+]
+],
+"reported_p": "<.001",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: no, yes",
+"id": "random_pmc-b6-6"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, ECOG status, TKI vs ICI (2x6)",
+"counts": [
+[
+819,
+820,
+317,
+94,
+7,
+1396
+],
+[
+607,
+542,
+179,
+42,
+2,
+412
+]
+],
+"reported_p": "<.001",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: 0, 1, 2, 3, 4, unknown",
+"id": "random_pmc-b6-7"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, antibiotic exposure, TKI vs ICI (2x2)",
+"counts": [
+[
+2874,
+579
+],
+[
+1429,
+355
+]
+],
+"reported_p": ".005",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: no, yes",
+"id": "random_pmc-b6-8"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, metastasis within 1 month of diagnosis, TKI vs ICI (2x2)",
+"counts": [
+[
+1568,
+1884
+],
+[
+808,
+976
+]
+],
+"reported_p": ".9",
+"data_source": "table A2, exact",
+"notes": "rows: TKI (N=3,453) / ICI (N=1,784); columns: no, yes",
+"id": "random_pmc-b6-9"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, sex, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+1229,
+3074
+],
+[
+321,
+613
+]
+],
+"reported_p": "<.001",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: female, male",
+"id": "random_pmc-b6-10"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, stage at diagnosis, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+1844,
+2334,
+125
+],
+[
+368,
+543,
+23
+]
+],
+"reported_p": ".09",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: I-III, IV, unknown/other",
+"id": "random_pmc-b6-11"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, race, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+2815,
+55,
+328,
+311,
+432,
+362
+],
+[
+658,
+11,
+73,
+51,
+73,
+68
+]
+],
+"reported_p": ".04",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: White, Asian, Black, Hispanic or Latino, other, unknown",
+"id": "random_pmc-b6-12"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, insurance type, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+1471,
+174,
+711,
+738,
+558,
+651
+],
+[
+354,
+45,
+179,
+121,
+106,
+129
+]
+],
+"reported_p": ".003",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: commercial, Medicaid, Medicare, Medicare/commercial, other, unknown",
+"id": "random_pmc-b6-13"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, IMDC risk category, no antibiotics vs antibiotics (2x5)",
+"counts": [
+[
+318,
+1055,
+554,
+1403,
+973
+],
+[
+60,
+223,
+155,
+335,
+161
+]
+],
+"reported_p": "<.001",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: favorable, intermediate, poor, poor/intermediate, unknown",
+"id": "random_pmc-b6-14"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, surgery, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+1597,
+2706
+],
+[
+362,
+572
+]
+],
+"reported_p": ".3",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: no, yes",
+"id": "random_pmc-b6-15"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, ECOG status, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+1191,
+1113,
+398,
+108,
+7,
+1486
+],
+[
+235,
+249,
+98,
+28,
+2,
+322
+]
+],
+"reported_p": ".5",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: 0, 1, 2, 3, 4, unknown",
+"id": "random_pmc-b6-16"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, smoking history, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+1788,
+2491,
+24
+],
+[
+362,
+561,
+11
+]
+],
+"reported_p": ".039",
+"data_source": "table A3, exact",
+"notes": "rows: no ABT (N=4,303) / ABT (N=934); columns: no history, history, unknown; ABT row sums to 934, no-ABT row to 4,303",
+"id": "random_pmc-b6-17"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, sex, ICI patients, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+386,
+1043
+],
+[
+118,
+237
+]
+],
+"reported_p": ".023",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: female, male",
+"id": "random_pmc-b6-18"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, stage at diagnosis, ICI patients, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+615,
+777,
+37
+],
+[
+134,
+207,
+14
+]
+],
+"reported_p": ".1",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: I-III, IV, unknown/other",
+"id": "random_pmc-b6-19"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, race, ICI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+903,
+19,
+96,
+100,
+165,
+146
+],
+[
+243,
+4,
+25,
+20,
+29,
+34
+]
+],
+"reported_p": ".4",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: White, Asian, Black, Hispanic or Latino, other, unknown",
+"id": "random_pmc-b6-20"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, insurance type, ICI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+597,
+58,
+203,
+251,
+210,
+110
+],
+[
+152,
+16,
+75,
+47,
+43,
+22
+]
+],
+"reported_p": ".01",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: commercial, Medicaid, Medicare, Medicare/commercial, other, unknown",
+"id": "random_pmc-b6-21"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, IMDC risk category, ICI patients, no antibiotics vs antibiotics (2x5)",
+"counts": [
+[
+45,
+463,
+211,
+397,
+213
+],
+[
+29,
+103,
+58,
+115,
+50
+]
+],
+"reported_p": ".3",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: favorable, intermediate, poor, poor/intermediate, unknown; no-ABT favorable printed 45 (10); the row sums to 1,329, not 1,429 (145 would fit); copied as printed",
+"id": "random_pmc-b6-22"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, surgery, ICI patients, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+598,
+831
+],
+[
+157,
+198
+]
+],
+"reported_p": ".4",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: no, yes",
+"id": "random_pmc-b6-23"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, ECOG status, ICI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+507,
+428,
+143,
+33,
+1,
+317
+],
+[
+100,
+114,
+36,
+9,
+1,
+95
+]
+],
+"reported_p": ".5",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: 0, 1, 2, 3, 4, unknown",
+"id": "random_pmc-b6-24"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Fischer’s exact test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Fisher exact test, smoking history, ICI patients, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+601,
+825,
+3
+],
+[
+139,
+215,
+1
+]
+],
+"reported_p": ".5",
+"data_source": "table A4 (ICI), exact",
+"notes": "rows: no ABT (N=1,429) / ABT (N=355); columns: no history, history, unknown; footnote c (Fischer's exact test)",
+"id": "random_pmc-b6-25"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, sex, TKI patients, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+843,
+2031
+],
+[
+203,
+376
+]
+],
+"reported_p": ".008",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: female, male; ABT row sums to 579, header N = 576",
+"id": "random_pmc-b6-26"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, stage at diagnosis, TKI patients, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+1229,
+1557,
+88
+],
+[
+234,
+336,
+9
+]
+],
+"reported_p": ".052",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: I-III, IV, unknown/other",
+"id": "random_pmc-b6-27"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, race, TKI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+1912,
+36,
+232,
+211,
+267,
+216
+],
+[
+415,
+7,
+48,
+31,
+44,
+34
+]
+],
+"reported_p": ".2",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: White, Asian, Black, Hispanic or Latino, other, unknown",
+"id": "random_pmc-b6-28"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, insurance type, TKI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+874,
+116,
+508,
+487,
+348,
+541
+],
+[
+202,
+29,
+104,
+74,
+63,
+107
+]
+],
+"reported_p": ".079",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: commercial, Medicaid, Medicare, Medicare/commercial, other, unknown",
+"id": "random_pmc-b6-29"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, IMDC risk category, TKI patients, no antibiotics vs antibiotics (2x5)",
+"counts": [
+[
+173,
+592,
+343,
+1006,
+760
+],
+[
+31,
+120,
+97,
+220,
+111
+]
+],
+"reported_p": "<.001",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: favorable, intermediate, poor, poor/intermediate, unknown",
+"id": "random_pmc-b6-30"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, surgery, TKI patients, no antibiotics vs antibiotics (2x2)",
+"counts": [
+[
+999,
+1875
+],
+[
+205,
+374
+]
+],
+"reported_p": ".8",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: no, yes",
+"id": "random_pmc-b6-31"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, ECOG status, TKI patients, no antibiotics vs antibiotics (2x6)",
+"counts": [
+[
+684,
+685,
+255,
+75,
+6,
+1169
+],
+[
+135,
+135,
+62,
+19,
+1,
+227
+]
+],
+"reported_p": ".7",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: 0, 1, 2, 3, 4, unknown",
+"id": "random_pmc-b6-32"
+},
+{
+"field": "medicine (oncology, renal cell carcinoma)",
+"doi": "10.1200/op-25-00963",
+"citation": "Braun et al. 2026",
+"journal": "JCO Oncol Pract",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Patient characteristics were compared between first-line ICI or TKI receipt with or without known ABT use (in the 3 months before and after ICI or TKI initiation) separately, using analysis of variance and chi-square tests.|Pearson’s chi-square test.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Pearson chi-square test, smoking history, TKI patients, no antibiotics vs antibiotics (2x3)",
+"counts": [
+[
+1187,
+1666,
+21
+],
+[
+223,
+346,
+10
+]
+],
+"reported_p": ".043",
+"data_source": "table A4 (TKI), exact",
+"notes": "rows: no ABT (N=2,874) / ABT (N=576); columns: no history, history, unknown",
+"id": "random_pmc-b6-33"
+}
+]

@@ -1,0 +1,2 @@
+P=dict(status='no_counts',field='infectious disease epidemiology (pneumococcus)',ntc='~7',nwc='0',note='chi-square over 11 years for serotype groups (PCV10, PCV13, PCV15, PPPV23) and resistance (total, erythromycin, penicillin, cefotaxime); per-year counts in Figure 2 only, text gives 2012 and 2022; Table 3 p-values are for odds ratios (not in scope); n per test not stated, so no sizes rows')
+R=[]

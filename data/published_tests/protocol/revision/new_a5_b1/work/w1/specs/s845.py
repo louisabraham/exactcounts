@@ -1,0 +1,2 @@
+BASE=dict(field="microbiology (amplicon sequencing, staphylococci)",doi="10.3390/microorganisms8060897",journal="Microorganisms",year="2020")
+PAPER=dict(rank="845",pmcid="PMC7356217",status="no_counts",n_tests_on_counts="2",n_with_counts="0",note="2 chi-square tests of observed vs expected relative abundances (X2 = 2640 and 504); abundances only in figures as %, read counts not printed; no sizes rows (n and k not clear)")

@@ -1,0 +1,4324 @@
+[
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Male gender, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    1710,
+    44,
+    37
+   ],
+   [
+    2263,
+    76,
+    42
+   ]
+  ],
+  "reported_p": "0.296",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-1"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Male gender, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    1560,
+    1986
+   ],
+   [
+    231,
+    395
+   ]
+  ],
+  "reported_p": "0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-2"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, \u2265 1 child, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    1780,
+    44,
+    29
+   ],
+   [
+    2193,
+    76,
+    50
+   ]
+  ],
+  "reported_p": "0.08",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79); printed cells of no-test and negative groups are swapped (44 (36.7) under no test, 1780 (44.8) under negative); recorded in the order that fits the group sizes",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-3"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, \u2265 1 child, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    1580,
+    1966
+   ],
+   [
+    273,
+    353
+   ]
+  ],
+  "reported_p": "0.692",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-4"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Current pregancy, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    75,
+    2,
+    2
+   ],
+   [
+    3898,
+    118,
+    77
+   ]
+  ],
+  "reported_p": "0.902",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-5"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Current pregancy, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    68,
+    3478
+   ],
+   [
+    11,
+    615
+   ]
+  ],
+  "reported_p": "0.91",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-6"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Current Smoking, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    358,
+    7,
+    7
+   ],
+   [
+    3615,
+    113,
+    72
+   ]
+  ],
+  "reported_p": "0.485",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-7"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Current Smoking, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    314,
+    3232
+   ],
+   [
+    58,
+    568
+   ]
+  ],
+  "reported_p": "0.798",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-8"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Allergies, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    27,
+    2,
+    2
+   ],
+   [
+    3946,
+    118,
+    77
+   ]
+  ],
+  "reported_p": "0.081",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-9"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Allergies, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    24,
+    3522
+   ],
+   [
+    7,
+    619
+   ]
+  ],
+  "reported_p": "0.351",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-10"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Diabetes, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    69,
+    0,
+    1
+   ],
+   [
+    3904,
+    120,
+    78
+   ]
+  ],
+  "reported_p": "0.331",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-11"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Diabetes, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    62,
+    3484
+   ],
+   [
+    8,
+    618
+   ]
+  ],
+  "reported_p": "0.499",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-12"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Hypertension, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    255,
+    7,
+    8
+   ],
+   [
+    3718,
+    113,
+    71
+   ]
+  ],
+  "reported_p": "0.398",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-13"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Hypertension, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    233,
+    3313
+   ],
+   [
+    37,
+    589
+   ]
+  ],
+  "reported_p": "0.595",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-14"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Cardiopathies, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    114,
+    4,
+    2
+   ],
+   [
+    3859,
+    116,
+    77
+   ]
+  ],
+  "reported_p": "0.94",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-15"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Cardiopathies, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    104,
+    3442
+   ],
+   [
+    16,
+    610
+   ]
+  ],
+  "reported_p": "0.696",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-16"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: COPD, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    145,
+    9,
+    2
+   ],
+   [
+    3828,
+    111,
+    77
+   ]
+  ],
+  "reported_p": "0.077",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-17"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: COPD, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    122,
+    3424
+   ],
+   [
+    34,
+    592
+   ]
+  ],
+  "reported_p": "0.021",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-18"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: CKD, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    15,
+    1,
+    2
+   ],
+   [
+    3958,
+    119,
+    77
+   ]
+  ],
+  "reported_p": "0.012",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-19"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: CKD, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    14,
+    3532
+   ],
+   [
+    4,
+    622
+   ]
+  ],
+  "reported_p": "0.597",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-20"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Malignancies, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    91,
+    1,
+    1
+   ],
+   [
+    3882,
+    119,
+    78
+   ]
+  ],
+  "reported_p": "0.478",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-21"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Malignancies, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    84,
+    3462
+   ],
+   [
+    9,
+    617
+   ]
+  ],
+  "reported_p": "0.191",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-22"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Obesity, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    88,
+    4,
+    5
+   ],
+   [
+    3885,
+    116,
+    74
+   ]
+  ],
+  "reported_p": "0.042",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-23"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: Obesity, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    81,
+    3465
+   ],
+   [
+    16,
+    610
+   ]
+  ],
+  "reported_p": "0.786",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-24"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: ID, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    45,
+    1,
+    1
+   ],
+   [
+    3928,
+    119,
+    78
+   ]
+  ],
+  "reported_p": "0.948",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-25"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, comorbidity: ID, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    37,
+    3509
+   ],
+   [
+    10,
+    616
+   ]
+  ],
+  "reported_p": "0.315",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-26"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other comorbidity, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    133,
+    4,
+    3
+   ],
+   [
+    3840,
+    116,
+    76
+   ]
+  ],
+  "reported_p": "0.976",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-27"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other comorbidity, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    119,
+    3427
+   ],
+   [
+    21,
+    605
+   ]
+  ],
+  "reported_p": "1",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-28"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: General practice, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    3352,
+    93,
+    63
+   ],
+   [
+    621,
+    27,
+    16
+   ]
+  ],
+  "reported_p": "0.073",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-29"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: General practice, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    3005,
+    541
+   ],
+   [
+    503,
+    123
+   ]
+  ],
+  "reported_p": "0.007",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-30"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Endodontics, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    383,
+    12,
+    2
+   ],
+   [
+    3590,
+    108,
+    77
+   ]
+  ],
+  "reported_p": "0.101",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-31"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Endodontics, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    343,
+    3203
+   ],
+   [
+    54,
+    572
+   ]
+  ],
+  "reported_p": "0.454",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-32"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Oral surgery, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    599,
+    23,
+    14
+   ],
+   [
+    3374,
+    97,
+    65
+   ]
+  ],
+  "reported_p": "0.389",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-33"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Oral surgery, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    529,
+    3017
+   ],
+   [
+    107,
+    519
+   ]
+  ],
+  "reported_p": "0.182",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-34"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Orthodontics, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    400,
+    10,
+    4
+   ],
+   [
+    3573,
+    110,
+    75
+   ]
+  ],
+  "reported_p": "0.284",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-35"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Orthodontics, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    353,
+    3193
+   ],
+   [
+    61,
+    565
+   ]
+  ],
+  "reported_p": "0.928",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-36"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Pediatric dentistry, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    279,
+    12,
+    3
+   ],
+   [
+    3694,
+    108,
+    76
+   ]
+  ],
+  "reported_p": "0.238",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-37"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Pediatric dentistry, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    236,
+    3310
+   ],
+   [
+    58,
+    568
+   ]
+  ],
+  "reported_p": "0.023",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-38"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Restorative dentistery, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    353,
+    14,
+    2
+   ],
+   [
+    3620,
+    106,
+    77
+   ]
+  ],
+  "reported_p": "0.078",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-39"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Restorative dentistery, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    317,
+    3229
+   ],
+   [
+    52,
+    574
+   ]
+  ],
+  "reported_p": "0.662",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-40"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Periodontology, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    605,
+    28,
+    11
+   ],
+   [
+    3368,
+    92,
+    68
+   ]
+  ],
+  "reported_p": "0.05",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-41"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Periodontology, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    524,
+    3022
+   ],
+   [
+    120,
+    506
+   ]
+  ],
+  "reported_p": "0.006",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-42"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Prosthodontics, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    579,
+    21,
+    10
+   ],
+   [
+    3394,
+    99,
+    69
+   ]
+  ],
+  "reported_p": "0.592",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-43"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Prosthodontics, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    517,
+    3029
+   ],
+   [
+    93,
+    533
+   ]
+  ],
+  "reported_p": "0.905",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-44"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Implantology, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    128,
+    6,
+    5
+   ],
+   [
+    3845,
+    114,
+    74
+   ]
+  ],
+  "reported_p": "0.184",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-45"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Implantology, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    112,
+    3434
+   ],
+   [
+    27,
+    599
+   ]
+  ],
+  "reported_p": "0.173",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-46"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Disability, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    6,
+    0,
+    0
+   ],
+   [
+    3967,
+    120,
+    79
+   ]
+  ],
+  "reported_p": "0.86",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-47"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Disability, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    4,
+    3542
+   ],
+   [
+    2,
+    624
+   ]
+  ],
+  "reported_p": "0.493",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-48"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Gnathology, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    76,
+    3,
+    3
+   ],
+   [
+    3897,
+    117,
+    76
+   ]
+  ],
+  "reported_p": "0.447",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-49"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, specialty: Gnathology, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    71,
+    3475
+   ],
+   [
+    11,
+    615
+   ]
+  ],
+  "reported_p": "0.802",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-50"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other specialty, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    24,
+    3,
+    0
+   ],
+   [
+    3949,
+    117,
+    79
+   ]
+  ],
+  "reported_p": "0.03",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-51"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other specialty, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    17,
+    3529
+   ],
+   [
+    10,
+    616
+   ]
+  ],
+  "reported_p": "0.003",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-52"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Private practice, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    3680,
+    110,
+    68
+   ],
+   [
+    293,
+    10,
+    11
+   ]
+  ],
+  "reported_p": "0.087",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-53"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Private practice, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    3290,
+    256
+   ],
+   [
+    568,
+    58
+   ]
+  ],
+  "reported_p": "0.088",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-54"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Working in group practice, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    536,
+    21,
+    17
+   ],
+   [
+    3437,
+    99,
+    62
+   ]
+  ],
+  "reported_p": "0.059",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-55"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Working in group practice, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    478,
+    3068
+   ],
+   [
+    96,
+    530
+   ]
+  ],
+  "reported_p": "0.238",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-56"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Taking public transportation, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    425,
+    18,
+    14
+   ],
+   [
+    3548,
+    102,
+    65
+   ]
+  ],
+  "reported_p": "0.05",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-57"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Taking public transportation, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    360,
+    3186
+   ],
+   [
+    97,
+    529
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-58"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, public transportation before lockdown, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    377,
+    15,
+    14
+   ],
+   [
+    3596,
+    105,
+    65
+   ]
+  ],
+  "reported_p": "0.029",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-59"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, public transportation before lockdown, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    321,
+    3225
+   ],
+   [
+    85,
+    541
+   ]
+  ],
+  "reported_p": "0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-60"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, public transportation after lockdown, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    160,
+    7,
+    3
+   ],
+   [
+    3813,
+    113,
+    76
+   ]
+  ],
+  "reported_p": "0.61",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-61"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, public transportation after lockdown, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    132,
+    3414
+   ],
+   [
+    38,
+    588
+   ]
+  ],
+  "reported_p": "0.009",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-62"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Household size increase, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    664,
+    16,
+    9
+   ],
+   [
+    3309,
+    104,
+    70
+   ]
+  ],
+  "reported_p": "0.287",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-63"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Household size increase, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    611,
+    2935
+   ],
+   [
+    78,
+    548
+   ]
+  ],
+  "reported_p": "0.004",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-64"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Household size decrease, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    236,
+    14,
+    5
+   ],
+   [
+    3737,
+    106,
+    74
+   ]
+  ],
+  "reported_p": "0.036",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-65"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Household size decrease, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    206,
+    3340
+   ],
+   [
+    49,
+    577
+   ]
+  ],
+  "reported_p": "0.064",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-66"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Relocation, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    166,
+    4,
+    2
+   ],
+   [
+    3807,
+    116,
+    77
+   ]
+  ],
+  "reported_p": "0.696",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-67"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of family environment: Relocation, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    136,
+    3410
+   ],
+   [
+    36,
+    590
+   ]
+  ],
+  "reported_p": "0.035",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-68"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other change of family environment, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    31,
+    0,
+    2
+   ],
+   [
+    3942,
+    120,
+    77
+   ]
+  ],
+  "reported_p": "0.134",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-69"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, other change of family environment, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    23,
+    3523
+   ],
+   [
+    10,
+    616
+   ]
+  ],
+  "reported_p": "0.026",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-70"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: No change, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    268,
+    5,
+    11
+   ],
+   [
+    3705,
+    115,
+    68
+   ]
+  ],
+  "reported_p": "0.022",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-71"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: No change, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    224,
+    3322
+   ],
+   [
+    60,
+    566
+   ]
+  ],
+  "reported_p": "0.004",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-72"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Workplace, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    7,
+    0,
+    0
+   ],
+   [
+    3966,
+    120,
+    79
+   ]
+  ],
+  "reported_p": "0.839",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-73"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Workplace, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    7,
+    3539
+   ],
+   [
+    0,
+    626
+   ]
+  ],
+  "reported_p": "0.56",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-74"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Work rhythm, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    1353,
+    39,
+    20
+   ],
+   [
+    2620,
+    81,
+    59
+   ]
+  ],
+  "reported_p": "0.254",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-75"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Work rhythm, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    1264,
+    2282
+   ],
+   [
+    148,
+    478
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-76"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Clinical practice, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    2852,
+    78,
+    36
+   ],
+   [
+    1121,
+    42,
+    43
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-77"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Clinical practice, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    2556,
+    990
+   ],
+   [
+    410,
+    216
+   ]
+  ],
+  "reported_p": "0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-78"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of medical staff, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    767,
+    12,
+    15
+   ],
+   [
+    3206,
+    108,
+    64
+   ]
+  ],
+  "reported_p": "0.038",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-79"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of medical staff, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    686,
+    2860
+   ],
+   [
+    108,
+    518
+   ]
+  ],
+  "reported_p": "0.24",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-80"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of paramedical staff, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    1368,
+    27,
+    25
+   ],
+   [
+    2605,
+    93,
+    54
+   ]
+  ],
+  "reported_p": "0.022",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-81"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of paramedical staff, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    1242,
+    2304
+   ],
+   [
+    178,
+    448
+   ]
+  ],
+  "reported_p": "0.002",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-82"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of administrative staff, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    855,
+    23,
+    20
+   ],
+   [
+    3118,
+    97,
+    59
+   ]
+  ],
+  "reported_p": "0.586",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-83"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, change of work environment: Reduce number of administrative staff, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    778,
+    2768
+   ],
+   [
+    120,
+    506
+   ]
+  ],
+  "reported_p": "0.133",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-84"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Work stopping, by COVID-19 test status (no test, negative, positive) (all dentists) (2x3)",
+  "counts": [
+   [
+    120,
+    9,
+    7
+   ],
+   [
+    3853,
+    111,
+    72
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-85"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, Work stopping, no COVID-19-related clinical phenotype vs phenotype (all dentists) (2x2)",
+  "counts": [
+   [
+    103,
+    3443
+   ],
+   [
+    33,
+    593
+   ]
+  ],
+  "reported_p": "0.003",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: no phenotype (n=3546) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-86"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, COVID-19-related clinical phenotype, by COVID-19 test status (no test, negative, positive) (2x3)",
+  "counts": [
+   [
+    501,
+    57,
+    68
+   ],
+   [
+    3472,
+    63,
+    11
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 1, derived: n minus yes",
+  "notes": "rows: phenotype yes / no (derived); columns: no test (n=3973) / negative (n=120) / positive (n=79)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from (#) Mann-Whitney U test, (*) Kruskal-Wallis or Fisher\u2019s exact test when not specified.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-87"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Fever (>38\u00b0), by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    269,
+    32,
+    49
+   ],
+   [
+    652,
+    67,
+    28
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-88"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Fever (>38\u00b0), no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    68,
+    403
+   ],
+   [
+    282,
+    344
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-89"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Chills, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    321,
+    31,
+    20
+   ],
+   [
+    600,
+    68,
+    57
+   ]
+  ],
+  "reported_p": "0.243",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-90"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Chills, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    86,
+    385
+   ],
+   [
+    286,
+    340
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-91"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Headache, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    23,
+    3,
+    1
+   ],
+   [
+    898,
+    96,
+    76
+   ]
+  ],
+  "reported_p": "0.751",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-92"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Headache, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    19,
+    452
+   ],
+   [
+    8,
+    618
+   ]
+  ],
+  "reported_p": "0.007",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-93"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Conjunctivitis, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    104,
+    13,
+    11
+   ],
+   [
+    817,
+    86,
+    66
+   ]
+  ],
+  "reported_p": "0.656",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-94"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Conjunctivitis, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    43,
+    428
+   ],
+   [
+    85,
+    541
+   ]
+  ],
+  "reported_p": "0.029",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-95"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Tiredness, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    650,
+    73,
+    73
+   ],
+   [
+    271,
+    26,
+    4
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-96"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Tiredness, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    307,
+    164
+   ],
+   [
+    489,
+    137
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-97"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Rhinitis, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    363,
+    46,
+    32
+   ],
+   [
+    558,
+    53,
+    45
+   ]
+  ],
+  "reported_p": "0.384",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-98"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Rhinitis, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    189,
+    282
+   ],
+   [
+    252,
+    374
+   ]
+  ],
+  "reported_p": "1",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-99"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Myalgia, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    452,
+    55,
+    60
+   ],
+   [
+    469,
+    44,
+    17
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-100"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Myalgia, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    201,
+    270
+   ],
+   [
+    366,
+    260
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-101"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Sore throat, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    496,
+    57,
+    36
+   ],
+   [
+    425,
+    42,
+    41
+   ]
+  ],
+  "reported_p": "0.35",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-102"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Sore throat, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    236,
+    235
+   ],
+   [
+    353,
+    273
+   ]
+  ],
+  "reported_p": "0.045",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-103"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Cough, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    582,
+    65,
+    53
+   ],
+   [
+    339,
+    34,
+    24
+   ]
+  ],
+  "reported_p": "0.566",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-104"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Cough, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    205,
+    266
+   ],
+   [
+    495,
+    131
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-105"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Anosmia, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    143,
+    14,
+    48
+   ],
+   [
+    778,
+    85,
+    29
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-106"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Anosmia, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    0,
+    471
+   ],
+   [
+    205,
+    421
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-107"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Agueusia, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    120,
+    14,
+    46
+   ],
+   [
+    801,
+    85,
+    31
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-108"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Agueusia, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    0,
+    471
+   ],
+   [
+    180,
+    446
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-109"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Dyspnea, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    207,
+    29,
+    25
+   ],
+   [
+    714,
+    70,
+    52
+   ]
+  ],
+  "reported_p": "0.057",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-110"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: Dyspnea, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    85,
+    386
+   ],
+   [
+    176,
+    450
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-111"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: ARDS, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    18,
+    2,
+    6
+   ],
+   [
+    903,
+    97,
+    71
+   ]
+  ],
+  "reported_p": "0.005",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-112"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, symptom: ARDS, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    8,
+    463
+   ],
+   [
+    18,
+    608
+   ]
+  ],
+  "reported_p": "0.286",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-113"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Spouse, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    28,
+    3,
+    5
+   ],
+   [
+    893,
+    96,
+    72
+   ]
+  ],
+  "reported_p": "0.26",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-114"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Spouse, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    15,
+    456
+   ],
+   [
+    21,
+    605
+   ]
+  ],
+  "reported_p": "1",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-115"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Child, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    41,
+    2,
+    2
+   ],
+   [
+    880,
+    97,
+    75
+   ]
+  ],
+  "reported_p": "0.403",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-116"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Child, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    13,
+    458
+   ],
+   [
+    32,
+    594
+   ]
+  ],
+  "reported_p": "0.073",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-117"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Maid, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    1,
+    0,
+    0
+   ],
+   [
+    920,
+    99,
+    77
+   ]
+  ],
+  "reported_p": "0.909",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-118"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Maid, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    1,
+    470
+   ],
+   [
+    0,
+    626
+   ]
+  ],
+  "reported_p": "0.886",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-119"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Medical appointment, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    2,
+    0,
+    0
+   ],
+   [
+    919,
+    99,
+    77
+   ]
+  ],
+  "reported_p": "0.826",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-120"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: Medical appointment, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    0,
+    471
+   ],
+   [
+    2,
+    624
+   ]
+  ],
+  "reported_p": "0.608",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-121"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: During public transportation, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    21,
+    3,
+    1
+   ],
+   [
+    900,
+    96,
+    76
+   ]
+  ],
+  "reported_p": "0.747",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-122"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: During public transportation, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    11,
+    460
+   ],
+   [
+    14,
+    612
+   ]
+  ],
+  "reported_p": "1",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-123"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: During travel, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    48,
+    4,
+    1
+   ],
+   [
+    873,
+    95,
+    76
+   ]
+  ],
+  "reported_p": "0.284",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-124"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, private contact: During travel, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    24,
+    447
+   ],
+   [
+    29,
+    597
+   ]
+  ],
+  "reported_p": "0.832",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-125"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, unknown private contact, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    40,
+    2,
+    7
+   ],
+   [
+    881,
+    97,
+    70
+   ]
+  ],
+  "reported_p": "0.071",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-126"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, unknown private contact, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    19,
+    452
+   ],
+   [
+    30,
+    596
+   ]
+  ],
+  "reported_p": "0.65",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-127"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Coworker, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    39,
+    5,
+    5
+   ],
+   [
+    882,
+    94,
+    72
+   ]
+  ],
+  "reported_p": "0.626",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-128"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Coworker, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    20,
+    451
+   ],
+   [
+    29,
+    597
+   ]
+  ],
+  "reported_p": "0.874",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-129"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Assistant, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    34,
+    2,
+    2
+   ],
+   [
+    887,
+    97,
+    75
+   ]
+  ],
+  "reported_p": "0.627",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-130"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Assistant, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    17,
+    454
+   ],
+   [
+    21,
+    605
+   ]
+  ],
+  "reported_p": "0.951",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-131"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Secretary, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    4,
+    1,
+    1
+   ],
+   [
+    917,
+    98,
+    76
+   ]
+  ],
+  "reported_p": "0.495",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-132"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Secretary, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    1,
+    470
+   ],
+   [
+    5,
+    621
+   ]
+  ],
+  "reported_p": "0.373",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-133"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Dental procedures, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    487,
+    36,
+    22
+   ],
+   [
+    434,
+    63,
+    55
+   ]
+  ],
+  "reported_p": "<0.001",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-134"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, professional exposure: Dental procedures, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    218,
+    253
+   ],
+   [
+    327,
+    299
+   ]
+  ],
+  "reported_p": "0.059",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-135"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, unknown professional exposure, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    220,
+    17,
+    8
+   ],
+   [
+    701,
+    82,
+    69
+   ]
+  ],
+  "reported_p": "0.01",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-136"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, unknown professional exposure, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    92,
+    379
+   ],
+   [
+    153,
+    473
+   ]
+  ],
+  "reported_p": "0.063",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-137"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: No specific measures, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    682,
+    78,
+    52
+   ],
+   [
+    239,
+    21,
+    25
+   ]
+  ],
+  "reported_p": "0.24",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-138"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: No specific measures, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    342,
+    129
+   ],
+   [
+    470,
+    156
+   ]
+  ],
+  "reported_p": "0.394",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-139"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: FFP2 mask, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    76,
+    11,
+    9
+   ],
+   [
+    845,
+    88,
+    68
+   ]
+  ],
+  "reported_p": "0.405",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-140"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: FFP2 mask, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    44,
+    427
+   ],
+   [
+    52,
+    574
+   ]
+  ],
+  "reported_p": "0.622",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-141"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Safety goggles, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    569,
+    67,
+    44
+   ],
+   [
+    352,
+    32,
+    33
+   ]
+  ],
+  "reported_p": "0.342",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-142"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Safety goggles, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    284,
+    187
+   ],
+   [
+    396,
+    230
+   ]
+  ],
+  "reported_p": "0.349",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-143"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Hairnets, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    110,
+    15,
+    8
+   ],
+   [
+    811,
+    84,
+    69
+   ]
+  ],
+  "reported_p": "0.578",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-144"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Hairnets, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    61,
+    410
+   ],
+   [
+    72,
+    554
+   ]
+  ],
+  "reported_p": "0.526",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-145"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Shoe covers, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    18,
+    2,
+    2
+   ],
+   [
+    903,
+    97,
+    75
+   ]
+  ],
+  "reported_p": "0.928",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-146"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Shoe covers, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    11,
+    460
+   ],
+   [
+    11,
+    615
+   ]
+  ],
+  "reported_p": "0.646",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-147"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Disposable gown, by COVID-19 test status (no test, negative, positive) (symptomatic dentists) (2x3)",
+  "counts": [
+   [
+    50,
+    7,
+    5
+   ],
+   [
+    871,
+    92,
+    72
+   ]
+  ],
+  "reported_p": "0.755",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: yes / no (derived); columns: no test (n=921) / negative (n=99) / positive (n=77)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-148"
+ },
+ {
+  "field": "dentistry (COVID-19 epidemiology, survey)",
+  "doi": "10.1371/journal.pone.0246586",
+  "citation": "Jungo et al. 2021",
+  "journal": "PLoS One",
+  "year": "2021",
+  "software_reported": "not stated",
+  "method_reported": "exact",
+  "exact_stat": "prob",
+  "test_family": "contingency_2xk",
+  "test_reported": "Fisher's exact test, PPE: Disposable gown, no COVID-19-related clinical phenotype vs phenotype (symptomatic dentists) (2x2)",
+  "counts": [
+   [
+    22,
+    449
+   ],
+   [
+    40,
+    586
+   ]
+  ],
+  "reported_p": "0.276",
+  "data_source": "table 2, derived: n minus yes",
+  "notes": "rows: no phenotype (n=471) / phenotype (n=626); columns: yes / no (derived)",
+  "method_quote": "P-values comparing (1) dentists\u2019 COVID-19 test status (no test, negative or positive) and (2) dentists with a COVID-19-related clinical phenotype vs not, are from Fisher\u2019s exact test.",
+  "method_quote_location": "table footnote",
+  "id": "random_pmc-837-149"
+ }
+]

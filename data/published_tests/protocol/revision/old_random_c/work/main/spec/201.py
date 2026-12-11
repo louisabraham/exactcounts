@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-201-1":("In order to compare the age of the patients assigned to particular groups, analysis of variance (ANOVA), and to compare sex of patients, the chi-square test was used. | Chi-square test; χ2=1.431; df=3; P=0.703.","methods|table footnote")}

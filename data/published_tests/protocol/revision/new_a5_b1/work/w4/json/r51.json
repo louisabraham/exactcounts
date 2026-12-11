@@ -1,0 +1,572 @@
+[
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, male sex, LDKT vs DDKT (2x2)",
+"counts": [
+[
+543,
+342
+],
+[
+131,
+64
+]
+],
+"reported_p": "0.129",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-1"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, education attainment, LDKT vs DDKT (2x5)",
+"counts": [
+[
+3,
+43,
+78,
+299,
+454
+],
+[
+0,
+10,
+24,
+83,
+78
+]
+],
+"reported_p": "0.037",
+"data_source": "table 1, exact ('-' read as 0)",
+"notes": "rows: LDKT / DDKT; columns: illiteracy, elementary, middle, high school, college or more; LDKT sums to 877 of 885",
+"id": "random_pmc-b51-2"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, diabetes mellitus, LDKT vs DDKT (2x2)",
+"counts": [
+[
+233,
+652
+],
+[
+40,
+155
+]
+],
+"reported_p": "0.091",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-3"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, hypertension, LDKT vs DDKT (2x2)",
+"counts": [
+[
+805,
+80
+],
+[
+183,
+12
+]
+],
+"reported_p": "0.191",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-4"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, coronary artery disease, LDKT vs DDKT (2x2)",
+"counts": [
+[
+49,
+836
+],
+[
+13,
+182
+]
+],
+"reported_p": "0.665",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-5"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, cerebrovascular disease, LDKT vs DDKT (2x2)",
+"counts": [
+[
+33,
+852
+],
+[
+6,
+189
+]
+],
+"reported_p": "0.659",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-6"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, congestive heart failure, LDKT vs DDKT (2x2)",
+"counts": [
+[
+14,
+871
+],
+[
+2,
+193
+]
+],
+"reported_p": "0.750",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived); DDKT 2 printed with 1.3%, which does not fit n=195",
+"id": "random_pmc-b51-7"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, primary kidney disease, LDKT vs DDKT (2x9)",
+"counts": [
+[
+190,
+189,
+283,
+3,
+49,
+8,
+1,
+44,
+118
+],
+[
+26,
+48,
+50,
+0,
+7,
+1,
+0,
+8,
+55
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 1, exact ('-' read as 0)",
+"notes": "rows: LDKT / DDKT; columns: diabetes, hypertension, GN, tubulointerstitial, PKD, genetic, obstructive, others, unknown",
+"id": "random_pmc-b51-8"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, dialysis before transplantation, LDKT vs DDKT (2x3)",
+"counts": [
+[
+557,
+88,
+221
+],
+[
+148,
+45,
+1
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 1, exact ('-' read as 0)",
+"notes": "rows: LDKT / DDKT; columns: hemodialysis, peritoneal dialysis, preemptive; sums 866 and 194",
+"id": "random_pmc-b51-9"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, desensitization, LDKT vs DDKT (2x2)",
+"counts": [
+[
+282,
+600
+],
+[
+5,
+189
+]
+],
+"reported_p": "<0.001",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-10"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, HLA-incompatible KT, LDKT vs DDKT (2x2)",
+"counts": [
+[
+68,
+817
+],
+[
+1,
+194
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-11"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, number of HLA mismatches (0-6), LDKT vs DDKT (2x7)",
+"counts": [
+[
+55,
+69,
+144,
+227,
+106,
+137,
+106
+],
+[
+16,
+3,
+16,
+45,
+53,
+29,
+28
+]
+],
+"reported_p": "0.001",
+"data_source": "table 1, exact ('-' read as 0)",
+"notes": "rows: LDKT / DDKT; columns: 0, 1, 2, 3, 4, 5, 6 mismatches; sums 844 and 190",
+"id": "random_pmc-b51-12"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, donor-specific antibody, LDKT vs DDKT (2x2)",
+"counts": [
+[
+68,
+817
+],
+[
+1,
+194
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived); LDKT 68 printed with 7.2%, which does not fit n=885",
+"id": "random_pmc-b51-13"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, PRA >=50%, LDKT vs DDKT (2x2)",
+"counts": [
+[
+91,
+794
+],
+[
+14,
+181
+]
+],
+"reported_p": "0.186",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: LDKT (n=885) / DDKT (n=195); columns: yes / no (derived)",
+"id": "random_pmc-b51-14"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, tacrolimus at discharge, LDKT vs DDKT (2x2)",
+"counts": [
+[
+824,
+58
+],
+[
+181,
+13
+]
+],
+"reported_p": "0.949",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-15"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, cyclosporine at discharge, LDKT vs DDKT (2x2)",
+"counts": [
+[
+51,
+831
+],
+[
+10,
+184
+]
+],
+"reported_p": "0.732",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-16"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, mycophenolate mofetil at discharge, LDKT vs DDKT (2x2)",
+"counts": [
+[
+467,
+415
+],
+[
+93,
+101
+]
+],
+"reported_p": "0.206",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-17"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, mycophenolic acid at discharge, LDKT vs DDKT (2x2)",
+"counts": [
+[
+260,
+622
+],
+[
+86,
+108
+]
+],
+"reported_p": "<0.001",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-18"
+},
+{
+"field": "medicine (kidney transplantation)",
+"doi": "10.4285/ctr.25.0035",
+"citation": "Ryu et al. 2026",
+"journal": "Clin Transplant Res",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "Differences in continuous variables were analyzed using the Student t-test or analysis of variance, while categorical variables were compared using the chi-square test or the Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test or Fisher exact test, steroid at discharge, LDKT vs DDKT (2x2)",
+"counts": [
+[
+877,
+5
+],
+[
+192,
+2
+]
+],
+"reported_p": "0.616",
+"data_source": "rebuilt: denominators 882 and 194 from the percentages",
+"reconstruction_note": "the printed percentages fit 882 (LDKT) and 194 (DDKT), not the group n 885 and 195 (e.g. 824/882 = 93.42%, 181/194 = 93.3%); no = denominator minus yes",
+"notes": "rows: LDKT (n=882 with data) / DDKT (n=194); columns: yes / no",
+"id": "random_pmc-b51-19"
+}
+]

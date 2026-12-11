@@ -1,0 +1,1 @@
+QUOTES={"random_pmc-207-1":("Baseline characteristics were compared between the MID and ELD cohorts using a Chi square test or Fisher’s exact test for categorical variables, and a Student’s t-test or Mann–Whitney test where appropriate. | All categorical values are expressed as N/total, compared using Chi-square test or Fisher’s exact test.","methods|table footnote")}

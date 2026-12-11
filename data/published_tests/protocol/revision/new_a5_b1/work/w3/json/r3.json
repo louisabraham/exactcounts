@@ -1,0 +1,31 @@
+[
+{
+"field": "neuroscience (tinnitus imaging)",
+"doi": "10.3389/fnins.2026.1713913",
+"citation": "Zhang et al. 2026",
+"journal": "Front Neurosci",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, sex, healthy controls vs tinnitus patients (2x2)",
+"counts": [
+[
+19,
+32
+],
+[
+29,
+23
+]
+],
+"reported_statistic": "2.842",
+"reported_p": "0.092",
+"data_source": "table 1.1, exact",
+"notes": "rows: HC (n=51) / TN (n=52); columns: male / female; the statistic column is labelled 'Fisher' in Table 1.1, the methods name the chi-square test",
+"method_quote": "Gender comparison between the two groups was implemented based on the chi-square test.",
+"method_quote_location": "methods",
+"id": "random_pmc-b3-1"
+}
+]

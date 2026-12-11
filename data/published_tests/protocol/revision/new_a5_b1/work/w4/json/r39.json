@@ -1,0 +1,148 @@
+[
+{
+"field": "orthopaedics (calcaneal fracture)",
+"doi": "10.1177/24730114261434237",
+"citation": "Hecht et al. 2026",
+"journal": "Foot Ankle Orthop",
+"year": "2026",
+"software_reported": "R",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The P values for categorical variables were derived from the Pearson χ2 or the 2-sided Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Pearson chi-square or Fisher exact test, operative treatment, heel-unloader vs cast (2x2)",
+"counts": [
+[
+47,
+12
+],
+[
+37,
+5
+]
+],
+"reported_p": ".397",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: heel-unloader (N=59) / cast (N=42); columns: yes / no (derived)",
+"id": "random_pmc-b39-1"
+},
+{
+"field": "orthopaedics (calcaneal fracture)",
+"doi": "10.1177/24730114261434237",
+"citation": "Hecht et al. 2026",
+"journal": "Foot Ankle Orthop",
+"year": "2026",
+"software_reported": "R",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The P values for categorical variables were derived from the Pearson χ2 or the 2-sided Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Pearson chi-square or Fisher exact test, smoker, heel-unloader vs cast (2x2)",
+"counts": [
+[
+9,
+50
+],
+[
+7,
+35
+]
+],
+"reported_p": "1.00",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: heel-unloader (N=59) / cast (N=42); columns: yes / no (derived)",
+"id": "random_pmc-b39-2"
+},
+{
+"field": "orthopaedics (calcaneal fracture)",
+"doi": "10.1177/24730114261434237",
+"citation": "Hecht et al. 2026",
+"journal": "Foot Ankle Orthop",
+"year": "2026",
+"software_reported": "R",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The P values for categorical variables were derived from the Pearson χ2 or the 2-sided Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Pearson chi-square or Fisher exact test, alcohol abuse, heel-unloader vs cast (2x2)",
+"counts": [
+[
+9,
+50
+],
+[
+6,
+36
+]
+],
+"reported_p": "1.00",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: heel-unloader (N=59) / cast (N=42); columns: yes / no (derived)",
+"id": "random_pmc-b39-3"
+},
+{
+"field": "orthopaedics (calcaneal fracture)",
+"doi": "10.1177/24730114261434237",
+"citation": "Hecht et al. 2026",
+"journal": "Foot Ankle Orthop",
+"year": "2026",
+"software_reported": "R",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The P values for categorical variables were derived from the Pearson χ2 or the 2-sided Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Pearson chi-square or Fisher exact test, Sanders classification (1-4), heel-unloader vs cast (2x4)",
+"counts": [
+[
+13,
+27,
+13,
+6
+],
+[
+4,
+14,
+15,
+9
+]
+],
+"reported_p": ".150",
+"data_source": "table 1, exact",
+"notes": "rows: heel-unloader (N=59) / cast (N=42); columns: levels",
+"id": "random_pmc-b39-4"
+},
+{
+"field": "orthopaedics (calcaneal fracture)",
+"doi": "10.1177/24730114261434237",
+"citation": "Hecht et al. 2026",
+"journal": "Foot Ankle Orthop",
+"year": "2026",
+"software_reported": "R",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The P values for categorical variables were derived from the Pearson χ2 or the 2-sided Fisher exact test.",
+"method_quote_location": "methods",
+"test_reported": "Pearson chi-square or Fisher exact test, Essex Lopresti classification (joint depression, tongue, tuber calcanei), heel-unloader vs cast (2x3)",
+"counts": [
+[
+45,
+10,
+4
+],
+[
+32,
+7,
+3
+]
+],
+"reported_p": ".225",
+"data_source": "table 1, exact",
+"notes": "rows: heel-unloader (N=59) / cast (N=42); columns: levels; printed p=.225 looks high-variance: the two distributions are almost equal (p near 1 expected)",
+"id": "random_pmc-b39-5"
+}
+]

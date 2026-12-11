@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "836",
+  "pmcid": "PMC9296520",
+  "status": "counts",
+  "n_tests_on_counts": "~5",
+  "n_with_counts": "3",
+  "note": "VPA use by gender (rebuilt from %), Table 2 ILAE syndrome and seizure type by gender (p > 0.05); combination therapy by period (counts in figure only) not recorded; Cox comparisons out of scope",
+  "stratum": "A",
+  "n_recorded": "3",
+  "doi": "10.1038/s41598-022-16718-x",
+  "year": "2022",
+  "journal": "Sci Rep",
+  "field": "medicine (neurology, epilepsy)"
+ }
+]

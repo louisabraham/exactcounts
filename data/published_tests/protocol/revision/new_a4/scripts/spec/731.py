@@ -1,0 +1,5 @@
+P(731,'medicine (COVID-19, hepatology)','counts',13,13,'Table 3: 13 chi-square tests, transaminitis vs no transaminitis')
+q="The Chi-square test was used for comparing categorical variables.|P value: Chi-square test for categorical variables, two-sided t-test for parametric continuous variables and Wilcoxon rank-sum test for nonparametric continuous variables."
+n="rows: transaminitis (n=73) / no transaminitis (n=57); no = n minus yes"
+for t,a,b,p in [("female",31,28,"0.4"),("smoking",19,19,"0.4"),("alcohol",20,10,"0.2"),("diarrhea",24,10,"0.05"),("nausea",18,14,"1.0"),("abdominal pain",11,10,"0.7"),("anorexia",19,15,"1.0"),("other gastro-intestinal symptoms",19,18,"0.5"),("X-ray findings",55,32,"0.02"),("hypertension",38,31,"0.8"),("on ventilator",31,12,"0.01"),("admitted to ICU",39,19,"0.02"),("on medications with GI side-effects",26,20,"1.0")]:
+    R("Chi-square test, "+t+" yes/no, transaminitis vs no transaminitis",[[a,73-a],[b,57-b]],p,ds='table 3, derived (no = n minus yes)',notes=n,q=q,ql='methods|table footnote')

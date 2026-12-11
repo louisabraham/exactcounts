@@ -1,0 +1,30 @@
+[
+ {
+  "field": "medicine (rheumatology)",
+  "doi": "10.1515/med-2015-0037",
+  "citation": "Peng et al. 2015",
+  "journal": "Open Med (Wars)",
+  "year": "2015",
+  "test_family": "contingency_2xk",
+  "software_reported": "SPSS 16.0",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "data_source": "table 1, exact",
+  "method_quote": "The student\u2019s t-test, Mann-Whitney U test, and chisquare test were used for the comparison between the groups.",
+  "method_quote_location": "methods",
+  "test_reported": "Chi-square test, gender (male/female), RA patients vs healthy controls (2x2)",
+  "counts": [
+   [
+    36,
+    69
+   ],
+   [
+    36,
+    79
+   ]
+  ],
+  "reported_p": "0.638",
+  "notes": "rows: RA patients / healthy controls; columns: male / female; RA row sums to 105 but N=104 printed; test per row not stated (t, Mann-Whitney, chi-square listed); chi-square assumed for the only categorical row",
+  "id": "random_pmc-824-1"
+ }
+]

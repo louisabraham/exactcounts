@@ -1,0 +1,208 @@
+[
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Pearson chi-square test, age group (5 levels), node-positive vs node-negative (2x5)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+3,
+5,
+3,
+9,
+0
+],
+[
+3,
+11,
+8,
+5,
+3
+]
+],
+"reported_statistic": "χ²=6.94 (df 4)",
+"reported_p": "0.139",
+"data_source": "table 4, exact",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: 10-25, 25-40, 40-55, 55-70, >70 years",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Pearson chi-square tests were used to compare the overall distribution across categories.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-1"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Pearson chi-square test, tumour size (<1, 1-2, 2-4 cm), node-positive vs node-negative (2x3)",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"counts": [
+[
+3,
+4,
+13
+],
+[
+9,
+17,
+4
+]
+],
+"reported_statistic": "χ²=14.39 (df 2)",
+"reported_p": "<0.001",
+"data_source": "table 4, exact",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: <1, 1-2, 2-4 cm",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Pearson chi-square tests were used to compare the overall distribution across categories.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-2"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Fisher exact test, tumour size >2 cm, node-positive vs node-negative (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+13,
+7
+],
+[
+4,
+26
+]
+],
+"reported_p": "0.000245",
+"data_source": "table 5, derived: n minus yes",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: yes / no (derived)",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Fisher’s exact tests with odds ratios were employed.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-3"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Fisher exact test, sex male, node-positive vs node-negative (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+9,
+11
+],
+[
+8,
+22
+]
+],
+"reported_p": "0.229",
+"data_source": "table 5, derived: n minus yes",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: yes / no (derived)",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Fisher’s exact tests with odds ratios were employed.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-4"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Fisher exact test, lymphovascular invasion, node-positive vs node-negative (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+8,
+12
+],
+[
+5,
+25
+]
+],
+"reported_p": "0.100",
+"data_source": "table 5, derived: n minus yes",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: yes / no (derived)",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Fisher’s exact tests with odds ratios were employed.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-5"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Fisher exact test, capsular invasion, node-positive vs node-negative (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+17,
+3
+],
+[
+1,
+29
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 5, derived: n minus yes",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: yes / no (derived)",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Fisher’s exact tests with odds ratios were employed.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-6"
+},
+{
+"field": "medicine (thyroid surgery)",
+"doi": "10.7759/cureus.102284",
+"citation": "Talasila et al. 2026",
+"journal": "Cureus",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"test_reported": "Fisher exact test, multifocality, node-positive vs node-negative (2x2)",
+"method_reported": "exact",
+"exact_stat": "prob",
+"counts": [
+[
+15,
+5
+],
+[
+2,
+28
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 5, derived: n minus yes",
+"notes": "rows: CCLN+ (n=20) / CCLN- (n=30); columns: yes / no (derived)",
+"method_quote": "Exploratory associations between clinicopathologic variables and nodal positivity were assessed using chi-square (χ²) or Fisher's exact testing with ORs and 95% CIs.|Fisher’s exact tests with odds ratios were employed.",
+"method_quote_location": "methods|table header",
+"id": "random_pmc-b10-7"
+}
+]

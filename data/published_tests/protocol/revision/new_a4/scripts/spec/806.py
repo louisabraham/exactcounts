@@ -1,0 +1,7 @@
+P(806,'sports nutrition (adolescent volleyball athletes)','counts',28,28,'Table 4: 28 chi-square tests of supplement use, athletes vs nonathletes (58 each); some printed p-values do not fit the counts (fiber 0 vs 8, p = 0.315)')
+q="Chi-square (χ2) tests were used to examine differences in the number of male and female athletes and nonathletes regarding the use of performance and dietary supplements."
+for t,a,b,p in [("sport drinks",54,42,"0.036"),("protein drinks/liquid meals",4,2,"0.402"),("protein bars",23,15,"0.002"),("vitamin A",18,17,"0.821"),("lutein + zeaxanthin",0,1,"0.315"),("vitamin D",25,22,"0.550"),("vitamin E",17,16,"0.816"),("vitamin K",14,12,"0.590"),
+ ("thiamin",16,15,"0.809"),("riboflavin",16,15,"0.809"),("niacin",16,15,"0.809"),("vitamin B6",17,15,"0.636"),("folate",17,15,"0.636"),("vitamin B12",19,17,"0.656"),("vitamin C",26,21,"0.319"),("calcium",18,18,"1.000"),("copper",16,15,"0.809"),
+ ("iron",19,16,"0.498"),("magnesium",16,15,"0.809"),("selenium",16,15,"0.809"),("zinc",17,16,"0.816"),("alpha-linolenic acid",2,0,"0.154"),("oleic acid",12,10,"0.542"),("omega-3 fatty acids",12,12,"1.000"),("omega-6 fatty acids",12,12,"1.000"),
+ ("eicosapentaenoic acid",10,10,"1.000"),("docosahexaenoic acid",10,10,"1.000"),("fiber",0,8,"0.315")]:
+    R("Chi-square test, use of "+t+" supplement yes/no, athletes vs nonathletes",[[a,58-a],[b,58-b]],p,ds='table 4, derived (no = 58 minus users)',notes="rows: athletes (n=58) / nonathletes (n=58)",q=q,ql='methods')

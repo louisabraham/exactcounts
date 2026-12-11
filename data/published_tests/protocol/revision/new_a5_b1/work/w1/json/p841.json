@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "841",
+  "pmcid": "PMC10619467",
+  "status": "counts",
+  "n_tests_on_counts": "~45",
+  "n_with_counts": "32",
+  "note": "only asterisks / bold for significance; Table 2 conditions (18 tests) and Table 4 mode of administration (14 tests), men and women separately; Table 1 and other Table 4 rows not recorded (categories incomplete, no marks)",
+  "stratum": "A",
+  "n_recorded": "30",
+  "doi": "10.1089/imr.2023.0022",
+  "year": "2023",
+  "journal": "Integr Med Rep",
+  "field": "medicine (medical cannabis, veterans survey)"
+ }
+]

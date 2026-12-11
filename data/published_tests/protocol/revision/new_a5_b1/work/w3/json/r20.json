@@ -1,0 +1,30 @@
+[
+{
+"field": "dermatology (RCT)",
+"doi": "10.1111/1346-8138.70117",
+"citation": "Kato et al. 2026",
+"journal": "J Dermatol",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "T‐tests were used for continuous variables, and chi‐square tests were used for categorical variables to perform intergroup comparisons of patient background characteristics.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test, sex, group A vs group B (2x2)",
+"counts": [
+[
+8,
+4
+],
+[
+11,
+0
+]
+],
+"reported_p": "0.09",
+"data_source": "table 1, exact",
+"notes": "rows: group A (n=12) / group B (n=11); columns: male / female",
+"id": "random_pmc-b20-1"
+}
+]

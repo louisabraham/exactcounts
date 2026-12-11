@@ -1,0 +1,18 @@
+m="Pairs of independent groups were compared using the Student’s t-test for normally distributed data, the Mann–Whitney U test for non-normal data, and the Fisher’s exact test or Chi-Quadrat-Test for categorical variables."
+qa=m+" | aMann–Whitney U test."
+qb=m+" | bFisher’s exact test."
+QUOTES={"random_pmc-218-1":(qa,"methods|table footnote"),"random_pmc-218-2":(qb,"methods|table footnote"),"random_pmc-218-3":(qb,"methods|table footnote"),
+ "random_pmc-218-4":(m,"methods","","","footnote d is not defined in the table"),"random_pmc-218-5":(m,"methods","","","footnote d is not defined in the table"),"random_pmc-218-6":(m,"methods","","","footnote d is not defined in the table")}
+F=dict(test_family="contingency_2xk",method_reported="exact",exact_stat="prob",method_quote=qb,method_quote_location="methods|table footnote")
+NEW=[
+ dict(F,test_reported="Fisher's exact test, current PRA (0-20%, > 20%), living vs deceased",counts=[[41,15],[32,12]],reported_p="0.567",data_source="table 1, exact",notes="rows: living donor (n=56) / deceased donor (n=44); columns: 0-20% / > 20%"),
+ dict(F,test_reported="Fisher's exact test, induction therapy (6 classes), living vs deceased",counts=[[38,0,0,1,16,1],[37,5,1,0,0,1]],reported_p="0.000",data_source="table 1, exact",notes="rows: living donor (n=56) / deceased donor (n=44); columns: basiliximab / thymoglobuline / basiliximab+thymoglobuline / rituximab+thymoglobuline / rituximab+basiliximab / eculizumab+basiliximab"),
+ dict(F,test_reported="Fisher's exact test, AB0-incompatible transplant, living vs deceased",counts=[[17,39],[0,44]],reported_p="0.000",data_source="table 1, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); columns: yes / no"),
+ dict(test_family="rank_ties",test_reported="Mann-Whitney U test (footnote a) on eGFR loss > 30% from year one (binary), living vs deceased donor recipients",method_reported="asymptotic",exact_stat="",counts=[[42,14],[38,6]],reported_p="0.210",data_source="table 2, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); levels: no / yes",method_quote=qa,method_quote_location="methods|table footnote"),
+ dict(F,test_reported="Fisher's exact test, rejection, living vs deceased",counts=[[29,27],[17,27]],reported_p="0.069",data_source="table 2, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); columns: yes / no"),
+ dict(F,test_reported="Fisher's exact test, CMV viremia, living vs deceased",counts=[[5,51],[16,28]],reported_p="0.001",data_source="table 2, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); columns: yes / no"),
+ dict(F,test_reported="Fisher's exact test, BKPyV viremia, living vs deceased",counts=[[7,49],[13,31]],reported_p="0.043",data_source="table 2, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); columns: yes / no"),
+ dict(F,test_reported="Fisher's exact test, NODAT, living vs deceased",counts=[[7,49],[13,31]],reported_p="0.045",data_source="table 2, derived (no = n minus yes)",notes="rows: living donor (n=56) / deceased donor (n=44); columns: yes / no; same counts as BKPyV viremia but printed p 0.045 vs 0.043"),
+]
+UNCAP=(6,14,"Table 1: PRA, induction, AB0i; Table 2: eGFR loss (Mann-Whitney on a binary variable), rejection, CMV, BKPyV, NODAT")
+NOTE="Table 2: BKPyV viremia and NODAT have the same counts (7/56 vs 13/44) but different printed p (0.043, 0.045). eGFR loss > 30% (binary) is tested with Mann-Whitney (footnote a); recorded as rank_ties with 2 levels. Old rows 4-6: footnote d is not defined in the table; the quote is the methods sentence."

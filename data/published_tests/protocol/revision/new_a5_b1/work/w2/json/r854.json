@@ -1,0 +1,118 @@
+[
+{
+"field": "medicine (prediabetes, TyG index, cohort)",
+"doi": "10.3389/fendo.2024.1414402",
+"citation": "Xiao et al. 2024",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2024",
+"software_reported": "Empower Stats",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "To compare differences between TyG index groups, we used the Kruskal-Wallis H test (for skewed distributed data), one-way analysis of variance (for normally distributed data), or chi-square test (for categorical variables).",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, sex, normal vs prediabetes (2x2)",
+"counts": [
+[
+59197,
+55802
+],
+[
+7039,
+3289
+]
+],
+"reported_p": "<0.001",
+"notes": "rows: normal (n=114,999) / prediabetes (n=10,328); columns: male / female; methods name the chi-square for categorical variables (comparison between TyG groups, but Table 1 is by outcome)",
+"id": "random_pmc-854-1"
+},
+{
+"field": "medicine (prediabetes, TyG index, cohort)",
+"doi": "10.3389/fendo.2024.1414402",
+"citation": "Xiao et al. 2024",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2024",
+"software_reported": "Empower Stats",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "To compare differences between TyG index groups, we used the Kruskal-Wallis H test (for skewed distributed data), one-way analysis of variance (for normally distributed data), or chi-square test (for categorical variables).",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, smoking status (current, ever, never), normal vs prediabetes (2x3)",
+"counts": [
+[
+4684,
+1448,
+26882
+],
+[
+620,
+169,
+2407
+]
+],
+"reported_p": "<0.001",
+"notes": "rows: normal / prediabetes; columns: current, ever, never; many missing values (sums 33,014 and 3,196)",
+"id": "random_pmc-854-2"
+},
+{
+"field": "medicine (prediabetes, TyG index, cohort)",
+"doi": "10.3389/fendo.2024.1414402",
+"citation": "Xiao et al. 2024",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2024",
+"software_reported": "Empower Stats",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "To compare differences between TyG index groups, we used the Kruskal-Wallis H test (for skewed distributed data), one-way analysis of variance (for normally distributed data), or chi-square test (for categorical variables).",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, drinking status (current, ever, never), normal vs prediabetes (2x3)",
+"counts": [
+[
+410,
+4801,
+27803
+],
+[
+60,
+602,
+2534
+]
+],
+"reported_p": "<0.001",
+"notes": "rows: normal / prediabetes; columns: current, ever, never; many missing values",
+"id": "random_pmc-854-3"
+},
+{
+"field": "medicine (prediabetes, TyG index, cohort)",
+"doi": "10.3389/fendo.2024.1414402",
+"citation": "Xiao et al. 2024",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2024",
+"software_reported": "Empower Stats",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "To compare differences between TyG index groups, we used the Kruskal-Wallis H test (for skewed distributed data), one-way analysis of variance (for normally distributed data), or chi-square test (for categorical variables).",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, family history of diabetes, normal vs prediabetes (2x2)",
+"counts": [
+[
+112693,
+2306
+],
+[
+10031,
+297
+]
+],
+"reported_p": "<0.001",
+"notes": "rows: normal / prediabetes; columns: no / yes",
+"id": "random_pmc-854-4"
+}
+]

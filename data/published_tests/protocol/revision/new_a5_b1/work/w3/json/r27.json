@@ -1,0 +1,394 @@
+[
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), educational level < college vs >= college, 4 SLD groups (2x4)",
+"counts": [
+[
+671,
+25,
+14,
+62
+],
+[
+2744,
+85,
+76,
+129
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 1, exact",
+"notes": "rows: < college / >= college; columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-1"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), chronic hypertension, 4 SLD groups (2x4)",
+"counts": [
+[
+37,
+7,
+2,
+19
+],
+[
+3378,
+103,
+88,
+172
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: chronic hypertension yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-2"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), type 2 diabetes mellitus, 4 SLD groups (2x4)",
+"counts": [
+[
+35,
+11,
+0,
+16
+],
+[
+3380,
+99,
+90,
+175
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: type 2 diabetes mellitus yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-3"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_rxc",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), gestational weight gain (insufficient, normal, excessive), 4 SLD groups (4x3)",
+"counts": [
+[
+391,
+1542,
+1482
+],
+[
+32,
+31,
+47
+],
+[
+6,
+23,
+61
+],
+[
+36,
+60,
+95
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, exact",
+"notes": "rows: non-SLD, T1-SLD, T3-SLD, T1+T3-SLD; columns: insufficient, normal, excessive; the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-4"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), caesarean section, 4 SLD groups (2x4)",
+"counts": [
+[
+1367,
+70,
+47,
+124
+],
+[
+2048,
+40,
+43,
+67
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: caesarean section yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-5"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), adverse pregnancy outcomes, 4 SLD groups (2x4)",
+"counts": [
+[
+1474,
+70,
+50,
+133
+],
+[
+1941,
+40,
+40,
+58
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: adverse pregnancy outcomes yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-6"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), gestational diabetes mellitus, 4 SLD groups (2x4)",
+"counts": [
+[
+630,
+44,
+17,
+76
+],
+[
+2785,
+66,
+73,
+115
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: gestational diabetes mellitus yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-7"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), pregnancy-associated hypertension, 4 SLD groups (2x4)",
+"counts": [
+[
+168,
+9,
+12,
+31
+],
+[
+3247,
+101,
+78,
+160
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: pregnancy-associated hypertension yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-8"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), preterm birth, 4 SLD groups (2x4)",
+"counts": [
+[
+65,
+5,
+2,
+11
+],
+[
+3350,
+105,
+88,
+180
+]
+],
+"reported_p": "0.003",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: preterm birth yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-9"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), small-for-gestational age, 4 SLD groups (2x4)",
+"counts": [
+[
+472,
+19,
+15,
+26
+],
+[
+2943,
+91,
+75,
+165
+]
+],
+"reported_p": "0.607",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: small-for-gestational age yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-10"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), large-for-gestational age, 4 SLD groups (2x4)",
+"counts": [
+[
+250,
+16,
+7,
+36
+],
+[
+3165,
+94,
+83,
+155
+]
+],
+"reported_p": "< 0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: large-for-gestational age yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-11"
+},
+{
+"field": "medicine (hepatology, obstetrics)",
+"doi": "10.1111/liv.70471",
+"citation": "Yang et al. 2026",
+"journal": "Liver Int",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"method_quote": "Categorical variables are presented as frequencies and percentages, and comparisons were performed via the chi‐square test or Fisher's exact test when expected cell frequencies were < 5.|The Kruskal–Wallis test was applied for comparisons among the four groups.",
+"method_quote_location": "methods|table footnote",
+"test_reported": "Chi-square or Fisher exact test (Kruskal-Wallis in the footnote), postpartum haemorrhage, 4 SLD groups (2x4)",
+"counts": [
+[
+206,
+3,
+10,
+9
+],
+[
+3209,
+107,
+80,
+182
+]
+],
+"reported_p": "0.077",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: postpartum haemorrhage yes / no (derived); columns: non-SLD (n=3415), T1-SLD (110), T3-SLD (90), T1+T3-SLD (191); the table footnote names the Kruskal-Wallis test for all rows, the methods name chi-square or Fisher for categorical variables",
+"id": "random_pmc-b27-12"
+}
+]

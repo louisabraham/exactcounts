@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "840",
+  "pmcid": "PMC10924336",
+  "status": "no_counts",
+  "n_tests_on_counts": "2",
+  "n_with_counts": "0",
+  "note": "2 Yates chi-square tests of retention (microfilaria test, antigen test) owned vs fostered; only totals printed (454/539 owned); sizes rows with n=539 (assumed: dogs that completed therapy)",
+  "stratum": "A",
+  "n_recorded": "2",
+  "doi": "10.1186/s13071-024-06153-4",
+  "year": "2024",
+  "journal": "Parasit Vectors",
+  "field": "veterinary medicine (canine heartworm)"
+ }
+]

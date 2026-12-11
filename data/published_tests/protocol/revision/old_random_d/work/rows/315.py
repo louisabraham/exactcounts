@@ -1,0 +1,5 @@
+Q="Count data were expressed as the number of cases (percentage) [n (%)] and group comparisons were conducted using the chi‐squared test or Fisher's exact probability method. | t/χ 2"
+L="methods|table header"
+QUOTES={f"random_pmc-315-{j}":(Q,L) for j in range(1,7)}
+T=[("hypertension",49,34,"12.117","<.001"),("hypothyroidism",7,10,".187",".665"),("carotid atherosclerosis",25,28,".037",".847"),("OSAHA",8,10,".023",".879"),("hyperuricemia",8,11,".139",".709"),("hyperlipidemia",9,13,".279",".597"),("COPD",6,9,".249",".618"),("leukoaraiosis",51,38,"10.644",".001"),("abnormal SSR",52,19,"39.038","<.001")]
+NEW=[dict(test_family="contingency_2xk",test_reported=f"chi-square or Fisher exact (methods); t/chi2 column, combined group (n = 71) vs cerebral microangiopathy group (n = 83), {v} yes/no",method_reported="asymptotic",exact_stat="chisq",counts=[[a,71-a],[b,83-b]],reported_statistic=f"X2={s}",reported_p=p,data_source="table 1, derived: no = group n minus yes",reconstruction_note="no = group n (71, 83) minus yes",notes="rows: combined group, cerebral microangiopathy group; columns: yes, no",method_quote=Q,method_quote_location=L) for v,a,b,s,p in T]

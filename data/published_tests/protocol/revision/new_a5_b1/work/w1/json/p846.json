@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "846",
+  "pmcid": "PMC9060030",
+  "status": "counts",
+  "n_tests_on_counts": "34",
+  "n_with_counts": "34",
+  "note": "Tables 1-2 binary rows; denominators vary (missing data) and are rebuilt from %; 7 rows skipped (denominator not unique) and 1 duplicate (Table 2 early onset = Table 1 remote metastasis)",
+  "stratum": "A",
+  "n_recorded": "26",
+  "doi": "10.1111/1753-0407.13259",
+  "year": "2022",
+  "journal": "J Diabetes",
+  "field": "medicine (pancreatic cancer, diabetes)"
+ }
+]

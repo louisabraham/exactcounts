@@ -1,0 +1,4 @@
+P(743,'medicine (trauma, health literacy)','no_counts',2,0,'Fisher exact tests of adequate vs inadequate S-TOFHLA (3 inadequate of 100) by education (p = 0.048) and by age over 60 (p = 0.004); cross-tables not printed; sizes rows; Mann-Whitney / Kruskal-Wallis on S-TOFHLA scores (0-36) without per-level counts, not in scope')
+q="To check whether adequate and inadequate S‑TOFHLA scores were distributed equally amongst age and educational groups, Fisher’s exact test (= exact χ2-test) was applied."
+Z("Fisher exact test, adequate / inadequate health literacy by education status (3 levels), p = 0.048",3,2,100,method='exact',q=q,ql='results text',notes='cross-table not printed; education levels from Table 1 (13 / 38 / 49)')
+Z("Fisher exact test, adequate / inadequate health literacy, age over 60 vs younger, p = 0.004",2,2,100,method='exact',q=q,ql='results text',notes='cross-table not printed; the age split (over 60) is from the text')

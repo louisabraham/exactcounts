@@ -1,0 +1,16 @@
+[
+ {
+  "rank": "837",
+  "pmcid": "PMC7877573",
+  "status": "counts",
+  "note": "Tables 1-2: each binary row tested twice by Fisher exact test (3 test-status groups; phenotype vs not); all recorded",
+  "n_tests_on_counts": "149",
+  "n_with_counts": "149",
+  "stratum": "A",
+  "n_recorded": "149",
+  "doi": "10.1371/journal.pone.0246586",
+  "year": "2021",
+  "journal": "PLoS One",
+  "field": "dentistry (COVID-19 epidemiology, survey)"
+ }
+]

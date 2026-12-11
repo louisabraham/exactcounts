@@ -1,0 +1,501 @@
+[
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "unspecified",
+"exact_stat": "prob",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), optimal sedation maintained (primary outcome), PCS vs CS (2x2)",
+"counts": [
+[
+60,
+0
+],
+[
+53,
+7
+]
+],
+"reported_statistic": "",
+"reported_p": "< 0.05",
+"data_source": "results text, derived: 60/60 and 53/60",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); no statistic printed; the test is not stated per row",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods",
+"id": "random_pmc-b4-1"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, intraoperative hypotension, PCS vs CS (2x2)",
+"counts": [
+[
+6,
+54
+],
+[
+14,
+46
+]
+],
+"reported_statistic": "x2=3.840",
+"reported_p": "0.050",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed for this row; abstract also gives P = 0.050",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-2"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, sex, PCS vs CS (2x2)",
+"counts": [
+[
+17,
+43
+],
+[
+25,
+35
+]
+],
+"reported_statistic": "x2=2.344",
+"reported_p": "0.126",
+"data_source": "table 1, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: men / women; x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-3"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, ASA status, PCS vs CS (2x2)",
+"counts": [
+[
+42,
+18
+],
+[
+38,
+22
+]
+],
+"reported_statistic": "x2=0.600",
+"reported_p": "0.439",
+"data_source": "table 1, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: II / III; x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-4"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, surgical procedure, PCS vs CS (2x3)",
+"counts": [
+[
+43,
+10,
+7
+],
+[
+45,
+10,
+5
+]
+],
+"reported_statistic": "x2=5.905",
+"reported_p": "0.206",
+"data_source": "table 1, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: TKA / THA / arthroscopy; x2 printed; x2=5.905 does not look consistent with the counts",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-5"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, frailty status, PCS vs CS (2x3)",
+"counts": [
+[
+5,
+40,
+15
+],
+[
+9,
+41,
+10
+]
+],
+"reported_statistic": "x2=2.155",
+"reported_p": "0.340",
+"data_source": "table 1, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: robust / pre-frail / frail; x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-6"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, intraoperative nausea and vomiting, PCS vs CS (2x2)",
+"counts": [
+[
+3,
+57
+],
+[
+7,
+53
+]
+],
+"reported_statistic": "x2=0.982",
+"reported_p": "0.322",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-7"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, intraoperative cough and hiccup, PCS vs CS (2x2)",
+"counts": [
+[
+7,
+53
+],
+[
+10,
+50
+]
+],
+"reported_statistic": "x2=0.617",
+"reported_p": "0.432",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-8"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, intraoperative hypoxia, PCS vs CS (2x2)",
+"counts": [
+[
+14,
+46
+],
+[
+20,
+40
+]
+],
+"reported_statistic": "x2=1.477",
+"reported_p": "0.224",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-9"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, intraoperative bradycardia, PCS vs CS (2x2)",
+"counts": [
+[
+1,
+59
+],
+[
+3,
+57
+]
+],
+"reported_statistic": "x2=0.259",
+"reported_p": "0.611",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-10"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "unspecified",
+"exact_stat": "prob",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), intraoperative agitation, PCS vs CS (2x2)",
+"counts": [
+[
+0,
+60
+],
+[
+2,
+58
+]
+],
+"reported_statistic": "",
+"reported_p": "0.496",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); no statistic printed (probably Fisher)",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-11"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, postoperative nausea and vomiting, PCS vs CS (2x2)",
+"counts": [
+[
+5,
+55
+],
+[
+8,
+52
+]
+],
+"reported_statistic": "x2=0.776",
+"reported_p": "0.378",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-12"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, postoperative dizziness and headache, PCS vs CS (2x2)",
+"counts": [
+[
+4,
+56
+],
+[
+3,
+57
+]
+],
+"reported_statistic": "x2=0.000",
+"reported_p": "1.000",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-13"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, postoperative drowsiness, PCS vs CS (2x2)",
+"counts": [
+[
+5,
+55
+],
+[
+12,
+48
+]
+],
+"reported_statistic": "x2=3.358",
+"reported_p": "0.067",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-14"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "unspecified",
+"exact_stat": "prob",
+"test_reported": "Chi-square or Fisher exact test (as appropriate), postoperative delirium, PCS vs CS (2x2)",
+"counts": [
+[
+0,
+60
+],
+[
+1,
+59
+]
+],
+"reported_statistic": "",
+"reported_p": "1.000",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no (derived); no statistic printed (probably Fisher)",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (percentage) and compared using the chi-square test or Fisher’s exact test, as appropriate.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-15"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, would choose again, PCS vs CS (2x2)",
+"counts": [
+[
+50,
+10
+],
+[
+44,
+16
+]
+],
+"reported_statistic": "x2=1.768",
+"reported_p": "0.184",
+"data_source": "table 3, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: yes / no; x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-16"
+},
+{
+"field": "medicine (anesthesiology, RCT)",
+"doi": "10.2147/dddt.s573714",
+"citation": "Wang et al. 2026",
+"journal": "Drug Des Devel Ther",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SPSS 30.0; GraphPad Prism 10.1.2",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_reported": "Chi-square test, sedation status, PCS vs CS (2x3)",
+"counts": [
+[
+0,
+60,
+0
+],
+[
+3,
+53,
+4
+]
+],
+"reported_statistic": "x2=6.746",
+"reported_p": "0.013",
+"data_source": "table 3, exact",
+"notes": "rows: PCS (n=60) / CS (n=60); columns: insufficient / adequate / excessive; x2 printed",
+"method_quote": "Categorical variables were expressed as numbers (percentages) and analyzed with the chi-square or Fisher’s exact test, as appropriate.|Categorical variables are presented as number (%) and analyzed with the chi-square or Fisher’s exact test.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-b4-17"
+}
+]

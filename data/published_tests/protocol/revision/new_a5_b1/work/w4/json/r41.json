@@ -1,0 +1,446 @@
+[
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), institution policy on NSAID discussions (no, yes, unsure)",
+"counts": [
+178,
+54,
+139
+],
+"null_probs": [
+0.3333333333333333,
+0.3333333333333333,
+0.3333333333333333
+],
+"reported_statistic": "χ2 = 65.02",
+"reported_p": "< 0.001",
+"data_source": "results text, derived: unsure = 371 minus no minus yes",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: no, yes, unsure",
+"id": "random_pmc-b41-1"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), follow the policy, among those with a policy (yes, no)",
+"counts": [
+51,
+3
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 42.67",
+"reported_p": "< 0.001",
+"data_source": "results text, derived: no = 54 minus 51",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-2"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), discuss NSAID use with patients (yes, no)",
+"counts": [
+219,
+152
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 12.10",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-3"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), frequency of suggesting NSAID use (never, daily, rarely, weekly, monthly)",
+"counts": [
+176,
+97,
+51,
+38,
+9
+],
+"null_probs": [
+0.2,
+0.2,
+0.2,
+0.2,
+0.2
+],
+"reported_statistic": "χ2 = 228.88",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: never, daily, rarely, weekly, monthly; also printed as χ2 = 228.8",
+"id": "random_pmc-b41-4"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), assess contraindications before suggesting NSAIDs (yes, no)",
+"counts": [
+172,
+199
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 1.97",
+"reported_p": "0.161",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-5"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), monitor side effects of long-term NSAIDs (yes, no)",
+"counts": [
+109,
+262
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 63.10",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-6"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), record discussions in clinical records (yes, no)",
+"counts": [
+111,
+260
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 59.84",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-7"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), include indications when discussing NSAIDs (yes, no)",
+"counts": [
+273,
+98
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 82.55",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-8"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), address drug interactions (no, yes)",
+"counts": [
+240,
+131
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 82.55",
+"reported_p": "< 0.001",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: no, yes; printed χ2 = 82.55 repeats the previous row; X2 vs uniform for these counts is 32.0",
+"id": "random_pmc-b41-9"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), provide warnings/advice (yes, no)",
+"counts": [
+203,
+168
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 3.30",
+"reported_p": "0.069",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-10"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), provide precautions (yes, no)",
+"counts": [
+179,
+192
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 0.46",
+"reported_p": "0.500",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-11"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), provide contraindications (yes, no)",
+"counts": [
+170,
+201
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 2.59",
+"reported_p": "0.108",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-12"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), provide side effects (yes, no)",
+"counts": [
+172,
+199
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 1.97",
+"reported_p": "0.161",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-13"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), provide dosage information (yes, no)",
+"counts": [
+185,
+186
+],
+"null_probs": [
+0.5,
+0.5
+],
+"reported_statistic": "χ2 = 0.003",
+"reported_p": "0.959",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: yes, no",
+"id": "random_pmc-b41-14"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), PTs should be able to prescribe NSAIDs (agree, disagree, uncertain)",
+"counts": [
+141,
+100,
+130
+],
+"null_probs": [
+0.3333333333333333,
+0.3333333333333333,
+0.3333333333333333
+],
+"reported_statistic": "χ2 = 7.28",
+"reported_p": "0.026",
+"data_source": "results text, exact",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: agree, disagree, uncertain",
+"id": "random_pmc-b41-15"
+},
+{
+"field": "physical therapy (NSAID practice survey)",
+"doi": "10.3390/healthcare14050591",
+"citation": "Alamrani et al. 2026",
+"journal": "Healthcare (Basel)",
+"year": "2026",
+"software_reported": "SPSS 26.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "gof_multinomial",
+"method_quote": "Differences across categorical variables were assessed using chi-square tests (p < 0.05 considered significant).",
+"method_quote_location": "methods",
+"test_reported": "Chi-square test (one sample), knowledge sufficient to advise on NSAIDs (insufficient, unsure, sufficient)",
+"counts": [
+230,
+97,
+44
+],
+"null_probs": [
+0.3333333333333333,
+0.3333333333333333,
+0.3333333333333333
+],
+"reported_statistic": "χ2 = 148.50",
+"reported_p": "< 0.001",
+"data_source": "results text, derived: sufficient = 371 minus 230 minus 97",
+"notes": "one-sample chi-square, equal proportions; uniform null inferred: the printed χ2 fits a uniform null for the other rows; categories: insufficient, unsure, sufficient",
+"id": "random_pmc-b41-16"
+}
+]

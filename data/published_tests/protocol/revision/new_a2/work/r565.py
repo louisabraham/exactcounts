@@ -1,0 +1,8 @@
+P=dict(status='counts',field='rheumatology / epidemiology (chronic pain)',ntc='5',nwc='5',
+ note='Table 3, pain free (N=577) vs new CWP (N=151); only a mark (†, chi-squared p < 0.05); denominators of binary rows read from the printed % (missing answers)',
+ q='χ 2 tests were used to test differences in categorical data.|†Chi squared test p < 0.05, ‡T test p < 0.05',ql='methods|table footnote')
+R=[dict(test='χ2 test, alcohol (days per week: never, <1, 1-2, 3-4, 5-6, 7), pain free vs new CWP (2x6)',counts=[[82,166,124,66,38,101],[34,38,29,21,11,17]],p='n.s. (no mark)',sig='false',ds='table 3, exact',notes='rows: pain free / new CWP; columns: never, <1 week, 1-2, 3-4, 5-6, 7 days; CWP column sums to 150'),
+ dict(test='χ2 test, ever smoked, pain free vs new CWP (2x2)',counts=[[377,189],[110,40]],p='n.s. (no mark)',sig='false',ds='table 3, derived: denominators 566 and 150 from the printed %',notes='rows: pain free / new CWP; columns: ever / never smoked'),
+ dict(test='χ2 test, depression (BDI >= 10), pain free vs new CWP (2x2)',counts=[[32,539],[35,114]],p='<0.05 (†)',ds='table 3, derived: denominators 571 and 149 from the printed %',notes='rows: pain free / new CWP; columns: depressed / not'),
+ dict(test='χ2 test, number of comorbidities (0, 1, >=2), pain free vs new CWP (2x3)',counts=[[272,108,197],[37,25,89]],p='<0.05 (†)',ds='table 3, exact',notes='rows: pain free / new CWP; columns: none, 1, >=2'),
+ dict(test='χ2 test, walking/cycling >=30 min per day, pain free vs new CWP (2x2)',counts=[[382,193],[99,52]],p='n.s. (no mark)',sig='false',ds='table 3, derived: denominators 575 and 151 from the printed %',notes='rows: pain free / new CWP; columns: >=30 / <30 minutes')]

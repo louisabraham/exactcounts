@@ -1,0 +1,1 @@
+P(754,'mycology (fungal genetics, rRNA)','no_counts',8,0,'chi-square tests of ITS type ratios against the original isolate ratio, 4 isolates x (meiosis, mitosis), df = 4, plus 2 combined (Fisher method) tests; observed counts only in supplementary Table S1 (not in the full text); no sizes rows (k and n not clear)')

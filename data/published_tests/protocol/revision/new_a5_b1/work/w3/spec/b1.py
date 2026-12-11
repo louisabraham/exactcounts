@@ -1,0 +1,12 @@
+Q="Significant differences in covariates were assessed using chi-square and independent t-tests.|χ2/t"
+BASE=dict(field="public health (geriatrics, cognition)",doi="10.1186/s12877-025-06453-z",citation="Huo et al. 2025",journal="BMC Geriatr",year="2025",test_family="contingency_2xk",software_reported="SPSS 26.0",method_reported="asymptotic",exact_stat="chisq",method_quote=Q,method_quote_location="methods|table header")
+N="rows: no cognitive impairment (n=4443) / cognitive impairment (n=209); "
+R=[
+dict(test_reported="Chi-square test, gender male, no cognitive impairment vs cognitive impairment (2x2)",counts=[[2928,1515],[129,80]],reported_statistic="χ2=1.547",reported_p="0.214",data_source="table 1, derived: n minus male",notes=N+"columns: male / female (derived)"),
+dict(test_reported="Chi-square test, age <=85 / >85, no cognitive impairment vs cognitive impairment (2x2)",counts=[[3877,566],[132,77]],reported_statistic="χ2=97.355",reported_p="< 0.001",data_source="table 1, exact",notes=N+"columns: <=85 / >85"),
+dict(test_reported="Chi-square test, residency urban / town-rural, no cognitive impairment vs cognitive impairment (2x2)",counts=[[1244,3199],[49,160]],reported_statistic="χ2=2.063",reported_p="0.151",data_source="table 1, exact",notes=N+"columns: urban / town-rural; impaired-group percentages (76.6, 23.4) do not match the counts 49 and 160"),
+dict(test_reported="Chi-square test, smoking, no cognitive impairment vs cognitive impairment (2x2)",counts=[[1005,3438],[47,162]],reported_statistic="χ2=0.002",reported_p="0.964",data_source="table 1, derived: n minus yes",notes=N+"columns: yes / no (derived)"),
+dict(test_reported="Chi-square test, drinking, no cognitive impairment vs cognitive impairment (2x2)",counts=[[985,3458],[32,177]],reported_statistic="χ2=5.497",reported_p="0.019",data_source="table 1, derived: n minus yes",notes=N+"columns: yes / no (derived)"),
+dict(test_reported="Chi-square test, exercise, no cognitive impairment vs cognitive impairment (2x2)",counts=[[1961,2482],[73,136]],reported_statistic="χ2=6.879",reported_p="0.009",data_source="table 1, derived: n minus yes",notes=N+"columns: yes / no (derived)"),
+dict(test_reported="Chi-square test, spouse health (5 levels), no cognitive impairment vs cognitive impairment (2x5)",counts=[[741,1456,1631,537,78],[36,62,73,32,6]],reported_statistic="χ2=3.870",reported_p="0.424",data_source="table 1, exact",notes=N+"columns: very good, good, ordinary, bad, very bad"),
+]

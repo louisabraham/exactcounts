@@ -1,0 +1,641 @@
+[
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, age group (<=49, 50-59, 60-69, 70-79, >=80), groups A vs B vs C (3x5)",
+"counts": [
+[
+17,
+204,
+325,
+149,
+27
+],
+[
+10,
+117,
+147,
+41,
+10
+],
+[
+10,
+63,
+91,
+25,
+1
+]
+],
+"reported_p": "0.04",
+"data_source": "table 1, exact",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-1"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, male sex, groups A vs B vs C (2x3)",
+"counts": [
+[
+480,
+228,
+147
+],
+[
+242,
+97,
+43
+]
+],
+"reported_p": "0.02",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-2"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, ED visit time (7AM-3PM, 3PM-11PM, 11PM-7AM), groups A vs B vs C (3x3)",
+"counts": [
+[
+313,
+225,
+184
+],
+[
+128,
+98,
+99
+],
+[
+85,
+70,
+35
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, exact",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-3"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, weekend visit, groups A vs B vs C (2x3)",
+"counts": [
+[
+202,
+88,
+53
+],
+[
+520,
+237,
+137
+]
+],
+"reported_p": "0.52",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-4"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, season (spring, summer, autumn, winter), groups A vs B vs C (3x4)",
+"counts": [
+[
+172,
+173,
+185,
+192
+],
+[
+92,
+74,
+84,
+75
+],
+[
+38,
+41,
+66,
+45
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, exact",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-5"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, chief complaint (chest pain, atypical coronary symptom, other), groups A vs B vs C (3x3)",
+"counts": [
+[
+295,
+199,
+228
+],
+[
+276,
+32,
+17
+],
+[
+160,
+22,
+8
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: last level = n minus the printed levels",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-6"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, past heart disease history, groups A vs B vs C (2x3)",
+"counts": [
+[
+211,
+139,
+93
+],
+[
+511,
+186,
+97
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-7"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, prehospital hypotension (<90 mmHg), groups A vs B vs C (2x3)",
+"counts": [
+[
+35,
+26,
+13
+],
+[
+687,
+299,
+177
+]
+],
+"reported_p": "0.33",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-8"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, prehospital abnormal heart rate (bradycardia, tachycardia, normal), groups A vs B vs C (3x3)",
+"counts": [
+[
+67,
+204,
+451
+],
+[
+42,
+69,
+214
+],
+[
+28,
+35,
+127
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: last level = n minus the printed levels",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-9"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, prehospital alertness, groups A vs B vs C (2x3)",
+"counts": [
+[
+665,
+312,
+187
+],
+[
+57,
+13,
+3
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-10"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, EMS 12-lead ECG with ST change, groups A vs B vs C (2x3)",
+"counts": [
+[
+9,
+0,
+105
+],
+[
+713,
+325,
+85
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-11"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, prehospital nitroglycerin, groups A vs B vs C (2x3)",
+"counts": [
+[
+15,
+46,
+33
+],
+[
+707,
+279,
+157
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-12"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, notification of receiving hospital, groups A vs B vs C (2x3)",
+"counts": [
+[
+153,
+162,
+139
+],
+[
+569,
+163,
+51
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-13"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, hypotension at ED triage (<90 mmHg), groups A vs B vs C (2x3)",
+"counts": [
+[
+55,
+15,
+6
+],
+[
+667,
+310,
+184
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-14"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-squared test, abnormal heart rate at ED triage (bradycardia, tachycardia, normal), groups A vs B vs C (3x3)",
+"counts": [
+[
+126,
+150,
+446
+],
+[
+82,
+42,
+201
+],
+[
+39,
+22,
+129
+]
+],
+"reported_p": "0.06",
+"data_source": "table 1, derived: last level = n minus the printed levels",
+"notes": "rows: group A (n=722), B (n=325), C (n=190); columns: levels",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-15"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, STEMI critical pathway, groups A vs B vs C (2x3)",
+"counts": [
+[
+87,
+82,
+56
+],
+[
+635,
+243,
+134
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-16"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, ED LOS < 4 hr, groups A vs B vs C (2x3)",
+"counts": [
+[
+301,
+188,
+115
+],
+[
+421,
+137,
+75
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-17"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, inpatient LOS < 4 day, groups A vs B vs C (2x3)",
+"counts": [
+[
+289,
+170,
+111
+],
+[
+433,
+155,
+79
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-18"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, intensive care unit admission, groups A vs B vs C (2x3)",
+"counts": [
+[
+288,
+151,
+103
+],
+[
+434,
+174,
+87
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-19"
+},
+{
+"field": "emergency medicine (acute myocardial infarction)",
+"doi": "10.15441/ceem.22.330",
+"citation": "Song et al. 2022",
+"journal": "Clin Exp Emerg Med",
+"year": "2022",
+"software_reported": "SAS 9.4",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-squared test, survival to discharge, groups A vs B vs C (2x3)",
+"counts": [
+[
+645,
+309,
+181
+],
+[
+77,
+16,
+9
+]
+],
+"reported_p": "< 0.01",
+"data_source": "table 1, derived: n minus yes",
+"notes": "rows: yes / no (derived); columns: group A (n=722), B (n=325), C (n=190)",
+"method_quote": "Chi-squared tests for categorical variables and Wilcoxon rank-sum tests for continuous variables were used.",
+"method_quote_location": "methods",
+"id": "random_pmc-861-20"
+}
+]

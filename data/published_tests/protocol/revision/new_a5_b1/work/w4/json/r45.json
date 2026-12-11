@@ -1,0 +1,174 @@
+[
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, smoking (absent, present), recurrence vs non-recurrence (2x2)",
+"counts": [
+[
+29,
+9
+],
+[
+80,
+8
+]
+],
+"reported_p": "0.055",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels",
+"id": "random_pmc-b45-1"
+},
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, alcohol (absent, present), recurrence vs non-recurrence (2x2)",
+"counts": [
+[
+29,
+9
+],
+[
+74,
+14
+]
+],
+"reported_p": "0.432",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels",
+"id": "random_pmc-b45-2"
+},
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, DM (absent, present), recurrence vs non-recurrence (2x2)",
+"counts": [
+[
+28,
+10
+],
+[
+71,
+17
+]
+],
+"reported_p": "0.521",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels",
+"id": "random_pmc-b45-3"
+},
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, HTN (absent, present), recurrence vs non-recurrence (2x2)",
+"counts": [
+[
+19,
+19
+],
+[
+58,
+30
+]
+],
+"reported_p": "0.138",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels",
+"id": "random_pmc-b45-4"
+},
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, CVA (absent, present), recurrence vs non-recurrence (2x2)",
+"counts": [
+[
+35,
+3
+],
+[
+82,
+6
+]
+],
+"reported_p": "1.000",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels",
+"id": "random_pmc-b45-5"
+},
+{
+"field": "spine surgery (lumbar disc herniation)",
+"doi": "10.3340/jkns.2025.0120",
+"citation": "Kang et al. 2026",
+"journal": "J Korean Neurosurg Soc",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "We conducted Mann-Whitney U-test for numerical variables and implemented the chi-squared test and Fisher’s exact test for categorical variables.",
+"method_quote_location": "methods",
+"data_source": "table 1, exact",
+"test_reported": "Chi-squared test or Fisher's exact test, disc level (L2/3, L3/4, L4/5, L5/S1), recurrence vs non-recurrence (2x4)",
+"counts": [
+[
+3,
+2,
+19,
+18
+],
+[
+5,
+11,
+49,
+25
+]
+],
+"reported_p": "0.200",
+"notes": "rows: recurrence (n=38) / non-recurrence (n=88); columns: levels; recurrence column sums to 42, not 38 (as printed)",
+"id": "random_pmc-b45-6"
+}
+]

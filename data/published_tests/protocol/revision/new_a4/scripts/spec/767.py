@@ -1,0 +1,1 @@
+P(767,'geriatrics (transitional care, matched cohort)','not_counts',0,0,'propensity-matched pairs compared with McNemar paired chi-square (paired test, out of scope); baseline tables give standardized differences only')

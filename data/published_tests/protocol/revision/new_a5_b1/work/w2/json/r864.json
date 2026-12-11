@@ -1,0 +1,226 @@
+[
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), neonatal nasopharyngeal RT-PCR positive, high vs low viral load (2x2)",
+"counts": [
+[
+0,
+17
+],
+[
+1,
+30
+]
+],
+"reported_p": "1",
+"data_source": "table 5, derived: n minus positive",
+"notes": "rows: high (n=17) / low viral load (n=31); columns: positive / negative (derived)",
+"id": "random_pmc-864-1"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), placenta positive, high vs low viral load (2x2)",
+"counts": [
+[
+0,
+17
+],
+[
+3,
+28
+]
+],
+"reported_p": "0.5",
+"data_source": "table 5, derived: n minus positive",
+"notes": "rows: high (n=17) / low viral load (n=31); columns: positive / negative (derived)",
+"id": "random_pmc-864-2"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), amniotic fluid positive, high vs low viral load (2x2)",
+"counts": [
+[
+1,
+16
+],
+[
+1,
+30
+]
+],
+"reported_p": "1",
+"data_source": "table 5, derived: n minus positive",
+"notes": "rows: high (n=17) / low viral load (n=31); columns: positive / negative (derived)",
+"id": "random_pmc-864-3"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), neonatal IgM positive, high vs low viral load (2x2)",
+"counts": [
+[
+0,
+17
+],
+[
+3,
+28
+]
+],
+"reported_p": "0.5",
+"data_source": "table 5, derived: n minus positive",
+"notes": "rows: high (n=17) / low viral load (n=31); columns: positive / negative (derived)",
+"id": "random_pmc-864-4"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), neonatal nasopharyngeal RT-PCR positive, LSCS vs vaginal delivery (2x2)",
+"counts": [
+[
+1,
+27
+],
+[
+0,
+20
+]
+],
+"reported_p": "1",
+"data_source": "table 6, derived: n minus positive",
+"notes": "rows: LSCS (n=28) / vaginal delivery (n=20); columns: positive / negative (derived)",
+"id": "random_pmc-864-5"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), placenta positive, LSCS vs vaginal delivery (2x2)",
+"counts": [
+[
+1,
+27
+],
+[
+2,
+18
+]
+],
+"reported_p": "0.56",
+"data_source": "table 6, derived: n minus positive",
+"notes": "rows: LSCS (n=28) / vaginal delivery (n=20); columns: positive / negative (derived)",
+"id": "random_pmc-864-6"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), amniotic fluid positive, LSCS vs vaginal delivery (2x2)",
+"counts": [
+[
+2,
+26
+],
+[
+0,
+20
+]
+],
+"reported_p": "0.5",
+"data_source": "table 6, derived: n minus positive",
+"notes": "rows: LSCS (n=28) / vaginal delivery (n=20); columns: positive / negative (derived)",
+"id": "random_pmc-864-7"
+},
+{
+"field": "obstetrics (COVID-19 vertical transmission)",
+"doi": "10.7759/cureus.51926",
+"citation": "Singh et al. 2024",
+"journal": "Cureus",
+"year": "2024",
+"software_reported": "SPSS 21",
+"method_reported": "unspecified",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"method_quote": "The analysis of categorical variables was done using the Chi-square test or Fisher’s exact test.",
+"method_quote_location": "methods",
+"test_reported": "Chi-square or Fisher exact test (not stated per row), neonatal IgM positive, LSCS vs vaginal delivery (2x2)",
+"counts": [
+[
+3,
+25
+],
+[
+0,
+20
+]
+],
+"reported_p": "0.25",
+"data_source": "table 6, derived: n minus positive",
+"notes": "rows: LSCS (n=28) / vaginal delivery (n=20); columns: positive / negative (derived)",
+"id": "random_pmc-864-8"
+}
+]

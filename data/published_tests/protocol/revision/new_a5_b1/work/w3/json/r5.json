@@ -1,0 +1,2174 @@
+[
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ATG as part of conditioning, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+33,
+9,
+8
+],
+[
+118,
+32,
+14
+]
+],
+"reported_p": ".31",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ATG as part of conditioning yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-1"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, positive recipient CMV serology, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+120,
+30,
+19
+],
+[
+31,
+11,
+3
+]
+],
+"reported_p": ".45",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: positive recipient CMV serology yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-2"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, donor female to male recipient, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+35,
+10,
+4
+],
+[
+116,
+31,
+18
+]
+],
+"reported_p": ".84",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: donor female to male recipient yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-3"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, GvHD prophylaxis (3 levels), URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (3x3)",
+"counts": [
+[
+19,
+60,
+72
+],
+[
+3,
+13,
+25
+],
+[
+3,
+7,
+12
+]
+],
+"reported_p": ".59",
+"data_source": "table 2, exact",
+"notes": "rows: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22); columns: tacrolimus and sirolimus, post-Cy, calcineurin inhibitors-based",
+"id": "random_pmc-b5-4"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, type of donor (5 levels), URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (3x5)",
+"counts": [
+[
+51,
+31,
+35,
+32,
+2
+],
+[
+17,
+7,
+7,
+10,
+0
+],
+[
+9,
+3,
+2,
+8,
+0
+]
+],
+"reported_p": ".62",
+"data_source": "table 2, exact",
+"notes": "rows: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22); columns: HLA-identical sibling, HLA-identical unrelated, HLA-mismatched unrelated, haploidentical family, HLA-mismatched sibling",
+"id": "random_pmc-b5-5"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, donor/recipient HLA mismatch, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+65,
+17,
+11
+],
+[
+86,
+24,
+11
+]
+],
+"reported_p": ".79",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: donor/recipient HLA mismatch yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-6"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ANC < 0.5 x 10^9/L, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+3,
+3,
+3
+],
+[
+148,
+38,
+19
+]
+],
+"reported_p": ".01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ANC < 0.5 x 10^9/L yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-7"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.2 x 10^9/L, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+4,
+3,
+6
+],
+[
+147,
+38,
+16
+]
+],
+"reported_p": ".0003",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ALC < 0.2 x 10^9/L yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-8"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, age >= 40 y, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+98,
+32,
+19
+],
+[
+53,
+9,
+3
+]
+],
+"reported_p": ".05",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: age >= 40 y yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-9"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, myeloablative conditioning regimen, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+66,
+20,
+10
+],
+[
+85,
+21,
+12
+]
+],
+"reported_p": ".93",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: myeloablative conditioning regimen yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-10"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, corticosteroids, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+49,
+20,
+15
+],
+[
+102,
+21,
+7
+]
+],
+"reported_p": ".0027",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: corticosteroids yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-11"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, recent allo-HCT or pre-engraftment, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+6,
+2,
+1
+],
+[
+145,
+39,
+21
+]
+],
+"reported_p": ".87",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: recent allo-HCT or pre-engraftment yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-12"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, active GvHD, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+67,
+22,
+16
+],
+[
+84,
+19,
+6
+]
+],
+"reported_p": ".04",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: active GvHD yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-13"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, ISI risk (3 levels), URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (3x3)",
+"counts": [
+[
+68,
+80,
+3
+],
+[
+13,
+25,
+3
+],
+[
+3,
+13,
+6
+]
+],
+"reported_p": ".00001",
+"data_source": "table 2, exact",
+"notes": "rows: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22); columns: low, moderate, high",
+"id": "random_pmc-b5-14"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, on immunosuppressants, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+102,
+29,
+18
+],
+[
+49,
+12,
+4
+]
+],
+"reported_p": ".43",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: on immunosuppressants yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-15"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.1 x 10^9/L, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+4,
+3,
+3
+],
+[
+147,
+38,
+19
+]
+],
+"reported_p": ".02",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ALC < 0.1 x 10^9/L yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-16"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.5 x 10^9/L, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+20,
+11,
+8
+],
+[
+131,
+30,
+14
+]
+],
+"reported_p": ".01",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ALC < 0.5 x 10^9/L yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-17"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 1 x 10^9/L, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+58,
+20,
+12
+],
+[
+93,
+21,
+10
+]
+],
+"reported_p": ".26",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ALC < 1 x 10^9/L yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-18"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, influenza type (3 levels), URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (3x3)",
+"counts": [
+[
+115,
+30,
+6
+],
+[
+28,
+13,
+0
+],
+[
+17,
+5,
+0
+]
+],
+"reported_p": ".30",
+"data_source": "table 2, exact",
+"notes": "rows: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22); columns: A, B, C",
+"id": "random_pmc-b5-19"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, oseltamivir therapy, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+117,
+37,
+21
+],
+[
+34,
+4,
+1
+]
+],
+"reported_p": ".08",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: oseltamivir therapy yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-20"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, influenza vaccine (3 levels), URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (3x3)",
+"counts": [
+[
+44,
+90,
+17
+],
+[
+3,
+33,
+5
+],
+[
+1,
+19,
+2
+]
+],
+"reported_p": ".007",
+"data_source": "table 2, exact",
+"notes": "rows: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22); columns: yes, no, vaccination-ineligible",
+"id": "random_pmc-b5-21"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, BAL, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+1,
+7,
+22
+],
+[
+150,
+34,
+0
+]
+],
+"reported_p": "<.0001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: BAL yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-22"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, hospital admission, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+17,
+28,
+19
+],
+[
+134,
+13,
+3
+]
+],
+"reported_p": "<.0001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: hospital admission yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-23"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ICU admission, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+1,
+3,
+7
+],
+[
+150,
+38,
+15
+]
+],
+"reported_p": "<.0001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: ICU admission yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-24"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, oxygen support, URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22) (2x3)",
+"counts": [
+[
+3,
+12,
+12
+],
+[
+148,
+29,
+10
+]
+],
+"reported_p": "<.0001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: oxygen support yes / no (derived); columns: URTD only (n=151), possible LRTD (n=41), proven LRTD (n=22)",
+"id": "random_pmc-b5-25"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, recipient CMV positive, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+116,
+35
+],
+[
+26,
+13
+]
+],
+"reported_p": ".21",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: recipient CMV positive yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-26"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, recipient CMV positive, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+116,
+35,
+18
+],
+[
+26,
+13,
+6
+]
+],
+"reported_p": ".38",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: recipient CMV positive yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-27"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, prior HCT, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+37,
+14
+],
+[
+105,
+34
+]
+],
+"reported_p": ".7",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: prior HCT yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-28"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, prior HCT, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+37,
+14,
+10
+],
+[
+105,
+34,
+14
+]
+],
+"reported_p": ".3",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: prior HCT yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-29"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ATG as part of conditioning, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+40,
+7
+],
+[
+102,
+41
+]
+],
+"reported_p": ".08",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ATG as part of conditioning yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-30"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ATG as part of conditioning, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+40,
+7,
+3
+],
+[
+102,
+41,
+21
+]
+],
+"reported_p": ".07",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ATG as part of conditioning yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-31"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, GvHD prophylaxis (3 levels), unvaccinated (n=142), vaccinated (n=48) (2x3)",
+"counts": [
+[
+23,
+36,
+83
+],
+[
+2,
+28,
+18
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: tacrolimus and sirolimus, post-Cy, calcineurin inhibitors-based; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-32"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, GvHD prophylaxis (3 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x3)",
+"counts": [
+[
+23,
+36,
+83
+],
+[
+2,
+28,
+18
+],
+[
+0,
+16,
+6
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: tacrolimus and sirolimus, post-Cy, calcineurin inhibitors-based; P-value b (comparison among the 3 groups); ineligible row sums to 22, not 24 (printed 6 (33))",
+"id": "random_pmc-b5-33"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, type of donor (5 levels), unvaccinated (n=142), vaccinated (n=48) (2x5)",
+"counts": [
+[
+54,
+26,
+38,
+23,
+1
+],
+[
+14,
+13,
+7,
+13,
+1
+]
+],
+"reported_p": ".2",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: HLA-identical sibling, HLA-identical unrelated, HLA-mismatched unrelated, haploidentical family, HLA-mismatched sibling; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-34"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, type of donor (5 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x5)",
+"counts": [
+[
+54,
+26,
+38,
+23,
+1
+],
+[
+14,
+13,
+7,
+13,
+1
+],
+[
+9,
+5,
+5,
+5,
+0
+]
+],
+"reported_p": ".46",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: HLA-identical sibling, HLA-identical unrelated, HLA-mismatched unrelated, haploidentical family, HLA-mismatched sibling; P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-35"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, donor/recipient HLA mismatch, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+62,
+21
+],
+[
+80,
+27
+]
+],
+"reported_p": ".99",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: donor/recipient HLA mismatch yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-36"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, donor/recipient HLA mismatch, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+62,
+21,
+10
+],
+[
+80,
+27,
+14
+]
+],
+"reported_p": ".98",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: donor/recipient HLA mismatch yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-37"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, female donor to male recipient, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+31,
+11
+],
+[
+111,
+37
+]
+],
+"reported_p": ".9",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: female donor to male recipient yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-38"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, female donor to male recipient, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+31,
+11,
+7
+],
+[
+111,
+37,
+17
+]
+],
+"reported_p": ".73",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: female donor to male recipient yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-39"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, stem cell source (3 levels), unvaccinated (n=142), vaccinated (n=48) (2x3)",
+"counts": [
+[
+111,
+27,
+4
+],
+[
+39,
+7,
+2
+]
+],
+"reported_p": ".72",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: PB, UCB, BM; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-40"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, stem cell source (3 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x3)",
+"counts": [
+[
+111,
+27,
+4
+],
+[
+39,
+7,
+2
+],
+[
+19,
+5,
+0
+]
+],
+"reported_p": ".82",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: PB, UCB, BM; P-value b (comparison among the 3 groups); the UCB and BM counts look swapped compared with Table 1 (UCB 3, BM 27); copied as printed",
+"id": "random_pmc-b5-41"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, transplant period (4 levels), unvaccinated (n=142), vaccinated (n=48) (2x4)",
+"counts": [
+[
+6,
+32,
+46,
+58
+],
+[
+5,
+18,
+18,
+7
+]
+],
+"reported_p": ".005",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: >=2020, 2017-2019, 2014-2016, <2014; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-42"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, transplant period (4 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x4)",
+"counts": [
+[
+6,
+32,
+46,
+58
+],
+[
+5,
+18,
+18,
+7
+],
+[
+3,
+11,
+8,
+2
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: >=2020, 2017-2019, 2014-2016, <2014; P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-43"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ANC < 0.5 x 10^9/L, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+3,
+1
+],
+[
+139,
+47
+]
+],
+"reported_p": ".9",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ANC < 0.5 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-44"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ANC < 0.5 x 10^9/L, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+3,
+1,
+5
+],
+[
+139,
+47,
+19
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ANC < 0.5 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-45"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.2 x 10^9/L, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+5,
+0
+],
+[
+137,
+48
+]
+],
+"reported_p": ".33",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.2 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-46"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.2 x 10^9/L, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+5,
+0,
+8
+],
+[
+137,
+48,
+16
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.2 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-47"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, age >= 40 y, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+101,
+32
+],
+[
+41,
+16
+]
+],
+"reported_p": ".6",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: age >= 40 y yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-48"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, age >= 40 y, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+101,
+32,
+16
+],
+[
+41,
+16,
+8
+]
+],
+"reported_p": ".79",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: age >= 40 y yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-49"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, myeloablative conditioning regimen, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+69,
+21
+],
+[
+73,
+27
+]
+],
+"reported_p": ".61",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: myeloablative conditioning regimen yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-50"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, myeloablative conditioning regimen, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+69,
+21,
+11
+],
+[
+73,
+27,
+13
+]
+],
+"reported_p": ".83",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: myeloablative conditioning regimen yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-51"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, corticosteroids, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+63,
+14
+],
+[
+79,
+34
+]
+],
+"reported_p": ".06",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: corticosteroids yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-52"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, corticosteroids, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+63,
+14,
+7
+],
+[
+79,
+34,
+17
+]
+],
+"reported_p": ".083",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: corticosteroids yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-53"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, recent allo-HCT or pre-engraftment, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+0,
+0,
+9
+],
+[
+142,
+48,
+15
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: recent allo-HCT or pre-engraftment yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-54"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, active GvHD, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+82,
+18
+],
+[
+60,
+30
+]
+],
+"reported_p": ".02",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: active GvHD yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-55"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, active GvHD, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+82,
+18,
+5
+],
+[
+60,
+30,
+19
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: active GvHD yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-56"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ISI risk (3 levels), unvaccinated (n=142), vaccinated (n=48) (2x3)",
+"counts": [
+[
+54,
+82,
+6
+],
+[
+20,
+28,
+0
+]
+],
+"reported_p": ".34",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: low, moderate, high; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-57"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, ISI risk (3 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x3)",
+"counts": [
+[
+54,
+82,
+6
+],
+[
+20,
+28,
+0
+],
+[
+10,
+8,
+6
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: low, moderate, high; P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-58"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, on immunosuppressants, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+101,
+25
+],
+[
+41,
+23
+]
+],
+"reported_p": ".02",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: on immunosuppressants yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-59"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, on immunosuppressants, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+101,
+25,
+23
+],
+[
+41,
+23,
+1
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: on immunosuppressants yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-60"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.1 x 10^9/L, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+2,
+0
+],
+[
+140,
+48
+]
+],
+"reported_p": ".9",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.1 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-61"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.1 x 10^9/L, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+2,
+0,
+8
+],
+[
+140,
+48,
+16
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.1 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-62"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.5 x 10^9/L, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+25,
+2
+],
+[
+117,
+46
+]
+],
+"reported_p": ".02",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.5 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-63"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 0.5 x 10^9/L, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+25,
+2,
+15
+],
+[
+117,
+46,
+9
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 0.5 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-64"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, ALC < 1 x 10^9/L, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+60,
+11
+],
+[
+82,
+37
+]
+],
+"reported_p": ".02",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: ALC < 1 x 10^9/L yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-65"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, oseltamivir therapy, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+104,
+39
+],
+[
+38,
+9
+]
+],
+"reported_p": ".2",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: oseltamivir therapy yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-66"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, oseltamivir therapy, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+104,
+39,
+19
+],
+[
+38,
+9,
+5
+]
+],
+"reported_p": ".3",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: oseltamivir therapy yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-67"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, LRTD, unvaccinated (n=142), vaccinated (n=48) (2x2)",
+"counts": [
+[
+52,
+4
+],
+[
+90,
+44
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: LRTD yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48); P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-68"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, LRTD, unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (2x3)",
+"counts": [
+[
+52,
+4,
+7
+],
+[
+90,
+44,
+17
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, derived: n minus yes",
+"notes": "rows: LRTD yes / no (derived); columns: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-69"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_2xk",
+"test_reported": "Fisher exact test, time from allo-HCT to influenza (3 levels), unvaccinated (n=142), vaccinated (n=48) (2x3)",
+"counts": [
+[
+21,
+39,
+82
+],
+[
+1,
+12,
+35
+]
+],
+"reported_p": ".05",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48); columns: until d +180, 181 d-1 y, >1 y; P-value a (vaccinated vs unvaccinated, ineligible excluded)",
+"id": "random_pmc-b5-70"
+},
+{
+"field": "medicine (haematology, transplant infections)",
+"doi": "10.1093/ofid/ofaf800",
+"citation": "Martínez-López et al. 2026",
+"journal": "Open Forum Infect Dis",
+"year": "2026",
+"software_reported": "not stated",
+"method_reported": "exact",
+"exact_stat": "prob",
+"method_quote": "Group comparisons were performed using Fisher's exact test or median test, as appropriate.",
+"method_quote_location": "methods",
+"test_family": "contingency_rxc",
+"test_reported": "Fisher exact test, time from allo-HCT to influenza (3 levels), unvaccinated (n=142), vaccinated (n=48), ineligible (n=24) (3x3)",
+"counts": [
+[
+21,
+39,
+82
+],
+[
+1,
+12,
+35
+],
+[
+24,
+0,
+0
+]
+],
+"reported_p": ".001",
+"data_source": "table 3, exact",
+"notes": "rows: unvaccinated (n=142), vaccinated (n=48), ineligible (n=24); columns: until d +180, 181 d-1 y, >1 y; P-value b (comparison among the 3 groups)",
+"id": "random_pmc-b5-71"
+}
+]

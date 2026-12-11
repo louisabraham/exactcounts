@@ -1,0 +1,937 @@
+[
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, age group (20-30, 30.1-40, >40) by knowledge (2x3)",
+  "counts": [
+   [
+    6,
+    5,
+    6
+   ],
+   [
+    16,
+    11,
+    6
+   ]
+  ],
+  "reported_statistic": "X2=1.867",
+  "reported_p": "0.393",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: 20-30 / 30.1-40 / >40; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-1"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, gender by knowledge (2x2)",
+  "counts": [
+   [
+    4,
+    7
+   ],
+   [
+    2,
+    9
+   ]
+  ],
+  "reported_statistic": "X2=0.318",
+  "reported_p": "0.318",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: male / female; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-2"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, religion by knowledge (2x3)",
+  "counts": [
+   [
+    11,
+    5,
+    1
+   ],
+   [
+    21,
+    9,
+    3
+   ]
+  ],
+  "reported_statistic": "X2=0.165",
+  "reported_p": "0.921",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: Hindu / Buddhist / Christian; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-3"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, education level by knowledge (2x3)",
+  "counts": [
+   [
+    1,
+    2,
+    14
+   ],
+   [
+    1,
+    15,
+    17
+   ]
+  ],
+  "reported_statistic": "X2=5.695",
+  "reported_p": "0.049",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: masters / graduate / diploma and below; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-4"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, marital status by knowledge (2x2)",
+  "counts": [
+   [
+    5,
+    12
+   ],
+   [
+    12,
+    21
+   ]
+  ],
+  "reported_statistic": "X2=0.242",
+  "reported_p": "0.623",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: unmarried / married; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-5"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, type of job by knowledge (2x2)",
+  "counts": [
+   [
+    10,
+    7
+   ],
+   [
+    21,
+    12
+   ]
+  ],
+  "reported_statistic": "X2=0.110",
+  "reported_p": "0.740",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: regular / contractual; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-6"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, occupation by knowledge (2x4)",
+  "counts": [
+   [
+    1,
+    5,
+    2,
+    9
+   ],
+   [
+    10,
+    14,
+    1,
+    8
+   ]
+  ],
+  "reported_statistic": "X2=7.686",
+  "reported_p": "0.048",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: doctor / nurse / sanitary worker / other; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-7"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, work experience by knowledge (2x3)",
+  "counts": [
+   [
+    11,
+    4,
+    2
+   ],
+   [
+    19,
+    9,
+    5
+   ]
+  ],
+  "reported_statistic": "X2=0.247",
+  "reported_p": "0.884",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: <10 / 10-20 / >20 years; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-8"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, trained in BMWM by knowledge (2x2)",
+  "counts": [
+   [
+    6,
+    11
+   ],
+   [
+    19,
+    14
+   ]
+  ],
+  "reported_statistic": "X2=2.228",
+  "reported_p": "0.136",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: yes / no; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-9"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, attitude score by knowledge (2x2)",
+  "counts": [
+   [
+    8,
+    9
+   ],
+   [
+    8,
+    25
+   ]
+  ],
+  "reported_statistic": "X2=2.684",
+  "reported_p": "0.101",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: unfavorable / favorable; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-10"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, practice score by knowledge (2x2)",
+  "counts": [
+   [
+    10,
+    7
+   ],
+   [
+    10,
+    23
+   ]
+  ],
+  "reported_statistic": "X2=3.803",
+  "reported_p": "0.043",
+  "data_source": "table 1, exact",
+  "notes": "rows: inadequate / adequate knowledge; columns: poor / good; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-11"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, age group (20-30, 30-40, >40) by attitude (2x3)",
+  "counts": [
+   [
+    5,
+    8,
+    3
+   ],
+   [
+    17,
+    8,
+    9
+   ]
+  ],
+  "reported_statistic": "X2=3.522",
+  "reported_p": "0.172",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: 20-30 / 30-40 / >40; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-12"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, gender by attitude (2x2)",
+  "counts": [
+   [
+    6,
+    10
+   ],
+   [
+    10,
+    24
+   ]
+  ],
+  "reported_statistic": "X2=0.327",
+  "reported_p": "0.567",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: male / female; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-13"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, religion by attitude (2x3)",
+  "counts": [
+   [
+    10,
+    5,
+    1
+   ],
+   [
+    22,
+    9,
+    3
+   ]
+  ],
+  "reported_statistic": "X2=0.187",
+  "reported_p": "0.911",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: Hindu / Buddhist / Christian; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-14"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, education level by attitude (2x3)",
+  "counts": [
+   [
+    1,
+    3,
+    12
+   ],
+   [
+    1,
+    14,
+    19
+   ]
+  ],
+  "reported_statistic": "X2=2.549",
+  "reported_p": "0.280",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: masters / graduate / diploma and below; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-15"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, marital status by attitude (2x2)",
+  "counts": [
+   [
+    4,
+    12
+   ],
+   [
+    13,
+    21
+   ]
+  ],
+  "reported_statistic": "X2=0.849",
+  "reported_p": "0.357",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: unmarried / married; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-16"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, type of job by attitude (2x2)",
+  "counts": [
+   [
+    10,
+    6
+   ],
+   [
+    21,
+    13
+   ]
+  ],
+  "reported_statistic": "X2=0.002",
+  "reported_p": "0.960",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: regular / contractual; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-17"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, occupation by attitude (2x4)",
+  "counts": [
+   [
+    3,
+    3,
+    0,
+    10
+   ],
+   [
+    8,
+    16,
+    3,
+    7
+   ]
+  ],
+  "reported_statistic": "X2=7.686",
+  "reported_p": "0.024",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: doctor / nurse / sanitary worker / other; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-18"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, work experience by attitude (2x3)",
+  "counts": [
+   [
+    9,
+    5,
+    2
+   ],
+   [
+    21,
+    8,
+    5
+   ]
+  ],
+  "reported_statistic": "X2=0.342",
+  "reported_p": "0.843",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: <10 / 10-20 / >20 years; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-19"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, trained in BMWM by attitude (2x2)",
+  "counts": [
+   [
+    8,
+    8
+   ],
+   [
+    17,
+    17
+   ]
+  ],
+  "reported_statistic": "X2=0.000",
+  "reported_p": "1.000",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: yes / no; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-20"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, knowledge score by attitude (2x2)",
+  "counts": [
+   [
+    8,
+    8
+   ],
+   [
+    9,
+    25
+   ]
+  ],
+  "reported_statistic": "X2=2.684",
+  "reported_p": "0.101",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: inadequate / adequate; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-21"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, practice score by attitude (2x2)",
+  "counts": [
+   [
+    6,
+    10
+   ],
+   [
+    14,
+    20
+   ]
+  ],
+  "reported_statistic": "X2=0.061",
+  "reported_p": "0.804",
+  "data_source": "table 3, exact",
+  "notes": "rows: unfavorable / favorable attitude; columns: poor / good; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-22"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, age group (20-30, 30-40, >40) by practice (2x3)",
+  "counts": [
+   [
+    10,
+    7,
+    3
+   ],
+   [
+    12,
+    9,
+    9
+   ]
+  ],
+  "reported_statistic": "X2=1.491",
+  "reported_p": "0.474",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: 20-30 / 30-40 / >40; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-23"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, gender by practice (2x2)",
+  "counts": [
+   [
+    6,
+    10
+   ],
+   [
+    10,
+    24
+   ]
+  ],
+  "reported_statistic": "X2=0.327",
+  "reported_p": "0.567",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: male / female; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-24"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, religion by practice (2x3)",
+  "counts": [
+   [
+    10,
+    10,
+    0
+   ],
+   [
+    22,
+    4,
+    4
+   ]
+  ],
+  "reported_statistic": "X2=10.314",
+  "reported_p": "0.001",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: Hindu / Buddhist / Christian; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-25"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, education level by practice (2x3)",
+  "counts": [
+   [
+    2,
+    7,
+    11
+   ],
+   [
+    0,
+    10,
+    20
+   ]
+  ],
+  "reported_statistic": "X2=3.273",
+  "reported_p": "0.195",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: masters / graduate / diploma and below; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-26"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, marital status by practice (2x2)",
+  "counts": [
+   [
+    4,
+    12
+   ],
+   [
+    13,
+    21
+   ]
+  ],
+  "reported_statistic": "X2=0.849",
+  "reported_p": "0.357",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: unmarried / married; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-27"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, occupation by practice (2x4)",
+  "counts": [
+   [
+    7,
+    3,
+    0,
+    10
+   ],
+   [
+    4,
+    16,
+    3,
+    7
+   ]
+  ],
+  "reported_statistic": "X2=11.711",
+  "reported_p": "0.008",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: doctor / nurse / sanitary worker / other; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-28"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, work experience by practice (2x3)",
+  "counts": [
+   [
+    16,
+    2,
+    2
+   ],
+   [
+    14,
+    11,
+    5
+   ]
+  ],
+  "reported_statistic": "X2=5.885",
+  "reported_p": "0.049",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: <10 / 10-20 / >20 years; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-29"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, trained in BMWM by practice (2x2)",
+  "counts": [
+   [
+    5,
+    15
+   ],
+   [
+    20,
+    10
+   ]
+  ],
+  "reported_statistic": "X2=8.333",
+  "reported_p": "0.004",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: yes / no; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-30"
+ },
+ {
+  "field": "public health (biomedical waste, KAP survey)",
+  "doi": "10.4103/jehp.jehp_1884_23",
+  "citation": "Thapa et al. 2024",
+  "journal": "J Educ Health Promot",
+  "year": "2024",
+  "software_reported": "SPSS 27",
+  "method_reported": "asymptotic",
+  "exact_stat": "chisq",
+  "method_quote": "To find the association between knowledge, attitude, practice, and the selected variables, Pearson\u2019s Chi-square test (or Fisher\u2019s exact test) was applied and P < 0.05 was considered statistically significant.|Statistical test \u03c7 2",
+  "method_quote_location": "methods|table header",
+  "test_family": "contingency_2xk",
+  "test_reported": "Pearson chi-square test, knowledge score by practice (2x2)",
+  "counts": [
+   [
+    10,
+    10
+   ],
+   [
+    7,
+    23
+   ]
+  ],
+  "reported_statistic": "X2=3.803",
+  "reported_p": "0.050",
+  "data_source": "table 5, exact",
+  "notes": "rows: poor / good practice; columns: inadequate / adequate; leading zeros printed (06 = 6)",
+  "id": "random_pmc-831-31"
+ }
+]

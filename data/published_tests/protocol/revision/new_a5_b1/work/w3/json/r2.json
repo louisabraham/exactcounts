@@ -1,0 +1,162 @@
+[
+{
+"field": "medicine (cardiology, epidemiology)",
+"doi": "10.1016/j.jacasi.2026.03.036",
+"citation": "He et al. 2026",
+"journal": "JACC Asia",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SAS 9.4; R 3.6.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Continuous variables were compared using analysis of variance or the Kruskal-Wallis test, as appropriate for their distribution, and categorical variables were compared using the chi-square test.",
+"method_quote_location": "methods",
+"reported_p": "<0.0001",
+"data_source": "table 1, derived: n minus yes",
+"test_reported": "Chi-square test, men, AIP quartiles Q1-Q4 (2x4)",
+"counts": [
+[
+9831,
+12066,
+13312,
+14581
+],
+[
+6274,
+4036,
+2793,
+1523
+]
+],
+"notes": "rows: men yes / no (derived from quartile n = 16,105, 16,102, 16,105, 16,104); columns: Q1, Q2, Q3, Q4",
+"id": "random_pmc-b2-1"
+},
+{
+"field": "medicine (cardiology, epidemiology)",
+"doi": "10.1016/j.jacasi.2026.03.036",
+"citation": "He et al. 2026",
+"journal": "JACC Asia",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SAS 9.4; R 3.6.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Continuous variables were compared using analysis of variance or the Kruskal-Wallis test, as appropriate for their distribution, and categorical variables were compared using the chi-square test.",
+"method_quote_location": "methods",
+"reported_p": "<0.0001",
+"data_source": "table 1, derived: n minus yes",
+"test_reported": "Chi-square test, hypertension, AIP quartiles Q1-Q4 (2x4)",
+"counts": [
+[
+2149,
+3267,
+4056,
+5582
+],
+[
+13956,
+12835,
+12049,
+10522
+]
+],
+"notes": "rows: hypertension yes / no (derived from quartile n = 16,105, 16,102, 16,105, 16,104); columns: Q1, Q2, Q3, Q4",
+"id": "random_pmc-b2-2"
+},
+{
+"field": "medicine (cardiology, epidemiology)",
+"doi": "10.1016/j.jacasi.2026.03.036",
+"citation": "He et al. 2026",
+"journal": "JACC Asia",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SAS 9.4; R 3.6.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Continuous variables were compared using analysis of variance or the Kruskal-Wallis test, as appropriate for their distribution, and categorical variables were compared using the chi-square test.",
+"method_quote_location": "methods",
+"reported_p": "<0.0001",
+"data_source": "table 1, derived: n minus yes",
+"test_reported": "Chi-square test, diabetes, AIP quartiles Q1-Q4 (2x4)",
+"counts": [
+[
+231,
+319,
+544,
+1042
+],
+[
+15874,
+15783,
+15561,
+15062
+]
+],
+"notes": "rows: diabetes yes / no (derived from quartile n = 16,105, 16,102, 16,105, 16,104); columns: Q1, Q2, Q3, Q4",
+"id": "random_pmc-b2-3"
+},
+{
+"field": "medicine (cardiology, epidemiology)",
+"doi": "10.1016/j.jacasi.2026.03.036",
+"citation": "He et al. 2026",
+"journal": "JACC Asia",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SAS 9.4; R 3.6.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Continuous variables were compared using analysis of variance or the Kruskal-Wallis test, as appropriate for their distribution, and categorical variables were compared using the chi-square test.",
+"method_quote_location": "methods",
+"reported_p": "<0.0001",
+"data_source": "table 1, derived: n minus yes",
+"test_reported": "Chi-square test, never smoker, AIP quartiles Q1-Q4 (2x4)",
+"counts": [
+[
+10886,
+10163,
+9158,
+7880
+],
+[
+5219,
+5939,
+6947,
+8224
+]
+],
+"notes": "rows: never smoker yes / no (derived from quartile n = 16,105, 16,102, 16,105, 16,104); columns: Q1, Q2, Q3, Q4; the test can be on all smoking categories (only never smoker printed)",
+"id": "random_pmc-b2-4"
+},
+{
+"field": "medicine (cardiology, epidemiology)",
+"doi": "10.1016/j.jacasi.2026.03.036",
+"citation": "He et al. 2026",
+"journal": "JACC Asia",
+"year": "2026",
+"test_family": "contingency_2xk",
+"software_reported": "SAS 9.4; R 3.6.0",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"method_quote": "Continuous variables were compared using analysis of variance or the Kruskal-Wallis test, as appropriate for their distribution, and categorical variables were compared using the chi-square test.",
+"method_quote_location": "methods",
+"reported_p": "<0.0001",
+"data_source": "table 1, derived: n minus yes",
+"test_reported": "Chi-square test, never drinker, AIP quartiles Q1-Q4 (2x4)",
+"counts": [
+[
+9971,
+9278,
+8617,
+7438
+],
+[
+6134,
+6824,
+7488,
+8666
+]
+],
+"notes": "rows: never drinker yes / no (derived from quartile n = 16,105, 16,102, 16,105, 16,104); columns: Q1, Q2, Q3, Q4; the test can be on all drinking categories (only never drinker printed); Q2 9,278 printed with 60.40%, which does not fit n = 16,102",
+"id": "random_pmc-b2-5"
+}
+]

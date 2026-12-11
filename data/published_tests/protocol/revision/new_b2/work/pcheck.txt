@@ -1,0 +1,107 @@
+random_pmc-b56-46 0.068 [np.float64(0.0811)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b59-4 0.031 [np.float64(0.0167)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b61-1 0.48 [np.float64(0.5758), np.float64(0.6221), np.float64(0.5936)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b61-2 0.29 [np.float64(0.4008), np.float64(0.4599), np.float64(0.4195)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b61-6 0.27 [np.float64(0.3764), np.float64(0.4569), np.float64(0.4015)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b61-8 0.78 [np.float64(0.8981), np.float64(1.0), 1.0] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-27 0.366 [np.float64(0.4481)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-29 0.012 [np.float64(0.0046)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-33 0.086 [np.float64(0.156)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-35 0.921 [np.float64(0.7344)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-45 0.732 [np.float64(0.5091)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b65-47 1.000 [np.float64(0.6789)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b68-63 0.517 [np.float64(0.6395), np.float64(0.9343), 1.0] Chi-square test or Fisher exact test (Fisher when n < 40, expected cou
+random_pmc-b69-1 0.355 [np.float64(0.4798), np.float64(0.5576), np.float64(0.4736)] Chi-squared test, male (2x2)
+random_pmc-b72-9 .626 [np.float64(0.0126), np.float64(0.0164), np.float64(0.0142)] Chi-square test, sex male / female by length of stay (2x2)
+random_pmc-b72-10 .157 [np.float64(0.0159), np.float64(0.0216), np.float64(0.0214)] Chi-square test, smoking by length of stay (2x2)
+random_pmc-b72-11 .556 [np.float64(0.0023), np.float64(0.0034), np.float64(0.0025)] Chi-square test, hypertension by length of stay (2x2)
+random_pmc-b72-12 .642 [np.float64(0.0026), np.float64(0.0035), np.float64(0.0032)] Chi-square test, diabetes mellitus by length of stay (2x2)
+random_pmc-b72-13 .478 [np.float64(0.9524), np.float64(1.0), 1.0] Chi-square test, atrial fibrillation by length of stay (2x2)
+random_pmc-b72-14 .675 [np.float64(0.1322), np.float64(0.1585), np.float64(0.1521)] Chi-square test, chronic kidney disease by length of stay (2x2)
+random_pmc-b72-15 .954 [np.float64(0.0), np.float64(0.0), np.float64(0.0)] Chi-square test, stroke by length of stay (2x2)
+random_pmc-b72-16 .783 [np.float64(0.0222)] Chi-square test, Killip class I-IV by length of stay (2x4)
+random_pmc-b72-18 .962 [np.float64(0.1092), np.float64(0.1418), np.float64(0.1137)] Chi-square test, smoking by readmission (2x2)
+random_pmc-b72-19 .179 [np.float64(0.0), np.float64(0.0), np.float64(0.0)] Chi-square test, hypertension by readmission (2x2)
+random_pmc-b72-20 .002 [np.float64(0.8368), np.float64(0.9234), np.float64(0.9126)] Chi-square test, diabetes mellitus by readmission (2x2)
+random_pmc-b72-21 .406 [np.float64(0.1993), np.float64(0.2424), np.float64(0.2083)] Chi-square test, atrial fibrillation by readmission (2x2)
+random_pmc-b72-22 .492 [np.float64(0.0461), np.float64(0.0604), np.float64(0.0489)] Chi-square test, chronic kidney disease by readmission (2x2)
+random_pmc-b72-23 .439 [np.float64(0.0193), np.float64(0.0257), np.float64(0.022)] Chi-square test, stroke by readmission (2x2)
+random_pmc-b72-24 .022 [np.float64(0.8635)] Chi-square test, Killip class I-IV by readmission (2x4)
+random_pmc-b72-25 .164 [np.float64(0.5654), np.float64(0.7434), np.float64(0.6272)] Chi-square test, sex male / female by in-hospital mortality (2x2)
+random_pmc-b72-26 .834 [np.float64(0.1108), np.float64(0.1958), np.float64(0.1384)] Chi-square test, smoking by in-hospital mortality (2x2)
+random_pmc-b72-27 .738 [np.float64(0.1699), np.float64(0.2916), np.float64(0.2182)] Chi-square test, hypertension by in-hospital mortality (2x2)
+random_pmc-b72-28 .002 [np.float64(0.8238), np.float64(1.0), 1.0] Chi-square test, diabetes mellitus by in-hospital mortality (2x2)
+random_pmc-b72-29 .356 [np.float64(0.0987), np.float64(0.1643), np.float64(0.1192)] Chi-square test, atrial fibrillation by in-hospital mortality (2x2)
+random_pmc-b72-30 .506 [np.float64(0.5907), np.float64(0.7716), np.float64(0.6296)] Chi-square test, chronic kidney disease by in-hospital mortality (2x2)
+random_pmc-b72-31 .515 [np.float64(0.0006), np.float64(0.0016), np.float64(0.0012)] Chi-square test, stroke by in-hospital mortality (2x2)
+random_pmc-b72-32 .361 [np.float64(0.0628)] Chi-square test, Killip class I-IV by in-hospital mortality (2x4)
+random_pmc-b77-2 0.045 [np.float64(0.0141)] Fisher exact test, LymphGen subtype, DLBCL-NOS (n=123) vs EBV-positive
+random_pmc-b80-3 <0.01 [np.float64(0.2277), np.float64(0.2552), np.float64(0.2436)] Pearson chi-square test, living as a couple (2x2)
+random_pmc-b80-4 <0.01 [np.float64(0.1082)] Pearson chi-square test, job category (7 levels) (2x7)
+random_pmc-b80-9 0.35 [np.float64(0.0144), np.float64(0.0203), np.float64(0.0161)] Pearson chi-square test, reason other (2x2)
+random_pmc-b80-17 0.05 [np.float64(0.2049), np.float64(0.4075), np.float64(0.3872)] Pearson chi-square test, reason other (2x2)
+random_pmc-b80-21 0.66 [np.float64(0.4346), np.float64(0.9266), 1.0] Pearson chi-square test, cigars before Tx (2x2)
+random_pmc-b84-4 <0.0001 [np.float64(0.0025)] Chi-square test, Charlson group 0 / 1 / 2 (2x3)
+random_pmc-b88-1 <0.001 [np.float64(0.0067), np.float64(0.0198), np.float64(0.0066)] Chi-square test, comprehensive injury assessment, CT vs E-FAST (2x2)
+random_pmc-b89-4 0.385 [np.float64(0.3091)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b89-7 0.051 [np.float64(0.0765)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b89-9 0.732 [np.float64(0.3833)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b96-10 0.186 [np.float64(0.2264)] Chi-square test or Fisher test (not stated which), eradication ITT (2x
+random_pmc-b96-11 0.086 [np.float64(0.1251)] Chi-square test or Fisher test (not stated which), eradication PP (2x4
+random_pmc-b96-14 0.323 [np.float64(0.1246), np.float64(0.2647), np.float64(0.2126)] Chi-square test or Fisher test (not stated which), eradication (PP) by
+random_pmc-b96-18 0.630 [np.float64(0.2566), np.float64(0.4189), np.float64(0.3407)] Chi-square test or Fisher test (not stated which), eradication (PP) by
+random_pmc-b96-21 0.434 [np.float64(0.0745), np.float64(0.1994), np.float64(0.1056)] Chi-square test or Fisher test (not stated which), eradication (PP) by
+random_pmc-b96-24 0.021 [np.float64(0.0002), np.float64(0.0003), np.float64(0.0002)] Chi-square test or Fisher test (not stated which), eradication (PP) by
+random_pmc-b96-30 0.705 [np.float64(0.9067), np.float64(1.0), 1.0] Chi-square test or Fisher test (not stated which), eradication (PP) by
+random_pmc-b98-1 0.08 [np.float64(0.0), np.float64(0.0), np.float64(0.0)] Chi-square test, male sex (2x2)
+random_pmc-b106-6 0.741 [np.float64(0.5558)] test not named (methods name only Wilcoxon signed-rank and Mann-Whitne
+random_pmc-b107-1 0.06 [np.float64(0.017), np.float64(0.0324), np.float64(0.0258)] Chi-squared test, sex female / male (2x2)
+random_pmc-b115-2 0.026 [np.float64(0.1002)] Chi-square test (table header 'χ2 value'; methods name Mann-Whitney U)
+random_pmc-b115-4 0.031 [np.float64(0.4344)] Chi-square test (table header 'χ2 value'; methods name Mann-Whitney U)
+random_pmc-b115-5 0.029 [np.float64(0.2602)] Chi-square test (table header 'χ2 value'; methods name Mann-Whitney U)
+random_pmc-b124-3 0.034 [np.float64(0.0453)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-4 0.037 [np.float64(0.028)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-6 0.021 [np.float64(0.0138)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-7 0.034 [np.float64(0.008)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-11 0.043 [np.float64(0.0108)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-14 0.039 [np.float64(0.0485)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-15 0.013 [np.float64(0.0293)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-18 0.040 [np.float64(0.0468)] Pearson chi-square test, proposition Q8 agree / disagree / no opinion 
+random_pmc-b124-19 0.012 [np.float64(0.0228)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-22 0.023 [np.float64(0.0492)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-23 0.009 [np.float64(0.02)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-28 0.033 [np.float64(0.0193)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-29 0.044 [np.float64(0.0735)] Fisher-Freeman-Halton exact test with Monte Carlo p (table: χ² (p (MC 
+random_pmc-b124-33 0.027 [np.float64(0.0201)] Pearson chi-square test, knowledge Q2 yes / no by attitude Q1 agree / 
+random_pmc-b130-14 0.44 [np.float64(0.2738), np.float64(0.3523), np.float64(0.3236)] Pearson chi-square test, prenatal diagnosis (2x2)
+random_pmc-b131-22 0.065 [np.float64(0.0196)] chi-square test (statistic with df, test not named), MTBC lineage L1-L
+random_pmc-b131-23 0.493 [np.float64(0.5925)] Fisher exact test (Fisher-Freeman-Halton), species M. tuberculosis / M
+random_pmc-b131-24 0.155 [np.float64(0.0696)] Fisher exact test (Fisher-Freeman-Halton), lineage 1 vs other lineages
+random_pmc-b131-26 0.387 [np.float64(0.0696)] Fisher exact test (Fisher-Freeman-Halton), lineage 3 vs other lineages
+random_pmc-b131-27 0.267 [np.float64(0.1588)] Fisher exact test (Fisher-Freeman-Halton), lineage 4 vs other lineages
+random_pmc-b131-28 0.081 [np.float64(0.049)] Fisher exact test (Fisher-Freeman-Halton), lineage 5 vs other lineages
+random_pmc-b131-29 0.409 [np.float64(0.3192)] Fisher exact test (Fisher-Freeman-Halton), lineage 6 vs other lineages
+random_pmc-b131-33 0.287 [np.float64(0.3564)] Fisher exact test (Fisher-Freeman-Halton), L4 sub-lineage Uganda/Rwand
+random_pmc-b131-34 0.443 [np.float64(0.6844)] Fisher exact test (Fisher-Freeman-Halton), L4 sub-lineage LAM vs other
+random_pmc-b131-35 1.000 [np.float64(0.8448)] Fisher exact test (Fisher-Freeman-Halton), L4 sub-lineage Others (New-
+random_pmc-b132-2 .045 [np.float64(0.0001)] Chi-square test of independence, discipline area (6 levels) (2x6)
+random_pmc-b133-2 0.034 [np.float64(0.0)] Chi-square test, performance status 0 / >=1 / unknown (2x3)
+random_pmc-b133-5 0.066 [np.float64(0.0056)] Chi-square test, bone marrow involvement yes / no / unknown (2x3)
+random_pmc-b133-7 0.29 [np.float64(0.0)] Chi-square test, B symptoms yes / no / unknown (2x3)
+random_pmc-b143-18 0.539 [np.float64(0.699)] Chi-square test or Fisher exact test as appropriate (not stated which)
+random_pmc-b144-3 0.115 [np.float64(0.0912)] Fisher exact test, residence HCMC / province by knowledge (2x3)
+random_pmc-b144-6 0.589 [np.float64(0.7732)] Fisher exact test, marital single / widowed / divorced / married by kn
+random_pmc-b144-7 0.337 [np.float64(0.4656)] Fisher exact test, children none / one / two / >2 by knowledge (4x3)
+random_pmc-b144-9 0.134 [np.float64(0.0001)] Chi-square test, oral contraceptive pills yes / no by knowledge (2x3)
+random_pmc-b144-10 0.73 [np.float64(0.9186)] Chi-square test, implant yes / no by knowledge (2x3)
+random_pmc-b144-12 0.257 [np.float64(0.3141)] Chi-square test, withdrawal yes / no by knowledge (2x3)
+random_pmc-b144-13 0.643 [np.float64(0.4891)] Chi-square test, sterilization yes / no by knowledge (2x3)
+random_pmc-b144-23 0.083 [np.float64(0.1261)] Fisher exact test, education (5 levels) by practice (5x3)
+random_pmc-b144-24 0.123 [np.float64(0.0912)] Chi-square test, ethnicity Kinh / Chinese by practice (2x3)
+random_pmc-b144-27 0.07 [np.float64(0.0805)] Chi-square test, condom yes / no by practice (2x3)
+random_pmc-b144-28 0.111 [np.float64(0.0039)] Chi-square test, oral contraceptive pills yes / no by practice (2x3)
+random_pmc-b144-29 0.104 [np.float64(0.1408)] Chi-square test, implant yes / no by practice (2x3)
+random_pmc-b145-2 0.006 [np.float64(0.0204), np.float64(0.0605), np.float64(0.0288)] Chi-square test, dominant eye affected / unaffected, new-onset binocul
+random_pmc-b161-13 0.737 [np.float64(0.0156), np.float64(0.0315), np.float64(0.0306)] Fisher exact test, smoking (2x2)
+random_pmc-b162-4 0.033 [np.float64(0.059)] Chi-square test, stage I / II / III / IV / unknown (2x5)
+random_pmc-b162-6 0.398 [np.float64(0.2195)] Chi-square test, M stage M0 / M1 / unknown (2x3)

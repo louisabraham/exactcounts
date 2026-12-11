@@ -1,0 +1,1 @@
+P(787,'oncology (colorectal cancer fibroblasts)','no_counts',1,0,'one chi-square test of UICC stage by sex in a figure (Fig. H legend); counts and cohort size not printed in the text, so no sizes row; t-tests / Mann-Whitney on expression')

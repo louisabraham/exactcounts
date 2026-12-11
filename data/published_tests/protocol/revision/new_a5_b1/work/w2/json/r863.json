@@ -1,0 +1,266 @@
+[
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, gender (men, women), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+9,
+21,
+20,
+53
+],
+[
+452,
+44,
+63,
+12
+]
+],
+"reported_p": "0.019",
+"data_source": "table 2, exact",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-1"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, obesity (yes, no), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+216,
+29,
+33,
+44
+],
+[
+245,
+36,
+50,
+21
+]
+],
+"reported_p": "0.025",
+"data_source": "table 2, exact",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-2"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, pathologic diagnosis (papillary, follicular), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+428,
+53,
+68,
+60
+],
+[
+33,
+12,
+15,
+5
+]
+],
+"reported_p": "0.003",
+"data_source": "table 2, exact",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-3"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, lymphovascular invasion (yes, no), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+23,
+42,
+41,
+32
+],
+[
+438,
+23,
+42,
+33
+]
+],
+"reported_p": "0.006",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65); p printed without the asterisk of the chi-square footnote",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.",
+"method_quote_location": "methods",
+"id": "random_pmc-863-4"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, surgical margins (yes, no), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+60,
+11,
+16,
+11
+],
+[
+401,
+54,
+67,
+54
+]
+],
+"reported_p": "0.399",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-5"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, extranodal involvement (yes, no), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+2,
+5,
+12,
+11
+],
+[
+459,
+60,
+71,
+54
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-6"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_2xk",
+"test_reported": "Chi-square test, extrathyroidal extension (yes, no), by response to therapy (4 groups) (2x4)",
+"counts": [
+[
+12,
+60,
+15,
+25
+],
+[
+449,
+5,
+68,
+40
+]
+],
+"reported_p": "0.176",
+"data_source": "table 2, derived: n minus yes",
+"notes": "rows: two levels; columns: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65)",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|*Comparative analysis of the different variables according to the responses to therapy done using the chi-square test for categorical variables.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-7"
+},
+{
+"field": "endocrinology (differentiated thyroid cancer)",
+"doi": "10.3389/fendo.2023.1256232",
+"citation": "Jammah et al. 2023",
+"journal": "Front Endocrinol (Lausanne)",
+"year": "2023",
+"software_reported": "SPSS 24",
+"method_reported": "asymptotic",
+"exact_stat": "chisq",
+"test_family": "contingency_rxc",
+"test_reported": "Chi-square test, ATA risk (low, intermediate, high) by response to therapy (4x3)",
+"counts": [
+[
+318,
+76,
+67
+],
+[
+36,
+14,
+15
+],
+[
+44,
+18,
+21
+],
+[
+6,
+19,
+40
+]
+],
+"reported_p": "<0.001",
+"data_source": "table 3, exact",
+"notes": "rows: excellent (n=461), indeterminate (n=65), biochemical incomplete (n=83), structural incomplete (n=65); columns: low, intermediate, high risk",
+"method_quote": "Comparison of mean (SD) was done using the one-way analysis of variance (ANOVA) and chi-square test to compare between categorical groups.|Significant differences in the proportions (p-value) were determined by chi-square analysis.",
+"method_quote_location": "methods|table footnote",
+"id": "random_pmc-863-8"
+}
+]

@@ -1,0 +1,7 @@
+P(728,'medicine (neurology/cardiology, nationwide cohort)','counts',13,13,'Table 1: 13 chi-square tests, PD vs 1:1 age- and sex-matched controls (sex and age groups identical by design)')
+q="The chi‐square test was used to compare the PD and control groups and Student’s t‐test was used to analyze continuous variables."
+n="rows: no PD (n=57585) / PD (n=57585); controls 1:1 age- and sex-matched (matched data, tested as independent groups); no = n minus yes"
+R("Chi-square test, male/female, PD vs matched controls",[[23165,34420],[23165,34420]],"1",ds='table 1, derived (female = n minus male)',notes=n,q=q,ql='methods')
+R("Chi-square test, age group (40-49, 50-59, 60-69, 70-79, 80-89), PD vs matched controls (2x5)",[[2006,7076,15281,25603,7619],[2006,7076,15281,25603,7619]],"1",notes=n+"; the age groups sum to 57585",q=q,ql='methods')
+for t,a,b,p in [("low income",14416,15116,"<0.0001"),("hypertension",26770,29531,"<0.0001"),("diabetes mellitus",9976,13506,"<0.0001"),("dyslipidemia",14772,19768,"<0.0001"),("congestive heart failure",1632,3058,"<0.0001"),("previous MI",703,1245,"<0.0001"),("previous stroke",4235,15444,"<0.0001"),("peripheral artery disease",8947,13825,"<0.0001"),("COPD",6444,8242,"<0.0001"),("ESRD",154,490,"<0.0001")]:
+    R("Chi-square test, "+t+" yes/no, PD vs matched controls",[[a,57585-a],[b,57585-b]],p,ds='table 1, derived (no = n minus yes)',notes=n,q=q,ql='methods')

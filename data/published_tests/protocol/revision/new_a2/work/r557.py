@@ -1,0 +1,12 @@
+P=dict(status='counts',field='radiology (coronary CT)',ntc='11',nwc='11',sw='SPSS v.22',
+ note='Tables 3-4: origin (n=37) vs course (n=97) anomalies, termination excluded; Table 5: normal (387) vs anomalous (157) vessels; Table 3 origin male printed 38 (39.2), a copy of the course female cell; derived as 37 - 18 = 19',
+ q='Patients with origin anomalies and course anomalies were compared using the chi-square test.',ql='methods')
+R=[dict(test='Chi-square test, sex (female, male), origin vs course anomaly (2x2)',counts=[[18,19],[38,59]],p='0.320',ds='table 3, derived: origin male = 37 - 18 (printed 38 is an error)',err='true',errnote='Table 3 prints origin male 38 (39.2%), which repeats the course female cell; 37 - 18 = 19',notes='rows: origin / course; columns: female / male')]
+for lab,a,b,p in [('hypertension',21,43,'0.198'),('diabetes mellitus',3,22,'0.053'),('hypercholesterolemia',20,39,'0.149'),('smoking history',10,38,'0.190'),('family history',18,40,'0.439')]:
+    R.append(dict(test=f'Chi-square test, {lab}, origin vs course anomaly (2x2)',counts=[[a,37-a],[b,97-b]],p=p,ds='table 3, derived: n minus yes',notes='rows: origin (n=37) / course (n=97); columns: yes / no'))
+R.append(dict(test='Chi-square test, CAD-RADS (0-5), origin vs course anomaly (2x6)',counts=[[16,8,5,4,3,1],[60,13,12,9,3,0]],p='0.220',ds='table 4, exact',notes='rows: origin / course; columns: CAD-RADS 0, 1, 2, 3, 4, 5'))
+R.append(dict(test='Chi-square test, CAD-RADS 0-2 vs 3-5, origin vs course anomaly (2x2)',counts=[[29,8],[85,12]],p='0.179',ds='table 4, exact',notes='rows: origin / course; columns: CAD-RADS 0,1,2 / 3,4,5'))
+R.append(dict(test='Chi-square test, number of affected vessels (0, 1, 2, 3, 4, 6), origin vs course anomaly (2x6)',counts=[[16,10,5,5,1,0],[60,15,11,6,4,1]],p='0.312',ds='table 4, derived: 0 vessels = n minus sum of 1-6 (equals CAD-RADS 0)',
+  notes='rows: origin / course; columns: 0, 1, 2, 3, 4, 6 vessels (5 vessels empty, dropped); it is not clear if the paper included the 0 level'))
+R.append(dict(test='Chi-square test, atherosclerotic involvement, normal vs anomalous vessels (2x2)',counts=[[69,318],[45,112]],p='0.005',ds='table 5, exact',notes='rows: normal vessel (n=387) / vessel with anomaly (n=157); columns: involvement / none'))
+R.append(dict(test='Chi-square test, >=50% stenosis, normal vs anomalous vessels (2x2)',counts=[[14,373],[13,144]],p='0.023',ds='table 5, exact',notes='rows: normal vessel / vessel with anomaly; columns: >=50% stenosis / normal or <50%'))
