@@ -33,3 +33,6 @@ experiments/bench/rxc_dev/bench_rxc
 experiments/bench/ranks_dev/bench_ranks
 experiments/bench/tails_dev/bench_tails
 experiments/bench/**/*.log
+# answers to the reviews of the paper (kept local)
+paper/answers*.md
+paper/answers*.pdf
