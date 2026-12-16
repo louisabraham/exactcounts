@@ -9,17 +9,18 @@ ks_test(x, p = NULL, y = NULL)
 \arguments{
 \item{x}{Counts per category, in the natural order.}
 
-\item{p}{Null probabilities (one sample).}
+\item{p}{Null probabilities (multinomial counts).}
 
-\item{y}{Counts of the second sample.}
+\item{y}{Second row of a 2 x k table; \code{x} is the first row.}
 }
 \value{
 An object of class \code{"htest"}.
 }
 \description{
-One sample: counts \code{x} against the null probabilities \code{p}.
-Two samples: counts \code{x} and \code{y}, exact conditional test given
-the pooled counts (the permutation test with ties).
+With \code{p}, multinomial counts: the counts \code{x} against the null
+probabilities \code{p}. With \code{y}, 2 x k table: \code{x} and \code{y}
+are its two rows, and the test is exact given the row and column totals
+(the permutation test with ties).
 }
 \examples{
 ks_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

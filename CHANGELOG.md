@@ -23,7 +23,7 @@
   cheaper: O(N^1.5) instead of O(N^2) (9 to 18 times faster for N from 65536
   to 524288).
 - Barnard and Boschloo: 12 local maxima of the grid are refined instead of 6.
-  For equal samples and a two-sided test, the old choice missed 11 of 300
+  For equal group sizes and a two-sided test, the old choice missed 11 of 300
   maxima for n >= 4096 (by at most 0.0014).
 - Tables with a time limit (`table_rxc`, `table_test(max_seconds > 0)`): new
   certified bounds from the conditional law of the statistic
@@ -71,7 +71,7 @@
 - One package for all tests on counts: Python `exactcounts` (was `multinomial`),
   R `ExactCounts` (was `FastMultinomial`), one C++ core in `core/exactcounts/`.
 - New tests: 2 x k and r x c tables, Mann-Whitney with ties, Barnard and
-  Boschloo, KS (one and two samples), Cramér-von Mises, Anderson-Darling,
+  Boschloo, KS (multinomial counts and 2 x k tables), Cramér-von Mises, Anderson-Darling,
   Watson, largest |z|, box probability. One result type for all.
 - Tables: 2 x 2 and 2 x 3 use a closed form of the last two columns (sums
   of hypergeometric tails, O(1) set-up for any n); r x 3 tables use the same
@@ -107,11 +107,11 @@ p_upper` (`tol = 1e-3`) or until `max_seconds`. k = 9, n = 7683: width
   on a lattice (uniform p). When the lists are full, the bins (the grid)
   are used as before. New argument `method = "auto"` (default), `"lists"`
   or `"grid"` for `cvm_test` and `watson_test`.
-  - Cramér-von Mises and Anderson-Darling (one and two samples): a list
+  - Cramér-von Mises and Anderson-Darling (Cramér-von Mises also for 2 x k tables): a list
     of at most `grid` intervals (two ends and a mass) per state. It is
     exact while each state has at most `grid` values: with `grid = 2000`,
     for example 5 categories with n = 200, 4 categories with n = 3000,
-    or two samples of 500 with 5 categories, in a few ms. With more
+    or a 2 x 5 table with rows of 500, in a few ms. With more
     values, near values are merged: certified bounds. `"auto"` uses the
     lists while they are exact, and merges at the last lists only; else
     the grid continues from the exact states of the lists. For the same

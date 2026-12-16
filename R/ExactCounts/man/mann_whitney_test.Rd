@@ -15,8 +15,8 @@ mann_whitney_test(x, y, alternative = c("two.sided", "less", "greater"))
 An object of class \code{"htest"}; the statistic is U of \code{x}.
 }
 \description{
-\code{x[j]} and \code{y[j]} are the counts of the two samples at the j-th
-distinct value, in increasing order (for example the answers of two groups
+\code{x} and \code{y} are the two rows of a 2 x k table: \code{x[j]} and
+\code{y[j]} are the counts at the j-th distinct value, in increasing order (for example the answers of two groups
 on a five-level scale). The p-value is exact given the ties.
 }
 \examples{

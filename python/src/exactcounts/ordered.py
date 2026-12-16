@@ -27,15 +27,16 @@ def _probs(p):
 
 def _one_or_two(p, y):
     if (p is None) == (y is None):
-        raise ValueError("give either p (one sample) or y (two samples)")
+        raise ValueError("give either p (null probabilities) or y (second row of a 2 x k table)")
 
 
 def ks_test(x, p=None, *, y=None):
     """Exact discrete Kolmogorov-Smirnov test for ordered categories.
 
-    One sample: counts x against the null probabilities p (the categories in
-    their natural order). Two samples: counts x and y, exact conditional test
-    given the pooled counts (the permutation test with ties).
+    With p, multinomial counts: the counts x against the null probabilities p
+    (the categories in their natural order). With y, 2 x k table: x and y are
+    its two rows, and the test is exact given the row and column totals (the
+    permutation test with ties).
     """
     _one_or_two(p, y)
     if y is None:
@@ -53,7 +54,8 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
 
     Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
     t_c = (p_c + p_{c+1}) / 2 (weights="t") or p_c ("p").
-    Two samples (y given): the two-sample CvM statistic with ties.
+    With p: multinomial counts x. With y: the Cramer-von Mises statistic of the
+    2 x k table with the rows x and y, exact given its totals (with ties).
 
     method="lists": each state of the chain keeps a list of at most `grid`
     intervals of the partial sum. When the partial sums of each state take
@@ -75,7 +77,7 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
         return TestResult._from_core(
             _core.cvm_1sample(_ints(x), _probs(p), stat, weights, int(grid), method))
     if stat != "cvm":
-        raise ValueError("the two-sample test is for stat='cvm' only")
+        raise ValueError("y (2 x k table) is for stat='cvm' only")
     return TestResult._from_core(_core.cvm_2sample(_ints(x), _ints(y, "y"), int(grid), method))
 
 

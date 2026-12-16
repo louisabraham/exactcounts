@@ -4,10 +4,11 @@ Every test returns a TestResult (statistic, pvalue, p_lower, p_upper, exact,
 method).
 
 One function per test, with the same name in R (package ExactCounts):
-    multinomial_test     counts of one sample against known probabilities
+    multinomial_test     counts against known probabilities
                          (Pearson X^2, G, Cressie-Read, probability)
     table_test           2 x k and r x c contingency tables
-    ks_test              Kolmogorov-Smirnov, ordered categories, one or two samples
+    ks_test              Kolmogorov-Smirnov, ordered categories
+                         (multinomial counts or 2 x k table)
     cvm_test             Cramer-von Mises and Anderson-Darling, ordered categories
     watson_test          Watson, categories on a circle
     mann_whitney_test    Mann-Whitney with ties

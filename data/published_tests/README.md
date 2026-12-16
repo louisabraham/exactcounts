@@ -105,13 +105,13 @@ Input columns (from `inputs/*.csv`):
 | `in_paper`             | `false` for tests added by the auditors on published counts (not in the paper)                                                                                                                                                                                                      |
 | `counts_public`        | `true`: the counts are in the paper (all computed columns apply). `false`: the counts are not public (data on request, only percentages, only the statistic); the row gives the size, the method and the tool times on one synthetic table of that size, and no p-value or decision |
 | `k`                    | number of categories (non-empty columns for tables; levels for rank tests). For `counts_public = false`: as stated in the paper (input column `k_paper`)                                                                                                                            |
-| `r`                    | number of rows: 1 for one-sample tests (GOF, one-sample KS, max-\|z\|, power), 2 for 2 x k tables, rank and two-sample tests, r for r x c tables (input column `r_paper` when the counts are not public)                                                                            |
+| `r`                    | number of rows: 1 for multinomial counts (GOF, KS, max-\|z\|, power), 2 for 2 x k tables (also rank tests and KS), r for r x c tables (input column `r_paper` when the counts are not public)                                                                            |
 | `n`                    | total count (input column `n_paper` when the counts are not public)                                                                                                                                                                                                                 |
 | `n_tests_same_size`    | rows without counts: number of tests of this size in the paper (for example a scan over many SNPs)                                                                                                                                                                                  |
 | `why_not_exact`        | rows without counts: the reason the paper gives for not using an exact test, quoted, if any                                                                                                                                                                                         |
 | `data_availability`    | rows without counts: the data statement of the paper, short                                                                                                                                                                                                                         |
-| `counts`               | JSON. GOF and one-sample KS: vector. 2 x k table, rank test, two-sample KS: `[[row 1], [row 2]]` (per-level counts in increasing order for rank and KS tests). Empty for `power`.                                                                                                   |
-| `null_probs`           | JSON vector of null probabilities (GOF, one-sample KS)                                                                                                                                                                                                                              |
+| `counts`               | JSON. GOF and KS on multinomial counts: vector. 2 x k table, also for rank tests and KS: `[[row 1], [row 2]]` (per-level counts in increasing order for rank and KS tests). Empty for `power`.                                                                                                   |
+| `null_probs`           | JSON vector of null probabilities (GOF, KS on multinomial counts)                                                                                                                                                                                                                              |
 | `power_params`         | JSON `{w, n, k, alpha, null}` for `power` rows (G*Power effect size w, df = k - 1)                                                                                                                                                                                                  |
 | `test_params`          | JSON options of some families: `ks_discrete` `{D, n, approx}`, `maxz_box` `{z}`, `unconditional_2x2` `{test, alternative}`                                                                                                                                                          |
 | `alternative`          | `two-sided` (default); `one-sided` (2 x 2 Fisher, tail in the observed direction); `greater` / `less` (unconditional tests, scipy convention)                                                                                                                                       |
@@ -161,16 +161,16 @@ Computed columns (by `recompute.py`):
   probability ordering (no LLR ordering in the tool). One-sided 2 x 2 tests: `scipy.stats.fisher_exact`.
 - `rank_ties`: exact permutation distribution of U given the tied values (`exactcounts.mann_whitney_test`, two-sided = 2 x smaller
   tail, as scipy). The listing drops outcomes whose total mass is at most 1e-25.
-- `ks_discrete`: one-sample: `exactcounts.ks_test` (chain over the cumulative counts, discrete null); rows with
-  only D and n published use `test_params` `{D, n}` (the exact p needs only D, n and the null). Two-sample:
+- `ks_discrete`: multinomial counts: `exactcounts.ks_test` (chain over the cumulative counts, discrete null); rows with
+  only D and n published use `test_params` `{D, n}` (the exact p needs only D, n and the null). 2 x k table:
   `exactcounts.ks_test(y=...)` (conditional law given the pooled counts). Rows with only D and n use `tools/dp.py`. Approximate p: the Kolmogorov limit (the 1.36/sqrt(n) rule), or,
-  with `test_params.approx = ks2_on_proportions`, the paper's two-sample test on the k proportions. When the
+  with `test_params.approx = ks2_on_proportions`, the KS test that the paper applies to two lists of k proportions. When the
   exact computation stops at 60 s, `bound_p` = 2 exp(-2 n D^2) (DKW-Massart, valid for any null).
-  `exact_stat` `cvm1` / `ad1`: one-sample discrete Cramer-von Mises W^2 / Anderson-Darling A^2 of Choulakian,
+  `exact_stat` `cvm1` / `ad1`: multinomial counts, discrete Cramer-von Mises W^2 / Anderson-Darling A^2 of Choulakian,
   Lockhart and Stephens (1994), with weights t_j = (p_j + p_{j+1}) / 2, or p_j with `test_params` `{"weights": "p"}`;
   certified bounds by `exactcounts.cvm_test` (grid 2000, width about 1e-3), `exact_p` = midpoint; when the bounds
   are not tight (very small p), `exact_status = bound only` and `bound_p` = upper bound. Approximate p:
-  `dgof::cvm.test` (asymptotic law). `cvm2`: two-sample CvM with ties, `exactcounts.cvm_test(y=...)` (permutation law given the
+  `dgof::cvm.test` (asymptotic law). `cvm2`: CvM of a 2 x k table, with ties, `exactcounts.cvm_test(y=...)` (permutation law given the
   pooled counts); approximate p: `scipy.stats.cramervonmises_2samp(method='asymptotic')`. `watson_u2`: Watson U^2, certified bounds by `exactcounts.watson_test` (chain over (S, A, B);
   A exact on a lattice for a uniform null, width about 0.002-0.007; rounded otherwise, width up to 0.03);
   approximate p: `dgof::cvm.test(type='U2')`. When the bounds of 1e8 cells contain alpha, one more call with 2e8

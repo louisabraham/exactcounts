@@ -17,7 +17,7 @@ test_that("mann_whitney_test agrees with wilcox.test exact with ties", {
   expect_equal(unname(mann_whitney_test(x, y)$statistic), unname(w$statistic))
 })
 
-test_that("ks_test two samples agrees with ks.test exact", {
+test_that("ks_test of a 2 x k table agrees with ks.test exact", {
   x <- c(5, 10, 12, 8, 3); y <- c(2, 6, 10, 12, 9)
   u <- rep(1:5, x); v <- rep(1:5, y)
   k <- suppressWarnings(ks.test(u, v, exact = TRUE))

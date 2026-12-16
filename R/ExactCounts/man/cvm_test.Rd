@@ -17,9 +17,9 @@ cvm_test(
 \arguments{
 \item{x}{Counts per category, in the natural order.}
 
-\item{p}{Null probabilities (one sample).}
+\item{p}{Null probabilities (multinomial counts).}
 
-\item{y}{Counts of the second sample.}
+\item{y}{Second row of a 2 x k table; \code{x} is the first row.}
 
 \item{stat}{\code{"cvm"} or \code{"ad"}.}
 
@@ -38,8 +38,8 @@ An object of class \code{"htest"}; \code{p.bounds} is present
 \description{
 Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 \eqn{t_c = (p_c + p_{c+1})/2} (\code{weights = "t"}) or \eqn{p_c}
-(\code{"p"}). With \code{y}: the two-sample Cramer-von Mises test with
-ties.
+(\code{"p"}). With \code{y}: the Cramer-von Mises test of the 2 x k
+table with the rows \code{x} and \code{y}, with ties.
 }
 \details{
 With \code{method = "lists"}, each state of the chain keeps a list of at

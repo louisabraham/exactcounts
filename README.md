@@ -8,9 +8,9 @@ Each test has one function, with the same name in Python and in R.
 
 | Test | Function |
 |---|---|
-| Multinomial tests: counts of one sample against known probabilities (X², G, Cressie-Read, probability) | `multinomial_test` |
+| Multinomial tests: counts against known probabilities (X², G, Cressie-Read, probability) | `multinomial_test` |
 | 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X²) | `table_test` |
-| Ordered categories: Kolmogorov-Smirnov, one or two samples | `ks_test` |
+| Ordered categories: Kolmogorov-Smirnov (multinomial counts or 2 x k table) | `ks_test` |
 | Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` |
 | Categories on a circle: Watson | `watson_test` |
 | Mann-Whitney with ties | `mann_whitney_test` |
@@ -46,9 +46,9 @@ ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
 
 ## How it works
 
-The null law of every test is a multinomial law (one sample) or the law of a
-table with fixed totals (two or more samples). In both, two groups of
-categories are independent given their totals. This gives three techniques:
+The null law of every test, except Barnard's and Boschloo's, is a multinomial
+law or the law of a table with fixed totals (2 x k or r x c). In both, two
+groups of categories are independent given their totals. This gives three techniques:
 
 - **last-level bypass** (`method="bypass"`): the last two counts have a closed
   form, so the innermost loop is one term; O(n^((k-2)/2)) for a multinomial

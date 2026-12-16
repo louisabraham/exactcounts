@@ -15,7 +15,7 @@ watson_test(
 \arguments{
 \item{x}{Counts per category, in the natural order.}
 
-\item{p}{Null probabilities (one sample).}
+\item{p}{Null probabilities (multinomial counts).}
 
 \item{cells}{Size of the grid of states. The width of the bounds falls
 as 1/cells; the default uses about 3 s and 5 GB of memory.}

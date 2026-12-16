@@ -131,7 +131,7 @@ inline std::pair<int, int> check_counts(const std::vector<int>& x, const std::ve
     n1 += x[j];
     n2 += y[j];
   }
-  if (n1 == 0 || n2 == 0) throw std::invalid_argument("each sample must have at least one observation");
+  if (n1 == 0 || n2 == 0) throw std::invalid_argument("each row must have at least one observation");
   if (n1 + n2 > 100000000LL) throw std::invalid_argument("total count too large");
   return {(int)n1, (int)n2};
 }

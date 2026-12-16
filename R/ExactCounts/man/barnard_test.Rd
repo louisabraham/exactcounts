@@ -30,7 +30,7 @@ An object of class \code{"htest"}.
 \description{
 Same statistics and p-values as SciPy's \code{barnard_exact} and
 \code{boschloo_exact}, with O(n) terms per value of the nuisance
-parameter. The table has the two samples in its columns, as in SciPy.
+parameter. The two columns are the independent binomial counts, as in SciPy.
 }
 \examples{
 barnard_test(matrix(c(7, 12, 8, 3), 2))

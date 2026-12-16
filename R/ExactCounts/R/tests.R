@@ -66,8 +66,8 @@ table_test <- function(table, stat = c("prob", "chisq"), threads = 1, max_second
 
 #' Exact Mann-Whitney test with ties
 #'
-#' \code{x[j]} and \code{y[j]} are the counts of the two samples at the j-th
-#' distinct value, in increasing order (for example the answers of two groups
+#' \code{x} and \code{y} are the two rows of a 2 x k table: \code{x[j]} and
+#' \code{y[j]} are the counts at the j-th distinct value, in increasing order (for example the answers of two groups
 #' on a five-level scale). The p-value is exact given the ties.
 #'
 #' @param x,y Counts per level.
@@ -87,7 +87,7 @@ mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greate
 #'
 #' Same statistics and p-values as SciPy's \code{barnard_exact} and
 #' \code{boschloo_exact}, with O(n) terms per value of the nuisance
-#' parameter. The table has the two samples in its columns, as in SciPy.
+#' parameter. The two columns are the independent binomial counts, as in SciPy.
 #'
 #' @param table A 2 x 2 matrix of counts.
 #' @param alternative \code{"two.sided"}, \code{"less"} or \code{"greater"}.
@@ -120,27 +120,28 @@ boschloo_test <- function(table, alternative = c("two.sided", "less", "greater")
 
 #' Exact discrete Kolmogorov-Smirnov test for ordered categories
 #'
-#' One sample: counts \code{x} against the null probabilities \code{p}.
-#' Two samples: counts \code{x} and \code{y}, exact conditional test given
-#' the pooled counts (the permutation test with ties).
+#' With \code{p}, multinomial counts: the counts \code{x} against the null
+#' probabilities \code{p}. With \code{y}, 2 x k table: \code{x} and \code{y}
+#' are its two rows, and the test is exact given the row and column totals
+#' (the permutation test with ties).
 #'
 #' @param x Counts per category, in the natural order.
-#' @param p Null probabilities (one sample).
-#' @param y Counts of the second sample.
+#' @param p Null probabilities (multinomial counts).
+#' @param y Second row of a 2 x k table; \code{x} is the first row.
 #' @return An object of class \code{"htest"}.
 #' @examples
 #' ks_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
 #' ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
 #' @export
 ks_test <- function(x, p = NULL, y = NULL) {
-  if (is.null(p) == is.null(y)) stop("give either p (one sample) or y (two samples)")
+  if (is.null(p) == is.null(y)) stop("give either p (null probabilities) or y (second row of a 2 x k table)")
   dname <- deparse1(substitute(x))
   if (is.null(y)) {
     r <- .Call(ec_ks_1sample, as.integer(x), as.numeric(p))
-    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, one sample", dname)
+    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, multinomial counts", dname)
   } else {
     r <- .Call(ec_ks_2sample, as.integer(x), as.integer(y))
-    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, two samples", dname)
+    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, 2 x k table", dname)
   }
 }
 
@@ -148,8 +149,8 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #'
 #' Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 #' \eqn{t_c = (p_c + p_{c+1})/2} (\code{weights = "t"}) or \eqn{p_c}
-#' (\code{"p"}). With \code{y}: the two-sample Cramer-von Mises test with
-#' ties.
+#' (\code{"p"}). With \code{y}: the Cramer-von Mises test of the 2 x k
+#' table with the rows \code{x} and \code{y}, with ties.
 #'
 #' With \code{method = "lists"}, each state of the chain keeps a list of at
 #' most \code{grid} intervals of the partial sum. When the partial sums of
@@ -183,7 +184,7 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
   stat <- match.arg(stat)
   weights <- match.arg(weights)
   method <- match.arg(method)
-  if (is.null(p) == is.null(y)) stop("give either p (one sample) or y (two samples)")
+  if (is.null(p) == is.null(y)) stop("give either p (null probabilities) or y (second row of a 2 x k table)")
   dname <- deparse1(substitute(x))
   if (is.null(y)) {
     r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid), method)
@@ -191,9 +192,9 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
            paste0("Discrete ", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
                   " test, ", .kind(r)), dname)
   } else {
-    if (stat != "cvm") stop("the two-sample test is for stat = 'cvm' only")
+    if (stat != "cvm") stop("y (2 x k table) is for stat = 'cvm' only")
     r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid), method)
-    .htest(r, "W2", paste0("Two-sample Cramer-von Mises test with ties, ", .kind(r)), dname)
+    .htest(r, "W2", paste0("Cramer-von Mises test with ties, 2 x k table, ", .kind(r)), dname)
   }
 }
 

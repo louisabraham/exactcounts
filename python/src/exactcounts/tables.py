@@ -61,10 +61,10 @@ def table_test(table, stat="prob", *, threads=1, max_seconds=0.0):
 def mann_whitney_test(x, y, alternative="two-sided"):
     """Exact Mann-Whitney / Wilcoxon rank-sum test with ties.
 
-    x[j] and y[j] are the counts of the two samples at the j-th distinct
-    value (values in increasing order), for example the answers of two groups
-    on a 5-level scale. The p-value is exact given the ties. statistic is U
-    of the first sample (as scipy.stats.mannwhitneyu); two-sided is twice the
+    x and y are the two rows of a 2 x k table: x[j] and y[j] are the counts at
+    the j-th distinct value (values in increasing order), for example the
+    answers of two groups on a 5-level scale. The p-value is exact given the
+    ties. statistic is U of the row x (as scipy.stats.mannwhitneyu); two-sided is twice the
     smaller one-sided p-value, capped at 1.
     """
     if alternative not in _ALT:

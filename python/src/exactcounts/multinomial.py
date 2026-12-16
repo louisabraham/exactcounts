@@ -1,4 +1,4 @@
-"""Multinomial tests: the counts of one sample against known probabilities.
+"""Multinomial tests: counts against known probabilities.
 
 stat="chisq" (Pearson X^2), "llr" (log-likelihood ratio G), "cressie_read"
 (power divergence with parameter lam) or "prob" (probability of the outcome:
