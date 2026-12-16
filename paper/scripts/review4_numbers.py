@@ -115,11 +115,6 @@ gain = [d["isospec_ns"] / d["ours_ns"] for d in iso["cases"]]
 put("ListGainLo", f"{min(gain):.1f}", "time per outcome of IsoSpec / ours, smallest")
 put("ListGainHi", f"{max(gain):.1f}", "the same, largest")
 
-# two-sample Cramer-von Mises: the statistic on mid-ranks against W^2 (Section 1.2)
-mid = json.loads((REPO / "experiments/bench/cvm_midrank/results.json").read_text())
-put("MidrankTables", f"{mid['tables']:,}".replace(",", r"\,"), "random small tables")
-put("MidrankEqual", mid["equal"], "with the same exact p-value for the two statistics")
-
 # the constants of the cost model that the paper gives (Section 3.5, Appendix B)
 header = (REPO / "core" / "exactcounts" / "ranks.hpp").read_text()
 for c in ("kNsPerDp = 0.18, kNsPerStep = 30, kNsPerStepMax = 150;", "lam = 12.5,", "0.5 * d::kNsPerStep * d::mitm_steps(cs, n1) <= 4 * tdp",
