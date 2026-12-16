@@ -99,6 +99,27 @@ put("NsDpHi", f"{max(ns):.2f}", "the same, largest")
 put("NsStepLo", f"{min(st):.0f}", "measured ns per listing step (at least 1000 steps), smallest")
 put("NsStepHi", f"{max(st):.0f}", "the same, largest")
 
+# the listing of the most probable outcomes (Section 4.3), against IsoSpec and the greedy listing
+iso = json.loads((REPO / "experiments/bench/isospec/results.json").read_text())
+put("IsoVersion", iso["isospec_version"], "version of IsoSpecPy")
+for d in iso["cases"]:
+    nm, w = d["name"], f"k = {len(d['weights'])}, n = {d['n']}, eps = {d['eps']:g}"
+    for tool in ("ours", "isospec", "greedy"):
+        put(f"List{tool.capitalize()}Ns{nm}", f"{d[tool + '_ns']:,.0f}".replace(",", r"\,"), f"{w}: ns per outcome, {tool}")
+        if not nm.startswith("Five"):
+            continue
+        put(f"List{tool.capitalize()}Size{nm}", f"{d[tool + '_outcomes'] / 1e6:.1f}", f"{w}: millions of outcomes, {tool}")
+        t = d[tool + "_ns"] * d[tool + "_outcomes"] / 1e9
+        put(f"List{tool.capitalize()}Time{nm}", f"{t:.2g}", f"{w}: seconds, {tool}")
+gain = [d["isospec_ns"] / d["ours_ns"] for d in iso["cases"]]
+put("ListGainLo", f"{min(gain):.1f}", "time per outcome of IsoSpec / ours, smallest")
+put("ListGainHi", f"{max(gain):.1f}", "the same, largest")
+
+# two-sample Cramer-von Mises: the statistic on mid-ranks against W^2 (Section 1.2)
+mid = json.loads((REPO / "experiments/bench/cvm_midrank/results.json").read_text())
+put("MidrankTables", f"{mid['tables']:,}".replace(",", r"\,"), "random small tables")
+put("MidrankEqual", mid["equal"], "with the same exact p-value for the two statistics")
+
 # the constants of the cost model that the paper gives (Section 3.5, Appendix B)
 header = (REPO / "core" / "exactcounts" / "ranks.hpp").read_text()
 for c in ("kNsPerDp = 0.18, kNsPerStep = 30, kNsPerStepMax = 150;", "lam = 12.5,", "0.5 * d::kNsPerStep * d::mitm_steps(cs, n1) <= 4 * tdp",

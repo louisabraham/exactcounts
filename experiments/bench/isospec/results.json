@@ -1,0 +1,57 @@
+{
+ "isospec_version": "2.6.1",
+ "cases": [
+  {
+   "name": "Five",
+   "weights": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "n": 300,
+   "eps": 1e-06,
+   "ours_outcomes": 6135680,
+   "ours_ns": 17,
+   "greedy_outcomes": 5850963,
+   "greedy_ns": 3893,
+   "isospec_outcomes": 5850963,
+   "isospec_ns": 42.88416556029654
+  },
+  {
+   "name": "FiveSmall",
+   "weights": [
+    1,
+    2,
+    3,
+    4,
+    5
+   ],
+   "n": 300,
+   "eps": 1e-10,
+   "ours_outcomes": 14430113,
+   "ours_ns": 17,
+   "greedy_outcomes": 13954320,
+   "greedy_ns": 4281,
+   "isospec_outcomes": 13927719,
+   "isospec_ns": 41.36340157641109
+  },
+  {
+   "name": "Three",
+   "weights": [
+    1,
+    2,
+    3
+   ],
+   "n": 1000,
+   "eps": 1e-06,
+   "ours_outcomes": 14753,
+   "ours_ns": 17,
+   "greedy_outcomes": 14385,
+   "greedy_ns": 366,
+   "isospec_outcomes": 14385,
+   "isospec_ns": 30.880011838262263
+  }
+ ]
+}
