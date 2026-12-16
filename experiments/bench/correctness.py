@@ -66,9 +66,9 @@ def gof(stat):
         p = rand_probs(k)
         x = list(np.random.default_rng(RNG.randint(0, 10**6)).multinomial(n, [float(v) for v in p]))
         pf = [float(v) for v in p]
-        s = lambda y: ec.statistic(y, pf, stat)
+        s = lambda y: ec.multinomial_statistic(y, pf, stat)
         ref = tail(s, list(compositions(k, n)), lambda y: mult_prob(y, p), s(x), 1e-8)
-        errs.append(abs(ec.pvalue(x, pf, stat) - ref))
+        errs.append(abs(ec.multinomial_pvalue(x, pf, stat) - ref))
     return errs
 
 
@@ -156,7 +156,7 @@ def ranks():
                 ge += w
             if U(z) <= u0:
                 le += w
-        errs.append(abs(ec.rank_test(x, y).pvalue - float(min(1, 2 * min(ge, le)))))
+        errs.append(abs(ec.mann_whitney_test(x, y).pvalue - float(min(1, 2 * min(ge, le)))))
     return errs
 
 

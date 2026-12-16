@@ -363,7 +363,10 @@ inline std::pair<double, double> golden_max(F& f, double lo, double hi,
 
 // max over pi in [0, 1] of log P(pi). Grid of M uniform and M Chebyshev-
 // Lobatto points (symmetric, ends included, M = max(4n, 4 sqrt(n1 + n2), 64)),
-// then golden-section on the brackets of the best 6 grid local maxima.
+// then golden-section on the brackets of the best 12 grid local maxima (for
+// equal samples and a two-sided test, P is symmetric: these are 6 different
+// ones. With 6, the maximum was missed for some large tables:
+// experiments/bench/unconditional_ablation).
 inline double maximize_log_p(Evaluator& f, int n1, int n2, int n,
                              double* argmax = nullptr) {
   const int M = std::max({4 * n, 64,
@@ -396,7 +399,7 @@ inline double maximize_log_p(Evaluator& f, int n1, int n2, int n,
   double best = kNegInf, best_x = 0.5;
   for (int i = 0; i < G; ++i)
     if (g[i] > best) { best = g[i]; best_x = xs[i]; }
-  const int K = std::min<int>(6, int(peaks.size()));
+  const int K = std::min<int>(12, int(peaks.size()));
   for (int k = 0; k < K; ++k) {
     const int i = peaks[k];
     const double lo = xs[std::max(0, i - 1)], hi = xs[std::min(G - 1, i + 1)];

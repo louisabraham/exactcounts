@@ -144,430 +144,6 @@
   "capped": false
  },
  {
-  "family": "t2k",
-  "shape": 2,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "t2k",
-  "shape": 2,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 5208729,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 3,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "t2k",
-  "shape": 3,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 88753,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 4,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "t2k",
-  "shape": 4,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 84990,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 5,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 370728,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 5,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 11094,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 6,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 169980,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 6,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 3756,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 8,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 11094,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 8,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 790,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 10,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 2332,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 10,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 413,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 12,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 861,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 12,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 318,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 16,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 558,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 16,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 291,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 20,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 470,
-  "capped": false
- },
- {
-  "family": "t2k",
-  "shape": 20,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 123,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   3
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 34219,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   3
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 2656,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   4
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 6889,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   4
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 756,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   5
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1722,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   5
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 362,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   6
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 825,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   6
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 206,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   8
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 347,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   8
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 189,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   10
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 291,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   3,
-   10
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 159,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   4
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 756,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   4
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 189,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   5
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 378,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   5
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 152,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   6
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 304,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   4,
-   6
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 128,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   5,
-   5
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 215,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   5,
-   5
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 103,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   5,
-   6
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 145,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   5,
-   6
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 91,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   6,
-   6
-  ],
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 108,
-  "capped": false
- },
- {
-  "family": "rxc",
-  "shape": [
-   6,
-   6
-  ],
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 67,
-  "capped": false
- },
- {
   "family": "ranks",
   "shape": 3,
   "tool": "ours",
@@ -828,7 +404,7 @@
   "shape": 2,
   "tool": "ours",
   "budget": 1.0,
-  "max_n": 110218,
+  "max_n": 101070,
   "capped": false
  },
  {
@@ -837,6 +413,430 @@
   "tool": "existing",
   "budget": 1.0,
   "max_n": 1961,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 2,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "t2k",
+  "shape": 2,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 5208729,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 3,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "t2k",
+  "shape": 3,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 88753,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 4,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "t2k",
+  "shape": 4,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 84990,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 5,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 370728,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 5,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 11094,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 6,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 169980,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 6,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 3756,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 8,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 11094,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 8,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 790,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 10,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 2332,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 10,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 413,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 12,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 861,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 12,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 318,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 16,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 558,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 16,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 291,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 20,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 470,
+  "capped": false
+ },
+ {
+  "family": "t2k",
+  "shape": 20,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 123,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   3
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 105545,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   3
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 2656,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   4
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 6889,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   4
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 756,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   5
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1722,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   5
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 362,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   6
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 825,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   6
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 206,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   8
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 347,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   8
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 189,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   10
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 291,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   10
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 159,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   4
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 756,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   4
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 189,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   5
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   5
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 152,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   6
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 304,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   4,
+   6
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 128,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   5,
+   5
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 215,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   5,
+   5
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 103,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   5,
+   6
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 145,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   5,
+   6
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 91,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   6,
+   6
+  ],
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 108,
+  "capped": false
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   6,
+   6
+  ],
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 67,
   "capped": false
  }
 ]

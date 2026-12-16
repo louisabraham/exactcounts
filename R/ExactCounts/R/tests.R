@@ -74,9 +74,9 @@ table_test <- function(table, stat = c("prob", "chisq"), threads = 1, max_second
 #' @param alternative \code{"two.sided"}, \code{"less"} or \code{"greater"}.
 #' @return An object of class \code{"htest"}; the statistic is U of \code{x}.
 #' @examples
-#' rank_test(c(5, 10, 12, 8, 3), c(2, 6, 10, 12, 9))
+#' mann_whitney_test(c(5, 10, 12, 8, 3), c(2, 6, 10, 12, 9))
 #' @export
-rank_test <- function(x, y, alternative = c("two.sided", "less", "greater")) {
+mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greater")) {
   a <- .alt(alternative)
   dname <- paste(deparse1(substitute(x)), "and", deparse1(substitute(y)))
   r <- .Call(ec_rank_sum_ties, as.integer(x), as.integer(y), .alt_c(a))

@@ -47,7 +47,7 @@ PATCHES = {
         ("    if (!inside(m + dm, e + de))\n      return false;\n    ++steps;\n",
          "    if (!inside(m + dm, e + de)) {\n      why = 2;\n      return false;\n    }\n    ++steps;\n"
          "    ++tail_count.steps;\n    why = 3;\n", 1),
-        ("err <= kRelTol * acc", "err <= tail_rel_tol * acc", 1),
+        ("err <= kRelTol * acc.hi", "err <= tail_rel_tol * acc.hi", 1),
         ("    if (valid) {\n      const int64_t dist",
          "    ++tail_count.calls;\n    why = valid ? 1 : 0;\n    if (valid) {\n      const int64_t dist", 1),
     ],

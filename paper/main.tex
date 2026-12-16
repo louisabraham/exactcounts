@@ -120,7 +120,7 @@ We study the tests below, in the same order in the whole paper. For each test, w
   The usual approximation is the $\chi^2_{(r-1)(c-1)}$ law, for the same reason as for multinomial tests, and with the same weak points; they matter more here, because tables with many cells often have small expected counts.
 
   For the exact test, R's \texttt{fisher.test} uses the network algorithm of \citet{mehta1983} \citep{mehta1986,clarkson1993}. No bound of its cost is known, and it stops with an error when its workspace is too small. Its measured time grows as $N^{1.5}$ to $N^{3.3}$ for $2 \times k$ tables with $k = 3$ to $6$, and as $N^{3.0}$ for $3 \times 3$ tables.
-  For $2 \times 3$ and $3 \times 3$ tables, our last-level bypass costs $O(\sqrt N)$ and $O(N^2)$ (Section~\ref{sec:rows}). For the larger tables, meet in the middle over the columns (Section~\ref{sec:tables}) costs at most $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$: this is $O(N^{\lceil k/2\rceil/2}\log N)$ for a $2 \times k$ table. An enumeration of all the tables near the expected counts, as the existing pruned enumeration does for multinomial tests, would visit of order $N^{(r-1)(c-1)/2}$ tables: in the exponent, $\lceil c/2\rceil$ replaces $c - 1$. When a table is too large, we give certified bounds (Section~\ref{sec:bounds}).
+  For $2 \times 3$ and $3 \times 3$ tables, our last-level bypass costs $O(\sqrt N)$ and $O(N^{3/2})$ (Section~\ref{sec:rows}). For the larger tables, meet in the middle over the columns (Section~\ref{sec:tables}) costs at most $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$: this is $O(N^{\lceil k/2\rceil/2}\log N)$ for a $2 \times k$ table. An enumeration of all the tables near the expected counts, as the existing pruned enumeration does for multinomial tests, would visit of order $N^{(r-1)(c-1)/2}$ tables: in the exponent, $\lceil c/2\rceil$ replaces $c - 1$. When a table is too large, we give certified bounds (Section~\ref{sec:bounds}).
 
   \item \emph{Tests on ordered categories}. When the categories are ordered (the levels of a scale, the first digits $1$ to $9$), the tests compare the cumulative counts $S_c = x_1 + \dots + x_c$ with $n\Pi_c$, where $\Pi_c = \pi_1 + \dots + \pi_c$. The Kolmogorov--Smirnov (KS) statistic is $D = \max_c |S_c/n - \Pi_c|$; for two samples of sizes $n_1$ and $n_2$, with the cumulative counts $S_c$ and $S'_c$, $D = \max_c |S_c/n_1 - S'_c/n_2|$. The Cram\'er--von Mises and Anderson--Darling statistics \citep{choulakian1994} are $W^2 = \sum_{c < k} a_c(S_c - n\Pi_c)^2/n$. With $t_c = (\pi_c + \pi_{c+1})/2$, the weights are $a_c = t_c$ (Cram\'er--von Mises) or $a_c = t_c/(\Pi_c(1 - \Pi_c))$ (Anderson--Darling). For two samples, the sum compares $S_c$ with its expected value given the column totals. Watson's $U^2$ is a variant for categories on a circle, such as months.
 
@@ -201,7 +201,7 @@ Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
 
 \begin{table}[!htbp]
 \centering
-\caption{Cost of one exact p-value with the best existing exact tool and with our algorithms, for $n$ observations ($N$ for a table) and a fixed number of categories. The costs are for a fixed level: $p$ does not go to $0$ as $n$ grows. A smaller $p$ costs more, because more outcomes are less extreme than the observation; the theorems of Section~\ref{sec:sum} give this factor, which is a power of $1 + \log(1/p)$. For tables, our costs are for $X^2$; for the probability statistic, the bound has one more factor, a power of $\log N$ (Theorem~\ref{thm:dpmitm}). The costs of \texttt{fisher.test} have no known bound, so we give the measured growth of its time (Section~\ref{sec:scaling}).}
+\caption{Cost of one exact p-value with the best existing exact tool and with our algorithms, for $n$ observations ($N$ for a table) and a fixed number of categories. The costs are for a fixed level: $p$ does not go to $0$ as $n$ grows. A smaller $p$ costs more, because more outcomes are less extreme than the observation; the theorems of Section~\ref{sec:sum} give this factor, which is a power of $1 + \log(1/p)$. For tables, our costs are for $X^2$; for the probability statistic, the bound has one more factor, a power of $\log N$ (Theorem~\ref{thm:dpmitm} and Proposition~\ref{prop:t23}(b); $2 \times 3$ tables have the same bound for the two statistics). The costs of \texttt{fisher.test} have no known bound, so we give the measured growth of its time (Section~\ref{sec:scaling}).}
 \label{tab:map}
 \small
 \setlength{\tabcolsep}{4pt}
@@ -214,7 +214,7 @@ Multinomial, $k \le 5$ & $O(n^{(k-1)/2})$ \citep{resin2023} & $O(n^{(k-2)/2})$ &
 Multinomial, $k \ge 6$ & $O(n^{(k-1)/2})$ & $O(n^{\lceil k/2\rceil/2}\log n)$ & \ref{sec:groups} \\
 \addlinespace
 $2 \times k$ table & no bound known; measured $N^{1.5}$ ($k = 3$) to $N^{3.3}$ ($k = 6$) & $O(N^{1/2})$ for $k = 3$, $O(N^{\lceil k/2\rceil/2}\log N)$ for $k \ge 4$ & \ref{sec:rows}, \ref{sec:tables} \\
-$r \times c$ table, $3 \le r \le c$ & no bound known; measured $N^{3.0}$ ($3 \times 3$), $N^{5.1}$ ($4 \times 4$) & $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ & \ref{sec:rows}, \ref{sec:tables} \\
+$r \times c$ table, $3 \le r \le c$ & no bound known; measured $N^{3.0}$ ($3 \times 3$), $N^{5.1}$ ($4 \times 4$) & $O(N^{3/2})$ for $3 \times 3$, $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $c \ge 4$ & \ref{sec:rows}, \ref{sec:tables} \\
 \addlinespace
 KS, one sample & $O(n^2\log n)$ \citep{dimitrova2020} & $O(kn)$ & \ref{sec:chain} \\
 KS, two samples & $O(N^2)$ \citep{schroer1995} & $O(kN\log k)$ & \ref{sec:chain} \\
@@ -518,17 +518,17 @@ For a $3 \times 3$ table, the loops are over the first column $x_{\cdot 1}$ and 
 \begin{equation}\label{eq:t33}
   p = \sum_{x_{\cdot 1}}\Pr(x_{\cdot 1})\sum_{x_{12}}\Pr(x_{12} \mid x_{\cdot 1})\bigl[\Pr(Z < a) + \Pr(Z > b)\bigr].
 \end{equation}
-When all the completions of a first column are in the tail, its whole probability is added at once; when none is, it is skipped (the bounds of Section~\ref{sec:tables} decide this). The loop over $x_{12}$ starts at its most probable value and stops when the rest of its probability is negligible (Appendix~\ref{app:proofs-dpmitm}).
+When all the completions of a first column are in the tail, its whole probability is added at once; when none is, it is skipped (the bounds of Section~\ref{sec:tables} decide this). The loop over $x_{12}$ starts at its most probable value and stops when the rest of its probability is negligible (Appendix~\ref{app:proofs-dpmitm}). As for $2 \times 3$ tables, the interval and the two tails follow from those of the previous value of $x_{12}$.
 
 \begin{proposition}[$2 \times 3$ and $3 \times 3$ tables]\label{prop:t23}
 Suppose that each row total and each column total is at least $\gamma N$, for a fixed $\gamma > 0$, and let $p < 1$.
 \begin{enumerate}[label=(\alph*),nosep]
   \item For a $2 \times 3$ table, with $X^2$ or the probability statistic, the sum~\eqref{eq:t23} costs $O\bigl((N(1 + \log(1/p)))^{1/2}\bigr)$ operations: $O(\sqrt N)$ at a fixed level.
-  \item For a $3 \times 3$ table, with $X^2$, the sum~\eqref{eq:t33} costs $O\bigl(N^2(1 + \log(1/p))^{3/2}\bigr)$ operations: $O(N^2)$ at a fixed level. For the probability statistic, $\log(1/p) + \log N$ replaces $1 + \log(1/p)$, under the condition~\eqref{eq:bis} of Appendix~\ref{app:proofs-dpmitm}.
+  \item For a $3 \times 3$ table, with $X^2$, the sum~\eqref{eq:t33} costs $O\bigl((N(1 + \log(1/p)))^{3/2}\bigr)$ operations: $O(N^{3/2})$ at a fixed level. For the probability statistic, $\log(1/p) + \log N$ replaces $1 + \log(1/p)$, under the condition~\eqref{eq:bis} of Appendix~\ref{app:proofs-dpmitm}.
 \end{enumerate}
 The constants depend only on $\gamma$.
 \end{proposition}
-For $2 \times 3$ tables, the measured time agrees with this bound up to $N = 10^7$. For the larger tables, we use meet in the middle over the columns (Section~\ref{sec:tables}). Its exponent is smaller than that of the bypass, except for $2 \times 4$ and $2 \times 5$ tables, where the two are equal; there, we use it to keep one method for all the larger tables.
+The measured times agree with these bounds, up to $N = 10^7$ for $2 \times 3$ tables and up to $N = 262\,144$ for $3 \times 3$ tables (Section~\ref{sec:scaling}). For the larger tables, we use meet in the middle over the columns (Section~\ref{sec:tables}). In general, the bypass visits of order $N^{((r-1)(c-1)-1)/2}$ rows. For a $3 \times 3$ table, this exponent is smaller than that of meet in the middle ($3/2$ against $2$); for $2 \times 4$ and $2 \times 5$ tables, the two are equal, and we use meet in the middle to keep one method for all the larger tables; for the other tables, that of meet in the middle is smaller.
 
 \subsection{Meet in the middle}\label{sec:groups}
 
@@ -780,13 +780,7 @@ as in changes 2 and 3 of Section~\ref{sec:rows}. In all, the number of these ter
 Let $X$ and $T$ be as in Theorem~\ref{thm:cost}. In exact arithmetic, and with the first tails cut at a fixed relative precision, Algorithm~\ref{alg:tail} with the updates of the tails costs $O\bigl((n(1 + \log(1/p)))^{(k-2)/2}\bigr)$ operations, as the first pass. If each tail is summed again from its end, it costs at most $O(\sqrt n)$ times more.
 \end{proposition}
 
-\emph{Rounding errors.} In floating-point arithmetic, each update adds a rounding error. So we keep a bound of the total error, and we sum the tail again from its end when this bound is more than $10^{-13}$ of the tail. This control has a cost that the proposition does not count. We measured it for $n$ from $10^4$ to $10^7$ and $p$ from $10^{-4}$ to $10^{-20}$.
-\begin{itemize}[nosep]
-  \item \emph{The updates} cost about $4$ terms per row, for every $n$, as the proposition says.
-  \item \emph{The new sums} are rare but long. For $k = 3$, \MrTailThreeSumsPctNfour\% of the rows need one at $n = 10^4$, and \MrTailThreeSumsPctNseven\% at $n = 10^7$, but each has of order $\sqrt n$ terms. They take half of the time at about $n = \MrTailThreeDoubleN$.
-  \item \emph{In all}, the time of the tail pass grows as $n^{\MrTailThreeExpUpdate}$ for $k = 3$ and as $n^{\MrTailFourExpUpdate}$ for $k = 4$, against $n^{\MrTailThreeExpFirst}$ and $n^{\MrTailFourExpFirst}$ for the first pass, and against $n^{\MrTailThreeExpDirect}$ and $n^{\MrTailFourExpDirect}$ when each tail is summed again. For $k = 3$, the tail pass takes \MrTailThreeRatioUpdateNfour{} times the time of the first pass at $n = 10^4$ and \MrTailThreeRatioUpdateNseven{} times at $n = 10^7$; with a new sum in each row, it would take \MrTailThreeRatioDirectNfour{} and \MrTailThreeRatioDirectNseven{} times.
-\end{itemize}
-For very large $n$, we expect the factor $\sqrt n$ to come back with a small constant: each update adds at least $10^{-16}$ to the bound of the error, so a new sum is needed at least every $1000$ updates.
+\emph{Rounding errors.} In floating-point arithmetic, each update adds a rounding error, and some updates subtract a term. With ordinary numbers of $16$ digits, the error becomes too large after a few hundred updates. The tail must then be summed again from its end, and for large $n$ these sums would take most of the time. So our implementation does the updates with pairs of numbers, which have about $32$ digits \citep{dekker1971,joldes2017}. It also keeps a bound of the total error, and sums a tail again if this bound is more than $10^{-13}$ of the tail. This never happened in our measurements ($n$ from $10^3$ to $10^7$, $p$ from $10^{-4}$ to $10^{-20}$). So a tail is summed from its end only at the start of a loop and at its turn (from the upward visit to the downward one), and the cost follows the proposition. The updates cost \MrTailThreeStepsPerRowNseven{} terms per row for $k = 3$ at $n = 10^7$, as at $n = 10^4$ (\MrTailThreeStepsPerRowNfour). The time of the tail pass grows as $n^{\MrTailThreeExpUpdate}$ for $k = 3$ and as $n^{\MrTailFourExpUpdate}$ for $k = 4$, as that of the first pass; with a new sum in each row, it would grow as $n^{\MrTailThreeExpDirect}$ and $n^{\MrTailFourExpDirect}$. The tail pass takes about \MrTailThreeRatioUpdateNseven{} times the time of the first pass for $k = 3$, and \MrTailFourRatioUpdateNsix{} times for $k = 4$.
 
 \paragraph{Meet in the middle ($k \ge 5$).} Here the blocks are pairs of an outcome of group $A$ and a part of a sorted list of group $B$. In~\eqref{eq:mitm}, we replace the condition $\kappa + u + u' < t$ by $\kappa + u + u' \ge t$: the inner sum is then the sum of the end of the list, not of its start. But the lists of the first pass hold only the outcomes that can be completed into an outcome of $\Omega_t$, and the tail needs the others. The tail has far too many outcomes to list all of them, so we list those that matter. There are at most $\binom{n + k - 1}{k - 1}$ outcomes. So the outcomes with a probability below
 \[
@@ -878,7 +872,7 @@ We bound $W(s)$ in two steps (proofs in Appendix~\ref{app:proofs-bounds}).
   \item \emph{Windows.} We keep each cell in an interval of values around its mode. The tables with a cell outside its interval have a probability of at most $\varepsilon_G$, a sum of hypergeometric tails, which we add to the bound. Without this step, a few tables of tiny probability but of very large $T$ dominate the sum.
   \item \emph{Convolutions.} A table with fixed totals is a set of $r$ rows whose sum is the vector of the column totals. So $W(s)$ is a value of a convolution of $r$ functions, one per row, and Young's inequality bounds it by a product of norms: $W(s) \le \prod_i\|U_i\|_{p_i}$, where $U_i(y) = \prod_j\phi_{ij}(y_j)$ for the vectors $y$ with sum $n_i$, for any exponents $p_i \ge 1$ with $\sum_i1/p_i = r - 1$. Each norm needs only convolutions in one dimension.
 \end{enumerate}
-The bound costs about $1$~s for the largest table that it decides in Table~\ref{tab:bounds} ($N = 73\,129$).
+The bound costs about $1$~s for the largest table that it decides in Table~\ref{tab:bounds} ($N = \RvBndYoungNmax$).
 
 \subsection{A Fourier method: \texorpdfstring{$p$}{p} near \texorpdfstring{$\alpha$}{alpha}, for tables}\label{sec:fourier}
 
@@ -919,15 +913,15 @@ There are two costs: the sum $P_\theta$ for one value of $\theta$, and the searc
 \]
 This is a sum of $n_1 + 1$ terms. The distribution function of $X_2$ is computed once for each $\theta$. So one value of $\theta$ costs $O(n_1 + n_2)$ operations, instead of $O(n_1n_2)$.
 
-\paragraph{The maximum over $\theta$.} $P_\theta$ is a polynomial in $\theta$ that can have several local maxima, and narrow ones. We evaluate it on $\max(128, 4\sqrt n)$ uniform points and as many Chebyshev points, where $n = n_1 + n_2$. Then we refine the $6$ best local maxima by golden-section search. So the whole test costs $O(n^{3/2})$ operations. As for SciPy's optimizer, the maximum is not certified: a narrow peak between two points of the grid can be missed.
+\paragraph{The maximum over $\theta$.} $P_\theta$ is a polynomial in $\theta$ that can have several local maxima, and narrow ones. We evaluate it on $\max(128, 4\sqrt n)$ uniform points and as many Chebyshev points, where $n = n_1 + n_2$. Then we refine the $12$ best local maxima by golden-section search (for equal samples and a two-sided test, $P_\theta$ is symmetric, so these are $6$ different ones). So the whole test costs $O(n^{3/2})$ operations. As for SciPy's optimizer, the maximum is not certified: a narrow peak between two points of the grid can be missed.
 
 \paragraph{Which change matters?}
 We measured the four combinations of the two sums and of the two optimizers (Table~\ref{tab:ablation}).
 \begin{itemize}[nosep]
   \item \emph{The speed comes from the sum.} With SciPy's optimizer in both cases, our sum is \AbSumGainSciOptMid{} times faster at $n = \AbNMid$, and the exponent of $n$ goes from \AbExpSciSci{} to \AbExpOursSci. One value of $\theta$ costs \AbPerThetaSciMid{} with SciPy's sum, and \AbPerThetaOursMid{} with ours.
-  \item \emph{The correct maximum comes from the optimizer.} With SciPy's optimizer, both sums give a p-value that is too small in the same \AbMissSciSci{} of \AbCalls{} calls, by up to \AbGapSciSci. With ours, none is. A p-value that is too small is the error that a test must not make. Our optimizer does not make the test faster: it evaluates $4$ to $7$ times more values of $\theta$. The narrow maxima that SciPy misses for large $n$ are near $\theta = 0$ and $\theta = 1$, where the Chebyshev points are dense.
+  \item \emph{The correct maximum comes from the optimizer.} With SciPy's optimizer, both sums give a p-value that is too small in the same \AbMissSciSci{} of \AbCalls{} calls, by up to \AbGapSciSci. With ours, none is. A p-value that is too small is the error that a test must not make. Our optimizer does not make the test faster: it evaluates $5$ to $8$ times more values of $\theta$. The narrow maxima that SciPy misses for large $n$ are near $\theta = 0$ and $\theta = 1$, where the Chebyshev points are dense.
 \end{itemize}
-Our optimizer is not perfect. On $100$ larger tables for each $n$, it misses no maximum up to $n = \AbLargeNC$, and \AbLargeMissOursD, \AbLargeMissOursE{} and \AbLargeMissOursF{} of them for $n = \AbLargeND$, \AbLargeNE{} and \AbLargeNF, by at most \AbLargeGapOursD. SciPy's optimizer misses at least \AbLargeMissSciE{} of the $100$ at each of these sizes, by up to \AbLargeGapSciF.
+Our optimizer is not perfect. On $100$ larger tables for each $n$, it misses no maximum up to $n = \AbLargeNE$, and \AbLargeMissOursF{} of them for $n = \AbLargeNF$, by at most \AbLargeGapOursF. For $n = \AbLargeND$ and above, SciPy's optimizer misses at least \AbLargeMissSciE{} of the $100$, by up to \AbLargeGapSciF.
 
 \begin{table}[!htbp]
 \centering
@@ -965,7 +959,7 @@ On the larger cases of the benchmark, where enumeration is not possible, we comp
 
 Figure~\ref{fig:scaling} shows the time per p-value against $n$ for each test and a few shapes.
 Our times grow as the bounds of Section~\ref{sec:sum} say, and our curves are below those of the existing tools, and in most panels less steep.
-For tables, no bound is known for the network algorithm of \texttt{fisher.test}. The fitted exponents of its time are $1.5$, $1.9$, $2.4$ and $3.3$ for $2 \times k$ tables with $k = 3$ to $6$, $3.0$ for $3 \times 3$ tables and $5.1$ for $4 \times 4$. Our exponents agree with the bounds, except for $4 \times 4$ tables ($3.5$): our time grows faster than the $N^3\log N$ of Theorem~\ref{thm:dpmitm} at these small sizes ($N$ below $1000$); the operation counts of Figure~\ref{fig:dpmitm} follow the exponent $3$.
+For tables, no bound is known for the network algorithm of \texttt{fisher.test}. The fitted exponents of its time are $1.5$, $1.9$, $2.4$ and $3.3$ for $2 \times k$ tables with $k = 3$ to $6$, $3.0$ for $3 \times 3$ tables and $5.1$ for $4 \times 4$. Our exponents agree with the bounds, with two exceptions. For $3 \times 3$ tables, the fitted exponent is $1.8$, against $3/2$ in Proposition~\ref{prop:t23}. The cause is the choice of the cases: their p-values vary between $0.2$ and $0.8$, and a smaller p-value costs more. At a fixed $p = 10^{-3}$ and $N$ from $4\,096$ to $262\,144$, the exponent is $1.49$. For $4 \times 4$ tables, the time grows as $N^{3.5}$, faster than the $N^3\log N$ of Theorem~\ref{thm:dpmitm}, at these small sizes ($N$ below $1000$); the operation counts of Figure~\ref{fig:dpmitm} follow the exponent $3$.
 
 \begin{figure}[!htbp]
 \centering
@@ -1120,13 +1114,13 @@ Outside tables, one paper reports $p < 0.05$ by Monte Carlo for the uniformity o
 
 The results of Sections~\ref{sec:fastest} and~\ref{sec:review} give three rules for every test. Use the exact p-value by default: for typical sizes, it costs less than a millisecond. When the exact value is too slow, use certified bounds, not Monte Carlo: with a time limit (option \texttt{max\_seconds}), our functions for multinomial tests and for tables return the exact p-value if they can, and otherwise two bounds $p_- \le p \le p_+$; for Cram\'er--von Mises and Watson, the size of the grid has this role. The decision at the level $\alpha$ is certain when $\alpha$ is not between them. And never use a law for continuous data on ordered categories. The paragraphs below give, for each test, our function and the algorithm that it chooses (Table~\ref{tab:api}).
 
-\paragraph{Multinomial tests.} Use \texttt{gof\_test}. It uses the last-level bypass for $k \le 5$ and meet in the middle for $k \ge 6$ (Sections~\ref{sec:rows} and~\ref{sec:groups}), with the tail pass when $p < 10^{-3}$ (Section~\ref{sec:smallp}). For many categories and large $n$ (Benford's law), the time limit gives the certified bounds of dynamic programming (Section~\ref{sec:chain}); a larger time limit gives a smaller width. For a screen of many tests at a small level $\alpha$, the option \texttt{theta} $= \alpha$ gives only the decision, at a smaller cost (Section~\ref{sec:chernoff}). For small p-values, do not use \texttt{ExactMultinom}, which loses precision below about $10^{-10}$, nor the $\chi^2$ law, whose relative error can be many orders of magnitude.
+\paragraph{Multinomial tests.} Use \texttt{multinomial\_test}. It uses the last-level bypass for $k \le 5$ and meet in the middle for $k \ge 6$ (Sections~\ref{sec:rows} and~\ref{sec:groups}), with the tail pass when $p < 10^{-3}$ (Section~\ref{sec:smallp}). For many categories and large $n$ (Benford's law), the time limit gives the certified bounds of dynamic programming (Section~\ref{sec:chain}); a larger time limit gives a smaller width. For a screen of many tests at a small level $\alpha$, the option \texttt{theta} $= \alpha$ gives only the decision, at a smaller cost (Section~\ref{sec:chernoff}). For small p-values, do not use \texttt{ExactMultinom}, which loses precision below about $10^{-10}$, nor the $\chi^2$ law, whose relative error can be many orders of magnitude.
 
 \paragraph{$2 \times k$ and $r \times c$ tables.} Use \texttt{table\_test}, with the statistic that fits the question (Section~\ref{sec:ordering}). It uses Fisher's formula for $2 \times 2$ tables, the last-level bypass for $2 \times 3$ and $3 \times 3$ tables (Section~\ref{sec:rows}), and meet in the middle for the other tables (Section~\ref{sec:tables}); with a time limit, it returns certified bounds for the tables that are too large (Section~\ref{sec:bounds}). With R's \texttt{fisher.test}, increase the workspace, because the default workspace stops large tables with an error. After a correction for multiple tests, do not use Monte Carlo: its floor $1/(B+1)$ can be above the corrected threshold.
 
 \paragraph{Tests on ordered categories.} Use \texttt{ks\_test} for KS (dynamic programming, exact), \texttt{cvm\_test} for the Cram\'er--von Mises and Anderson--Darling tests, and \texttt{watson\_test} for categories on a circle (dynamic programming with exact lists, or certified bounds with binning; Section~\ref{sec:chain}). Do not use SciPy's \texttt{kstest}, \texttt{ks\_2samp} or \texttt{cramervonmises}, nor the usual critical value of $D$ at $0.05$, $1.36/\sqrt n$: they assume continuous data, and their p-values are in general too large.
 
-\paragraph{The Mann--Whitney test with ties.} Use \texttt{rank\_test}: it chooses meet in the middle for few levels and dynamic programming from both ends for many levels (Section~\ref{sec:mw}). R's \texttt{wilcox.test} is also exact from version 4.6.0, for small samples. Do not use SciPy's \texttt{mannwhitneyu(method = "exact")} with ties: it ignores them.
+\paragraph{The Mann--Whitney test with ties.} Use \texttt{mann\_whitney\_test}: it chooses meet in the middle for few levels and dynamic programming from both ends for many levels (Section~\ref{sec:mw}). R's \texttt{wilcox.test} is also exact from version 4.6.0, for small samples. Do not use SciPy's \texttt{mannwhitneyu(method = "exact")} with ties: it ignores them.
 
 \paragraph{Barnard's and Boschloo's tests.} Use \texttt{barnard\_test} and \texttt{boschloo\_test} (Section~\ref{sec:unconditional}). SciPy's \texttt{barnard\_exact} can miss the maximum over the nuisance parameter, and then gives a p-value that is too small.
 
@@ -1134,7 +1128,7 @@ The results of Sections~\ref{sec:fastest} and~\ref{sec:review} give three rules 
 \section{Limits}\label{sec:limits}
 
 \begin{itemize}[nosep]
-  \item \emph{What is proved.} The costs of Section~\ref{sec:sum} are proved for exact arithmetic, except that of the exact lists (Section~\ref{sec:chain}), which has no bound. In floating-point arithmetic, our implementation sums some tails again to control the rounding errors (Section~\ref{sec:smallp}), which the proofs do not count. For the probability statistic of tables, the bound of Theorem~\ref{thm:dpmitm} has an additional term $\log N$. The width of the bounds of binning as a function of the size of the grid is measured, not proved.
+  \item \emph{What is proved.} The costs of Section~\ref{sec:sum} are proved for exact arithmetic, except that of the exact lists (Section~\ref{sec:chain}), which has no bound. In floating-point arithmetic, our implementation sums a tail again if the bound of its rounding error is too large; the proofs do not count these sums, but none was needed in our measurements (Section~\ref{sec:smallp}). For the probability statistic of tables, the bound of Theorem~\ref{thm:dpmitm} has an additional term $\log N$. The width of the bounds of binning as a function of the size of the grid is measured, not proved.
   \item \emph{The maximum over $\theta$} of Barnard's and Boschloo's tests is found on a grid and refined (Section~\ref{sec:unconditional}); as for SciPy, it is not certified.
   \item \emph{Certified bounds.} The bounds for tables need up to $1$~GB of memory for the lattice; their interval can be wide when $p$ is very near $\alpha$, and then more time gives a smaller width. The listing of Section~\ref{sec:eps} is implemented for the multinomial law only.
   \item \emph{The random sample} covers the open-access biomedical literature of Europe PMC; the field audits and the targeted searches are not random samples. A reader checked each test once, and every flagged test of the random sample a second time.
@@ -1145,24 +1139,25 @@ The results of Sections~\ref{sec:fastest} and~\ref{sec:review} give three rules 
 
 Our implementation, \texttt{exactcounts} (Python, \texttt{pip install exactcounts}) and \texttt{ExactCounts} (R), has one header-only C++17 library for the two languages; every test of Table~\ref{tab:map} returns the statistic, the p-value and, for the tests with certified bounds, the two bounds.
 The dataset of published tests (CC BY 4.0), its protocol, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
-Table~\ref{tab:api} lists its public functions, and the section that explains the algorithm of each. The R names of the multinomial functions have the prefix \texttt{gof\_}.
+Table~\ref{tab:api} lists its public functions, and the section that explains the algorithm of each. Each test has one function, and the names are the same in Python and in R.
 
 \begin{table}[!htbp]
 \centering
-\caption{The public functions of \texttt{exactcounts} (Python; the R version has the same functions) and the sections that explain their algorithms. The option \texttt{method} selects the algorithm; \texttt{"auto"} (the default) chooses it.}
+\caption{The public functions of \texttt{exactcounts}, the same in Python and in R, and the sections that explain their algorithms. The option \texttt{method} selects the algorithm; \texttt{"auto"} (the default) chooses it.}
 \label{tab:api}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{>{\raggedright\arraybackslash}p{3.3cm}>{\raggedright\arraybackslash}p{4.4cm}>{\raggedright\arraybackslash}p{7.6cm}}
+\begin{tabular}{>{\raggedright\arraybackslash}p{4.6cm}>{\raggedright\arraybackslash}p{4.0cm}>{\raggedright\arraybackslash}p{6.7cm}}
 \toprule
 Function & Result & Algorithm (section) \\
 \midrule
 \multicolumn{3}{l}{\emph{Multinomial tests} ($X^2$, $G$, $\mathrm{CR}_\lambda$, probability)} \\
-\texttt{gof\_test}, \texttt{pvalue} & test result (statistic, p-value, bounds); \texttt{pvalue} returns only the p-value & last-level bypass, \texttt{"rows"} (Sec.~\ref{sec:rows}); meet in the middle, \texttt{"mitm"} (Sec.~\ref{sec:groups}); dynamic programming with lists or bins, \texttt{"chain"} (Sec.~\ref{sec:chain}); tail pass for small p-values (Sec.~\ref{sec:smallp}); certified decision with \texttt{theta} (Sec.~\ref{sec:chernoff}); branch and bound of \citet{bejerano2004}, \texttt{"bb"}, for comparison (Sec.~\ref{sec:recursion}) \\
-\texttt{statistic} & value of the statistic & Table~\ref{tab:stats} \\
-\texttt{cdf}, \texttt{critical\_value} & $P(T < t)$; critical value & same sums as the p-value (Sec.~\ref{sec:same}) \\
-\texttt{power} & exact power at an alternative & same sums, with the alternative law (Sec.~\ref{sec:same}) \\
-\texttt{high\_mass\_outcomes}, \texttt{expectation} & most probable outcomes; $\mathrm{E}f(X)$ to within $\varepsilon$ & listing with a search on the threshold (Sec.~\ref{sec:eps}) \\
+\texttt{multinomial\_test} & statistic, p-value, bounds & last-level bypass, \texttt{"bypass"} (Sec.~\ref{sec:rows}); meet in the middle, \texttt{"mitm"} (Sec.~\ref{sec:groups}); dynamic programming with lists or bins, \texttt{"dp"} (Sec.~\ref{sec:chain}); tail pass for small p-values (Sec.~\ref{sec:smallp}); certified decision with \texttt{theta} (Sec.~\ref{sec:chernoff}); branch and bound of \citet{bejerano2004}, \texttt{"bb"}, for comparison (Sec.~\ref{sec:recursion}) \\
+\texttt{multinomial\_pvalue} & p-value only & the same \\
+\texttt{multinomial\_statistic} & value of the statistic & Table~\ref{tab:stats} \\
+\texttt{multinomial\_cdf}, \texttt{multinomial\_critical\_value} & $P(T < t)$; critical value & same sums as the p-value (Sec.~\ref{sec:same}) \\
+\texttt{multinomial\_power} & exact power at an alternative & same sums, with the alternative law (Sec.~\ref{sec:same}) \\
+\texttt{multinomial\_outcomes}, \texttt{multinomial\_expectation} & most probable outcomes; $\mathrm{E}f(X)$ to within $\varepsilon$ & listing with a search on the threshold (Sec.~\ref{sec:eps}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{Contingency tables}} \\
 \texttt{table\_test} & test of an $r \times c$ table ($X^2$ or probability) & $2 \times 2$: Fisher's formula; $2 \times 3$ and $3 \times 3$: last-level bypass (Sec.~\ref{sec:rows}); other tables: meet in the middle (Sec.~\ref{sec:tables}); with a time limit, certified bounds: stopped search (Sec.~\ref{sec:tables}), Chernoff and Fourier (Sec.~\ref{sec:bounds}) \\
@@ -1173,7 +1168,7 @@ Function & Result & Algorithm (section) \\
 \texttt{watson\_test} & Watson's test for categories on a circle; Brown's $U_d^2$ with \texttt{variant = "brown"} & dynamic programming on $(S_c, A_c, B_c)$ (Sec.~\ref{sec:chain}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{Two samples on an ordinal scale}} \\
-\texttt{rank\_test} & Mann--Whitney test with ties & meet in the middle for few levels, dynamic programming from both ends for many levels (Sec.~\ref{sec:mw}) \\
+\texttt{mann\_whitney\_test} & Mann--Whitney test with ties & meet in the middle for few levels, dynamic programming from both ends for many levels (Sec.~\ref{sec:mw}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{Unconditional tests of a $2 \times 2$ table}} \\
 \texttt{barnard\_test}, \texttt{boschloo\_test} & Barnard's and Boschloo's tests & last-level bypass for each $\theta$, and a search on $\theta$ (Sec.~\ref{sec:unconditional}) \\
@@ -1946,13 +1941,13 @@ When $a$ or $b$ moves by one unit, the tail changes by one term. When $M$ moves 
 By Lemma~\ref{lem:gallop}(a), the calls with $j$ counts fixed need $O(N_j + \rho N_{j-1}) = O(\rho^j)$ terms, for $1 \le j \le k - 2$. The sum over $j$ is $O(\rho^{k-2})$.
 
 \emph{Step 3: the first tails.}
-For each $j$, the first two tails are summed from their end, and cut at a relative precision $\delta$ (our implementation takes $\delta = 10^{-17}$); the updates keep the absolute error of this cut.
+For each $j$, the first two tails are summed from their end, and cut at a relative precision $\delta$ (our implementation takes $\delta = 10^{-30}$); the updates keep the absolute error of this cut.
 The end is within $\rho + 1$ of $m_c$, and by~\eqref{eq:Mrange} the mode of $Y$ is within $\sqrt k\,\rho + 1$ of $m_c$. So $O(\rho)$ terms come before the mode, and $O(\sqrt n)$ after it (Lemma~\ref{lem:tailsum}). With $\rho \ge \sqrt n$, the $2(k-1)$ first tails cost $O(\rho)$, which is $O(\rho^{k-2})$ for $k \ge 3$.
 
 \emph{Step 4: each tail summed again.}
 The interval $[a, b]$ contains the minimizer of $T$ on the line, which is within $2$ of the expected value of $Y$, or $M = O(1)$ (Lemma~\ref{lem:guess}). So $O(1)$ terms of each tail come before the mode, and $O(\sqrt n)$ after it. There are $O(\rho^{k-2})$ calls, so the tails cost $O(\rho^{k-2}\sqrt n)$ in all.
 \end{proof}
-The method of our implementation is between the two cases of the proposition: it updates each tail, and sums it again from its end when the bound of the rounding error is more than $10^{-13}$ of the tail, or when the update would be longer than the last sum.
+Our implementation updates each tail with pairs of doubles (Appendix~\ref{app:impl}), and sums it again from its end when the update would be longer than the last sum, or when the bound of the rounding error is more than $10^{-13}$ of the tail.
 
 \emph{Meet in the middle.} In the tail pass of meet in the middle, the outcomes of a group with total $R$ are listed when their probability given $R$ is at least $e^{-L'}$, and the values of $S_A$ when $\Pr(S_A) \ge e^{-L'}$.
 The group has a multinomial law with $R \le n$ trials. By Step~1 of the proof of Lemma~\ref{lem:radius}(c), which needs no condition on $R$, these outcomes have $G \le 2(L' + 1) + \log R$, so they lie within $\rho'$ of their centers, with $\rho'^2 = n\bigl(2(L' + 1) + \log n\bigr) = O(n(1 + \log(1/p) + k\log n))$. The values of $S_A$ lie in an interval of length $O(\rho')$.
@@ -1994,7 +1989,7 @@ In both cases $a$ is at most a mode, and $b$ is at least a mode. So the terms of
 
 \emph{Step 4: total.} Steps~1 to~3 give $O(\log^2 n + \rho + \sqrt n) = O(\rho)$, because $\rho \ge \sqrt n$. This holds for any margins. Under the condition of the proposition, Lemma~\ref{lem:pradius}(b) gives $\rho^2 = CN(1 + \log(1/p))$.
 \end{proof}
-As for the tail pass, this proof is for exact arithmetic, and our implementation also sums a tail again when the bound of its rounding error is too large. If it did this in every row, the cost would be $O(\rho\sqrt n)$.
+As for the tail pass, this proof is for exact arithmetic.
 
 \paragraph{What is proved for $r \times c$ tables.}
 Let $R_i$ and $C_j$ be the margins, $e_{ij} = R_iC_j/N$, and assume $R_i, C_j \ge \gamma N$.
@@ -2022,7 +2017,7 @@ where $\Gamma = \gamma_0 + rc\bigl(\tfrac32\log(N + 1) + 2\bigr)$, $\gamma_0 = \
 Let our method run on an $r \times c$ table, $2 \le r \le c$, with any margins, for $X^2$ or the probability statistic, under the conditions below.
 \begin{enumerate}[label=(\alph*),nosep]
   \item If $c \ge 4$, it costs $O(\rho^{(r-1)\lceil c/2\rceil}\log\rho)$ operations, with a constant that depends only on $r$ and $c$.
-  \item For a $3 \times 3$ table, with the closed form of the last two columns, it costs $O(\rho^2N + \rho^3\sqrt N)$ operations.
+  \item For a $3 \times 3$ table, with the closed form of the last two columns, it costs $O(\rho^3)$ operations.
 \end{enumerate}
 \end{proposition}
 
@@ -2173,22 +2168,26 @@ Let $d = r - 1$. Every count below is a number of operations of $O(1)$ cost, up 
 \begin{proof}[Proof of Proposition~\ref{prop:dpgen}(b)]
 Let $r = c = 3$ and $d = 2$. The method runs the discovery and the forward lists only to stage $1$, and calls the closed form of the last two columns once for each kept entry of stage $1$. We write $D^\ast = 3 + \sqrt{346(N + 2)}$.
 
-\emph{Step 1: stage $1$.} As in Steps~1 to~3 above, the root lists $O(\rho^2)$ columns, with tails of $O(\rho + \sqrt N)$ terms for the $O(\rho)$ calls on the first row, and the kept entries of stage $1$ are $O(\rho^2)$ by Lemma~\ref{lem:dpcounts}(f). This costs $O(\rho^2 + \rho\sqrt N)$. If row totals are equal, the runs of Step~4 above add at most $O((N + 1)^2)$, which is $O(\rho^2N)$, because $\rho^2 \ge 4N$.
+\emph{Step 1: stage $1$.} As in Steps~1 to~3 above, the root lists $O(\rho^2)$ columns, with tails of $O(\rho + \sqrt N)$ terms for the $O(\rho)$ calls on the first row, and the kept entries of stage $1$ are $O(\rho^2)$ by Lemma~\ref{lem:dpcounts}(f). This costs $O(\rho^2 + \rho\sqrt N)$. If two row totals are equal, the run of Step~4 above adds $O(\rho N)$, which is $O(\rho^3)$, because $\rho^2 \ge 4N$. If the three row totals are equal, our method lists the rows one at a time, as above, unless the sequences of the run are fewer than $10^5$ or than a constant times the columns listed in this way; so this case costs $O(\rho^2)$ too.
 
 \emph{Step 2: the listing of one call.} A call lists the count $y_0$ of the first row in the second column: a hypergeometric draw with $M = C_2 \le N$ draws. It starts at the mode and goes outward in each direction. A direction stops when $\tau q/(1 - q) < \max(10^{-18}a,\ 10^{-300}\ell)$, where $\tau$ is the last term, $q$ the ratio of the last two terms, $a$ the tail found and $\ell$ the probability listed, which is at least the sum of the terms of this direction. So the direction stops at the latest when the rule of Lemma~\ref{lem:tailsum} holds with $\delta = 10^{-300}$, after at most $D^\ast$ terms, because $(300\log 10 + 0.02)/2 < 346$. So a call lists $O(\sqrt N)$ values of $y_0$.
 
-\emph{Step 3: one value of $y_0$.} It makes one call on the last two rows: the count $y$ of the second row in the second column is a hypergeometric draw, with mode $\mu$, and the rest of the statistic is a convex function $\psi$ of $y$. The call finds a minimizer $m$ of $\psi$ and the two ends $y_a \le m \le y_b$ of the values with $\psi < t'$ minus the past, each by a search from the previous one, with $O(\log N)$ evaluations, and sums two tails from $y_a$ and from $y_b$ outward. By Lemma~\ref{lem:drawtail}, a tail costs at most $|m - \mu| + 4 + \sqrt{21(N + 2)}$ terms: the terms before the mode are at most $|m - \mu| + 1$, because $y_a \le m \le y_b$. For the probability statistic, $\psi$ is a constant minus the logarithm of the law of $y$, so $m$ is a mode. For $X^2$, we bound $|m - \mu|$. Write $\rho_i$ for the remaining row totals of the entry and $s = C_2 - y_0$ for the draws left in the second column, and let $\bar\rho_i$, $\bar s$ and $\bar y = e_{2,2}$ be their values at the center $e$. The real minimizer of $\psi$ is a weighted mean of four points, $e_{2,2}$, $\rho_2 - e_{2,3}$, $s - e_{3,2}$ and $s - \rho_3 + e_{3,3}$ (one per cell of $\psi$, with the weights $1/e_{il}$), and each point is $\bar y$ when $\rho_i = \bar\rho_i$ and $s = \bar s$. So $|m - \bar y| \le 1 + |\rho_2 - \bar\rho_2| + |\rho_3 - \bar\rho_3| + |s - \bar s|$. The mode is within $1$ of $s\rho_2/(\rho_2 + \rho_3)$, which is $\bar y$ at the center and moves by at most $|s - \bar s| + |\rho_2 - \bar\rho_2| + |\rho_3 - \bar\rho_3|$. By Lemma~\ref{lem:dpcounts}(e), $|\rho_i - \bar\rho_i| \le 6\rho + 3$. The mode of $y_0$ is within $2$ of $C_2\rho_1/(\rho_1 + \rho_2 + \rho_3)$, and $\bar y_0 = e_{1,2} = C_2\bar\rho_1/(\rho_1 + \rho_2 + \rho_3)$, so with Step~2, $|s - \bar s| = |y_0 - \bar y_0| \le D^\ast + 6\rho + 5$. If $m$ is an end of the support, the bound on $|m - \mu|$ still holds: $\mu$ is in the support, so $m$ is closer to $\mu$ than the minimizer over all the integers. So $|m - \mu| = O(\rho + \sqrt N)$, and one value of $y_0$ costs $O(\rho + \sqrt N)$.
+\emph{Step 3: all the values of $y_0$ of one call.} For a fixed $y_0$, the count $y$ of the second row in the second column is a hypergeometric draw, with mode $\mu$, and the rest of the statistic is a convex function $\psi$ of $y$. The method finds a minimizer $m$ of $\psi$ and the two ends $y_a \le m \le y_b$ of the values with $\psi < t'$ minus the past, and needs the two tails outside these ends. In each direction, $y_0$ moves by one unit at a time, and so does the number $s = C_2 - y_0$ of draws left.
+\begin{itemize}[nosep]
+  \item \emph{Minimizer.} It moves by at most one unit (Lemma~\ref{lem:walk}), so it costs $O(1)$ evaluations for each $y_0$, after a first search in $O(\log N)$.
+  \item \emph{Ends.} With the terms extended as in the proof of Lemma~\ref{lem:gallop}, the points $(y_0, y)$ with a statistic below $t'$ form a convex set. The values of $y_0$ with a non-empty interval are consecutive (Lemma~\ref{lem:interval}(a) for the three counts of the second column), and along them each end goes up and then down, or the reverse. A table with a statistic below $t'$ is in $B(\rho)$ (Lemma~\ref{lem:dpcounts}(a)), so each end stays in an interval of length $2\rho$. So the ends move by $O(\rho)$ units in all, and the searches for them cost $O(\rho + \sqrt N)$ evaluations.
+  \item \emph{Tails.} Each tail follows from the last one with one term for each unit that $s$ or the end moves (Lemma~\ref{lem:hterms}(a)): $O(\rho + \sqrt N)$ terms in all. The first two tails of each direction are summed from their ends. By Lemma~\ref{lem:drawtail}, such a sum has at most $|m - \mu| + 4 + \sqrt{21(N + 2)}$ terms, up to the constant for a smaller precision, because the terms before the mode are at most $|m - \mu| + 1$.
+  \item \emph{Empty intervals.} All the values of $y$ are in the tail, and the term is the probability of $y_0$.
+\end{itemize}
+It remains to bound $|m - \mu|$. For the probability statistic, $\psi$ is a constant minus the logarithm of the law of $y$, so $m$ is a mode. For $X^2$, we use the center. Write $\rho_i$ for the remaining row totals of the entry and $s = C_2 - y_0$ for the draws left in the second column, and let $\bar\rho_i$, $\bar s$ and $\bar y = e_{2,2}$ be their values at the center $e$. The real minimizer of $\psi$ is a weighted mean of four points, $e_{2,2}$, $\rho_2 - e_{2,3}$, $s - e_{3,2}$ and $s - \rho_3 + e_{3,3}$ (one per cell of $\psi$, with the weights $1/e_{il}$), and each point is $\bar y$ when $\rho_i = \bar\rho_i$ and $s = \bar s$. So $|m - \bar y| \le 1 + |\rho_2 - \bar\rho_2| + |\rho_3 - \bar\rho_3| + |s - \bar s|$. The mode is within $1$ of $s\rho_2/(\rho_2 + \rho_3)$, which is $\bar y$ at the center and moves by at most $|s - \bar s| + |\rho_2 - \bar\rho_2| + |\rho_3 - \bar\rho_3|$. By Lemma~\ref{lem:dpcounts}(e), $|\rho_i - \bar\rho_i| \le 6\rho + 3$. The mode of $y_0$ is within $2$ of $C_2\rho_1/(\rho_1 + \rho_2 + \rho_3)$, and $\bar y_0 = e_{1,2} = C_2\bar\rho_1/(\rho_1 + \rho_2 + \rho_3)$, so with Step~2, $|s - \bar s| = |y_0 - \bar y_0| \le D^\ast + 6\rho + 5$. If $m$ is an end of the support, the bound on $|m - \mu|$ still holds: $\mu$ is in the support, so $m$ is closer to $\mu$ than the minimizer over all the integers. So $|m - \mu| = O(\rho + \sqrt N)$, and one call costs $O(\rho + \sqrt N)$.
 
-\emph{Step 4: total.} Steps~1 to~3 give $O\bigl(\rho^2\cdot\sqrt N\cdot(\rho + \sqrt N)\bigr) = O(\rho^2N + \rho^3\sqrt N)$.
+\emph{Step 4: total.} There are $O(\rho^2)$ calls, one for each kept entry of stage $1$. Steps~1 to~3 give $O\bigl(\rho^3 + \rho^2(\rho + \sqrt N)\bigr) = O(\rho^3)$, because $\rho^2 \ge 4N$.
 \end{proof}
 
 \begin{proof}[Proof of Theorem~\ref{thm:dpmitm} and of Proposition~\ref{prop:t23}(b)]
 By Proposition~\ref{prop:dpgen}, it is enough to bound $\rho^2 = 2N(\Theta + 2)$. Also $\Theta = O(N\log N)$ for fixed $r$ and $c$, so $\log\rho = O(\log N)$.
 
-\emph{$X^2$.} Here $\Theta = \max(t, 0)$. Part~(b) of the paragraph on $r \times c$ tables gives $t \le \frac{8rc}{3}\log\frac{2rc}{p} = O(1 + \log(1/p))$ when $\log(1/p) \le \zeta N$ and $N \ge N_0$, with $\zeta$ and $N_0$ that depend only on $r$, $c$ and $\gamma$. In the other cases, use $t \le X^2(x^{\mathrm{obs}}) \le (r - 1)N$: it is at most $(r - 1)\log(1/p)/\zeta$ when $\log(1/p) > \zeta N$, and at most $(r - 1)N_0$ when $N < N_0$. So $\rho^2 = O(N(1 + \log(1/p)))$ in all cases. For $c \ge 4$, Proposition~\ref{prop:dpgen}(a) gives the theorem. For a $3 \times 3$ table, part~(b) gives
-\[
-  O\bigl(N^2(1 + \log(1/p)) + N^2(1 + \log(1/p))^{3/2}\bigr) = O\bigl(N^2(1 + \log(1/p))^{3/2}\bigr).
-\]
+\emph{$X^2$.} Here $\Theta = \max(t, 0)$. Part~(b) of the paragraph on $r \times c$ tables gives $t \le \frac{8rc}{3}\log\frac{2rc}{p} = O(1 + \log(1/p))$ when $\log(1/p) \le \zeta N$ and $N \ge N_0$, with $\zeta$ and $N_0$ that depend only on $r$, $c$ and $\gamma$. In the other cases, use $t \le X^2(x^{\mathrm{obs}}) \le (r - 1)N$: it is at most $(r - 1)\log(1/p)/\zeta$ when $\log(1/p) > \zeta N$, and at most $(r - 1)N_0$ when $N < N_0$. So $\rho^2 = O(N(1 + \log(1/p)))$ in all cases. For $c \ge 4$, Proposition~\ref{prop:dpgen}(a) gives the theorem. For a $3 \times 3$ table, part~(b) gives $O(\rho^3) = O\bigl((N(1 + \log(1/p)))^{3/2}\bigr)$.
 
 \emph{Probability statistic.} Let $K = \sum_i\log R_i! + \sum_j\log C_j! - \log N!$, so $T(x) = K - \log\Pr(X = x)$, and $\Lambda = t - Q^\star = (K - Q^\star) + \log(1/\Pr(X = x^{\mathrm{obs}})) - \tau$.
 With $\sigma(v) = \log v! - v\log v + v \in [\frac12\log(2\varpi v), \frac12\log(2\varpi v) + \frac1{12v}]$ for $v \ge 1$, $K - Q^\star = \sum_i\sigma(R_i) + \sum_j\sigma(C_j) - \sigma(N) \le \frac{r + c - 1}{2}\log(2\varpi N) + \frac{r + c}{12}$.
@@ -2200,7 +2199,7 @@ So $\Theta \le \max(\Lambda, 0) + \Gamma = \log(1/p) + O(rc\log N) + \gamma_{\ma
 \end{proof}
 
 \begin{remark}[Underflow in the tail sums]\label{rem:underflow}
-In floating point, a term of a tail sum below the smallest positive double is $0$. The ratio test of the stop rule needs a positive previous term, so without care a tail sum that starts in this region would run to the end of the support of the draw, $O(N)$ terms. This can happen only when the start is more than about $\sqrt{1490\operatorname{Var}}$ from the mode, that is for $\Theta$ above several hundred ($p$ far below $10^{-100}$). Our implementation stops a tail sum at its first zero term after the mode: the terms decrease after the mode, so all the next terms are $0$ too. So Lemma~\ref{lem:drawtail} also holds in floating point.
+In floating point, a term of a tail sum below the smallest positive double is $0$. The ratio test of the stop rule needs a positive previous term, so without care a tail sum that starts in this region would run to the end of the support of the draw, $O(N)$ terms. This can happen only when the start is more than about $\sqrt{1490\operatorname{Var}}$ from the mode, that is for $\Theta$ above several hundred ($p$ far below $10^{-100}$). Our implementation stops a tail sum at its first zero term after the mode: the terms decrease after the mode, so all the next terms are $0$ too. So Lemma~\ref{lem:drawtail} also holds in floating point. For $3 \times 3$ tables and $p$ below about $10^{-270}$, the updates of the tails stop (Appendix~\ref{app:impl}), and each tail is summed from its end; the bound $O(\rho^3)$ of Proposition~\ref{prop:dpgen}(b) is then not proved for our implementation.
 \end{remark}
 
 \paragraph{The Mann--Whitney test.}
@@ -2330,6 +2329,12 @@ $B$ is the smaller group, so the stored list is the shorter one.
 The sort is a counting sort into $|L_B|$ buckets of equal width in $T_B$, followed by a sort inside each bucket, and a search reads the cumulative sum before the bucket of its value and searches inside this bucket.
 When the values of $T_B$ are spread, each bucket has $O(1)$ points on average, and the sort and each search cost $O(1)$; buckets with many points come from tied values, and cost a factor $O(\log\rho)$ at most.
 
+
+\paragraph{Updates of the tails.} The updates of Sections~\ref{sec:rows} and~\ref{sec:smallp} (tail pass, $2 \times 3$ and $3 \times 3$ tables) keep the tail and its end term as pairs of doubles: an unevaluated sum of two doubles. The sums and products of such pairs are those of \citet{dekker1971} and \citet{joldes2017}. For the step from one term to the next, we use a product and a quotient with only one division; its relative error is at most $25 \times 2^{-106}$. So we count $4 \times 10^{-31}$ per operation. The ratios of two consecutive terms are quotients of integers that are exact in one double for $N < 1.8 \times 10^8$ (for the binomial law, with one constant as a pair).
+
+The method keeps a bound $\mathrm{err}$ of the absolute error: each step adds $4 \times 10^{-31}$ times the size of its two numbers, and the size of the term times the error bound of the term. A tail is summed again from its end in four cases: $\mathrm{err}$ is more than $10^{-13}$ of the tail, which needs a tail that falls by many orders of magnitude; the move is longer than the last sum, as at the turn of a loop; the end term is below $10^{-270}$, where a pair of doubles loses digits; or the end is at the border of the support.
+
+All the terms of a sum have the scale of its first term. The error of the logarithm of this first term is therefore one common factor, which the updates do not change and which $\mathrm{err}$ does not include. For multinomial tests and $2 \times 3$ tables, this logarithm has the precise form given below. For $3 \times 3$ tables, it is a difference of log-factorials, and its error grows with $N$: we expect a relative error of about $10^{-10}$ at $N = 10^5$.
 
 \paragraph{The cost model of the Mann--Whitney test.} Let $q = n_1/N$ and $L = \sum_i\log(c_i + 1) + 25\log 10$.
 \begin{itemize}[nosep]

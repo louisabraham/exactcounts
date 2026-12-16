@@ -101,13 +101,13 @@ def make_case(family, shape, n, seed=0):
 def _ours(family, case):
     import exactcounts as ec
     if family == "gof":
-        return ec.gof_test(case["x"], case["p"], "chisq").pvalue
+        return ec.multinomial_test(case["x"], case["p"], "chisq").pvalue
     if family == "t2k":
         return ec.table_test([case["x"], case["y"]], "prob").pvalue
     if family == "rxc":
         return ec.table_test(case["table"], "prob").pvalue
     if family == "ranks":
-        return ec.rank_test(case["x"], case["y"]).pvalue
+        return ec.mann_whitney_test(case["x"], case["y"]).pvalue
     if family == "ks1":
         return ec.ks_test(case["x"], case["p"]).pvalue
     if family == "ks2":

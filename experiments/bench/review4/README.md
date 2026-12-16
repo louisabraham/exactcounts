@@ -24,7 +24,9 @@ Checks: the updates and the direct sums give the same p (largest relative differ
 
 ## Results
 
-**1. Tail pass.** There are 4 update steps per row, for every n: the updates alone cost as much as the number of rows, as the theory says (exponents 0.50, 1.00 and 0.51 for k = 3, k = 4 and 2 x 3 tables). The new sums are rare per row (3 % of the rows at n = 1e4, 1 % at 1e7), but each one is long. They are more than half of the terms from about n = 1e4 (2 x 3: from n = 1e3), and 95 % at n = 1e7. They take half of the time from about n = 3e5 (k = 3) and 4e5 (k = 4), and near n = 1e7 for 2 x 3 tables. So the time of the tail pass grows as n^0.68 (k = 3) and n^1.15 (k = 4).
+**1. Tail pass.** There are 4 to 5 update steps per row, for every n. The updates use pairs of doubles (`tail_update.hpp`). The bound of the rounding error never asks for a new sum: a tail is summed from its end only at the start of a loop and at its turn. The times grow as n^0.51 (k = 3), n^0.99 (k = 4) and n^0.47 (2 x 3 tables), as the rows (0.50, 1.00 and 0.50). The tail pass takes 2.4 times the first pass for k = 3 and 1.8 to 2.0 times for k = 4, for every n.
+
+Before 16 December 2026, the updates used one double. A new sum was then necessary every 100 to 400 steps because of the error bound; these sums took half of the time at n = 3e5 (k = 3), and the fitted exponents were 0.68 (k = 3) and 1.15 (k = 4). The two versions have the same speed near n = 1e5; below, the old one was faster (k = 3, n = 1000: 5.8 against 11.3 microseconds), above, the new one (n = 1e7: 2.7 against 1.1 ms).
 
 **2. Merging.** Unequal margins and X^2: nothing is merged (1.00 to 1.02 pairs per entry from N = 192). Equal row totals and equal column totals: X^2 takes few values (it is a constant times a sum of squares of integers), and 2 to 149 pairs are merged into one entry for N >= 192 (the most for 3 x 6 at N = 768).
 

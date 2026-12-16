@@ -104,6 +104,7 @@
 #include <vector>
 
 #include "result.hpp"
+#include "tail_update.hpp"
 #include "rxc_bounds.hpp"
 
 namespace exactcounts {
@@ -263,6 +264,17 @@ struct Draw {
   }
 };
 
+// log h(y) from the table of log factorials, for the tails that are updated
+// from one draw to the next (tail_update.hpp).
+struct LdTable {
+  const double* lf = nullptr;
+  double operator()(int y, int c0, int c1, int m) const {
+    auto lC = [this](int n, int k) { return lf[n] - lf[k] - lf[n - k]; };
+    return lC(c0, y) + lC(c1, m - y) - lC(c0 + c1, m);
+  }
+};
+using TableTails = detail_tails::TailTracker<detail_tails::HypergeometricLaw<LdTable>>;
+
 // f convex on the integers [lo, hi], m an argmin. Returns the largest
 // v <= m with f(v) >= thr (lo - 1 if none); f decreases on [lo, m].
 // Search from the hint h, with steps 1, 2, 4, ... and then a bisection.
@@ -335,6 +347,9 @@ inline double search_seconds(double max_seconds, double log_bound) {
 
 // The closed form of the last two columns is used when c <= close2_max_c.
 inline int close2_max_c = 3;
+// Rows with equal totals (Net::split_run): 0 = the cheaper listing, 1 = always as
+// a run, 2 = always one row at a time (1 and 2: for the tests).
+inline int run_option = 0;
 
 // Runs f(worker, i) for i in [0, n) on `threads` threads.
 template <class F>
@@ -721,6 +736,29 @@ struct Net {
     }
   }
 
+  // A run of L >= 3 rows is listed without pruning: about C^(L-1) / (L! (L-1)!)
+  // sequences for a column total C. One row at a time, only the values with a
+  // penalty below the slack are listed: at most w^(L-1) columns, with w the
+  // number of these values. True when the second way is clearly cheaper (large
+  // tables: w is of order sqrt(C)).
+  bool split_run(int i, int L) const {
+    if (L < 3 || bmode_ || run_option == 1) return false;
+    if (run_option == 2) return true;
+    const double C_k = C[k_];
+    double seq = 1.0;
+    for (int l = 2; l <= L; ++l) seq *= C_k / (double(l) * (l - 1));
+    if (seq < 1e5) return false;
+    const int cp = std::min(rho_[i], C[k_]);
+    const double* gi = g[i][k_].data();
+    auto in = [&](int x) { return gi[x] - th_[i] * x - m0_[i] < slack_; };
+    const int x0 = xstar(i, k_, th_[i], cp);
+    if (!in(x0)) return false;
+    int lo = 0, hi = cp;  // ends of the interval of values (the penalty is convex)
+    for (int b = x0; lo < b;) { const int m = lo + (b - lo) / 2; if (in(m)) b = m; else lo = m + 1; }
+    for (int a = x0; a < hi;) { const int m = a + (hi - a + 1) / 2; if (in(m)) a = m; else hi = m - 1; }
+    return 4.0 * std::pow(double(hi - lo + 1), L - 1) < seq;
+  }
+
   // Lists the columns of node u at stage k for the pasts in [pmin, pmax].
   // Returns the mass of the columns with all completions in the tail; the
   // other columns go to tmp (merged by child and T; h = probability).
@@ -737,17 +775,17 @@ struct Net {
     th.assign(s.th.begin() + o, s.th.begin() + o + r); m0.assign(s.m0.begin() + o, s.m0.begin() + o + r);
     tu.assign(s.tu.begin() + o, s.tu.begin() + o + r); cm.assign(s.cm.begin() + o, s.cm.begin() + o + r);
     rho_ = rho.data(); th_ = th.data(); m0_ = m0.data(); tu_ = tu.data(); cm_ = cm.data();
+    slack_ = lim + margin - pmin - s.lb[u];
+    bo_ = pmax + s.ubl[u] - lim + margin;
     runl_.assign(r + 1, 1);
     for (int i = 0; i < r;) {
       int j = i + 1;
       while (j < r && grp[j] == grp[i] && rho[j] == rho[i] && th[j] == th[i] && m0[j] == m0[i] && tu[j] == tu[i] &&
              cm[j] == cm[i])
         ++j;
-      runl_[i] = j - i;
+      if (!split_run(i, j - i)) runl_[i] = j - i;
       i = j;
     }
-    slack_ = lim + margin - pmin - s.lb[u];
-    bo_ = pmax + s.ubl[u] - lim + margin;
     tmp.clear();
     bulkacc = Neu();
     outacc = Neu();
@@ -1060,9 +1098,12 @@ struct Net {
   // the tail is y <= a or y >= b, two sums of the hypergeometric law of y.
   // A listing of a row goes out from the mode and stops when the rest of
   // the mass is below 1e-18 of the sum found, or below 1e-300 of the mass
-  // listed (geometric bound): at most O(sqrt(N log N)) values per row.
+  // listed (geometric bound): at most O(sqrt N) values per row. From one value
+  // to the next, rem changes by 1 and a, b by a few units, so the two tails
+  // are changed from the last ones (tail_update.hpp): O(1) terms per value.
   const int* q_rho = nullptr;
   std::vector<int> q_ha, q_hb, q_hm;  // hints of the searches
+  TableTails q_low, q_up;             // tails of the last draw of the last two rows
   double phi2(int i, int x) const { return g[i][c - 2][x] + g[i][c - 1][q_rho[i] - x]; }
   double pair2(int pop, int rem, double thr) {
     const int i = r - 2;
@@ -1081,6 +1122,10 @@ struct Net {
       for (int y = std::max(ya + 1, d.lo); y <= std::min(yb - 1, d.hi); ++y) cen += std::exp(d.lh(y));
       if (cen <= 0.9) return std::max(0.0, 1.0 - cen);
     }
+    if (tail_method_option != TailMethod::Direct) {
+      std::int64_t terms = 0;
+      return q_low.get(rem, ya, terms) + q_up.get(rem, yb, terms);
+    }
     return (ya >= d.lo ? d.tail(ya, d.lo, -1) : 0.0) + (yb <= d.hi ? d.tail(yb, d.hi, +1) : 0.0);
   }
   double rows2(int i, int pop, int rem, double thr) {
@@ -1094,7 +1139,7 @@ struct Net {
     };
     // from the mode outward; stop when the rest (geometric bound) < 1e-18 of
     // the sum, or < 1e-300 of the mass listed (when the tail found is 0 or
-    // tiny: then at most O(sqrt(N log N)) values, and the mass left out is
+    // tiny: then at most O(sqrt N) values, and the mass left out is
     // below 1e-300 of the mass of the entry)
     double listed = 0;
     for (int dir = -1; dir <= 1; dir += 2) {
@@ -1115,6 +1160,12 @@ struct Net {
     q_rho = S[c - 2].s(u);
     int pop = 0;
     for (int i = 0; i < r; ++i) pop += q_rho[i];
+    for (TableTails* t : {&q_low, &q_up}) {
+      t->law.c0 = q_rho[r - 2]; t->law.c1 = q_rho[r - 1];
+      t->law.logp.lf = lf.data();
+      t->reset();
+    }
+    q_up.upper = true;
     return rows2(0, pop, C[c - 2], lim - P);
   }
 

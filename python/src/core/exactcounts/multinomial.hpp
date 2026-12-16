@@ -147,19 +147,27 @@ static double binom_upper(int M, double w, int e, const double *hs) {
 
 // Binomial law for TailTracker (tail_update.hpp): Y_m ~ Bin(m, w).
 struct BinomLaw {
-  double w = 0.5, odds = 1.0, q1 = 0.5;  // odds = w / (1 - w), q1 = 1 - w
+  double w = 0.5;
+  // q1 = 1 - w (exact), odds = w / q1 and the inverses
+  detail_tails::DD q1{0.5, 0.0}, q1i{2.0, 0.0}, odds{1.0, 0.0}, oddsi{1.0, 0.0};
   const double *hs = nullptr;
   void init(double w_, const double *hs_) {
+    using namespace detail_tails;
     w = w_;
-    q1 = 1.0 - w_;
-    odds = w_ / q1;
+    q1 = two_sum(1.0, -w_);
+    q1i = div(DD{1.0, 0.0}, q1);
+    odds = div(DD{w_, 0.0}, q1);
+    oddsi = div(q1, w_);
     hs = hs_;
   }
   int lo(int) const { return 0; }
   int hi(int m) const { return m; }
-  double h(int, int) const { return w; }
-  double ry(int m, int y) const { return (m - y) / (y + 1.0) * odds; }
-  double rm(int m, int y) const { return (m + 1.0) / (m + 1.0 - y) * q1; }
+  static double ratio_eps() { return 0.0; }
+  detail_tails::Ratio h(int, int) const { return {{w, 0.0}, 1.0}; }
+  detail_tails::Ratio ry(int m, int y) const { return {detail_tails::mul(odds, double(m - y)), y + 1.0}; }
+  detail_tails::Ratio ryi(int m, int y) const { return {detail_tails::mul(oddsi, y + 1.0), double(m - y)}; }
+  detail_tails::Ratio rm(int m, int y) const { return {detail_tails::mul(q1, m + 1.0), m + 1.0 - y}; }
+  detail_tails::Ratio rmi(int m, int y) const { return {detail_tails::mul(q1i, m + 1.0 - y), m + 1.0}; }
   double lpmf(int m, int y) const { return binom_lpmf(m, y, w, hs); }
 };
 

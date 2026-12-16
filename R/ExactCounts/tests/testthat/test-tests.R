@@ -9,12 +9,12 @@ test_that("table_test agrees with fisher.test", {
   expect_equal(table_test(matrix(c(3, 1, 1, 3), 2))$p.value, 17 / 35, tolerance = 1e-13)
 })
 
-test_that("rank_test agrees with wilcox.test exact with ties", {
+test_that("mann_whitney_test agrees with wilcox.test exact with ties", {
   x <- c(5, 10, 12, 8, 3); y <- c(2, 6, 10, 12, 9)
   u <- rep(1:5, x); v <- rep(1:5, y)
   w <- suppressWarnings(wilcox.test(u, v, exact = TRUE))
-  expect_equal(rank_test(x, y)$p.value, w$p.value, tolerance = 1e-10)
-  expect_equal(unname(rank_test(x, y)$statistic), unname(w$statistic))
+  expect_equal(mann_whitney_test(x, y)$p.value, w$p.value, tolerance = 1e-10)
+  expect_equal(unname(mann_whitney_test(x, y)$statistic), unname(w$statistic))
 })
 
 test_that("ks_test two samples agrees with ks.test exact", {
@@ -50,9 +50,9 @@ test_that("bounds are ordered and box probability is a probability", {
   bg <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), cells = 2e6, method = "grid", variant = "brown")
   expect_equal(bg$p.bounds[["lower"]], 0)
   expect_true(b$p.value <= bg$p.bounds[["upper"]])
-  u <- gof_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8), method = "chain")
+  u <- multinomial_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8), method = "dp")
   expect_null(u$p.bounds)
-  expect_lt(abs(u$p.value - gof_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
+  expect_lt(abs(u$p.value - multinomial_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
                                        method = "mitm")), 1e-9)
   expect_error(ks_test(c(1, 2, 3)))
 })

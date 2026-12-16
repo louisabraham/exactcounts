@@ -251,6 +251,8 @@ def conj_slope(fam, s, method):
     if fam == "t2k":
         return math.ceil(s / 2) / 2
     if fam == "rxc":
+        if list(s) == [3, 3]:
+            return 1.5  # last-level bypass
         return (s[0] - 1) * math.ceil(s[1] / 2) / 2
     # dynamic programming: n^2 min(n, sqrt(77 k n)), which is n^3 for n < 77 k
     return 3 if method == "dp-ranksum" else math.ceil(s / 2) / 2

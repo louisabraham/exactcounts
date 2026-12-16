@@ -230,21 +230,11 @@ struct Hyp {
   }
 };
 
-// Hypergeometric law for TailTracker (tail_update.hpp): Y_m = white balls
-// in m draws from c0 white and c1 black balls.
-struct HypLaw {
-  int c0 = 0, c1 = 0;
-  int lo(int m) const { return std::max(0, m - c1); }
-  int hi(int m) const { return std::min(c0, m); }
-  double h(int m, int y) const { return double(c0 - y) / (double(c0) + c1 - m); }
-  double ry(int m, int y) const {
-    return double(c0 - y) * (m - y) / ((y + 1.0) * (double(c1) - m + y + 1));
-  }
-  double rm(int m, int y) const {
-    return (double(c1) - m + y) / (m + 1.0 - y) * ((m + 1.0) / (double(c0) + c1 - m));
-  }
-  double lpmf(int m, int y) const { return ldhyper(y, c0, c1, m); }
+// Hypergeometric law for TailTracker (tail_update.hpp).
+struct LdHyper {
+  double operator()(double y, double c0, double c1, double m) const { return ldhyper(y, c0, c1, m); }
 };
+using HypLaw = detail_tails::HypergeometricLaw<LdHyper>;
 
 using detail_rxc::argmin;
 using detail_rxc::down_end;

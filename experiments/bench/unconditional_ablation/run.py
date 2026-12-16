@@ -6,7 +6,7 @@ time     time per p-value against n for each cell, on the cases and with the tim
 quality  900 random tables (generator and seed of core/tests/compare_unconditional.py), all alternatives,
          both variances, and Boschloo's one-sided tests: p-value of each cell against the reference maximum
 large    the cases of the benchmark at larger n, our sum: the two optimizers (and SciPy's with more points, ours with
-         12 refined local maxima) against the reference maximum
+         6 refined local maxima) against the reference maximum
 
 A run of one part replaces the lines of this part in results.jsonl.
 """
@@ -155,8 +155,8 @@ def large_one(a):
     n, seed = a
     table = make_case("barnard", 2, n, seed)["table"]
     s = C.OurSum(table)
-    # all with our sum: the two optimizers, SciPy's with more points, ours with 12 refined local maxima
-    runs = {"shgo 32": C.opt_shgo, "ours": C.opt_core, "ours, 12 refined": lambda s: C.opt_grid(s, refined=12)}
+    # all with our sum: the two optimizers, SciPy's with more points, ours with 6 refined local maxima, the old choice
+    runs = {"shgo 32": C.opt_shgo, "ours": C.opt_core, "ours, 6 refined": lambda s: C.opt_grid(s, refined=6)}
     for m in SHGO_LARGE:
         runs[f"shgo {m}"] = lambda s, m=m: C.opt_shgo(s, m)
     p, calls = {}, {}

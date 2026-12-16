@@ -2,6 +2,29 @@
 
 ## 0.2.0 (unreleased)
 
+- One interface in Python and R. Each test has one function, named as in the
+  paper: `multinomial_test` (was `gof_test`), `table_test`, `ks_test`,
+  `cvm_test`, `watson_test`, `mann_whitney_test` (was `rank_test`),
+  `barnard_test`, `boschloo_test`. The functions of the multinomial law have
+  the prefix `multinomial_`: `multinomial_pvalue`, `_statistic`, `_cdf`,
+  `_critical_value`, `_power`, `_outcomes` (was `high_mass_outcomes`),
+  `_expectation` (Python: no prefix before; R: prefix `gof_` before). Their
+  methods have the names of the paper: `"bypass"` (was `"rows"`), `"mitm"`,
+  `"dp"` (was `"chain"`), `"bb"`. The old names are removed.
+- Updates of the tails (`tail_update.hpp`): the numbers are pairs of doubles
+  (about 32 digits), with a bound of the rounding error. Before, with one
+  double, a tail was summed again every 100 to 400 steps, and these sums took
+  most of the time for large n. Now only the first tails of a loop are summed
+  from their end: the tail pass grows as n^0.50 (k = 3) and n^1.00 (k = 4), as
+  the first pass (before: n^0.68 and n^1.15). k = 3, n = 1e7: 2.4 times
+  faster; n = 1000: 6 microseconds slower; the same speed near n = 1e5.
+- 3 x 3 tables: the two tails are updated from one value of the loop to the
+  next, and three rows with equal totals are listed one at a time when this is
+  cheaper: O(N^1.5) instead of O(N^2) (9 to 18 times faster for N from 65536
+  to 524288).
+- Barnard and Boschloo: 12 local maxima of the grid are refined instead of 6.
+  For equal samples and a two-sided test, the old choice missed 11 of 300
+  maxima for n >= 4096 (by at most 0.0014).
 - Tables with a time limit (`table_rxc`, `table_test(max_seconds > 0)`): new
   certified bounds from the conditional law of the statistic
   (`rxc_bounds.hpp`; proofs in `experiments/bounds/README.md`). (1) Chernoff

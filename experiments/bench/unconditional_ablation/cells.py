@@ -118,10 +118,10 @@ def opt_shgo(s, n=32):
     return -shgo(s.objective, args=s.args, bounds=((0, 1),), n=n, sampling_method="sobol").fun
 
 
-def opt_grid(s, n=32, refined=6):
+def opt_grid(s, n=32, refined=12):
     """Port of maximize_log_p and golden_max of core/exactcounts/unconditional.hpp: same points, same order.
 
-    refined: number of local maxima of the grid that are refined (6 in the package)."""
+    refined: number of local maxima of the grid that are refined (12 in the package; 6 before)."""
     obj, args = s.objective, s.args
 
     def f(theta):

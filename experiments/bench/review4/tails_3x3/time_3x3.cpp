@@ -1,4 +1,4 @@
-#include "core/exactcounts/rxc.hpp"
+#include "exactcounts/exactcounts.hpp"
 #include <chrono>
 #include <cstdio>
 #include <random>
@@ -19,13 +19,13 @@ int main(int argc, char** argv){
     std::sort(v.begin(), v.end());
     double p[2], s[2];
     for (int u = 0; u < 2; ++u) {
-      if (u) setenv("UPD", "1", 1); else unsetenv("UPD");
+      if (u) exactcounts::tail_method_option = exactcounts::TailMethod::Auto; else exactcounts::tail_method_option = exactcounts::TailMethod::Direct;
       auto a = std::chrono::steady_clock::now();
       auto r = exactcounts::table_rxc(v[4].second, "chisq");
       s[u] = std::chrono::duration<double>(std::chrono::steady_clock::now() - a).count();
       p[u] = r.pvalue;
     }
-    std::printf("%7d p=%.12f diff=%.1e  now %.4f s  updated %.4f s  ratio %.1f\n", N, p[0], p[1] - p[0], s[0], s[1], s[0] / s[1]);
+    std::printf("%7d p=%.12f diff=%.1e  direct %.4f s  updated %.4f s  ratio %.1f\n", N, p[0], p[1] - p[0], s[0], s[1], s[0] / s[1]);
     std::fflush(stdout);
   }
 }

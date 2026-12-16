@@ -7,7 +7,7 @@ from fractions import Fraction
 
 import pytest
 
-from exactcounts import barnard_test, boschloo_test, rank_test, table_test
+from exactcounts import barnard_test, boschloo_test, mann_whitney_test, table_test
 
 
 def tables_2row(c, n1):
@@ -125,7 +125,7 @@ def test_rank_enumeration(alternative):
         y = [rng.randint(0, 6) for _ in range(k)]
         if sum(x) == 0 or sum(y) == 0:
             continue
-        r = rank_test(x, y, alternative)
+        r = mann_whitney_test(x, y, alternative)
         p, u = mwu_exact(x, y, alternative)
         assert r.pvalue == pytest.approx(p, abs=1e-12)
         assert r.statistic == pytest.approx(u, abs=1e-9)
@@ -137,7 +137,7 @@ def test_rank_matches_scipy_without_ties_direction():
     a = [i for i, v in enumerate(x) for _ in range(v)]
     b = [i for i, v in enumerate(y) for _ in range(v)]
     s = scipy.mannwhitneyu(a, b, alternative="less", method="asymptotic")
-    assert rank_test(x, y, "less").statistic == pytest.approx(s.statistic)
+    assert mann_whitney_test(x, y, "less").statistic == pytest.approx(s.statistic)
 
 
 @pytest.mark.parametrize("alternative", ["two-sided", "less", "greater"])
@@ -163,4 +163,4 @@ def test_bad_input():
         table_test([[1, 2, 3], [1, -2, 3]])
     assert table_test([[1, 2, 3]]).pvalue == 1.0   # one row: p = 1
     with pytest.raises(ValueError):
-        rank_test([1, 2], [1, 2], "both")
+        mann_whitney_test([1, 2], [1, 2], "both")

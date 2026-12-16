@@ -99,29 +99,11 @@ put("NsDpHi", f"{max(ns):.2f}", "the same, largest")
 put("NsStepLo", f"{min(st):.0f}", "measured ns per listing step (at least 1000 steps), smallest")
 put("NsStepHi", f"{max(st):.0f}", "the same, largest")
 
-# ------------------------------------------------------------ sentences of the paper (built from the numbers above)
-VAL = dict(x[len("\\newcommand{\\Mr"):].split("} % ")[0].split("}{", 1) for x in LINES)
+# the constants of the cost model that the paper gives (Section 3.5, Appendix B)
 header = (REPO / "core" / "exactcounts" / "ranks.hpp").read_text()
 for c in ("kNsPerDp = 0.18, kNsPerStep = 30, kNsPerStepMax = 150;", "lam = 12.5,", "0.5 * d::kNsPerStep * d::mitm_steps(cs, n1) <= 4 * tdp",
           "1e5 + tdp / d::kNsPerStepMax"):
     assert c in header, f"the cost model of ranks.hpp has changed: {c}"
-big = [v for k, v in S["merge"].items() if "|unequal|chisq|" in k and int(k.split("|")[4]) >= 192]
-VAL.update(ULo=f"{min(v['merge'] for v in big):.2f}", UHi=f"{max(v['merge'] for v in big):.2f}")
-TEXT = {
-    "TailText": r"""A new sum is rare, but it is long: its number of terms is of order $\sqrt n$. For $k = 3$, the updates cost about $4$ terms per row for every $n$, and a new sum is made for @TailThreeSumsPctNfour@ rows in $100$ at $n = 10^4$ and for @TailThreeSumsPctNseven@ rows in $100$ at $n = 10^7$. These few sums hold $@TailThreeSharePctNfour@\,\%$ of all the terms at $n = 10^4$, and $@TailThreeSharePctNseven@\,\%$ at $n = 10^7$. So in practice the time of the tail pass grows faster than the number of rows: for $n \ge 10^4$, as $n^{@TailThreeExpUpdate@}$ for $k = 3$ and $n^{@TailFourExpUpdate@}$ for $k = 4$, against $n^{@TailThreeExpFirst@}$ and $n^{@TailFourExpFirst@}$ for the first pass, and $n^{@TailThreeExpDirect@}$ and $n^{@TailFourExpDirect@}$ when each tail is summed again. For $k = 3$, the tail pass takes $@TailThreeRatioUpdateNfour@$ times the time of the first pass at $n = 10^4$, and $@TailThreeRatioUpdateNseven@$ times at $n = 10^7$.""",
-    "MergeText": r"""for $2 \times 6$, $3 \times 4$, $4 \times 4$ and $3 \times 6$ tables with unequal totals and $N \ge 192$, the lists have $@ULo@$ to $@UHi@$ pairs before the merge for one pair after it.""",
-    "MergeEqualText": r"""Tables with equal row totals and equal column totals are different: all the expected counts are equal, so $X^2$ is a constant times a sum of squares of integers, minus a constant, and it takes few values. There, the merge is important: it puts $@GrowFourFourMerge@$ pairs into one for a $4 \times 4$ table with $N = @GrowFourFourN@$, and $@GrowThreeSixMerge@$ for a $3 \times 6$ table with $N = @GrowThreeSixN@$ ($p$ near $10^{-3}$).""",
-    "DropText": r"""The drop acts only when $N$ is large enough: up to $N = 200$, at least $@KeptPctLoNtwohundred@\,\%$ of the states are kept. For $k = 10$ and $k = 30$ levels and $N$ from $200$ to $1000$, the number of operations grows as $N^{@DpExpNodropMidLo@}$ to $N^{@DpExpNodropMidHi@}$ with no drop and as $N^{@DpExpDropMidHi@}$ with the drop; for larger $N$, with the drop, it grows as $N^{@DpExpDropHighLo@}$ to $N^{@DpExpDropHighHi@}$. At $N = 1000$, the drop divides the number of operations by $@DropGainLoNthousand@$ to $@DropGainHiNthousand@$.""",
-    "JoinText": r"""for $k = 10$ and $k = 30$ levels and $N \ge 200$, it divides the number of operations by $@JoinWorkLo@$ to $@JoinWorkHi@$ and the time by $@JoinTimeLo@$ to $@JoinTimeHi@$.""",
-    "CostModelText": r"""Both costs are estimated before any run, in $O(k^2)$ operations. Let $q = n_1/N$.
-\emph{Dynamic programming.} The estimate uses a normal model of the states. After levels with $C$ observations in total, the variance of $j$ is $\sigma_J^2 = n_1\frac CN\bigl(1 - \frac CN\bigr)\frac{N - n_1}{N - 1}$. Given the mean value $j = qC$, the variance of $2s$ is $\sigma_S^2 = \frac{qC(C - qC)}{C - 1}V$, where $V$ is the variance of the doubled mid-ranks of these $C$ observations. The number of kept states is estimated by the area of an ellipse, $A(C) = \pi(\lambda\sigma_J + 1)(\lambda\sigma_S + 1)$ with $\lambda = 12.5$. A step that adds a level of $c_i$ observations costs $A(C)\min(c_i + 1,\ 2\lambda\sigma_x + 1) + A(C + c_i)$, where $\sigma_x^2 = (n_1 - qC)\frac{c_i}{N - C}\bigl(1 - \frac{c_i}{N - C}\bigr)$. The cost $D$ is the sum over the steps of the two passes, for the join level $c^\star$ that makes it smallest; the two passes then use this level. The estimated time is $0.18\,D$~ns.
-\emph{Listing.} The levels are sorted by decreasing total; the first $\lceil k/2\rceil$ levels are one group, the others are the second group. With $\sigma_i^2 = q(1 - q)\frac{c_i(N - c_i)}{N - 1}$, the outcomes of probability at least $e^{-L}$ are counted, in a normal model, as the points of a ball of radius $r$, where $r^2 = 2\bigl(L - \frac{k - 1}2\log(2\pi) - \sum_{i < k}\log\sigma_i\bigr)$, or $1$ if this is less than $1$. The estimated number of steps is $M = \sum_G v_{|G|}\,r^{|G|}\prod_{i \in G}\sigma_i$ over the two groups $G$, with $v_m$ the volume of the unit ball of dimension $m$.
-\emph{Choice.} $M$ is too large by a factor of $2$ or more in most cases, so we try the listing when half of its estimated time, at $30$~ns per step, is at most $4$ times that of the dynamic programming: $M \le 0.048\,D$. The listing counts its steps, and it stops after $10^5 + 0.18\,D/150$ steps. With at most $150$~ns per step, a stopped listing then costs at most the estimated time of the dynamic programming plus $15$~ms, and the dynamic programming starts from zero. The constants are fixed; we measured $@NsDpLo@$ to $@NsDpHi@$~ns per unit of $D$ and $@NsStepLo@$ to $@NsStepHi@$~ns per step of the listing.""",
-}
-for name, t in TEXT.items():
-    for v in set(t.split("@")[1::2]):
-        t = t.replace(f"@{v}@", str(VAL[v]))
-    LINES.append(f"\\providecommand{{\\Mr{name}}}{{{t}}}")
 
 OUT.write_text("% written by paper/scripts/review4_numbers.py\n" + "\n".join(LINES) + "\n")
 print(f"{OUT.relative_to(REPO)}: {len(LINES)} macros")

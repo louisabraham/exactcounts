@@ -428,7 +428,7 @@ def table_bounds(T, stat, out, extra):
 
 
 def do_gof(r, x, p, stat):
-    from exactcounts import pvalue
+    pvalue = ec.multinomial_pvalue
     x = ints(x); p = list(np.array(p, float) / sum(p)); n = sum(x)
     e = np.array(p) * n
     if stat == "llr":
@@ -440,7 +440,7 @@ def do_gof(r, x, p, stat):
     pe, t, how, est = ours_py(lambda: pvalue(x, p, stat=stat))
     out = dict(k=len(x), n=n, statistic_name=sname, statistic_recomputed=float(s.statistic), approx_p=float(s.pvalue),
                approx_method=am, exact_p=fl(pe), exact_stat_used=stat, exact_status=est,
-               exact_method=f"exactcounts.pvalue(stat='{stat}', method='auto', theta=0): exact sum over the multinomial null (rows / two groups)", time_ours_s=t)
+               exact_method=f"exactcounts.multinomial_pvalue(stat='{stat}', method='auto', theta=0): exact sum over the multinomial null (last-level bypass / meet in the middle)", time_ours_s=t)
     extra = {"time_ours_protocol": how}
     if t is not None and t < 5:
         for s2 in ("chisq", "llr", "prob"):
@@ -449,15 +449,15 @@ def do_gof(r, x, p, stat):
         try:
             b = limited(lambda: pvalue(x, p, stat=stat, theta=1.0, full=True))[0]
             out["bound_p"] = float(b["pvalue"])
-            extra["bound_method"] = "exactcounts.pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=" + str(b.get("below_theta"))
+            extra["bound_method"] = "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=" + str(b.get("below_theta"))
         except CallTimeout:
             extra["bound_method"] = "bound also stopped at 60 s"
         except RuntimeError as e:
             extra["bound_method"] = f"bound failed: {e}"
         try:   # certified bounds from the chain over the cells (binned statistic)
-            res = limited(lambda: ec.gof_test(x, p, stat, method="chain", max_seconds=LIMIT), lim=LIMIT + 15)[0]
+            res = limited(lambda: ec.multinomial_test(x, p, stat, method="dp", max_seconds=LIMIT), lim=LIMIT + 15)[0]
             extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
-            extra["bound_method"] = (extra.get("bound_method", "") + f"; exactcounts.gof_test(stat='{stat}', method='chain', "
+            extra["bound_method"] = (extra.get("bound_method", "") + f"; exactcounts.multinomial_test(stat='{stat}', method='dp', "
                                      f"max_seconds={LIMIT:.0f}): certified bounds (chain over the cells, binned statistic)")
             out["bound_p"] = min(out.get("bound_p") or 1.0, extra["bounds"][1])
         except CallTimeout:
@@ -553,11 +553,11 @@ def do_mwu(r, x, y):
     x = ints(x); y = ints(y)
     a = np.repeat(np.arange(len(x)), x); b = np.repeat(np.arange(len(y)), y)
     s = stats.mannwhitneyu(a, b, method="asymptotic", alternative="two-sided")
-    pe, t, how, est = ours_py(lambda: ec.rank_test(x, y, "two-sided").pvalue)
+    pe, t, how, est = ours_py(lambda: ec.mann_whitney_test(x, y, "two-sided").pvalue)
     out = dict(k=len(x), n=int(sum(x) + sum(y)), statistic_name="Mann-Whitney U1", statistic_recomputed=float(s.statistic),
                approx_p=float(s.pvalue), approx_method="scipy.stats.mannwhitneyu(method='asymptotic'), tie-corrected normal with continuity correction",
                exact_p=fl(pe), exact_status=est, exact_stat_used="U (two-sided, 2 x smaller tail, as scipy)",
-               exact_method="exactcounts.rank_test: exact permutation law of U given the ties (chain and two groups, or two groups for 3 and 5 levels)", time_ours_s=t)
+               exact_method="exactcounts.mann_whitney_test: exact permutation law of U given the ties (chain and two groups, or two groups for 3 and 5 levels)", time_ours_s=t)
     extra = {"time_ours_protocol": how, "U2": float(sum(x) * sum(y) - s.statistic)}
     if ARGS.existing:
         ex = r_wilcox(x, y)
@@ -812,14 +812,16 @@ def do_maxz(r, counts, null):
             return 1 - maxz.box2(lo, hi, p, n)
         name = "max |Pearson residual|"
     else:
-        zmax = float(ec.maxz_test(x.tolist(), list(p)).statistic)
-        f = lambda: ec.maxz_test(x.tolist(), list(p)).pvalue
+        # the C++ function; it is not in the public interface
+        mz = lambda: ec._core.maxz_1sample(x.tolist(), list(p), True)
+        zmax = float(mz()["statistic"])
+        f = lambda: mz()["pvalue"]
         name = "max Nigrini z (continuity corrected)"
     ps = float(2 * stats.norm.sf(zmax))
     pe, t, how, est = ours_py(f)
     out = dict(k=k, n=n, statistic_name=name, statistic_recomputed=zmax, approx_p=min(1.0, k * ps),
                approx_method="Bonferroni: k x two-sided normal p of the largest z", exact_p=fl(pe), exact_status=est,
-               exact_stat_used=name, exact_method="1 - P(box) by the chain (Levin's convolution): exactcounts.maxz_test, or tools/maxz.box2 for Pearson residuals", time_ours_s=t,
+               exact_stat_used=name, exact_method="1 - P(box) by the chain (Levin's convolution): maxz_1sample of the C++ core, or tools/maxz.box2 for Pearson residuals", time_ours_s=t,
                existing_exact_tool="none", existing_exact_status="no exact tool")
     extra = {"time_ours_protocol": how, "alt_p_single_cell": ps, "alt_p_sidak": 1 - (1 - ps) ** k}
     return out, extra
@@ -898,7 +900,7 @@ def alternatives(k, w):
 
 
 def do_power(r, pp):
-    from exactcounts import power
+    power = ec.multinomial_power
     w, n, k, alpha = pp["w"], int(pp["n"]), int(pp["k"]), float(pp["alpha"])
     df = k - 1; crit = stats.chi2.isf(alpha, df)
     approx = float(stats.ncx2.sf(crit, df, n * w * w))
@@ -908,7 +910,7 @@ def do_power(r, pp):
     out = dict(k=k, n=n, statistic_name="power", statistic_recomputed=None, approx_p=approx,
                approx_method="noncentral chi-square, ncp = n w^2 (G*Power)", exact_p=fl(pe), exact_status=est,
                exact_stat_used="power of Pearson X2 test with asymptotic critical value, one-cell alternative",
-               exact_method="exactcounts.power (exact multinomial sum)", time_ours_s=t,
+               exact_method="exactcounts.multinomial_power (exact multinomial sum)", time_ours_s=t,
                existing_exact_tool="none (G*Power uses the noncentral chi-square)", existing_exact_status="no exact tool")
     extra = {"time_ours_protocol": how, "alt_one_cell": list(map(float, one)), "alt_linear": list(map(float, lin)),
              "exact_power_linear_alt": lim_val(lambda: power(list(lin), list(p), n, alpha=alpha, stat="chisq", t=crit)),
@@ -1271,6 +1273,12 @@ def csv_val(v):
     return v
 
 
+NEW_NAMES = [("exactcounts.pvalue(", "exactcounts.multinomial_pvalue("), ("exactcounts.gof_test(", "exactcounts.multinomial_test("),
+             ("exactcounts.rank_test", "exactcounts.mann_whitney_test"), ("exactcounts.power ", "exactcounts.multinomial_power "),
+             ("exactcounts.maxz_test,", "maxz_1sample of the C++ core,"), ("method='chain'", "method='dp'"),
+             ("(rows / two groups)", "(last-level bypass / meet in the middle)")]
+
+
 def main():
     global ARGS
     ap = argparse.ArgumentParser()
@@ -1302,6 +1310,11 @@ def main():
             # the checks against the reported values are cheap: redo them, so a change of the check rules applies to all rows
             d = done[r["id"]]
             ex = json.loads(d["extra"]) if d.get("extra") else {}
+            # the names of our functions changed on 2026-12-16 (one interface in Python and R)
+            for old_name, new_name in NEW_NAMES:
+                if d.get("exact_method"): d["exact_method"] = d["exact_method"].replace(old_name, new_name)
+                for key in ("bound_method",):
+                    if isinstance(ex.get(key), str): ex[key] = ex[key].replace(old_name, new_name)
             if not is_size_row(d):
                 finish(d, ex); d["extra"] = json.dumps(ex, sort_keys=True)
         else:

@@ -4,14 +4,27 @@ Exact p-values for tests on counts, in Python and R, and the paper
 **"Computing p-values for count data: fast exact algorithms and a review of
 current practice"** (`paper/main.pdf`).
 
-| Test | Python | R |
-|---|---|---|
-| Multinomial goodness of fit (X², G, Cressie-Read, probability; for large n, certified bounds, or exact when the lists of the chain fit, as for X² with a uniform p) | `gof_test`, `pvalue`, `cdf`, `critical_value`, `power` | `gof_test`, `gof_pvalue`, `gof_cdf`, `gof_critical_value`, `gof_power` |
-| 2 x k and r x c tables (Fisher-Freeman-Halton, X²; certified bounds after a time limit) | `table_test` | `table_test` |
-| Mann-Whitney with ties | `rank_test` | `rank_test` |
-| Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | `barnard_test`, `boschloo_test` |
-| Ordered categories: KS (exact), Cramér-von Mises, Anderson-Darling, Watson (exact, or certified bounds for large cases) | `ks_test`, `cvm_test`, `watson_test` | `ks_test`, `cvm_test`, `watson_test` |
-| Any bounded function, to within eps | `expectation`, `high_mass_outcomes` | `gof_expectation`, `gof_high_mass` |
+Each test has one function, with the same name in Python and in R.
+
+| Test | Function |
+|---|---|
+| Multinomial tests: counts of one sample against known probabilities (X², G, Cressie-Read, probability) | `multinomial_test` |
+| 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X²) | `table_test` |
+| Ordered categories: Kolmogorov-Smirnov, one or two samples | `ks_test` |
+| Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` |
+| Categories on a circle: Watson | `watson_test` |
+| Mann-Whitney with ties | `mann_whitney_test` |
+| Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` |
+
+| For the multinomial law | Function |
+|---|---|
+| p-value only; statistic | `multinomial_pvalue`, `multinomial_statistic` |
+| distribution function; critical value; power | `multinomial_cdf`, `multinomial_critical_value`, `multinomial_power` |
+| most probable outcomes; expectation of any bounded function, to within eps | `multinomial_outcomes`, `multinomial_expectation` |
+
+When an exact p-value is too slow, the functions give certified bounds: with a
+time limit (`max_seconds`) for multinomial tests and tables, and with the size
+of the grid for Cramér-von Mises, Anderson-Darling and Watson.
 
 Every test returns the statistic and the p-value; the tests with certified
 bounds also return `p_lower` and `p_upper` (R: `p.bounds`). In the benchmark,
@@ -19,8 +32,8 @@ the package solves larger n than the exact tool in use today (ExactMultinom,
 `fisher.test`, `wilcox.test`, KSgeneral) for every shape, in 1 s and in 10 s.
 
 ```python
-from exactcounts import gof_test, table_test, ks_test
-gof_test([3, 9, 8], [0.2, 0.3, 0.5]).pvalue           # 0.3512...
+from exactcounts import multinomial_test, table_test, ks_test
+multinomial_test([3, 9, 8], [0.2, 0.3, 0.5]).pvalue   # 0.3512...
 table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]]).pvalue   # Fisher-Freeman-Halton, 0.1174...
 ks_test([12, 20, 25, 18, 5], [0.2] * 5).pvalue         # exact discrete KS, 0.0329...
 ```
@@ -33,20 +46,21 @@ ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
 
 ## How it works
 
-Under the null hypothesis, the counts of all these tests are independent
-cells conditioned on their total (Poisson cells: multinomial; binomial
-cells: multivariate hypergeometric). Merging cells keeps this structure, and
-gives three ways to sum over the outcomes: **rows** (one binomial or
-hypergeometric term per line of outcomes, O(n^((k-2)/2)); also 2 x 2 and
-2 x 3 tables), **two groups** (meet in the middle, O(n^(ceil(k/2)/2) log n))
-and a **chain** over the cumulative counts (KS, boxes; Cramér-von Mises,
-Watson and goodness of fit for large n, where the state also holds the
-partial statistic: its values are kept in a list while a state has few of
-them, which gives the exact p-value, and are rounded to bins otherwise,
-which gives certified bounds; `method="chain"`, or `max_seconds` with
-`method="auto"`, for goodness of fit).
-r x c tables and rank tests with ties use the chain from both ends, joined in
-the middle (rank tests: about n^3, against n^4 for `wilcox.test`).
+The null law of every test is a multinomial law (one sample) or the law of a
+table with fixed totals (two or more samples). In both, two groups of
+categories are independent given their totals. This gives three techniques:
+
+- **last-level bypass** (`method="bypass"`): the last two counts have a closed
+  form, so the innermost loop is one term; O(n^((k-2)/2)) for a multinomial
+  test. Also for 2 x 3 tables (O(N^(1/2))) and 3 x 3 tables (O(N^(3/2)));
+- **meet in the middle** (`method="mitm"`): the outcomes of two groups are
+  listed apart and joined; O(n^(ceil(k/2)/2) log n). Also for the larger
+  tables, and for Mann-Whitney with few levels;
+- **dynamic programming** (`method="dp"`): one probability per cumulative
+  count. Exact for KS; for Cramér-von Mises, Watson and multinomial tests
+  with many categories, exact when the partial sums take few values, and
+  certified bounds otherwise. For Mann-Whitney with many levels: about n^3,
+  against n^4 for `wilcox.test`.
 
 ## Contents
 
@@ -56,7 +70,7 @@ the middle (rank tests: about n^3, against n^4 for `wilcox.test`).
 | `python/` | Python package `exactcounts` (nanobind) and its tests |
 | `R/ExactCounts/` | R package `ExactCounts` (`.Call`) and its tests |
 | `experiments/bench/` | one benchmark protocol for all tests: correctness against enumeration, time against n, largest n in 1 s and in 10 s |
-| `data/published_tests/` | 2 637 published tests from 678 papers (2 109 with their counts), recomputed (CC BY 4.0): a random sample of open-access papers, field audits and targeted searches, with the protocol and the script |
+| `data/published_tests/` | 10 121 published tests from 1 015 papers (9 396 with their counts), recomputed (CC BY 4.0): a random sample of open-access papers, field audits and targeted searches, with the protocol and the script |
 | `paper/` | the paper; `paper/scripts/make_all.py` writes every figure, table and number |
 | `tools/` | `sync_core.sh` copies `core/exactcounts/` into both packages |
 

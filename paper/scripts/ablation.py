@@ -19,8 +19,8 @@ CELLS = {"scipy|scipy": ("SciPy", r"SciPy (\texttt{shgo})", "SciSci"), "scipy|ou
          "ours|scipy": ("ours", r"SciPy (\texttt{shgo})", "OursSci"), "ours|ours": ("ours", "ours", "OursOurs")}
 NS = {256: "Small", 2048: "Mid", 65536: "Large"}  # the values of n of the table
 LARGE = {64: "A", 256: "B", 1024: "C", 4096: "D", 16384: "E", 65536: "F"}  # names of the larger n in the macros
-# optimizers of the part "large": SciPy's (32 points), SciPy's with 256 points, ours, ours with 12 refined maxima
-OPTS = {"shgo 32": "Sci", "shgo 256": "SciMore", "ours": "Ours", "ours, 12 refined": "OursMore"}
+# optimizers of the part "large": SciPy's (32 points), SciPy's with 256 points, ours, ours with 6 refined maxima (the old choice)
+OPTS = {"shgo 32": "Sci", "shgo 256": "SciMore", "ours": "Ours", "ours, 6 refined": "OursLess"}
 MISS = 1e-8  # a maximum is missed when the p-value is below the reference by more than this
 
 

@@ -58,7 +58,7 @@ def table_test(table, stat="prob", *, threads=1, max_seconds=0.0):
     return TestResult._from_core(_core.table_rxc(t, stat, int(threads), float(max_seconds)))
 
 
-def rank_test(x, y, alternative="two-sided"):
+def mann_whitney_test(x, y, alternative="two-sided"):
     """Exact Mann-Whitney / Wilcoxon rank-sum test with ties.
 
     x[j] and y[j] are the counts of the two samples at the j-th distinct

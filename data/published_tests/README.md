@@ -152,14 +152,14 @@ Computed columns (by `recompute.py`):
 ### Exact p-values
 
 - `gof_multinomial`: P(T(X) >= T(x)) under Multinomial(n, p0), T = Pearson X2 (`chisq`), G (`llr`) or the
-  probability ordering (`prob`), by full enumeration (`multinomial.pvalue`, theta = 0, full relative precision
+  probability ordering (`prob`), by full enumeration (`exactcounts.multinomial_pvalue`, theta = 0, full relative precision
   also for very small p). The ordering follows the reported test. Below about 1e-308 the p-value underflows
   and prints as 0 (`extra.exact_p_underflow`).
 - `contingency_2xk`: exact conditional test given both margins (multivariate hypergeometric), ordering by
   probability (Fisher-Freeman-Halton, for tests reported as Fisher) or by Pearson X2 (for tests reported as
   chi-square). Tool: `exactcounts.table_test` (two groups). The other ordering is in `extra`. G-tests on tables use the
   probability ordering (no LLR ordering in the tool). One-sided 2 x 2 tests: `scipy.stats.fisher_exact`.
-- `rank_ties`: exact permutation distribution of U given the tied values (`exactcounts.rank_test`, two-sided = 2 x smaller
+- `rank_ties`: exact permutation distribution of U given the tied values (`exactcounts.mann_whitney_test`, two-sided = 2 x smaller
   tail, as scipy). The listing drops outcomes whose total mass is at most 1e-25.
 - `ks_discrete`: one-sample: `exactcounts.ks_test` (chain over the cumulative counts, discrete null); rows with
   only D and n published use `test_params` `{D, n}` (the exact p needs only D, n and the null). Two-sample:
@@ -181,7 +181,7 @@ Computed columns (by `recompute.py`):
   certified upper bound from Watson's U^2 (U_d^2 <= U^2 + C0, `bound_p`, `exact_status = bound only`). Approximate
   p: the limit law of the continuous Watson U^2 at U_d^2.
 - `maxz_box`: largest Nigrini z (continuity corrected) or largest |Pearson residual| over the k cells;
-  exact family-wise p = 1 - P(all cells inside the box) by Levin's convolution (`exactcounts.maxz_test`; `tools/maxz.py` for Pearson residuals). Approximate p:
+  exact family-wise p = 1 - P(all cells inside the box) by Levin's convolution (`maxz_1sample` of the C++ core; `tools/maxz.py` for Pearson residuals). Approximate p:
   Bonferroni.
 - `unconditional_2x2`: Barnard or Boschloo test (`test_params` `{test, alternative}`), counts
   `[[events, non-events] of group 1, [events, non-events] of group 2]`. Ours: `exactcounts.barnard_test` / `boschloo_test`
@@ -195,7 +195,7 @@ Computed columns (by `recompute.py`):
   conditional law, the Fourier method and Chernoff bounds on the lattice of partial sums, and a bound search
   (`experiments/bounds/README.md`).
 - `gof_multinomial` rows whose exact computation stops at 60 s get `bound_p` from
-  `multinomial.pvalue(..., theta=1.0, full=True)`: a certified upper bound (Chernoff), useful for extreme tails
+  `multinomial_pvalue(..., theta=1.0, full=True)`: a certified upper bound (Chernoff), useful for extreme tails
   (for p near 1 it is near 1 and says nothing).
 - `power`: exact power of the Pearson test with the asymptotic critical value, at an alternative with the
   stated w: one cell raised (main value) and a linear trend (`extra`). w does not define a single alternative,

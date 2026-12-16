@@ -146,6 +146,37 @@ int main(int argc, char** argv) {
     compare(t, "chisq", "random " + std::to_string(r) + "x" + std::to_string(c));
   }
 
+  // 1b. equal row totals: the two listings of a run of equal rows (run_option)
+  //     against enumeration (small tables), and against each other and the
+  //     direct tails (3 x 3 tables with N up to 6000)
+  for (int cs = 0; cs < ncases / 2; ++cs) {
+    const bool big = cs % 10 == 0;
+    const int r = 3 + (big ? 0 : rng() % 2), c = r == 4 ? 4 : 3 + (big ? 0 : rng() % 2);
+    const int m = big ? 200 + rng() % 1800 : 2 + rng() % (r * c == 9 ? 8 : 4);
+    Table t(r, std::vector<int>(c, 0));
+    for (int i = 0; i < r; ++i)
+      for (int q = 0; q < m; ++q) t[i][rng() % 3 ? rng() % c : 0]++;
+    for (const char* stat : {"prob", "chisq"}) {
+      double p[3];
+      for (int o = 0; o < 3; ++o) {
+        detail_rxc::run_option = o;
+        p[o] = table_rxc(t, stat).pvalue;
+        if (!big) compare(t, stat, "equal rows, option " + std::to_string(o));
+      }
+      detail_rxc::run_option = 0;
+      tail_method_option = TailMethod::Direct;
+      const double pd = table_rxc(t, stat).pvalue;
+      tail_method_option = TailMethod::Auto;
+      for (double v : {p[1], p[2], pd}) {
+        ++checks;
+        if (!(std::fabs(v - p[0]) <= 1e-9 * p[0])) {
+          ++failures;
+          std::printf("FAIL equal rows %s: %.17g %.17g %.17g, direct %.17g\n", stat, p[0], p[1], p[2], pd);
+        }
+      }
+    }
+  }
+
   // 2. fixed cases: ties, the mode (p = 1), extreme tables (small p), 2 x k, k x 2
   const std::vector<Table> fixed = {
       {{1, 1}, {1, 1}},

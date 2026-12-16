@@ -1,7 +1,10 @@
-   1024 p=0.642550711278 diff=0.0e+00  now 0.0006 s  updated 0.0006 s  ratio 0.9
-   2048 p=0.619484427518 diff=-5.1e-15  now 0.0029 s  updated 0.0019 s  ratio 1.5
-   4096 p=0.427703080911 diff=-2.1e-14  now 0.0202 s  updated 0.0085 s  ratio 2.4
-   8192 p=0.562881704276 diff=9.3e-14  now 0.0544 s  updated 0.0182 s  ratio 3.0
-  16384 p=0.397154383043 diff=2.0e-14  now 0.3627 s  updated 0.0847 s  ratio 4.3
-  32768 p=0.723561878099 diff=3.4e-14  now 0.5348 s  updated 0.1117 s  ratio 4.8
-  65536 p=0.458763167268 diff=-2.4e-13  now 4.5441 s  updated 0.5867 s  ratio 7.7
+   1024 p=0.642550711278 diff=0.0e+00  direct 0.0007 s  updated 0.0006 s  ratio 1.2
+   2048 p=0.619484427518 diff=0.0e+00  direct 0.0027 s  updated 0.0020 s  ratio 1.4
+   4096 p=0.427703080911 diff=-1.4e-15  direct 0.0186 s  updated 0.0074 s  ratio 2.5
+   8192 p=0.562881704276 diff=5.7e-15  direct 0.0513 s  updated 0.0169 s  ratio 3.0
+  16384 p=0.397154383043 diff=8.0e-15  direct 0.3240 s  updated 0.0666 s  ratio 4.9
+  32768 p=0.723561878099 diff=2.7e-14  direct 0.4816 s  updated 0.0992 s  ratio 4.9
+  65536 p=0.458763167268 diff=1.1e-15  direct 4.1198 s  updated 0.4611 s  ratio 8.9
+ 131072 p=0.402456428302 diff=-1.9e-13  direct 18.6947 s  updated 1.5150 s  ratio 12.3
+ 262144 p=0.551365174113 diff=-5.9e-14  direct 50.6600 s  updated 3.1652 s  ratio 16.0
+ 524288 p=0.779752057908 diff=-1.9e-12  direct 89.1954 s  updated 5.0207 s  ratio 17.8
