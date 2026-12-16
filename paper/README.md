@@ -11,9 +11,9 @@ latexmk -pdf main.tex
 | Script | Writes | From |
 |---|---|---|
 | `scripts/fig_methods.py` | `figures/fig_rows_plane.pdf`, `fig_rows_tree.pdf`, `fig_independence.pdf`, `fig_mitm.pdf`, `fig_dp.pdf` (Sections 2 and 3) | nothing (small examples) |
-| `scripts/bench_figures.py` | `figures/fig_scaling.pdf`, `generated/table_correctness.tex`, `table_frontier.tex`, `numbers_bench.tex` (Section 7) | `experiments/bench/results/` |
+| `scripts/bench_figures.py` | `figures/fig_scaling.pdf`, `generated/table_correctness.tex`, `table_frontier.tex`, `numbers_bench.tex` (Section 5) | `experiments/bench/results/` |
 | `scripts/review.py` | `figures/fig_hero.pdf`, `fig_outcomes.pdf`, `fig_times.pdf`, `fig_pvalues.pdf`, `fig_errsize.pdf`, `fig_ordering.pdf`, `fig_trend.pdf`, `generated/table_twoway.tex`, `table_bounds.tex`, `numbers_review.tex` (Figure 1, Sections 5 and 8) | `data/published_tests/published_tests.json`, `experiments/bench/results/frontier_max_n_10s.json` |
-| `scripts/ablation.py` | `generated/table_ablation.tex`, `numbers_ablation.tex` (Section 6) | `experiments/bench/unconditional_ablation/results.jsonl` |
+| `scripts/ablation.py` | `generated/table_ablation.tex`, `numbers_ablation.tex` (Section 4.5) | `experiments/bench/unconditional_ablation/results.jsonl` |
 | `scripts/review4_numbers.py` | `generated/numbers_review4.tex` (Sections 3 and 4) | `experiments/bench/review4/results/` |
 
 `figures/fig_dpmitm.pdf` is a copy of

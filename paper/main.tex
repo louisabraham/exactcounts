@@ -187,9 +187,13 @@ Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
     \item Dynamic programming, for the tests on ordered categories: exact for KS, and exact or with certified bounds for Cram\'er--von Mises, Anderson--Darling and Watson (Section~\ref{sec:chain}). For these three tests, the bounds are new; for multinomial tests, bounds of this type were known.
     \item Two algorithms for the Mann--Whitney test with ties, for few and for many levels (Section~\ref{sec:mw}).
   \end{enumerate}
-  \item \emph{Extensions of these algorithms} (Section~\ref{sec:extensions}): a direct sum of the tail, which gives small p-values with their full relative precision; the critical values and the exact power; and the probability of any event to within a certified $\varepsilon$ (by a listing of the most probable outcomes: this method is known in mass spectrometry; we use it for statistics, and our listing is \MrListGainLo{} to \MrListGainHi{} times faster).
-  \item \emph{Certified bounds for $r \times c$ tables} that are too large for an exact p-value (Section~\ref{sec:bounds}): Chernoff bounds, which decide when $p$ is far below $\alpha$, and a Fourier method, which also decides when $p$ is near $\alpha$. The mathematical tools are known; their use for tables with fixed totals, with a proof that all the errors are bounded, is new, and we found no earlier implementation (Table~\ref{tab:boundsnew}).
-  \item \emph{Faster unconditional tests of a $2 \times 2$ table} (Section~\ref{sec:unconditional}), with a better search of the maximum over the unknown probability $\theta$.
+  \item \emph{Results beyond the standard exact p-value} (Section~\ref{sec:extensions}):
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item A direct sum of the tail, which gives small p-values with their full relative precision (Section~\ref{sec:smallp}).
+    \item The critical values and the exact power (Section~\ref{sec:same}), and the probability of any event to within a certified $\varepsilon$ (Section~\ref{sec:eps}). This last result uses a listing of the most probable outcomes: the method is known in mass spectrometry; we use it for statistics, and our listing is \MrListGainLo{} to \MrListGainHi{} times faster.
+    \item Certified bounds for $r \times c$ tables that are too large for an exact p-value (Section~\ref{sec:bounds}): Chernoff bounds, which decide when $p$ is far below $\alpha$, and a Fourier method, which also decides when $p$ is near $\alpha$. The mathematical tools are known; their use for tables with fixed totals, with a proof that all the errors are bounded, is new, and we found no earlier implementation (Table~\ref{tab:boundsnew}).
+    \item Faster unconditional tests of a $2 \times 2$ table (Section~\ref{sec:unconditional}), with a better search of the maximum over the unknown probability $\theta$.
+  \end{enumerate}
   \item \emph{An implementation}, \texttt{exactcounts}, for Python and R. It is faster than the existing exact tool for every test and shape of our benchmark (Section~\ref{sec:fastest}).
   \item \emph{A dataset} of \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers, with the counts as printed, the reported values, and our recomputation (Section~\ref{sec:review}). It shows that:
   \begin{enumerate}[label=(\alph*),nosep]
@@ -739,9 +743,15 @@ Our implementation estimates the cost of each method before any run, from the to
 Appendix~\ref{app:impl} gives the formulas. The result does not depend on the choice, because both methods have an error of at most $10^{-25}$.
 
 % ============================================================================
-\section{Extensions: small p-values, power, and any event}\label{sec:extensions}
+\section{Beyond the standard exact p-value}\label{sec:extensions}
 
-This section uses the algorithms of Section~\ref{sec:sum} for other quantities than one p-value of ordinary size.
+Section~\ref{sec:sum} gives one exact p-value of ordinary size, for a test that is not too large and a null law that is known. This section treats the other cases:
+\begin{itemize}[nosep]
+  \item \emph{The p-value is very small}: a direct sum of the tail keeps its relative precision (Section~\ref{sec:smallp}).
+  \item \emph{Another quantity is needed}: a critical value, the power of the test (Section~\ref{sec:same}), or the probability of any event (Section~\ref{sec:eps}).
+  \item \emph{The test is too large for an exact p-value}: certified bounds replace it (Section~\ref{sec:bounds}).
+  \item \emph{The null law has an unknown parameter}: the p-value is a maximum over this parameter (Section~\ref{sec:unconditional}).
+\end{itemize}
 
 \subsection{Small p-values with full relative precision}\label{sec:smallp}
 
@@ -812,7 +822,7 @@ The exact power is not a new quantity: any exact method gives it, as the same su
 
 \subsection{Any event, to within \texorpdfstring{$\varepsilon$}{epsilon}}\label{sec:eps}
 
-We implement this extension for the multinomial law only.
+We implement this for the multinomial law only.
 For a statistic that is not separable and not cumulative, or for a quantity that is not a p-value (the risk of an estimator, the coverage of a confidence interval, the probability that a category has the largest count), we list the most probable outcomes: the rows of Algorithm~\ref{alg:rows} with the probability statistic list $C_u = \{x : \Pr(X = x) > u\}$.
 For any function $f$ with $0 \le f \le 1$ and any set $C$ of outcomes,
 \begin{equation}\label{eq:bracket}
@@ -835,10 +845,9 @@ The most probable sets of probability at most $1 - \varepsilon/2$ lie in a ball 
 
 \emph{Comparison with Monte Carlo.} With $f$ evaluated in $O(k)$ operations, the listing costs $O(k(n\log(1/\varepsilon))^{(k-1)/2})$ operations for a certified error $\varepsilon$: the cost grows as $(\log(1/\varepsilon))^{(k-1)/2}$. Monte Carlo needs $B$ of order $1/\varepsilon^2$ samples for a standard error $\varepsilon$, so its cost is $O(k/\varepsilon^2)$, independent of $n$ but polynomial in $1/\varepsilon$, and its error is random. For $\varepsilon = 10^{-10}$, Monte Carlo needs of order $10^{20}$ samples, while for $k = 5$ and $n = 300$ the listing has \MrListOursSizeFiveSmall{} million outcomes and takes \MrListOursTimeFiveSmall~s.
 
-% ============================================================================
-\section{Certified bounds for tests that are too large}\label{sec:bounds}
+\subsection{Certified bounds for tests that are too large}\label{sec:bounds}
 
-When the exact p-value is too slow, an interval $p_- \le p \le p_+$ that is certain is enough for the decision at a level $\alpha$, as soon as $\alpha$ is not in the interval. Section~\ref{sec:sum} already gives two such intervals: binning for the chain statistics (Section~\ref{sec:chain}), and the search stopped at a time limit for tables (Section~\ref{sec:tables}). They are not enough for large tables: the state of a table with $r \ge 3$ rows is a vector, so binning has too many states, and the interval of a stopped search is wide. This section gives two other bounds. The case decides which one is useful.
+When the exact p-value is too slow, an interval $p_- \le p \le p_+$ that is certain is enough for the decision at a level $\alpha$, as soon as $\alpha$ is not in the interval. Section~\ref{sec:sum} already gives two such intervals: binning for the chain statistics (Section~\ref{sec:chain}), and the search stopped at a time limit for tables (Section~\ref{sec:tables}). They are not enough for large tables: the state of a table with $r \ge 3$ rows is a vector, so binning has too many states, and the interval of a stopped search is wide. We give here two other bounds. The case decides which one is useful.
 \begin{itemize}[nosep]
   \item \emph{$p$ is far below $\alpha$.} Then an upper bound $p_+ < \alpha$ is enough, and it can be much larger than $p$. A \emph{Chernoff bound} gives it at a small cost, for multinomial tests and for tables (Section~\ref{sec:chernoff}). This is the case of most large tests, because with many observations a small effect gives a very small p-value. The same bound helps when only the decision is needed, for many tests at once: for example a screen of many genes with a threshold corrected for multiple tests.
   \item \emph{$p$ is near $\alpha$, or above it.} Then we need both bounds, and they must be close to $p$. A \emph{Fourier method} gives them for tables (Section~\ref{sec:fourier}). For multinomial tests and for ordered categories, binning gives them.
@@ -883,7 +892,7 @@ Inequality for KS & \citet{dvoretzky1956,massart1990} & Not needed (one formula)
 \input{generated/table_bounds.tex}
 \end{table}
 
-\subsection{Chernoff bounds: \texorpdfstring{$p$}{p} far below \texorpdfstring{$\alpha$}{alpha}}\label{sec:chernoff}
+\subsubsection{Chernoff bounds: \texorpdfstring{$p$}{p} far below \texorpdfstring{$\alpha$}{alpha}}\label{sec:chernoff}
 
 For every $s \ge 0$, the indicator of $T \ge t$ is at most $e^{s(T - t)}$. So
 \begin{equation}\label{eq:chernoffgen}
@@ -908,7 +917,7 @@ We bound $W(s)$ in two steps (proofs in Appendix~\ref{app:proofs-bounds}).
 \end{enumerate}
 The bound costs about $1$~s for the largest table that it decides in Table~\ref{tab:bounds} ($N = \RvBndYoungNmax$).
 
-\subsection{A Fourier method: \texorpdfstring{$p$}{p} near \texorpdfstring{$\alpha$}{alpha}, for tables}\label{sec:fourier}
+\subsubsection{A Fourier method: \texorpdfstring{$p$}{p} near \texorpdfstring{$\alpha$}{alpha}, for tables}\label{sec:fourier}
 
 The method computes the characteristic function of $T$, and deduces two bounds of $\Pr(T \ge t)$ from a finite number of its values.
 \begin{enumerate}[nosep]
@@ -917,7 +926,7 @@ The method computes the characteristic function of $T$, and deduces two bounds o
 \end{enumerate}
 The width of the interval is about $P f(t)/(H + 1)$, where $f$ is the density of $T$ near $t$. The cost is $H + 1$ convolutions on the lattice, which has at most $2^{25}$ points in our implementation (1~GB). The same lattice, with a real $s$ in place of $iw$, gives a Chernoff bound without the loss of Young's inequality; we use it when the first bound is not small enough.
 
-\subsection{The order of the bounds, and the published tests}\label{sec:boundsorder}
+\subsubsection{The order of the bounds, and the published tests}\label{sec:boundsorder}
 
 For a table with a time limit, our implementation first computes the Chernoff bound with Young's inequality. If this bound is below $10^{-10}$, the exact search runs for at most $1$~s; otherwise it runs for a part of the time limit. If it stops, the Fourier method and the Chernoff bound on the lattice run, then the second pass of the stopped search (Section~\ref{sec:tables}). All the bounds hold together, so the result is the largest $p_-$ and the smallest $p_+$. We compared each bound with full enumeration on random small tables, for $X^2$ and for the probability statistic.
 
@@ -928,8 +937,7 @@ With a limit of $60$~s, our implementation gives no exact p-value for \RvUStop{}
 \end{itemize}
 One KS test, with $n = 71\,092\,149$, is decided by the inequality of \citet{dvoretzky1956}. So each of these bounds decides some published tests, and with all of them every published test with counts has a certified decision at the level $\alpha$ of its paper.
 
-% ============================================================================
-\section{Unconditional tests of a \texorpdfstring{$2 \times 2$}{2 x 2} table}\label{sec:unconditional}
+\subsection{Unconditional tests of a \texorpdfstring{$2 \times 2$}{2 x 2} table}\label{sec:unconditional}
 
 The tests of \citet{barnard1945} and \citet{boschloo1970} do not condition on the column totals of a $2 \times 2$ table. So they are outside the framework of Section~\ref{sec:model}, but the last-level bypass applies to them.
 
