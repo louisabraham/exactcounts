@@ -355,7 +355,7 @@ def fig_independence():
     xm = (xs[2] + w + xs[3]) / 2
     ax.plot([xm, xm], [y0 - 0.14, yt - 0.2], color=SET, lw=1.3, ls=(0, (3, 2)))
     ax.text(xm, y0 - 0.2, "independent given $r$", ha="center", va="top", fontsize=7.5, color=SET)
-    ax.text((ca + cb) / 2, H - 0.13, "(a) one sample: $X \\sim \\mathrm{Mult}(n, \\pi)$", ha="center", va="center", fontsize=8.5)
+    ax.text((ca + cb) / 2, H - 0.13, "(a) multinomial counts: $X \\sim \\mathrm{Mult}(n, \\pi)$", ha="center", va="center", fontsize=8.5)
     # (b) table with fixed totals, 3 x 5, A = columns 1-2
     x0, w, h = 3.3, 0.38, 0.27
     cols = [x0 + w * j for j in range(2)] + [x0 + w * j + 0.62 for j in range(2, 5)]

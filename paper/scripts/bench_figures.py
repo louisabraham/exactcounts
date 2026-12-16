@@ -27,8 +27,8 @@ INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
 OURS, EXIST = "#2a78d6", "#eb6834"
 # the order of the tests in the whole paper: multinomial test, 2 x k table, r x c table, ordered categories (KS),
 # Mann-Whitney with ties, Barnard (the benchmark has no case for Boschloo's test)
-NAMES = {"gof": "Multinomial test", "t2k": r"$2 \times k$ table", "rxc": r"$r \times c$ table", "ks1": "KS, one sample",
-         "ks2": "KS, two samples", "ranks": "Mann-Whitney, ties", "barnard": r"Barnard, $2 \times 2$"}
+NAMES = {"gof": "Multinomial test", "t2k": r"$2 \times k$ table", "rxc": r"$r \times c$ table", "ks1": "KS, multinomial",
+         "ks2": r"KS, $2 \times k$ table", "ranks": "Mann-Whitney, ties", "barnard": r"Barnard, $2 \times 2$"}
 TEXNAMES = {**NAMES, "ranks": "Mann--Whitney, ties"}
 ORDER = list(NAMES)
 TOOLS = {"gof": "ExactMultinom", "t2k": r"\texttt{fisher.test}", "rxc": r"\texttt{fisher.test}",
@@ -160,7 +160,7 @@ def table_correctness(c):
 
     rows = [("Multinomial test, $X^2$", "gof_chisq"), ("Multinomial test, $G$", "gof_llr"),
             ("Multinomial test, probability", "gof_prob"), (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
-            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
+            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("KS, multinomial", "ks1"), (r"KS, $2 \times k$ table", "ks2"),
             ("Cram\\'er--von Mises", "cvm"), ("Cram\\'er--von Mises, grid (bounds)", "cvm_grid"), ("Watson", "watson"),
             ("Mann--Whitney, ties", "ranks")]
     lines = []

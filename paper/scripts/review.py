@@ -130,8 +130,8 @@ PANELS = [  # (title, dataset families, bench family, x of a row, x of a bench s
     (r"$r \times c$ table, $r \geq 3$", ["contingency_rxc"], "rxc",
      lambda r: (r["r"] - 1) * (r["k"] - 1) if r.get("r") else None, lambda s: (s[0] - 1) * (s[1] - 1),
      r"degrees of freedom $(r-1)(c-1)$"),
-    ("KS, one sample", ["ks_discrete"], "ks1", lambda r: r["k"] if (r.get("r") or 1) == 1 else None, lambda s: s, "categories $k$"),
-    ("KS, two samples", ["ks_discrete"], "ks2", lambda r: r["k"] if (r.get("r") or 1) == 2 else None, lambda s: s, "categories $k$"),
+    ("KS, multinomial", ["ks_discrete"], "ks1", lambda r: r["k"] if (r.get("r") or 1) == 1 else None, lambda s: s, "categories $k$"),
+    (r"KS, $2 \times k$ table", ["ks_discrete"], "ks2", lambda r: r["k"] if (r.get("r") or 1) == 2 else None, lambda s: s, "categories $k$"),
     ("Mann-Whitney, ties", ["rank_ties"], "ranks", lambda r: r["k"], lambda s: s, "levels $k$"),
 ]
 
@@ -618,8 +618,8 @@ OUT_TESTS = [  # (key, label, predicate), in the order of the paper
     ("small", r"$2 \times 2$, $2 \times 3$ tables", lambda r: r["test_family"] != "unconditional_2x2" and (small_table(r) or one_column(r))),
     ("t2k", r"$2 \times k$ table, $k \geq 4$", lambda r: r["test_family"] == "contingency_2xk" and not (small_table(r) or one_column(r))),
     ("rxc", r"$r \times c$ table, $r \geq 3$", lambda r: r["test_family"] == "contingency_rxc" and not small_table(r)),
-    ("ks1", "KS, one sample", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and (r.get("r") or 1) == 1),
-    ("ks2", "KS, two samples", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and r.get("r") == 2),
+    ("ks1", "KS, multinomial", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and (r.get("r") or 1) == 1),
+    ("ks2", r"KS, $2 \times k$ table", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and r.get("r") == 2),
     ("cvm", "CvM, AD, Watson", lambda r: r["test_family"] == "ks_discrete" and not is_ks(r)),
     ("ranks", "Mann-Whitney, ties", lambda r: r["test_family"] == "rank_ties"),
     ("uncond", "Barnard, Boschloo", lambda r: r["test_family"] == "unconditional_2x2"),
