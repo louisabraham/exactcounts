@@ -1,0 +1,17 @@
+\setlength{\tabcolsep}{4.5pt}%
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Same decision, factor between $p_a$ and $p_e$} & Different & \\
+\cmidrule(lr){2-4}
+Exact tools & $\leq 2$ & $> 2$ & not known & decision & All \\
+\midrule
+Only ours: exact p-value & 240 (240) & 131 (131) & 0 & 23 (23) & 394 (394) \\
+Only ours: certified bounds & 27 (27) & 19 (19) & 63 (63) & 1 (1) & 110 (110) \\
+Both: ours $\geq 10$ times faster & 5\,999 (686) & 860 (126) & 0 & 217 (49) & 7\,076 (861) \\
+Both: ours $2$--$10$ times faster & 1\,248 (630) & 196 (87) & 0 & 20 (6) & 1\,464 (723) \\
+Both: ours $< 2$ times faster & 239 (239) & 82 (82) & 0 & 3 (3) & 324 (324) \\
+No comparison & 8 (8) & 10 (10) & 0 & 2 (2) & 20 (20) \\
+\midrule
+Total & 7\,761 (1\,830) & 1\,298 (455) & 63 (63) & 266 (84) & 9\,388 (2\,432) \\
+\bottomrule
+\end{tabular}

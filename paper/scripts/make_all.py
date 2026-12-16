@@ -10,9 +10,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 SCRIPTS = [
-    "fig_methods.py",    # Figure 2: the three ways to sum
-    "bench_figures.py",  # Section 4: Figure 3, Tables 3 and 4, numbers_bench.tex
-    "review.py",         # Figure 1 and Section 5: Figures 4 and 5, numbers_review.tex
+    "fig_methods.py",    # Sections 2 and 3: the figures of the methods
+    "bench_figures.py",  # Section 7: time against n, correctness, largest n in 1 s, numbers_bench.tex
+    "review.py",         # Figure 1, Section 8 and the table of the bounds (Section 5), numbers_review.tex
+    "ablation.py",       # Section 6: table_ablation.tex, numbers_ablation.tex
+    "review4_numbers.py",  # Sections 3 and 4: measured costs of the tail pass, the merge and the rank test
 ]
 
 for s in SCRIPTS:

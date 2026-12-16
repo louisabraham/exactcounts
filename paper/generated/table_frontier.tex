@@ -4,7 +4,7 @@ Test & Existing exact tool & Shape & \multicolumn{2}{c}{Largest $n$ in 1~s} & Ra
 \cmidrule(lr){4-5}
  & & & existing & ours & \\
 \midrule
-Goodness of fit & ExactMultinom & $k = 3$ & $\geq 2^{23}$ & $\geq 2^{23}$ &  \\
+Multinomial test & ExactMultinom & $k = 3$ & $\geq 2^{23}$ & $\geq 2^{23}$ &  \\
  &  & $k = 4$ & 741\,455 & $\geq 2^{23}$ & $\geq$ 11 \\
  &  & $k = 5$ & 17\,867 & 101\,070 & 5.7 \\
  &  & $k = 6$ & 1\,961 & 60\,097 & 31 \\
@@ -13,16 +13,6 @@ Goodness of fit & ExactMultinom & $k = 3$ & $\geq 2^{23}$ & $\geq 2^{23}$ &  \\
  &  & $k = 12$ & 23 & 256 & 11 \\
  &  & $k = 16$ & $< 16$ & 67 &  \\
  &  & $k = 20$ & $< 16$ & 36 &  \\
-\addlinespace
-KS, one sample & \texttt{KSgeneral} & $k = 5$ & 10\,173 & $\geq 2^{23}$ & $\geq$ 825 \\
- &  & $k = 10$ & 15\,024 & 6\,194\,258 & 412 \\
- &  & $k = 20$ & 19\,484 & 3\,097\,129 & 159 \\
- &  & $k = 50$ & 32\,768 & 1\,420\,040 & 43 \\
-\addlinespace
-KS, two samples & \texttt{ks.test} & $k = 5$ & 30\,048 & $\geq 2^{23}$ & $\geq$ 279 \\
- &  & $k = 10$ & 30\,048 & $\geq 2^{23}$ & $\geq$ 279 \\
- &  & $k = 20$ & 30\,048 & 7\,692\,388 & 256 \\
- &  & $k = 50$ & 31\,379 & 3\,846\,194 & 123 \\
 \addlinespace
 $2 \times k$ table & \texttt{fisher.test} & $k = 2$ & 5\,208\,729 & $\geq 2^{23}$ & $\geq$ 1.6 \\
  &  & $k = 3$ & 88\,753 & $\geq 2^{23}$ & $\geq$ 95 \\
@@ -48,7 +38,17 @@ $r \times c$ table & \texttt{fisher.test} & $3 \times 3$ & 2\,656 & 34\,219 & 13
  &  & $5 \times 6$ & 91 & 145 & 1.6 \\
  &  & $6 \times 6$ & 67 & 108 & 1.6 \\
 \addlinespace
-Rank test with ties & \texttt{wilcox.test} & $k = 3$ & 267 & 8\,032\,959 & 30\,086 \\
+KS, one sample & \texttt{KSgeneral} & $k = 5$ & 10\,173 & $\geq 2^{23}$ & $\geq$ 825 \\
+ &  & $k = 10$ & 15\,024 & 6\,194\,258 & 412 \\
+ &  & $k = 20$ & 19\,484 & 3\,097\,129 & 159 \\
+ &  & $k = 50$ & 32\,768 & 1\,420\,040 & 43 \\
+\addlinespace
+KS, two samples & \texttt{ks.test} & $k = 5$ & 30\,048 & $\geq 2^{23}$ & $\geq$ 279 \\
+ &  & $k = 10$ & 30\,048 & $\geq 2^{23}$ & $\geq$ 279 \\
+ &  & $k = 20$ & 30\,048 & 7\,692\,388 & 256 \\
+ &  & $k = 50$ & 31\,379 & 3\,846\,194 & 123 \\
+\addlinespace
+Mann--Whitney, ties & \texttt{wilcox.test} & $k = 3$ & 267 & 8\,032\,959 & 30\,086 \\
  &  & $k = 5$ & 279 & 8\,192 & 29 \\
  &  & $k = 7$ & 267 & 1\,328 & 5.0 \\
  &  & $k = 10$ & 267 & 1\,166 & 4.4 \\

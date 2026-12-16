@@ -1,0 +1,58 @@
+--- core/exactcounts/rxc.hpp	2026-12-10 19:30:15
++++ core/exactcounts/rxc.hpp	2026-12-16 20:44:13
+@@ -104,11 +104,27 @@
+ #include <vector>
+ 
+ #include "result.hpp"
++#include "tail_update.hpp"
++#include <cstdlib>
+ #include "rxc_bounds.hpp"
+ 
+ namespace exactcounts {
+ namespace detail_rxc {
++inline double ld33(double y, double a, double b, double m) {
++  auto l = [](double n, double k) { return std::lgamma(n + 1) - std::lgamma(k + 1) - std::lgamma(n - k + 1); };
++  return l(a, y) + l(b, m - y) - l(a + b, m);
++}
++struct HypLaw33 {
++  int c0 = 0, c1 = 0;
++  int lo(int m) const { return std::max(0, m - c1); }
++  int hi(int m) const { return std::min(c0, m); }
++  double h(int m, int y) const { return double(c0 - y) / (double(c0) + c1 - m); }
++  double ry(int m, int y) const { return double(c0 - y) * (m - y) / ((y + 1.0) * (double(c1) - m + y + 1)); }
++  double rm(int m, int y) const { return (double(c1) - m + y) / (m + 1.0 - y) * ((m + 1.0) / (double(c0) + c1 - m)); }
++  double lpmf(int m, int y) const { return ld33(y, c0, c1, m); }
++};
+ 
++
+ // Neumaier compensated sum.
+ struct Neu {
+   double s = 0, c = 0;
+@@ -1063,6 +1079,7 @@
+   // listed (geometric bound): at most O(sqrt(N log N)) values per row.
+   const int* q_rho = nullptr;
+   std::vector<int> q_ha, q_hb, q_hm;  // hints of the searches
++  detail_tails::TailTracker<HypLaw33> tkl, tku;
+   double phi2(int i, int x) const { return g[i][c - 2][x] + g[i][c - 1][q_rho[i] - x]; }
+   double pair2(int pop, int rem, double thr) {
+     const int i = r - 2;
+@@ -1081,6 +1098,10 @@
+       for (int y = std::max(ya + 1, d.lo); y <= std::min(yb - 1, d.hi); ++y) cen += std::exp(d.lh(y));
+       if (cen <= 0.9) return std::max(0.0, 1.0 - cen);
+     }
++    if (std::getenv("UPD")) {
++      std::int64_t wk = 0;
++      return tkl.get(rem, ya, wk) + tku.get(rem, yb, wk);
++    }
+     return (ya >= d.lo ? d.tail(ya, d.lo, -1) : 0.0) + (yb <= d.hi ? d.tail(yb, d.hi, +1) : 0.0);
+   }
+   double rows2(int i, int pop, int rem, double thr) {
+@@ -1115,6 +1136,8 @@
+     q_rho = S[c - 2].s(u);
+     int pop = 0;
+     for (int i = 0; i < r; ++i) pop += q_rho[i];
++    tkl.law.c0 = tku.law.c0 = q_rho[r - 2]; tkl.law.c1 = tku.law.c1 = q_rho[r - 1];
++    tku.upper = true; tkl.reset(); tku.reset();
+     return rows2(0, pop, C[c - 2], lim - P);
+   }
+ 

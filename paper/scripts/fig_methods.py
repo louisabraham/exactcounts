@@ -237,7 +237,7 @@ def fig_rows_tree():
         ax.text(0.3, ys[lev], lab, ha="right", va="center", fontsize=7.5, color=INK)
     # what each level measures, on the right
     xr = x0 + dx * (len(leaves) - 1) + 0.25
-    ax.text(xr, ys[2], "rows stop here:\none term $P(x_1, x_2 \\mid x_3, x_4)$\n"
+    ax.text(xr, ys[2], "the bypass stops here:\none term $P(x_1, x_2 \\mid x_3, x_4)$\n"
             "per node, a binomial\ninterval (bar); " f"{len(levels[2])} terms",
             ha="left", va="center", fontsize=6.8, color=ROW, linespacing=1.25)
     ax.text(xr, ys[3] - 0.12, "full enumeration:\none term $P(x_1, x_2, x_3, x_4)$\n"
@@ -247,75 +247,134 @@ def fig_rows_tree():
     plt.close(fig)
 
 
-# meet in the middle: k = 4, n = 3, Pearson X^2 with pi = (0.3, 0.25, 0.25, 0.2), threshold t = 5
-MITM_PI, MITM_T = (0.3, 0.25, 0.25, 0.2), 5.0
+# one color per key r = S_A of the meet in the middle (light to dark)
+KEY = ["#7fb2e8", "#2a78d6", "#1b4f94", "#0d2747"]
 
 
 def fig_mitm():
-    """Meet in the middle, k = 4, n = 3: the outcomes of A grouped by S_A (left), the outcomes of B grouped by
-    S_B = n - S_A and sorted by T_B (right); the group S_A = r is joined to the group S_B = n - r."""
+    """Meet in the middle, k = 4, n = 3: the exploration tree of each group, the outcomes put in one bucket
+    per key (S_A = r on the left, S_B = n - r on the right), and the join of the buckets with the same key."""
     from matplotlib.patches import FancyBboxPatch
     n = N_T
-    m = [n * q for q in MITM_PI]
-
-    def g(i, s):  # term of category i + 1 of X^2; kappa = -n
-        return s * s / m[i]
-
-    W, H = 5.7, 4.05
+    W, H = 6.5, 3.75
     fig, ax = inch_axes(W, H)
-    xa0, xa1 = 0.62, 1.92          # box of A
-    xb0, xb1 = W - 1.92, W - 0.62  # box of B
-    sp, gap, ytop = 0.185, 0.15, 3.42
-    y = ytop
+    ytop, ybot = 3.05, 0.42
+    prefixes = [(u, v) for u in range(n + 1) for v in range(n - u + 1)]  # (first count, second count)
+    ly = {p: ytop - (ytop - ybot) * i / (len(prefixes) - 1) for i, p in enumerate(prefixes)}
+    my = {u: sum(ly[p] for p in prefixes if p[0] == u) / (n - u + 1) for u in range(n + 1)}
+    ry = sum(my.values()) / len(my)
+    # buckets: the row of key r has max(r + 1, n - r + 1) lines
+    sp, gap = 0.172, 0.15
+    size = [max(r + 1, n - r + 1) for r in range(n + 1)]
+    total = sp * sum(size) + gap * n
+    y = (ytop + ybot) / 2 + total / 2
+    box = {}
     for r in range(n + 1):
-        nb = n - r
-        h = max(r + 1, nb + 1)
-        ytb, ybb = y + sp / 2 + 0.02, y - sp * (h - 1) - sp / 2 - 0.02
-        ya = [y - sp * i for i in range(r + 1)]   # both lists start at the top of their box
-        yb = [y - sp * i for i in range(nb + 1)]
-        # the join band between the two groups of this key
-        ax.add_patch(plt.Rectangle((xa1, ybb + 0.02), xb0 - xa1, ytb - ybb - 0.04, facecolor=CELL,
-                                   edgecolor="none", alpha=0.6, zorder=0))
-        # group of A with S_A = r
-        ax.add_patch(FancyBboxPatch((xa0, ybb), xa1 - xa0, ytb - ybb, boxstyle="round,pad=0,rounding_size=0.05",
-                                    facecolor="white", edgecolor=BLUE, lw=0.8, zorder=2))
-        ax.text(xa0 - 0.06, (ytb + ybb) / 2, f"$S_A{{=}}{r}$", ha="right", va="center", fontsize=7, color=BLUE)
-        a_out = []
-        for x4, yy in zip(range(r + 1), ya):
-            x3 = r - x4
-            ta = g(3, x4) + g(2, x3)
-            ax.text(xa0 + 0.07, yy, f"$({x4}, {x3})$", ha="left", va="center", fontsize=6.5, color=BLUE, zorder=3)
-            ax.text(xa1 - 0.07, yy, f"$T_A{{=}}{ta:.1f}$", ha="right", va="center", fontsize=5.8, color=INK2, zorder=3)
-            a_out.append((yy, ta))
-        # group of B with S_B = n - r, sorted by T_B
-        b_out = sorted(((g(1, x2) + g(0, nb - x2), x2) for x2 in range(nb + 1)))
-        ax.add_patch(FancyBboxPatch((xb0, ybb), xb1 - xb0, ytb - ybb, boxstyle="round,pad=0,rounding_size=0.05",
-                                    facecolor="white", edgecolor=ROW, lw=0.8, zorder=2))
-        ax.text(xb1 + 0.06, (ytb + ybb) / 2, f"$S_B{{=}}{nb}$", ha="left", va="center", fontsize=7, color=ROW)
-        for (tb, x2), yy in zip(b_out, yb):
-            ax.text(xb0 + 0.07, yy, f"$T_B{{=}}{tb:.1f}$", ha="left", va="center", fontsize=5.8, color=INK2, zorder=3)
-            ax.text(xb1 - 0.07, yy, f"$({x2}, {nb - x2})$", ha="right", va="center", fontsize=6.5, color=ROW, zorder=3)
-        # join: each outcome of A searches the sorted list of B with the same key
-        for yy, ta in a_out:
-            j = sum(tb < MITM_T + n - ta for tb, _ in b_out)
-            ycut = yb[0] + sp / 2 - j * sp
-            ax.annotate("", xy=(xb0 - 0.02, ycut), xytext=(xa1 + 0.03, yy),
-                        arrowprops=dict(arrowstyle="-|>", color=SET, lw=0.7, mutation_scale=6,
-                                        shrinkA=0, shrinkB=0), zorder=4)
-            ax.plot([xb0, xb1], [ycut, ycut], color=SET, lw=1.1, zorder=4)
-        y = ybb - gap - sp / 2 - 0.02
-    yh = ytop + 0.36
-    ax.text((xa0 + xa1) / 2, yh, "group $A$: outcomes $(x_4, x_3)$,\ngrouped by $S_A = x_4 + x_3$",
-            ha="center", va="center", fontsize=6.8, color=BLUE, linespacing=1.2)
-    ax.text((xb0 + xb1) / 2, yh, "group $B$: outcomes $(x_2, x_1)$, grouped by\n$S_B = x_2 + x_1$, sorted by $T_B$",
-            ha="center", va="center", fontsize=6.8, color=ROW, linespacing=1.2)
-    ax.text(W / 2, yh, f"join on the key:\n$S_A + S_B = {n}$", ha="center", va="center", fontsize=6.8, color=SET,
-            linespacing=1.2)
-    ax.text(W / 2, 0.05,
-            "each outcome of $A$: one search in the sorted group of $B$ with the same key (green line);\n"
-            "the outcomes of $B$ above the line have $T_A + T_B < t - \\kappa$: their probability is one cumulative sum",
-            ha="center", va="bottom", fontsize=6.3, color=INK2, linespacing=1.3)
+        box[r] = (y + 0.03, y - sp * size[r] - 0.02)
+        y -= sp * size[r] + gap
+    bw = 0.5
+    for side, (c1, c2) in (("A", ("x_4", "x_3")), ("B", ("x_1", "x_2"))):
+        fx = (lambda v: v) if side == "A" else (lambda v: W - v)
+        col = BLUE if side == "A" else ROW
+        x0, x1, x2, xb = fx(0.2), fx(0.8), fx(1.4), fx(2.35)  # root, first count, second count, bucket
+        ax.plot(x0, ry, "o", ms=4, color=INK2, mec="none", zorder=3)
+        for u in range(n + 1):
+            ax.plot([x0, x1], [ry, my[u]], color=MUTED, lw=0.7, zorder=1)
+            ax.plot(x1, my[u], "o", ms=3.6, color=INK2, mec="none", zorder=3)
+            ax.text(x1, my[u] + 0.055, str(u), ha="center", va="bottom", fontsize=6.5, color=INK2, zorder=4,
+                    bbox=dict(boxstyle="square,pad=0.03", fc="white", ec="none"))
+        place = {r: 0 for r in range(n + 1)}
+        for u, v in prefixes:
+            r = u + v if side == "A" else n - u - v  # the key S_A
+            k = KEY[r]
+            ax.plot([x1, x2], [my[u], ly[(u, v)]], color=MUTED, lw=0.7, zorder=1)
+            ax.plot(x2, ly[(u, v)], "o", ms=3.6, color=k, mec="none", zorder=3)
+            ax.text(x2, ly[(u, v)] + 0.05, str(v), ha="center", va="bottom", fontsize=6.5, color=INK2, zorder=4,
+                    bbox=dict(boxstyle="square,pad=0.03", fc="white", ec="none"))
+            top, bot = box[r]
+            nin = r + 1 if side == "A" else n - r + 1
+            mid = (top + bot) / 2 + sp * (nin - 1) / 2 - sp * place[r] - 0.008
+            place[r] += 1
+            edge = xb - bw / 2 if side == "A" else xb + bw / 2
+            ax.plot([x2, edge], [ly[(u, v)], mid], color=k, lw=0.8, alpha=0.75, zorder=1)
+            lab = f"$({u}, {v})$" if side == "A" else f"$({v}, {u})$"
+            ax.text(xb, mid, lab, ha="center", va="center", fontsize=7, color=INK, zorder=5)
+        for r in range(n + 1):
+            top, bot = box[r]
+            ax.add_patch(FancyBboxPatch((xb - bw / 2, bot), bw, top - bot, boxstyle="round,pad=0,rounding_size=0.05",
+                                        facecolor="white", edgecolor=KEY[r], lw=1.1, zorder=4))
+        yh = H - 0.2
+        ax.text(fx(0.2) + (-0.1 if side == "A" else 0.1), yh, f"group ${side}$",
+                ha="left" if side == "A" else "right", va="center", fontsize=8, color=col)
+        ax.text(x1, yh - 0.25, f"${c1}$", ha="center", va="center", fontsize=8, color=col)
+        ax.text(x2, yh - 0.25, f"${c2}$", ha="center", va="center", fontsize=8, color=col)
+        ax.text(xb, yh - 0.25, "$(x_4, x_3)$" if side == "A" else "$(x_2, x_1)$", ha="center", va="center", fontsize=8,
+                color=col)
+    xa, xb = 2.35 + bw / 2, W - 2.35 - bw / 2
+    for r in range(n + 1):
+        top, bot = box[r]
+        ax.add_patch(plt.Rectangle((xa, bot + 0.03), xb - xa, top - bot - 0.06, facecolor=KEY[r], alpha=0.16,
+                                   edgecolor="none", zorder=0))
+        ax.text((xa + xb) / 2, (top + bot) / 2, f"$S_A = {r}$\n$S_B = {n - r}$", ha="center", va="center", fontsize=7.5,
+                color=KEY[r] if r else KEY[1], linespacing=1.25)
+    ax.text((xa + xb) / 2, H - 0.2, "join", ha="center", va="center", fontsize=8, color=INK)
+    for x, lab, col in ((0.8, "1. explore $A$", BLUE), (2.35, "2. put in buckets", INK), (W / 2 + 0.0, "", INK),
+                        (W - 2.35, "2. put in buckets", INK), (W - 0.8, "1. explore $B$", ROW)):
+        ax.text(x, 0.1, lab, ha="center", va="center", fontsize=7.5, color=col)
+    ax.text(W / 2, 0.1, "3. join", ha="center", va="center", fontsize=7.5, color=INK)
     fig.savefig(OUT / "fig_mitm.pdf")
+    plt.close(fig)
+
+
+def fig_independence():
+    """Where the independence is: (a) multinomial law, two groups of categories and the total of each;
+    (b) table with fixed totals, two groups of columns and the row totals of each."""
+    W, H = 6.5, 2.2
+    fig, ax = inch_axes(W, H)
+
+    def cell(x, y, w, h, txt, col, fill, fs=7.5):
+        ax.add_patch(plt.Rectangle((x, y), w, h, facecolor=fill, edgecolor=col, lw=0.8, zorder=3))
+        ax.text(x + w / 2, y + h / 2, txt, ha="center", va="center", fontsize=fs, color=INK, zorder=4)
+
+    FB, FO = "#dceafa", "#fdf0d2"
+    # (a) multinomial
+    w, h, y0 = 0.4, 0.3, 0.42
+    xs = [0.12 + 0.42 * i for i in range(3)] + [0.12 + 0.42 * i + 0.28 for i in range(3, 6)]
+    for i, x in enumerate(xs):
+        cell(x, y0, w, h, f"$x_{i + 1}$", BLUE if i < 3 else ROW, FB if i < 3 else FO)
+    ca, cb = xs[1] + w / 2, xs[4] + w / 2
+    yt, yn = 1.15, 1.72
+    ax.text((ca + cb) / 2, yn, "$n$", ha="center", va="center", fontsize=9, color=INK)
+    cell(ca - 0.36, yt - 0.14, 0.72, 0.28, "$S_A = r$", BLUE, "white")
+    cell(cb - 0.45, yt - 0.14, 0.9, 0.28, "$S_B = n - r$", ROW, "white")
+    for c in (ca, cb):
+        s = -1 if c == ca else 1
+        ax.plot([(ca + cb) / 2 + 0.07 * s, c], [yn - 0.08, yt + 0.14], color=MUTED, lw=0.8)
+    for i, x in enumerate(xs):
+        ax.plot([ca if i < 3 else cb, x + w / 2], [yt - 0.14, y0 + h], color=BLUE if i < 3 else ROW, lw=0.8)
+    xm = (xs[2] + w + xs[3]) / 2
+    ax.plot([xm, xm], [y0 - 0.14, yt - 0.2], color=SET, lw=1.3, ls=(0, (3, 2)))
+    ax.text(xm, y0 - 0.2, "independent given $r$", ha="center", va="top", fontsize=7.5, color=SET)
+    ax.text((ca + cb) / 2, H - 0.13, "(a) one sample: $X \\sim \\mathrm{Mult}(n, \\pi)$", ha="center", va="center", fontsize=8.5)
+    # (b) table with fixed totals, 3 x 5, A = columns 1-2
+    x0, w, h = 3.3, 0.38, 0.27
+    cols = [x0 + w * j for j in range(2)] + [x0 + w * j + 0.62 for j in range(2, 5)]
+    ytop = 1.5
+    for i in range(3):
+        y = ytop - h * (i + 1)
+        for j, x in enumerate(cols):
+            cell(x, y, w, h, f"$x_{{{i + 1}{j + 1}}}$", BLUE if j < 2 else ROW, FB if j < 2 else FO, 7)
+        ax.text(cols[1] + w + 0.05, y + h / 2, f"$R_{i + 1}$", ha="left", va="center", fontsize=7.5, color=BLUE)
+        ax.text(cols[4] + w + 0.05, y + h / 2, f"$n_{i + 1} - R_{i + 1}$", ha="left", va="center", fontsize=7.5, color=ROW)
+    for j, x in enumerate(cols):
+        ax.text(x + w / 2, ytop - 3 * h - 0.11, f"$c_{j + 1}$", ha="center", va="center", fontsize=7.5, color=INK2)
+    xm = cols[1] + w + 0.40
+    ax.plot([xm, xm], [y0 - 0.14, ytop + 0.1], color=SET, lw=1.3, ls=(0, (3, 2)))
+    ax.text(xm, y0 - 0.2, "independent given $R = (R_1, R_2, R_3)$", ha="center", va="top", fontsize=7.5, color=SET)
+    ax.text((cols[0] + cols[1] + w) / 2, ytop + 0.12, "group $A$", ha="center", va="center", fontsize=7.5, color=BLUE)
+    ax.text((cols[2] + cols[4] + w) / 2, ytop + 0.12, "group $B$", ha="center", va="center", fontsize=7.5, color=ROW)
+    ax.text(4.72, H - 0.13, "(b) table with fixed totals $n_i$ and $c_j$", ha="center", va="center", fontsize=8.5)
+    fig.savefig(OUT / "fig_independence.pdf")
     plt.close(fig)
 
 
@@ -367,6 +426,7 @@ def fig_dp():
 def main():
     fig_rows_plane()
     fig_rows_tree()
+    fig_independence()
     fig_mitm()
     fig_dp()
 

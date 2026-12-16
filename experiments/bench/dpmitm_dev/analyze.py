@@ -48,7 +48,10 @@ def shape_s(fam, s):
 
 
 def shape_label(fam, s, sl):
-    return f"{shape_s(fam, s)} ($n^{{{sl:g}}}$)"
+    x = shape_s(fam, s)
+    if "x" in x:
+        x = "$" + x.replace("x", " \\times ") + "$"
+    return f"{x} ($n^{{{sl:g}}}$)"
 
 
 def main_count(d):
@@ -249,14 +252,15 @@ def conj_slope(fam, s, method):
         return math.ceil(s / 2) / 2
     if fam == "rxc":
         return (s[0] - 1) * math.ceil(s[1] / 2) / 2
-    return 2.5 if method == "dp-ranksum" else math.ceil(s / 2) / 2
+    # dynamic programming: n^2 min(n, sqrt(77 k n)), which is n^3 for n < 77 k
+    return 3 if method == "dp-ranksum" else math.ceil(s / 2) / 2
 
 
 def figures(pts, psw):
     g = series_groups(pts)
-    panels = [("t2k", "prob", [4, 5, 6, 8, 10], r"$2 \times k$ table (probability)"),
-              ("rxc", "prob", [[3, 3], [3, 4], [3, 5], [4, 4], [4, 5], [5, 5]], r"$r \times c$ table (probability)"),
-              ("ranks", "auto", [3, 5, 7, 10, 20, 50], "Rank sum with ties (two-sided)")]
+    panels = [("t2k", "prob", [4, 5, 6, 8, 10], r"$2 \times k$ tables"),
+              ("rxc", "prob", [[3, 3], [3, 4], [3, 5], [4, 4], [4, 5], [5, 5]], r"$r \times c$ tables"),
+              ("ranks", "auto", [3, 5, 7, 10, 20, 50], "Mann-Whitney test with ties")]
     fig, axs = plt.subplots(2, 3, figsize=(7.0, 5.0))
 
     def top(d):  # tables: list entries; MITM: searches; DP: multiply-adds
@@ -298,7 +302,7 @@ def figures(pts, psw):
             ax.grid(color=GRID, lw=0.4)
         axs[1, j].set_xlabel("$n$")
         axs[1, j].legend(frameon=False, ncol=2, loc="upper center", bbox_to_anchor=(0.5, -0.25),
-                         title="dotted: conjectured slope", title_fontsize=6)
+                         title="dotted: slope of the proved bound", title_fontsize=6)
     axs[0, 0].set_ylabel("operations (list entries, searches,\nmultiply-adds)")
     axs[1, 0].set_ylabel("time per p-value (s)")
     fig.tight_layout()

@@ -1,0 +1,160 @@
+% written by paper/scripts/review4_numbers.py
+\newcommand{\MrTailThreeExpFirst}{0.50} % k = 3: exponent of n, time of the first pass (n >= 1e4)
+\newcommand{\MrTailThreeExpUpdate}{0.68} % k = 3: exponent of n, time of the tail pass, updates (n >= 1e4)
+\newcommand{\MrTailThreeExpDirect}{0.97} % k = 3: exponent of n, time of the tail pass, direct sums (n >= 1e4)
+\newcommand{\MrTailThreeExpWhole}{0.59} % k = 3: exponent of n, time of the whole call, updates (n >= 1e4)
+\newcommand{\MrTailThreeExpRows}{0.50} % k = 3: exponent of n, rows and loop nodes (n >= 1e4)
+\newcommand{\MrTailThreeExpSteps}{0.50} % k = 3: exponent of n, update steps (n >= 1e4)
+\newcommand{\MrTailThreeExpTerms}{0.79} % k = 3: exponent of n, all terms, updates and new sums (n >= 1e4)
+\newcommand{\MrTailThreeExpFree}{0.50} % k = 3: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
+\newcommand{\MrTailThreeRatioUpdateNfour}{1.8} % k = 3, n = 1e+04: tail pass with updates / first pass (median)
+\newcommand{\MrTailThreeRatioDirectNfour}{20} % k = 3, n = 1e+04: tail pass with direct sums / first pass (median)
+\newcommand{\MrTailThreeGainNfour}{11} % k = 3, n = 1e+04: time, direct sums / updates (median)
+\newcommand{\MrTailThreeStepsPerRowNfour}{4.2} % k = 3, n = 1e+04: update steps per row (median)
+\newcommand{\MrTailThreeStepsPerSumNfour}{128} % k = 3, n = 1e+04: update steps per new sum (median)
+\newcommand{\MrTailThreeTermsPerSumNfour}{198} % k = 3, n = 1e+04: terms per new sum (median)
+\newcommand{\MrTailThreeOverheadNfour}{1.2} % k = 3, n = 1e+04: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailThreeSumsPctNfour}{3.4} % k = 3, n = 1e+04: new sums per 100 rows (median)
+\newcommand{\MrTailThreeSharePctNfour}{60} % k = 3, n = 1e+04: percent of the terms from new sums (median)
+\newcommand{\MrTailThreeRatioUpdateNseven}{6.6} % k = 3, n = 1e+07: tail pass with updates / first pass (median)
+\newcommand{\MrTailThreeRatioDirectNseven}{511} % k = 3, n = 1e+07: tail pass with direct sums / first pass (median)
+\newcommand{\MrTailThreeGainNseven}{77} % k = 3, n = 1e+07: time, direct sums / updates (median)
+\newcommand{\MrTailThreeStepsPerRowNseven}{4.3} % k = 3, n = 1e+07: update steps per row (median)
+\newcommand{\MrTailThreeStepsPerSumNseven}{396} % k = 3, n = 1e+07: update steps per new sum (median)
+\newcommand{\MrTailThreeTermsPerSumNseven}{6958} % k = 3, n = 1e+07: terms per new sum (median)
+\newcommand{\MrTailThreeOverheadNseven}{4.4} % k = 3, n = 1e+07: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailThreeSumsPctNseven}{1.1} % k = 3, n = 1e+07: new sums per 100 rows (median)
+\newcommand{\MrTailThreeSharePctNseven}{95} % k = 3, n = 1e+07: percent of the terms from new sums (median)
+\newcommand{\MrTailThreeDoubleN}{3 \times 10^{5}} % k = 3: n where the new sums take half of the time (median of the series)
+\newcommand{\MrTailFourExpFirst}{1.01} % k = 4: exponent of n, time of the first pass (n >= 1e4)
+\newcommand{\MrTailFourExpUpdate}{1.15} % k = 4: exponent of n, time of the tail pass, updates (n >= 1e4)
+\newcommand{\MrTailFourExpDirect}{1.43} % k = 4: exponent of n, time of the tail pass, direct sums (n >= 1e4)
+\newcommand{\MrTailFourExpWhole}{1.10} % k = 4: exponent of n, time of the whole call, updates (n >= 1e4)
+\newcommand{\MrTailFourExpRows}{1.00} % k = 4: exponent of n, rows and loop nodes (n >= 1e4)
+\newcommand{\MrTailFourExpSteps}{1.00} % k = 4: exponent of n, update steps (n >= 1e4)
+\newcommand{\MrTailFourExpTerms}{1.28} % k = 4: exponent of n, all terms, updates and new sums (n >= 1e4)
+\newcommand{\MrTailFourExpFree}{1.00} % k = 4: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
+\newcommand{\MrTailFourRatioUpdateNfour}{1.4} % k = 4, n = 1e+04: tail pass with updates / first pass (median)
+\newcommand{\MrTailFourRatioDirectNfour}{16} % k = 4, n = 1e+04: tail pass with direct sums / first pass (median)
+\newcommand{\MrTailFourGainNfour}{10} % k = 4, n = 1e+04: time, direct sums / updates (median)
+\newcommand{\MrTailFourStepsPerRowNfour}{4.2} % k = 4, n = 1e+04: update steps per row (median)
+\newcommand{\MrTailFourStepsPerSumNfour}{148} % k = 4, n = 1e+04: update steps per new sum (median)
+\newcommand{\MrTailFourTermsPerSumNfour}{217} % k = 4, n = 1e+04: terms per new sum (median)
+\newcommand{\MrTailFourOverheadNfour}{1.2} % k = 4, n = 1e+04: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailFourSumsPctNfour}{3.0} % k = 4, n = 1e+04: new sums per 100 rows (median)
+\newcommand{\MrTailFourSharePctNfour}{59} % k = 4, n = 1e+04: percent of the terms from new sums (median)
+\newcommand{\MrTailFourRatioUpdateNsix}{2.7} % k = 4, n = 1e+06: tail pass with updates / first pass (median)
+\newcommand{\MrTailFourStepsPerRowNsix}{4.3} % k = 4, n = 1e+06: update steps per row (median)
+\newcommand{\MrTailFourStepsPerSumNsix}{274} % k = 4, n = 1e+06: update steps per new sum (median)
+\newcommand{\MrTailFourTermsPerSumNsix}{2257} % k = 4, n = 1e+06: terms per new sum (median)
+\newcommand{\MrTailFourOverheadNsix}{2.4} % k = 4, n = 1e+06: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailFourSumsPctNsix}{1.6} % k = 4, n = 1e+06: new sums per 100 rows (median)
+\newcommand{\MrTailFourSharePctNsix}{89} % k = 4, n = 1e+06: percent of the terms from new sums (median)
+\newcommand{\MrTailFourDoubleN}{4 \times 10^{5}} % k = 4: n where the new sums take half of the time (median of the series)
+\newcommand{\MrTailTabExpUpdate}{0.54} % 2 x 3 tables: exponent of n, time of the tail pass, updates (n >= 1e4)
+\newcommand{\MrTailTabExpDirect}{0.98} % 2 x 3 tables: exponent of n, time of the tail pass, direct sums (n >= 1e4)
+\newcommand{\MrTailTabExpRows}{0.50} % 2 x 3 tables: exponent of n, rows and loop nodes (n >= 1e4)
+\newcommand{\MrTailTabExpSteps}{0.51} % 2 x 3 tables: exponent of n, update steps (n >= 1e4)
+\newcommand{\MrTailTabExpTerms}{0.71} % 2 x 3 tables: exponent of n, all terms, updates and new sums (n >= 1e4)
+\newcommand{\MrTailTabExpFree}{0.51} % 2 x 3 tables: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
+\newcommand{\MrTailTabGainNfour}{6} % 2 x 3 tables, n = 1e+04: time, direct sums / updates (median)
+\newcommand{\MrTailTabStepsPerRowNfour}{3.9} % 2 x 3 tables, n = 1e+04: update steps per row (median)
+\newcommand{\MrTailTabStepsPerSumNfour}{45} % 2 x 3 tables, n = 1e+04: update steps per new sum (median)
+\newcommand{\MrTailTabTermsPerSumNfour}{104} % 2 x 3 tables, n = 1e+04: terms per new sum (median)
+\newcommand{\MrTailTabOverheadNfour}{1.1} % 2 x 3 tables, n = 1e+04: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailTabSumsPctNfour}{8.5} % 2 x 3 tables, n = 1e+04: new sums per 100 rows (median)
+\newcommand{\MrTailTabSharePctNfour}{70} % 2 x 3 tables, n = 1e+04: percent of the terms from new sums (median)
+\newcommand{\MrTailTabGainNseven}{116} % 2 x 3 tables, n = 1e+07: time, direct sums / updates (median)
+\newcommand{\MrTailTabStepsPerRowNseven}{4.1} % 2 x 3 tables, n = 1e+07: update steps per row (median)
+\newcommand{\MrTailTabStepsPerSumNseven}{257} % 2 x 3 tables, n = 1e+07: update steps per new sum (median)
+\newcommand{\MrTailTabTermsPerSumNseven}{3282} % 2 x 3 tables, n = 1e+07: terms per new sum (median)
+\newcommand{\MrTailTabOverheadNseven}{2.0} % 2 x 3 tables, n = 1e+07: time with / without the limit on the rounding error (median)
+\newcommand{\MrTailTabSumsPctNseven}{1.6} % 2 x 3 tables, n = 1e+07: new sums per 100 rows (median)
+\newcommand{\MrTailTabSharePctNseven}{93} % 2 x 3 tables, n = 1e+07: percent of the terms from new sums (median)
+\newcommand{\MrMergeTwoSixUnequalChisq}{1.00} % 2 x 6, unequal margins, chisq, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixUnequalChisq}{1.00} % 2 x 6, unequal margins, chisq, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeTwoSixUnequalProb}{1.00} % 2 x 6, unequal margins, prob, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixUnequalProb}{1.00} % 2 x 6, unequal margins, prob, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeTwoSixRowsChisq}{1.00} % 2 x 6, rows margins, chisq, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixRowsChisq}{1.65} % 2 x 6, rows margins, chisq, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeTwoSixRowsProb}{1.00} % 2 x 6, rows margins, prob, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixRowsProb}{1.65} % 2 x 6, rows margins, prob, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeTwoSixEqualChisq}{4.51} % 2 x 6, equal margins, chisq, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixEqualChisq}{13} % 2 x 6, equal margins, chisq, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeTwoSixEqualProb}{2.92} % 2 x 6, equal margins, prob, N = 6144, p near 1e-3: pairs / entries
+\newcommand{\MrTablesTwoSixEqualProb}{8.62} % 2 x 6, equal margins, prob, N = 6144, p near 1e-3: partial tables per entry
+\newcommand{\MrGrowTwoSixN}{12288} % 2 x 6, equal margins, X^2, p near 1e-3: largest N
+\newcommand{\MrGrowTwoSixMerge}{5} % the same: pairs / entries at this N
+\newcommand{\MrMergeThreeFourUnequalChisq}{1.00} % 3 x 4, unequal margins, chisq, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourUnequalChisq}{1.00} % 3 x 4, unequal margins, chisq, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeFourUnequalProb}{1.00} % 3 x 4, unequal margins, prob, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourUnequalProb}{1.01} % 3 x 4, unequal margins, prob, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeFourRowsChisq}{1.07} % 3 x 4, rows margins, chisq, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourRowsChisq}{1.14} % 3 x 4, rows margins, chisq, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeFourRowsProb}{1.00} % 3 x 4, rows margins, prob, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourRowsProb}{1.06} % 3 x 4, rows margins, prob, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeFourEqualChisq}{5.11} % 3 x 4, equal margins, chisq, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourEqualChisq}{5.41} % 3 x 4, equal margins, chisq, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeFourEqualProb}{1.99} % 3 x 4, equal margins, prob, N = 768, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeFourEqualProb}{2.10} % 3 x 4, equal margins, prob, N = 768, p near 1e-3: partial tables per entry
+\newcommand{\MrGrowThreeFourN}{3072} % 3 x 4, equal margins, X^2, p near 1e-3: largest N
+\newcommand{\MrGrowThreeFourMerge}{8} % the same: pairs / entries at this N
+\newcommand{\MrMergeFourFourUnequalChisq}{1.00} % 4 x 4, unequal margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourUnequalChisq}{1.00} % 4 x 4, unequal margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeFourFourUnequalProb}{1.54} % 4 x 4, unequal margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourUnequalProb}{1.62} % 4 x 4, unequal margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeFourFourRowsChisq}{2.15} % 4 x 4, rows margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourRowsChisq}{2.96} % 4 x 4, rows margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeFourFourRowsProb}{1.36} % 4 x 4, rows margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourRowsProb}{1.75} % 4 x 4, rows margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeFourFourEqualChisq}{19} % 4 x 4, equal margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourEqualChisq}{25} % 4 x 4, equal margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeFourFourEqualProb}{2.20} % 4 x 4, equal margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesFourFourEqualProb}{2.78} % 4 x 4, equal margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrGrowFourFourN}{768} % 4 x 4, equal margins, X^2, p near 1e-3: largest N
+\newcommand{\MrGrowFourFourMerge}{43} % the same: pairs / entries at this N
+\newcommand{\MrMergeThreeSixUnequalChisq}{1.00} % 3 x 6, unequal margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixUnequalChisq}{1.00} % 3 x 6, unequal margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeSixUnequalProb}{1.87} % 3 x 6, unequal margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixUnequalProb}{2.11} % 3 x 6, unequal margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeSixRowsChisq}{1.75} % 3 x 6, rows margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixRowsChisq}{9.16} % 3 x 6, rows margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeSixRowsProb}{2.06} % 3 x 6, rows margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixRowsProb}{11} % 3 x 6, rows margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeSixEqualChisq}{40} % 3 x 6, equal margins, chisq, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixEqualChisq}{602} % 3 x 6, equal margins, chisq, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrMergeThreeSixEqualProb}{3.85} % 3 x 6, equal margins, prob, N = 192, p near 1e-3: pairs / entries
+\newcommand{\MrTablesThreeSixEqualProb}{29} % 3 x 6, equal margins, prob, N = 192, p near 1e-3: partial tables per entry
+\newcommand{\MrGrowThreeSixN}{768} % 3 x 6, equal margins, X^2, p near 1e-3: largest N
+\newcommand{\MrGrowThreeSixMerge}{149} % the same: pairs / entries at this N
+\newcommand{\MrJoinWorkLo}{1.8} % rank test, N >= 200: work of one pass / two passes joined, smallest
+\newcommand{\MrJoinWorkHi}{3.2} % the same, largest
+\newcommand{\MrJoinTimeLo}{2.0} % rank test, N >= 200: time of one pass / two passes joined, smallest
+\newcommand{\MrJoinTimeHi}{3.9} % the same, largest
+\newcommand{\MrKeptPctLoNtwohundred}{95} % rank test, N = 200: percent of the states kept by the drop, smallest
+\newcommand{\MrKeptPctHiNtwohundred}{97} % the same, largest
+\newcommand{\MrDropGainLoNtwohundred}{1.0} % rank test, N = 200: work with no drop / with the drop, smallest
+\newcommand{\MrDropGainHiNtwohundred}{1.0} % the same, largest
+\newcommand{\MrKeptPctLoNthousand}{31} % rank test, N = 1000: percent of the states kept by the drop, smallest
+\newcommand{\MrKeptPctHiNthousand}{38} % the same, largest
+\newcommand{\MrDropGainLoNthousand}{2.7} % rank test, N = 1000: work with no drop / with the drop, smallest
+\newcommand{\MrDropGainHiNthousand}{3.1} % the same, largest
+\newcommand{\MrDpExpDropMidLo}{3.3} % rank test, N from 200 to 1000: exponent of N of the work, drop, smallest
+\newcommand{\MrDpExpDropMidHi}{3.3} % the same, largest
+\newcommand{\MrDpExpNodropMidLo}{3.9} % rank test, N from 200 to 1000: exponent of N of the work, nodrop, smallest
+\newcommand{\MrDpExpNodropMidHi}{4.0} % the same, largest
+\newcommand{\MrDpExpDropHighLo}{2.6} % rank test, N from 1000 to 2000 or 3000: exponent of N of the work, drop, smallest
+\newcommand{\MrDpExpDropHighHi}{2.9} % the same, largest
+\newcommand{\MrNsDpLo}{0.06} % measured ns per unit of dp_cost (k >= 5, N >= 100), smallest
+\newcommand{\MrNsDpHi}{0.15} % the same, largest
+\newcommand{\MrNsStepLo}{14} % measured ns per listing step (at least 1000 steps), smallest
+\newcommand{\MrNsStepHi}{66} % the same, largest
+\providecommand{\MrTailText}{A new sum is rare, but it is long: its number of terms is of order $\sqrt n$. For $k = 3$, the updates cost about $4$ terms per row for every $n$, and a new sum is made for 3.4 rows in $100$ at $n = 10^4$ and for 1.1 rows in $100$ at $n = 10^7$. These few sums hold $60\,\%$ of all the terms at $n = 10^4$, and $95\,\%$ at $n = 10^7$. So in practice the time of the tail pass grows faster than the number of rows: for $n \ge 10^4$, as $n^{0.68}$ for $k = 3$ and $n^{1.15}$ for $k = 4$, against $n^{0.50}$ and $n^{1.01}$ for the first pass, and $n^{0.97}$ and $n^{1.43}$ when each tail is summed again. For $k = 3$, the tail pass takes $1.8$ times the time of the first pass at $n = 10^4$, and $6.6$ times at $n = 10^7$.}
+\providecommand{\MrMergeText}{for $2 \times 6$, $3 \times 4$, $4 \times 4$ and $3 \times 6$ tables with unequal totals and $N \ge 192$, the lists have $1.00$ to $1.02$ pairs before the merge for one pair after it.}
+\providecommand{\MrMergeEqualText}{Tables with equal row totals and equal column totals are different: all the expected counts are equal, so $X^2$ is a constant times a sum of squares of integers, minus a constant, and it takes few values. There, the merge is important: it puts $43$ pairs into one for a $4 \times 4$ table with $N = 768$, and $149$ for a $3 \times 6$ table with $N = 768$ ($p$ near $10^{-3}$).}
+\providecommand{\MrDropText}{The drop acts only when $N$ is large enough: up to $N = 200$, at least $95\,\%$ of the states are kept. For $k = 10$ and $k = 30$ levels and $N$ from $200$ to $1000$, the number of operations grows as $N^{3.9}$ to $N^{4.0}$ with no drop and as $N^{3.3}$ with the drop; for larger $N$, with the drop, it grows as $N^{2.6}$ to $N^{2.9}$. At $N = 1000$, the drop divides the number of operations by $2.7$ to $3.1$.}
+\providecommand{\MrJoinText}{for $k = 10$ and $k = 30$ levels and $N \ge 200$, it divides the number of operations by $1.8$ to $3.2$ and the time by $2.0$ to $3.9$.}
+\providecommand{\MrCostModelText}{Both costs are estimated before any run, in $O(k^2)$ operations. Let $q = n_1/N$.
+\emph{Dynamic programming.} The estimate uses a normal model of the states. After levels with $C$ observations in total, the variance of $j$ is $\sigma_J^2 = n_1\frac CN\bigl(1 - \frac CN\bigr)\frac{N - n_1}{N - 1}$. Given the mean value $j = qC$, the variance of $2s$ is $\sigma_S^2 = \frac{qC(C - qC)}{C - 1}V$, where $V$ is the variance of the doubled mid-ranks of these $C$ observations. The number of kept states is estimated by the area of an ellipse, $A(C) = \pi(\lambda\sigma_J + 1)(\lambda\sigma_S + 1)$ with $\lambda = 12.5$. A step that adds a level of $c_i$ observations costs $A(C)\min(c_i + 1,\ 2\lambda\sigma_x + 1) + A(C + c_i)$, where $\sigma_x^2 = (n_1 - qC)\frac{c_i}{N - C}\bigl(1 - \frac{c_i}{N - C}\bigr)$. The cost $D$ is the sum over the steps of the two passes, for the join level $c^\star$ that makes it smallest; the two passes then use this level. The estimated time is $0.18\,D$~ns.
+\emph{Listing.} The levels are sorted by decreasing total; the first $\lceil k/2\rceil$ levels are one group, the others are the second group. With $\sigma_i^2 = q(1 - q)\frac{c_i(N - c_i)}{N - 1}$, the outcomes of probability at least $e^{-L}$ are counted, in a normal model, as the points of a ball of radius $r$, where $r^2 = 2\bigl(L - \frac{k - 1}2\log(2\pi) - \sum_{i < k}\log\sigma_i\bigr)$, or $1$ if this is less than $1$. The estimated number of steps is $M = \sum_G v_{|G|}\,r^{|G|}\prod_{i \in G}\sigma_i$ over the two groups $G$, with $v_m$ the volume of the unit ball of dimension $m$.
+\emph{Choice.} $M$ is too large by a factor of $2$ or more in most cases, so we try the listing when half of its estimated time, at $30$~ns per step, is at most $4$ times that of the dynamic programming: $M \le 0.048\,D$. The listing counts its steps, and it stops after $10^5 + 0.18\,D/150$ steps. With at most $150$~ns per step, a stopped listing then costs at most the estimated time of the dynamic programming plus $15$~ms, and the dynamic programming starts from zero. The constants are fixed; we measured $0.06$ to $0.15$~ns per unit of $D$ and $14$ to $66$~ns per step of the listing.}

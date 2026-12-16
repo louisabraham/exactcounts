@@ -16,6 +16,7 @@ import numpy as np
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patheffects import withStroke  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "experiments" / "bench" / "results"
@@ -24,13 +25,12 @@ GEN = REPO / "paper" / "generated"
 
 INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
 OURS, EXIST = "#2a78d6", "#eb6834"
-NAMES = {"gof": ("Goodness of fit", "ExactMultinom", "k"), "t2k": (r"$2 \times k$ table", "fisher.test", "k"),
-         "rxc": (r"$r \times c$ table", "fisher.test", "rc"), "ranks": ("Rank test, ties", "wilcox.test", "k"),
-         "ks1": ("KS, one sample", "KSgeneral", "k"), "ks2": ("KS, two samples", "ks.test", "k"),
-         "barnard": (r"Barnard $2 \times 2$", "barnard\\_exact", "-")}
-TEXNAMES = {"gof": "Goodness of fit", "t2k": r"$2 \times k$ table", "rxc": r"$r \times c$ table",
-            "ranks": "Rank test with ties", "ks1": "KS, one sample", "ks2": "KS, two samples",
-            "barnard": r"Barnard, $2 \times 2$"}
+# the order of the tests in the whole paper: multinomial test, 2 x k table, r x c table, ordered categories (KS),
+# Mann-Whitney with ties, Barnard (the benchmark has no case for Boschloo's test)
+NAMES = {"gof": "Multinomial test", "t2k": r"$2 \times k$ table", "rxc": r"$r \times c$ table", "ks1": "KS, one sample",
+         "ks2": "KS, two samples", "ranks": "Mann-Whitney, ties", "barnard": r"Barnard, $2 \times 2$"}
+TEXNAMES = {**NAMES, "ranks": "Mann--Whitney, ties"}
+ORDER = list(NAMES)
 TOOLS = {"gof": "ExactMultinom", "t2k": r"\texttt{fisher.test}", "rxc": r"\texttt{fisher.test}",
          "ranks": r"\texttt{wilcox.test}", "ks1": r"\texttt{KSgeneral}", "ks2": r"\texttt{ks.test}",
          "barnard": r"SciPy \texttt{barnard\_exact}"}
@@ -38,7 +38,7 @@ THEORY = {"gof": lambda s: (s - 2) / 2 if s < 6 else math.ceil(s / 2) / 2}
 
 plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": "#c3c2b7",
                      "axes.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2,
-                     "axes.labelcolor": INK, "legend.fontsize": 6.5, "xtick.labelsize": 7,
+                     "axes.labelcolor": INK, "legend.fontsize": 7, "xtick.labelsize": 7,
                      "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42})
 
@@ -74,31 +74,34 @@ def slope(ds):
     return float(np.polyfit(x, y, 1)[0])
 
 
-# in the order of the tests of the paper: goodness of fit, ordered categories, tables, rank tests, Barnard
-SHOW = {"gof": [3, 5, 8, 12], "ks1": [10, 50], "ks2": [10, 50], "t2k": [3, 6, 10],
-        "rxc": [[3, 3], [4, 4], [6, 6]], "ranks": [3, 10, 50], "barnard": [2]}
+SHOW = {"gof": [3, 5, 8, 12], "t2k": [3, 6, 10], "rxc": [[3, 3], [4, 4], [6, 6]], "ks1": [10, 50], "ks2": [10, 50],
+        "ranks": [3, 10, 50], "barnard": [2]}
 
 
 def fig_scaling(pts):
-    fams = list(SHOW)
-    fig, axes = plt.subplots(2, 4, figsize=(6.8, 3.6), sharey=True)
+    fams = ORDER
+    fig, axes = plt.subplots(2, 4, figsize=(6.26, 3.6), sharey=True)
     cmap = plt.get_cmap("viridis")
     for ax, fam in zip(axes.flat, fams):
         shapes = SHOW[fam]
         for i, s in enumerate(shapes):
-            col = cmap(0.1 + 0.75 * i / max(1, len(shapes) - 1))
+            col = cmap(0.1 + 0.65 * i / max(1, len(shapes) - 1))
             for tool, ls in (("ours", "-"), ("existing", "--")):
-                ds = [d for d in pts.get((fam, json.dumps(s), tool), []) if d["status"] == "ok"]
+                ds = [d for d in pts.get((fam, json.dumps(s), tool), []) if d["status"] == "ok"
+                      and d["n"] & (d["n"] - 1) == 0]  # the doubling points; the bisection points make small breaks
                 if ds:
                     ax.plot([d["n"] for d in ds], [d["t"] for d in ds], ls, color=col, lw=1.0)
             lab = shape_label(fam, s)
-            ours = [d for d in pts.get((fam, json.dumps(s), "ours"), []) if d["status"] == "ok"]
+            ours = [d for d in pts.get((fam, json.dumps(s), "ours"), []) if d["status"] == "ok"
+                    and d["n"] & (d["n"] - 1) == 0]
             if lab and ours:
-                ax.text(ours[-1]["n"] * 1.1, ours[-1]["t"], lab, fontsize=6, color=col, va="center")
+                shift = {("ranks", 10): 0.15}.get((fam, s if isinstance(s, int) else None), 1)  # two curves at the same place
+                ax.text(ours[-1]["n"] * 1.1, ours[-1]["t"] * shift, lab, fontsize=6.5, color=col, va="center", zorder=5,
+                        path_effects=[withStroke(linewidth=1.5, foreground="white")])
         ax.set_xscale("log"); ax.set_yscale("log")
         ax.set_ylim(1e-6, 30)
         ax.axhline(1.0, color=GRID, lw=0.6)
-        ax.set_title(NAMES[fam][0], fontsize=7.5, pad=2)
+        ax.set_title(NAMES[fam], fontsize=8, pad=3)
         ax.set_xlabel("$n$", labelpad=0)
         ax.grid(True, color=GRID, lw=0.3)
     for ax in axes[:, 0]:
@@ -124,8 +127,7 @@ def table_frontier(front):
     for d in front:
         by[(d["family"], json.dumps(d["shape"]))][d["tool"]] = d
     lines, ratios = [], {}
-    order = ["gof", "ks1", "ks2", "t2k", "rxc", "ranks", "barnard"]
-    for fam in order:
+    for fam in ORDER:
         keys = sorted([k for k in by if k[0] == fam], key=lambda k: json.loads(k[1]) if fam != "rxc" else tuple(json.loads(k[1])))
         first = True
         for k in keys:
@@ -156,26 +158,24 @@ def table_correctness(c):
         m, e = f"{v:.1e}".split("e")
         return f"${m} \\times 10^{{{int(e)}}}$"
 
-    rows = [("Goodness of fit, $X^2$", "gof_chisq"), ("Goodness of fit, $G$", "gof_llr"),
-            ("Goodness of fit, probability", "gof_prob"), ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
-            ("Cram\\'er--von Mises", "cvm"), ("Watson", "watson"),
-            (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
-            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("Rank test with ties", "ranks")]
+    rows = [("Multinomial test, $X^2$", "gof_chisq"), ("Multinomial test, $G$", "gof_llr"),
+            ("Multinomial test, probability", "gof_prob"), (r"$2 \times k$ table ($X^2$ and probability)", "t2k"),
+            (r"$r \times c$ table ($X^2$ and probability)", "rxc"), ("KS, one sample", "ks1"), ("KS, two samples", "ks2"),
+            ("Cram\\'er--von Mises", "cvm"), ("Cram\\'er--von Mises, grid (bounds)", "cvm_grid"), ("Watson", "watson"),
+            ("Mann--Whitney, ties", "ranks")]
     lines = []
     for a, b in rows:
         if b not in c:
             continue
         e = c[b]
+        if b == "cvm_grid":  # the certified bounds of the grid; below 1e-12: the rounding of the sums of probabilities
+            out = "none" if e["max_outside_bounds"] < 1e-12 else err(e["max_outside_bounds"])
+            lines.append(f"{a} & {e['cases']} & value outside the bounds: {out}; median width ${e['median_width']:.3f}$ \\\\")
+            continue
         cell = err(e["max_abs_error"])
         if e.get("exact", e["cases"]) < e["cases"]:  # some results are bounds
             cell += f" ({e['exact']} exact)"
         lines.append(f"{a} & {e['cases']} & {cell} \\\\")
-    if "cvm_grid" in c:  # the certified bounds of the grid
-        g = c["cvm_grid"]
-        # below 1e-12: the rounding of the sums of probabilities
-        out = "none" if g["max_outside_bounds"] < 1e-12 else err(g["max_outside_bounds"])
-        lines.append(f"Cram\\'er--von Mises, grid (bounds) & {g['cases']} & value outside the bounds: "
-                     f"{out}; median width ${g['median_width']:.3f}$ \\\\")
     (GEN / "table_correctness.tex").write_text(
         "\\begin{tabular}{lrl}\n\\toprule\nTest & Cases & Largest absolute error \\\\\n\\midrule\n" + "\n".join(lines)
         + "\n\\bottomrule\n\\end{tabular}\n")

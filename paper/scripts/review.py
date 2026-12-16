@@ -1,15 +1,26 @@
 #!/usr/bin/env python3
-"""Section 5 (review of current practice) and Figure 1: all families together.
+"""Section 5 (published tests on counts) and Figure 1: all tests together.
 
 Reads data/published_tests/published_tests.json and
 experiments/bench/results/frontier_max_n_10s.json; writes
-  figures/fig_hero.pdf       published test sizes against the 10-s frontier of each tool
-  figures/fig_pvalues.pdf    approximate against exact p-value, and their ratio
-  figures/fig_times.pdf      time of the existing exact tool against ours, on published tests
+  figures/fig_hero.pdf        published test sizes against the 10-s frontier of each tool
+  figures/fig_outcomes.pdf    per test: which tool gives the exact p-value, and what it changes
+  figures/fig_times.pdf       time of the existing exact tool against ours, on published tests
+  figures/fig_pvalues.pdf     approximate against exact p-value, and their ratio
+  figures/fig_errsize.pdf     error of the approximation against the size of the test
+  figures/fig_ordering.pdf    exact p-values of X2 and of the probability ordering
+  figures/fig_trend.pdf       rates of the random sample over time
+  generated/table_twoway.tex  speed of the exact tools against the effect of the exact p-value
+  generated/table_bounds.tex  the bound that decides each test without an exact p-value
   generated/numbers_review.tex, generated/review_numbers.json
+
+Order of the tests, everywhere: multinomial test, 2 x k table, r x c table, ordered categories,
+Mann-Whitney with ties, Barnard and Boschloo. The 2 x k tables are 86% of the tests with counts, so the
+scatter figures show them as a density in their own panel.
 """
 import json
 import math
+import re
 import statistics
 from collections import Counter, defaultdict
 from pathlib import Path
@@ -18,7 +29,9 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from matplotlib.colors import LinearSegmentedColormap, LogNorm  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
+from matplotlib.patches import Patch  # noqa: E402
 
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "published_tests" / "published_tests.json"
@@ -32,15 +45,21 @@ GEN.mkdir(exist_ok=True)
 LIMIT, INSTANT = 60.0, 1.0
 INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
 OURS, EXIST = "#2a78d6", "#eb6834"
-FAM = {  # dataset family -> (label, color, marker)
-    "gof_multinomial": ("goodness of fit", "#2a78d6", "o"),
+FAM = {  # dataset family -> (label, color, marker), in the order of the paper
+    "gof_multinomial": ("multinomial test", "#2a78d6", "o"),
     "contingency_2xk": (r"$2 \times k$ table", "#1baf7a", "s"),
-    "contingency_rxc": (r"$r \times c$ table", "#8a5cd1", "P"),
-    "rank_ties": ("rank test, ties", "#eda100", "^"),
+    "contingency_rxc": (r"$r \times c$ table", "#b844a8", "P"),
     "ks_discrete": ("ordered categories", "#e34948", "v"),
-    "maxz_box": (r"largest $|z|$", "#898781", "D"),
+    "rank_ties": ("Mann-Whitney, ties", "#eda100", "^"),
     "unconditional_2x2": ("Barnard, Boschloo", "#52514e", "X"),
+    "maxz_box": (r"largest $|z|$", "#898781", "D"),
 }
+FIGW = 6.26  # inches: the text width of the paper, so that the font sizes below are the printed ones
+DENSITY = LinearSegmentedColormap.from_list("density", ["#d3f0e3", "#7fd3b1", "#1baf7a", "#0d6b49", "#04301f"])
+# panels of the scatter figures: the 2 x k tables alone (density), then the other tests (one mark per test)
+GROUPS = [(r"$2 \times k$ tables", ("contingency_2xk",)),
+          (r"multinomial, $r \times c$ tables", ("gof_multinomial", "contingency_rxc")),
+          ("the other tests", ("ks_discrete", "rank_ties", "unconditional_2x2", "maxz_box"))]
 FIELD = {"genetics", "ecology", "medicine", "economics", "genetics_h", "medicine_h", "ecology_h",
          "psych_h", "econ_h", "vetagri_h", "dentsport_h"}
 
@@ -60,13 +79,15 @@ def save(fig, name):
     fig.savefig(FIG / name, dpi=600)
 
 
-ALL_ROWS = json.load(open(DATA))["rows"]
+# 3 rows are tests that we added on the table of a paper (in_paper = false): they are not published tests
+ALL_ROWS = [r for r in json.load(open(DATA))["rows"] if r.get("in_paper") is not False]
 TABLE_FAMILIES = ("contingency_2xk", "contingency_rxc", "unconditional_2x2")
+SMALL_FAMILIES = ("contingency_2xk", "contingency_rxc")  # not Barnard and Boschloo: they have no explicit formula
 
 
 def small_table(r):
     """2 x 2, 2 x 3 and 3 x 2 tables: left out of the timing results only (trivial cases, explicit formula)."""
-    if r["test_family"] not in TABLE_FAMILIES:
+    if r["test_family"] not in SMALL_FAMILIES:
         return False
     shape = tuple(sorted((r.get("r") or 2, r.get("k") or 0)))
     return shape in ((2, 2), (2, 3))
@@ -103,14 +124,15 @@ def frontier():
 
 
 PANELS = [  # (title, dataset families, bench family, x of a row, x of a bench shape, x label)
-    ("Goodness of fit", ["gof_multinomial"], "gof", lambda r: r["k"], lambda s: s, "categories $k$"),
-    (r"$2 \times k$ tables, $k \geq 4$", ["contingency_2xk"], "t2k", lambda r: r["k"], lambda s: s, "columns $k$"),
-    (r"$r \times c$ tables, $r \geq 3$", ["contingency_rxc"], "rxc",
+    ("Multinomial test", ["gof_multinomial"], "gof", lambda r: r["k"], lambda s: s, "categories $k$"),
+    (r"$2 \times k$ table, $k \geq 4$", ["contingency_2xk"], "t2k", lambda r: max(r.get("r") or 2, r["k"]) if r.get("k") else None,
+     lambda s: s, "columns $k$"),
+    (r"$r \times c$ table, $r \geq 3$", ["contingency_rxc"], "rxc",
      lambda r: (r["r"] - 1) * (r["k"] - 1) if r.get("r") else None, lambda s: (s[0] - 1) * (s[1] - 1),
      r"degrees of freedom $(r-1)(c-1)$"),
-    ("Rank tests with ties", ["rank_ties"], "ranks", lambda r: r["k"], lambda s: s, "levels $k$"),
-    ("KS, two samples", ["ks_discrete"], "ks2", lambda r: r["k"] if (r.get("r") or 1) == 2 else None, lambda s: s, "categories $k$"),
     ("KS, one sample", ["ks_discrete"], "ks1", lambda r: r["k"] if (r.get("r") or 1) == 1 else None, lambda s: s, "categories $k$"),
+    ("KS, two samples", ["ks_discrete"], "ks2", lambda r: r["k"] if (r.get("r") or 1) == 2 else None, lambda s: s, "categories $k$"),
+    ("Mann-Whitney, ties", ["rank_ties"], "ranks", lambda r: r["k"], lambda s: s, "levels $k$"),
 ]
 
 
@@ -121,7 +143,7 @@ def is_ks(r):
 
 def fig_hero():
     fr = frontier()
-    fig, axes = plt.subplots(2, 3, figsize=(6.6, 4.3))
+    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.2))
     inside = Counter()
     for ax, (title, fams, bf, xr, xs, xl) in zip(axes.flat, PANELS):
         pts = []
@@ -138,7 +160,7 @@ def fig_hero():
         import random as _r
         _r.seed(1)
         jit = (lambda x: x * (1 + _r.uniform(-0.06, 0.06))) if bf in ("ks1", "ks2", "gof") else (lambda x: x + _r.uniform(-0.18, 0.18))
-        pts = [(jit(x), n, f) for x, n, f in pts]
+        pts = [(jit(x), n, f) for x, n, f in pts if bf != "t2k" or x >= 4]  # 3 rows of other shapes: in the counts only
         for filled in (False, True):
             xs_ = [p[0] for p in pts if p[2] == filled]
             ys_ = [p[1] for p in pts if p[2] == filled]
@@ -174,6 +196,7 @@ def fig_hero():
             ax.set_xticks(ticks)
             ax.set_xticklabels([str(t) for t in ticks])
             ax.minorticks_off()
+        ax.set_axisbelow(True)
         ax.set_title(title, fontsize=8, pad=2)
         ax.set_xlabel(xl, labelpad=1)
         ax.grid(True, color=GRID, lw=0.4)
@@ -194,7 +217,7 @@ def fig_hero():
     M["hero_both_pct"] = round(100 * M["hero_both"] / M["hero_all"])
     M["hero_ours_only_pct"] = round(100 * M["hero_ours_only"] / M["hero_all"])
     M["hero_neither_pct"] = round(100 * M["hero_neither"] / M["hero_all"])
-    # share of the published tests that an exact tool solves in BUDGET seconds: existing tool, our package
+    # share of the published tests that an exact tool solves in BUDGET seconds: existing tool, ours
     M["hero_existing_pct"] = round(100 * (M["hero_both"] + M.get("hero_existing_only", 0)) / M["hero_all"])
     M["hero_ours_pct"] = round(100 * (M["hero_both"] + M["hero_ours_only"]) / M["hero_all"])
 
@@ -204,35 +227,96 @@ def p_exact(r):
     return r.get("exact_p")
 
 
+def density(ax, x, y, extent, gridsize=(34, 22)):
+    """Number of tests per hexagon (log axes; extent in log10), light to dark."""
+    ax.set_xscale("log"); ax.set_yscale("log")
+    return ax.hexbin(x, y, xscale="log", yscale="log", gridsize=gridsize, extent=extent, mincnt=1,
+                     cmap=DENSITY, norm=LogNorm(1, 1000), lw=0.1, zorder=2)
+
+
+def marks(ax, rows, xf, yf, filled=lambda r: False, s=8):
+    """One mark per test: hollow, or filled if filled(r); one scatter call per family."""
+    for f, (_, col, mk) in FAM.items():
+        for full in (False, True):
+            R = [r for r in rows if r["test_family"] == f and bool(filled(r)) == full]
+            if R:
+                ax.scatter([xf(r) for r in R], [yf(r) for r in R], s=s * (1.5 if full else 1), marker=mk,
+                           facecolors=col if full else "none", edgecolors="white" if full else col,
+                           lw=0.3 if full else 0.5, alpha=1.0 if full else 0.7, zorder=4 if full else 3)
+
+
+def dots(ax, rows, xf, yf):
+    """Black dots on a density: the few tests with a different decision."""
+    ax.scatter([xf(r) for r in rows], [yf(r) for r in rows], s=5, color=INK, edgecolors="white", lw=0.25, zorder=5)
+
+
+def fam_handles(fams, filled=None):
+    h = [Line2D([], [], marker=FAM[f][2], ls="", mfc="none", color=FAM[f][1], ms=4, label=FAM[f][0])
+         for f in FAM if f in fams and f != "contingency_2xk"]
+    if filled:
+        h.append(Line2D([], [], marker="o", ls="", color=INK, ms=3.2, label=filled))
+    return h
+
+
+def foot(fig, hb, handles, ncol, y=0.0, left=0.09, text=r"$2 \times k$ tables per cell"):
+    """Below the panels: the color scale of the density at the left, the legend of the marks at the right."""
+    cax = fig.add_axes([left, y + 0.055, 0.17, 0.016])
+    cb = fig.colorbar(hb, cax=cax, orientation="horizontal", ticks=[1, 10, 100, 1000])
+    cb.ax.set_xticklabels(["1", "10", "100", "1000"])
+    cb.ax.tick_params(length=2, pad=1, labelsize=7)
+    cb.ax.minorticks_off()
+    cb.outline.set_visible(False)
+    cax.set_title(text, fontsize=7, pad=2)
+    fig.legend(handles=handles, loc="lower right", ncol=ncol, frameon=False, bbox_to_anchor=(1.0, y),
+               columnspacing=1.2, handletextpad=0.3, labelspacing=0.35)
+
+
+def letters(axes):
+    for ax, c in zip(axes.flat, "abcdef"):
+        ax.text(0.03, 0.97, f"({c})", transform=ax.transAxes, fontsize=7.5, va="top", ha="left", zorder=6,
+                bbox=dict(fc="white", ec="none", alpha=0.8, pad=0.8))
+
+
+def decision_areas(ax):
+    ax.plot([1e-3, 1.5], [1e-3, 1.5], color=MUTED, lw=0.6, zorder=2.5)
+    ax.fill_between([1e-3, 0.05], 0.05, 1.5, color="#f3b0af", alpha=0.3, lw=0, zorder=0)
+    ax.fill_between([0.05, 1.5], 1e-3, 0.05, color="#f3b0af", alpha=0.3, lw=0, zorder=0)
+    ax.set_xlim(1e-3, 1.5); ax.set_ylim(1e-3, 1.5)
+
+
 def fig_pvalues():
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.9))
     rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None]
-    for r in rows:
-        lab, col, mk = FAM[r["test_family"]]
-        pe, pa = max(p_exact(r), 1e-300), max(r["approx_p"], 1e-300)
-        diff = (pa < 0.05) != (pe < 0.05)
-        a1.scatter([pe], [pa], s=10 if diff else 6, marker=mk, facecolors=col if diff else "none",
-                   edgecolors=col, lw=0.5, alpha=0.9 if diff else 0.6, zorder=3 if diff else 2)
-        if pe >= 1e-40:
-            a2.scatter([pe], [min(max(pa / pe, 1e-12), 1e12)], s=6, marker=mk, facecolors="none", edgecolors=col, lw=0.5, alpha=0.6)
-    for ax in (a1,):
-        ax.set_xscale("log"); ax.set_yscale("log")
-        ax.set_xlim(1e-3, 1.5); ax.set_ylim(1e-3, 1.5)
-        ax.plot([1e-3, 1.5], [1e-3, 1.5], color=MUTED, lw=0.6)
-        ax.axvline(0.05, color=MUTED, lw=0.5, ls=":"); ax.axhline(0.05, color=MUTED, lw=0.5, ls=":")
-        ax.fill_between([1e-3, 0.05], 0.05, 1.5, color="#f3b0af", alpha=0.25, lw=0)
-        ax.fill_between([0.05, 1.5], 1e-3, 0.05, color="#f3b0af", alpha=0.25, lw=0)
-        ax.set_xlabel("exact p-value $p_e$"); ax.set_ylabel("approximate p-value $p_a$")
-        ax.set_title("(a) $p_e \\geq 10^{-3}$; shaded: different decisions at 0.05", fontsize=7.5, pad=2)
-    a2.set_xscale("log"); a2.set_yscale("log")
-    a2.set_xlim(1e-40, 2); a2.set_ylim(3e-13, 3e12)
-    a2.axhline(1, color=MUTED, lw=0.6)
-    a2.set_xlabel("exact p-value $p_e$"); a2.set_ylabel("$p_a / p_e$")
-    a2.set_title("(b) $p_e \\geq 10^{-40}$: size of the error (clipped at $10^{\\pm 12}$)", fontsize=7.5, pad=2)
-    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
-               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r in rows)]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
+    pe = lambda r: max(p_exact(r), 1e-300)
+    pa = lambda r: max(r["approx_p"], 1e-300)
+    diff = lambda r: (pa(r) < 0.05) != (pe(r) < 0.05)
+    ratio = lambda r: min(max(pa(r) / pe(r), 1e-12), 1e12)
+    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.5), sharey="row")
+    for j, (title, fams) in enumerate(GROUPS):
+        G = [r for r in rows if r["test_family"] in fams]
+        big = [r for r in G if pe(r) >= 1e-3]
+        small = [r for r in G if 1e-40 <= pe(r) < 1e-3]
+        a1, a2 = axes[:, j]
+        clip = lambda r: max(pa(r), 1.05e-3)  # p_a below the panel: on its lower edge
+        if j == 0:
+            hb = density(a1, [pe(r) for r in big], [clip(r) for r in big], (-3, 0.18, -3, 0.18))
+            dots(a1, [r for r in big if diff(r)], pe, clip)
+            density(a2, [pe(r) for r in small], [ratio(r) for r in small], (-40, -3, -12, 12))
+        else:
+            marks(a1, big, pe, clip, filled=diff)
+            marks(a2, small, pe, ratio)
+        for ax in (a1, a2):
+            ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("exact p-value $p_e$", labelpad=1)
+        decision_areas(a1)
+        a1.set_title(title, fontsize=8, pad=3)
+        a2.axhline(1, color=MUTED, lw=0.6, zorder=2.5)
+        a2.set_xlim(1e-40, 1e-3); a2.set_ylim(2e-13, 5e12)
+        a2.set_xticks([1e-40, 1e-30, 1e-20, 1e-10, 1e-3]); a2.set_yticks([1e-12, 1e-6, 1, 1e6, 1e12])
+        a2.minorticks_off()
+        M[f"pv_below_{'abc'[j]}"] = sum(0 < p_exact(r) < 1e-40 for r in G)  # not in the second row of panels
+    axes[0, 0].set_ylabel("approximate p-value $p_a$"); axes[1, 0].set_ylabel("$p_a / p_e$")
+    letters(axes)
+    fig.tight_layout(rect=(0, 0.11, 1, 1), w_pad=0.6, h_pad=1.0)
+    foot(fig, hb, fam_handles({r["test_family"] for r in rows}, "filled: different decision at 0.05"), 3)
     save(fig, "fig_pvalues.pdf")
     plt.close(fig)
 
@@ -240,48 +324,63 @@ def fig_pvalues():
 # ------------------------------------------------------------ error of the approximation against the size
 def fig_errsize():
     rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None and r.get("n")]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.7))
     big = [r for r in rows if p_exact(r) >= 1e-3]
     small = [r for r in rows if 0 < p_exact(r) < 1e-3]
-    for r in big:
-        lab, col, mk = FAM[r["test_family"]]
-        a1.scatter([r["n"]], [max(abs(r["approx_p"] - p_exact(r)), 1e-7)], s=5, marker=mk, facecolors="none",
-                   edgecolors=col, lw=0.4, alpha=0.6)
-    for r in small:
-        lab, col, mk = FAM[r["test_family"]]
-        a2.scatter([r["n"]], [max(abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))), 1e-4)], s=5, marker=mk,
-                   facecolors="none", edgecolors=col, lw=0.4, alpha=0.6)
+    err = lambda r: max(abs(r["approx_p"] - p_exact(r)), 1e-7)
+    rel = lambda r: max(abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))), 1e-4)
 
-    def med_line(ax, rr, f):
+    def med(rr, f):  # median in bins of half a power of 10 with at least 8 tests
         edges = [10 ** (e / 2) for e in range(1, 15)]
-        xs, ys = [], []
+        out = []
         for lo, hi in zip(edges[:-1], edges[1:]):
             v = [f(r) for r in rr if lo <= r["n"] < hi]
             if len(v) >= 8:
-                xs.append(math.sqrt(lo * hi)); ys.append(statistics.median(v))
-        ax.plot(xs, ys, color=INK, lw=1.0)
-        return list(zip(xs, ys))
+                out.append((math.sqrt(lo * hi), statistics.median(v)))
+        return out
 
-    M["errsize_big_median"] = med_line(a1, [r for r in big if not is_ks(r)], lambda r: max(abs(r["approx_p"] - p_exact(r)), 1e-7))
-    M["errsize_small_median"] = med_line(a2, [r for r in small if not is_ks(r)],
-                                         lambda r: max(abs(math.log10(max(r["approx_p"], 1e-300) / p_exact(r))), 1e-4))
-    for ax in (a1, a2):
-        ax.set_xscale("log"); ax.set_yscale("log"); ax.set_xlabel("size of the test $n$")
-    a1.set_ylabel(r"$|p_a - p_e|$"); a2.set_ylabel(r"$|\log_{10}(p_a / p_e)|$")
-    a1.set_title(r"(a) $p_e \geq 10^{-3}$", fontsize=7.5, pad=2)
-    a2.set_title(r"(b) $p_e < 10^{-3}$", fontsize=7.5, pad=2)
-    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
-               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r in rows)]
-    handles.append(Line2D([], [], color=INK, lw=1.0, label="median (not KS)"))
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=1.5)
+    M["errsize_big_median"] = med([r for r in big if not is_ks(r)], err)
+    M["errsize_small_median"] = med([r for r in small if not is_ks(r)], rel)
+    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.3), sharex=True, sharey="row")
+    floor = (1e-5, 1e-3)  # smaller errors: on the lower edge of the panel
+    for i, (R, f, ymax) in enumerate(((big, err, 1.5), (small, rel, 600))):
+        g = lambda r, f=f, lo=floor[i]: max(f(r), 1.15 * lo)
+        for j, (_, fams) in enumerate(GROUPS):
+            ax = axes[i, j]
+            G = [r for r in R if r["test_family"] in fams]
+            if j == 0:
+                hb = density(ax, [r["n"] for r in G], [g(r) for r in G],
+                             (0.5, 8.2, math.log10(floor[i]), math.log10(ymax)))
+            else:
+                marks(ax, G, lambda r: r["n"], g)
+            # medians: one line for the panels 1 and 2; in the panel 3, the ordered categories behave differently
+            sets = [G] if j < 2 else [[r for r in G if r["test_family"] == "ks_discrete"],
+                                      [r for r in G if r["test_family"] == "rank_ties"]]
+            for S in sets:
+                m = med(S, f)
+                if len(m) >= 2:
+                    col = INK if j < 2 else {"ks_discrete": "#9c1f1e", "rank_ties": "#8a5d00"}[S[0]["test_family"]]
+                    ax.plot([a for a, _ in m], [b for _, b in m], color="white", lw=2.6, zorder=5)
+                    ax.plot([a for a, _ in m], [b for _, b in m], color=col, lw=1.3, zorder=6)
+            ax.set_xscale("log"); ax.set_yscale("log")
+            ax.set_xlim(3, 2e8); ax.set_ylim(floor[i], ymax)
+            ax.set_xticks([1e1, 1e3, 1e5, 1e7]); ax.minorticks_off()
+            ax.grid(True, color=GRID, lw=0.4, zorder=0)
+    for ax, (title, _) in zip(axes[0], GROUPS):
+        ax.set_title(title, fontsize=8, pad=3)
+    for ax in axes[1]:
+        ax.set_xlabel("size of the test $n$", labelpad=1)
+    axes[0, 0].set_ylabel(r"$|p_a - p_e|$, for $p_e \geq 10^{-3}$")
+    axes[1, 0].set_ylabel(r"$|\log_{10}(p_a / p_e)|$, for $p_e < 10^{-3}$")
+    letters(axes)
+    fig.tight_layout(rect=(0, 0.11, 1, 1), w_pad=0.6, h_pad=0.8)
+    foot(fig, hb, fam_handles({r["test_family"] for r in rows}) + [Line2D([], [], color=INK, lw=1.3, label="median")], 3)
     save(fig, "fig_errsize.pdf")
     plt.close(fig)
 
 
 # ------------------------------------------------------------ X2 ordering against probability ordering
 def ordering_pair(r):
-    """(exact p of X2, exact p of the probability ordering) for tables and goodness of fit, or None."""
+    """(exact p of X2, exact p of the probability ordering) for tables and the multinomial test, or None."""
     if r["test_family"] not in ("contingency_2xk", "contingency_rxc", "gof_multinomial"):
         return None
     e = r.get("extra") or {}
@@ -299,28 +398,37 @@ def ordering_pair(r):
 def fig_ordering():
     pairs = [(r, ordering_pair(r)) for r in WITH]
     pairs = [(r, p) for r, p in pairs if p and p[0] > 0 and p[1] > 0]
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(6.6, 2.7))
-    for r, (pc, pp) in pairs:
-        lab, col, mk = FAM[r["test_family"]]
-        diff = (pc < 0.05) != (pp < 0.05)
-        if pc >= 1e-3 or pp >= 1e-3:
-            a1.scatter([pp], [pc], s=9 if diff else 5, marker=mk, facecolors=col if diff else "none", edgecolors=col,
-                       lw=0.4, alpha=0.8 if diff else 0.5)
-        a2.scatter([r["n"]], [min(max(pc / pp, 1e-6), 1e6)], s=5, marker=mk, facecolors="none", edgecolors=col, lw=0.4,
-                   alpha=0.6)
-    a1.set_xscale("log"); a1.set_yscale("log"); a1.set_xlim(1e-3, 1.5); a1.set_ylim(1e-3, 1.5)
-    a1.plot([1e-3, 1.5], [1e-3, 1.5], color=MUTED, lw=0.6)
-    a1.fill_between([1e-3, 0.05], 0.05, 1.5, color="#f3b0af", alpha=0.25, lw=0)
-    a1.fill_between([0.05, 1.5], 1e-3, 0.05, color="#f3b0af", alpha=0.25, lw=0)
-    a1.set_xlabel("exact p, probability ordering"); a1.set_ylabel(r"exact p, $X^2$ ordering")
-    a1.set_title("(a) shaded: different decisions at 0.05", fontsize=7.5, pad=2)
-    a2.set_xscale("log"); a2.set_yscale("log"); a2.axhline(1, color=MUTED, lw=0.6)
-    a2.set_xlabel("size of the test $n$"); a2.set_ylabel(r"ratio $p_{X^2} / p_{\mathrm{prob}}$")
-    a2.set_title("(b) ratio of the two exact p-values (clipped at $10^{\\pm 6}$)", fontsize=7.5, pad=2)
-    handles = [Line2D([], [], marker=m, ls="", mfc="none", color=c, ms=4, label=l)
-               for f, (l, c, m) in FAM.items() if any(r["test_family"] == f for r, _ in pairs)]
-    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.02))
-    fig.tight_layout(rect=(0, 0.12, 1, 1), w_pad=1.5)
+    P = {id(r): p for r, p in pairs}
+    pc, pp = (lambda r: P[id(r)][0]), (lambda r: P[id(r)][1])
+    diff = lambda r: (pc(r) < 0.05) != (pp(r) < 0.05)
+    edge = lambda f: (lambda r: max(f(r), 1.05e-3))
+    ratio = lambda r: min(max(pc(r) / pp(r), 1e-6), 1e6)
+    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.5), sharey="row")
+    for j, (title, fam) in enumerate((("multinomial test", "gof_multinomial"), (r"$2 \times k$ tables", "contingency_2xk"),
+                                      (r"$r \times c$ tables", "contingency_rxc"))):
+        G = [r for r, _ in pairs if r["test_family"] == fam]
+        big = [r for r in G if max(P[id(r)]) >= 1e-3]
+        a1, a2 = axes[:, j]
+        if fam == "contingency_2xk":
+            hb = density(a1, [edge(pp)(r) for r in big], [edge(pc)(r) for r in big], (-3, 0.18, -3, 0.18))
+            dots(a1, [r for r in big if diff(r)], pp, pc)
+            density(a2, [r["n"] for r in G], [ratio(r) for r in G], (0.5, 8.2, -2.7, 6.2))
+        else:
+            marks(a1, big, edge(pp), edge(pc), filled=diff)
+            marks(a2, G, lambda r: r["n"], ratio)
+        for ax in (a1, a2):
+            ax.set_xscale("log"); ax.set_yscale("log")
+        decision_areas(a1)
+        a1.set_title(title, fontsize=8, pad=3)
+        a1.set_xlabel("exact p, probability ordering", labelpad=1)
+        a2.axhline(1, color=MUTED, lw=0.6, zorder=2.5)
+        a2.set_xlim(3, 2e8); a2.set_ylim(2e-3, 3e6)
+        a2.set_xticks([1e1, 1e3, 1e5, 1e7]); a2.set_yticks([1e-2, 1, 1e2, 1e4, 1e6]); a2.minorticks_off()
+        a2.set_xlabel("size of the test $n$", labelpad=1)
+    axes[0, 0].set_ylabel(r"exact p, $X^2$ ordering"); axes[1, 0].set_ylabel(r"$p_{X^2} / p_{\mathrm{prob}}$")
+    letters(axes)
+    fig.tight_layout(rect=(0, 0.11, 1, 1), w_pad=0.6, h_pad=1.0)
+    foot(fig, hb, fam_handles({"gof_multinomial", "contingency_rxc"}, "filled: different decision at 0.05"), 3, y=0.0)
     save(fig, "fig_ordering.pdf")
     plt.close(fig)
     M["ord_tests"] = len(pairs)
@@ -414,39 +522,274 @@ def montecarlo():
     M["mc_max_orders"] = round(max((math.log10(pmc / pe) for pmc, pe, B in errs if pe > 0), default=0))
 
 
-# ------------------------------------------------------------ Figure 5: times on published tests
+# ------------------------------------------------------------ what the two exact tools give (Figures 6 and 7)
+def existing_ok(r):
+    """The existing exact tool gives a p-value that agrees with ours (relative error below 1e-3)."""
+    return (r.get("existing_exact_status") or "").startswith("ok") and r.get("time_existing_exact_s") is not None
+
+
+def one_column(r):
+    return r["test_family"] == "contingency_2xk" and r.get("k") == 1
+
+
+def tool_class(r):
+    """Which tool gives the exact p-value of a published test with counts.
+
+    existing: the existing exact tool gives a correct p-value in less than BUDGET s (then ours does too);
+    exact: only ours gives the exact p-value (existing tool: BUDGET s or more, stopped at 60 s, failed, wrong value,
+    no tool, or n too large to run it); bound: no tool gives the exact p-value, our certified bounds give the decision;
+    nocomp: no comparison, ours gives the exact p-value: KS tests where the paper prints only D and n, so that the
+    existing tool was not run, and 2 x 1 tables (an empty column: p = 1, and fisher.test stops with an error)."""
+    if r.get("exact_status") != "ok":
+        return "bound"
+    if (r.get("existing_exact_status") or "").startswith("not run (needs") or one_column(r):
+        return "nocomp"
+    return "existing" if existing_ok(r) and r["time_existing_exact_s"] < BUDGET else "exact"
+
+
+def approx_class(r):
+    """Effect of the exact p-value: diff (different decision at the level of the paper), else near / far (p_a within /
+    not within a factor 2 of p_e), else unknown (only bounds [p-, p+], and they do not tell near from far).
+    P-values below 1e-300 count as 1e-300."""
+    if r.get("decision_change"):
+        return "diff"
+    pa = max(r["approx_p"], 1e-300)
+    if p_exact(r) is not None:
+        lo = hi = max(p_exact(r), 1e-300)
+    else:
+        b = (r.get("extra") or {}).get("bounds") or [0.0, 1.0]
+        lo, hi = max(b[0], 1e-300), max(min(b[1], r["bound_p"]), 1e-300)
+    if hi <= 2 * pa and pa <= 2 * lo:
+        return "near"
+    return "far" if pa > 2 * hi or 2 * pa < lo else "unknown"
+
+
+def speed_class(r):
+    """Rows of the two-way table."""
+    c = tool_class(r)
+    if c != "existing":
+        return c
+    x = r["time_existing_exact_s"] / r["time_ours_s"]
+    return "ten" if x >= 10 else "two" if x >= 2 else "same"
+
+
 def fig_times():
-    fig, ax = plt.subplots(figsize=(3.4, 3.1))
-    lo, hi = 3e-7, 300
-    for r in WITH_T:
-        te, to = r.get("time_existing_exact_s"), r.get("time_ours_s")
-        se, so = r.get("existing_exact_status") or "", r.get("exact_status") or ""
-        if se in ("no exact tool", "") or so in ("out of scope", ""):
-            continue
-        x = to if (so == "ok" and to) else hi * 0.6
-        y = te if (se == "ok" and te) else (hi * 0.6 if se.startswith(("timeout", "fail")) else None)
-        if y is None:  # wrong value: plotted at its time, in red
-            y = te
-        if x is None or y is None:
-            continue
-        lab, col, mk = FAM[r["test_family"]]
-        ax.scatter([max(x, lo)], [max(y, lo)], s=7, marker=mk, facecolors="none", edgecolors=col, lw=0.5, alpha=0.7)
-    ax.set_xscale("log"); ax.set_yscale("log")
-    ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
-    ax.plot([lo, hi], [lo, hi], color=MUTED, lw=0.6)
-    for v in (INSTANT, LIMIT):
-        ax.axvline(v, color=GRID, lw=0.6); ax.axhline(v, color=GRID, lw=0.6)
-    # zones: above the diagonal ours is faster; the top band (existing tool stopped or failed) left of the
-    # right band holds the tests that only our package solves
-    ax.fill_between([lo, LIMIT], LIMIT, hi, color=OURS, alpha=0.08, lw=0)
-    ax.text(lo * 2, hi * 0.45, "only our package\nsolves the test", fontsize=6.5, color=INK2, va="top")
-    ax.text(lo * 3, LIMIT * 0.05, "our package\nis faster", fontsize=6.5, color=INK2, va="top")
-    ax.text(LIMIT * 0.02, lo * 3, "the existing tool\nis faster", fontsize=6.5, color=INK2, ha="right")
-    ax.text(hi * 0.5, lo * 30, "our package\nstopped", ha="right", fontsize=6.5, color=INK2)
-    ax.set_xlabel("ours (s)"); ax.set_ylabel("existing exact tool (s)")
-    fig.tight_layout()
+    import random
+    rng = random.Random(1)
+    lo, hi, band = 5e-7, 1.5e3, 90.0
+    jitter = lambda: 10 ** rng.uniform(math.log10(band * 1.35), math.log10(hi / 1.35))
+    fig, axes = plt.subplots(1, 3, figsize=(FIGW, 2.75), sharey=True)
+    for j, (title, fams) in enumerate(GROUPS):
+        ax = axes[j]
+        G = [r for r in WITH_T if r["test_family"] in fams and tool_class(r) != "nocomp"]
+        x = {id(r): max(r["time_ours_s"], lo) if r["exact_status"] == "ok" else jitter() for r in G}
+        y = {id(r): max(r["time_existing_exact_s"], lo) if existing_ok(r) else jitter() for r in G}
+        fx, fy = (lambda r: x[id(r)]), (lambda r: y[id(r)])
+        ax.fill_between([lo, hi], band, hi, color=OURS, alpha=0.10, lw=0, zorder=0)
+        ax.fill_between([band, hi], lo, hi, color=MUTED, alpha=0.18, lw=0, zorder=0)
+        if j == 0:
+            both = [r for r in G if existing_ok(r)]
+            hb = density(ax, [fx(r) for r in both], [fy(r) for r in both],
+                         (math.log10(lo), math.log10(hi), math.log10(lo), math.log10(hi)), gridsize=(38, 24))
+            G = [r for r in G if not existing_ok(r)]
+        marks(ax, G, fx, fy, s=7)
+        ax.set_xscale("log"); ax.set_yscale("log")
+        ax.plot([lo, band], [lo, band], color=MUTED, lw=0.7, zorder=2.5)
+        ax.set_xlim(lo, hi); ax.set_ylim(lo, hi)
+        ticks = [1e-6, 1e-4, 1e-2, 1]
+        ax.set_xticks(ticks); ax.set_yticks(ticks); ax.minorticks_off()
+        ax.set_title(title + (r", $k \geq 4$" if j == 0 else ""), fontsize=8, pad=3)
+        ax.set_xlabel("ours (s)", labelpad=1)
+        ax.grid(True, color=GRID, lw=0.4, zorder=0)
+    axes[0].set_ylabel("existing exact tool (s)")
+    kw = dict(fontsize=7, color=INK2, zorder=7)
+    axes[0].text(lo * 1.6, band * 0.7, "$\\uparrow$ no correct\np-value", va="top", **kw)
+    axes[0].text(math.sqrt(band * hi), lo * 2, "only bounds", va="bottom", ha="center", rotation=90, **kw)
+    axes[0].text(lo * 3, 0.02, "ours is\nfaster", va="center", **kw)
+    axes[0].text(band * 0.5, lo * 4, "existing tool\nis faster", va="center", ha="right", **kw)
+    fig.tight_layout(rect=(0, 0.17, 1, 1), w_pad=0.6)
+    foot(fig, hb, fam_handles({r["test_family"] for r in WITH_T}), 3, y=0.03)
     save(fig, "fig_times.pdf")
     plt.close(fig)
+
+
+OUT_TESTS = [  # (key, label, predicate), in the order of the paper
+    ("gof", "Multinomial test", lambda r: r["test_family"] == "gof_multinomial"),
+    ("small", r"$2 \times 2$, $2 \times 3$ tables", lambda r: r["test_family"] != "unconditional_2x2" and (small_table(r) or one_column(r))),
+    ("t2k", r"$2 \times k$ table, $k \geq 4$", lambda r: r["test_family"] == "contingency_2xk" and not (small_table(r) or one_column(r))),
+    ("rxc", r"$r \times c$ table, $r \geq 3$", lambda r: r["test_family"] == "contingency_rxc" and not small_table(r)),
+    ("ks1", "KS, one sample", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and (r.get("r") or 1) == 1),
+    ("ks2", "KS, two samples", lambda r: r["test_family"] == "ks_discrete" and is_ks(r) and r.get("r") == 2),
+    ("cvm", "CvM, AD, Watson", lambda r: r["test_family"] == "ks_discrete" and not is_ks(r)),
+    ("ranks", "Mann-Whitney, ties", lambda r: r["test_family"] == "rank_ties"),
+    ("uncond", "Barnard, Boschloo", lambda r: r["test_family"] == "unconditional_2x2"),
+    ("maxz", r"largest $|z|$", lambda r: r["test_family"] == "maxz_box"),
+    ("all", "All tests", lambda r: True),
+]
+HATCH = dict(facecolor="white", edgecolor=MUTED, hatch="//////", lw=0.4)
+OUT_PANELS = [  # (title, class of a row, [(class, legend, style)])
+    ("(a) Which exact tool gives the p-value?", tool_class, [
+        ("existing", "both, existing tool in less than 10 s", dict(facecolor="#cbcac4")),
+        ("exact", "only ours: exact p-value", dict(facecolor="#2a78d6")),
+        ("bound", "only ours: decision, by certified bounds", dict(facecolor="#93c0f3")),
+        ("nocomp", "ours: exact p-value; no comparison", HATCH)]),
+    ("(b) What does the exact p-value change?", approx_class, [
+        ("near", "$p_a$ within a factor 2, same decision", dict(facecolor="#cbcac4")),
+        ("far", "$p_a$ farther away, same decision", dict(facecolor="#f0a53a")),
+        ("diff", "different decision", dict(facecolor="#d03b3b")),
+        ("unknown", "same decision, factor not known", HATCH)]),
+]
+
+
+def fig_outcomes():
+    plt.rcParams["hatch.linewidth"] = 0.4
+    fig, axes = plt.subplots(1, 2, figsize=(FIGW, 3.6))
+    fig.subplots_adjust(left=0.232, right=0.83, top=0.885, bottom=0.265, wspace=0.92)
+    col = [1.24, 1.48, 1.67, 1.83]  # right ends of the columns of counts, in widths of the panel
+    pos = [i + (0.5 if k == "all" else 0) for i, (k, _, _) in enumerate(OUT_TESTS)]
+    for ax, (title, cls, classes) in zip(axes, OUT_PANELS):
+        for y, (key, _, pred) in zip(pos, OUT_TESTS):
+            R = [r for r in WITH if pred(r)]
+            c = Counter(cls(r) for r in R)
+            assert sum(c[k] for k, _, _ in classes) == len(R)
+            M[f"out_{key}_all"] = len(R)
+            left = 0.0
+            for i, (k, _, style) in enumerate(classes):
+                w = 100 * c[k] / len(R)
+                M[f"out_{key}_{k}"] = c[k]
+                M[f"out_{key}_{k}_pct"] = float(w)
+                if w:
+                    ax.barh(y, w, left=left, height=0.68, zorder=2, **style)
+                    if left:  # white gap between two segments
+                        ax.plot([left, left], [y - 0.34, y + 0.34], color="white", lw=0.8, zorder=3, solid_capstyle="butt")
+                left += w
+                ax.text(col[i], y, f"{c[k]}" if c[k] else "\u2013", transform=ax.get_yaxis_transform(), fontsize=7,
+                        ha="right", va="center", color=INK if c[k] else MUTED)
+        for i, (_, _, style) in enumerate(classes):  # head of the columns of counts: the color of the class
+            ax.add_patch(plt.Rectangle((col[i] - 0.08, -0.98), 0.08, 0.34, transform=ax.get_yaxis_transform(),
+                                       clip_on=False, **style))
+        ax.set_xlim(0, 100); ax.set_ylim(pos[-1] + 0.5, -0.55)
+        ax.set_xticks([0, 25, 50, 75, 100]); ax.set_xlabel("share of the tests (%)", labelpad=1)
+        ax.grid(True, axis="x", color=GRID, lw=0.4, zorder=0)
+        ax.tick_params(axis="y", length=0)
+        ax.set_title(title, fontsize=8, pad=13, loc="left", x=0.0)
+        ax.legend(handles=[Patch(label=lab, **style) for _, lab, style in classes], loc="upper left", frameon=False,
+                  bbox_to_anchor=(-0.03, -0.15), fontsize=7, handlelength=1.1, handleheight=0.8, labelspacing=0.25,
+                  borderaxespad=0)
+    axes[0].set_yticks(pos)
+    axes[0].set_yticklabels([f"{lab} ({M[f'out_{k}_all']})" for k, lab, _ in OUT_TESTS], fontsize=7, color=INK)
+    axes[1].set_yticks(pos); axes[1].set_yticklabels([])
+    save(fig, "fig_outcomes.pdf")
+    plt.close(fig)
+
+
+# ------------------------------------------------------------ two-way table: speed against effect
+def table_twoway():
+    rows = [("exact", "Only ours: exact p-value"), ("bound", "Only ours: certified bounds"),
+            ("ten", r"Both: ours $\geq 10$ times faster"), ("two", r"Both: ours $2$--$10$ times faster"),
+            ("same", r"Both: ours $< 2$ times faster"), ("nocomp", "No comparison")]
+    cols = ["near", "far", "unknown", "diff"]
+    num = lambda v: f"{v:,}".replace(",", "\\,")
+    cell = lambda a, b: f"{num(a)} ({num(b)})" if a else "0"
+    c = Counter((speed_class(r), approx_class(r)) for r in WITH)
+    t = Counter((speed_class(r), approx_class(r)) for r in WITH_T)
+    papers = defaultdict(set)
+    for r in WITH:
+        papers[speed_class(r), approx_class(r)].add(r["doi"])
+    lines = []
+    for k, lab in rows + [("total", "Total")]:
+        ks = [k] if k != "total" else [a for a, _ in rows]
+        v = [(sum(c[a, b] for a in ks), sum(t[a, b] for a in ks)) for b in cols]
+        v.append((sum(a for a, _ in v), sum(b for _, b in v)))
+        for b, (x, y) in zip(cols + ["all"], v):
+            M[f"tw_{k}_{b}"], M[f"tw_{k}_{b}_nontrivial"] = x, y
+        if k == "total":
+            lines.append("\\midrule")
+        lines.append(" & ".join([lab] + [cell(*x) for x in v]) + " \\\\")
+    for k, _ in rows:
+        M[f"tw_{k}_diff_papers"] = len(papers[k, "diff"])
+    # ours faster (at least 2 times, or the only one) and a different decision
+    for name, R in (("", WITH), ("_nontrivial", WITH_T)):
+        F = [r for r in R if speed_class(r) in ("exact", "bound", "ten", "two") and approx_class(r) == "diff"]
+        M["tw_faster_diff" + name] = len(F)
+        M["tw_faster_diff_papers" + name] = len({r["doi"] for r in F})
+    M["tw_slower"] = sum(r["time_existing_exact_s"] < r["time_ours_s"] for r in WITH if tool_class(r) == "existing")
+    both = [r for r in WITH if speed_class(r) == "ten" and approx_class(r) == "diff"]
+    M["tw_ten_diff_existing_ms"] = 1000 * statistics.median(r["time_existing_exact_s"] for r in both)
+    (GEN / "table_twoway.tex").write_text(
+        "\\setlength{\\tabcolsep}{4.5pt}%\n\\begin{tabular}{@{}lrrrrr@{}}\n\\toprule\n"
+        " & \\multicolumn{3}{c}{Same decision, factor between $p_a$ and $p_e$} & Different & \\\\\n\\cmidrule(lr){2-4}\n"
+        "Exact tools & $\\leq 2$ & $> 2$ & not known & decision & All \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+# ------------------------------------------------------------ the tests without an exact p-value: which bound decides
+BOUNDS = [("binning", "Binning"), ("search", "Search stopped at a limit"),
+          ("chernoff", "Chernoff, multinomial"), ("young", "Chernoff, tables (Young)"),
+          ("lattice", "Chernoff, tables (lattice)"), ("fourier", "Fourier method, tables"), ("dkw", "Inequality for KS")]
+
+
+def bound_class(r):
+    """The method of the recorded upper bound bound_p (the smallest upper bound that we have for the test)."""
+    e = r.get("extra") or {}
+    if r["test_family"] in TABLE_FAMILIES:
+        m = re.search(r"upper: ([a-z-]+)", e.get("bound_detail") or "")
+        return {None: "search", "chernoff-hoelder": "young", "chernoff-lattice": "lattice",
+                "fourier": "fourier"}[m and m.group(1)]
+    if r["test_family"] == "gof_multinomial":  # both bounds are computed
+        return "chernoff" if r["bound_p"] < e["bounds"][1] else "binning"
+    return "dkw" if "DKW" in (e.get("bound_method") or "") else "binning"
+
+
+def table_bounds():
+    stop = [r for r in WITH if r.get("exact_status") != "ok"]
+
+    def num(v):
+        return f"{v:,}".replace(",", "\\,")
+
+    def p_tex(v, r=None):
+        if v < 1e-300:
+            lg = (r.get("extra") or {}).get("bound_log10") if r else None
+            return f"10^{{{lg:.0f}}}" if lg else "{<}10^{-300}"
+        if v >= 1e-3:
+            return f"{v:.3g}"
+        a, b = f"{v:.0e}".split("e")
+        return (f"{a} \\cdot " if a != "1" else "") + f"10^{{{int(b)}}}"
+
+    def span(R, f):
+        if not R:
+            return "---"
+        R = sorted(R, key=f)
+        a, b = p_tex(f(R[0]), R[0]), p_tex(f(R[-1]), R[-1])
+        return f"${a}$" if a == b else f"${a}$--${b}$"
+
+    upper = lambda r: r["bound_p"]
+    lower = lambda r: ((r.get("extra") or {}).get("bounds") or [0.0])[0]
+    lines = []
+    for key, lab in BOUNDS + [("all", "All")]:
+        R = [r for r in stop if key == "all" or bound_class(r) == key]
+        sig = [r for r in R if r["decision_exact"] is True]
+        ns = [r for r in R if r["decision_exact"] is False]
+        assert all(upper(r) < r["alpha"] for r in sig) and all(lower(r) >= r["alpha"] for r in ns)
+        assert len(sig) + len(ns) == len(R)
+        two = sum(lower(r) > 0 for r in R)
+        tight = sum(0 < upper(r) <= 2 * lower(r) for r in R)
+        n = sorted(r["n"] for r in R)
+        M[f"bnd_{key}_tests"], M[f"bnd_{key}_sig"], M[f"bnd_{key}_ns"] = len(R), len(sig), len(ns)
+        M[f"bnd_{key}_two"], M[f"bnd_{key}_tight"] = two, tight
+        M[f"bnd_{key}_nmin"], M[f"bnd_{key}_nmax"] = num(n[0]), num(n[-1])
+        M[f"bnd_{key}_fam"] = dict(Counter(r["test_family"] for r in R))
+        if key == "all":
+            lines.append("\\midrule")
+        lines.append(" & ".join([lab, str(len(R)), num(n[0]) + (f"--{num(n[-1])}" if len(n) > 1 else ""),
+                                 str(len(sig)), span(sig, upper), str(len(ns)), span(ns, lower),
+                                 f"{two} ({tight})"]) + " \\\\")
+    (GEN / "table_bounds.tex").write_text(
+        "\\setlength{\\tabcolsep}{3pt}%\n\\begin{tabular}{@{}lrrrlrlr@{}}\n\\toprule\n"
+        " & & & \\multicolumn{2}{c}{$p < \\alpha$} & \\multicolumn{2}{c}{$p \\geq \\alpha$} & Two-sided \\\\\n"
+        "\\cmidrule(lr){4-5}\\cmidrule(lr){6-7}\n"
+        "Bound & Tests & $N$ & tests & $p_+$ & tests & $p_-$ & (tight) \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
 
 
 # ------------------------------------------------------------ numbers
@@ -579,6 +922,9 @@ def random_sample():
     meth = Counter(r.get("method_reported") or "unspecified" for r in R)
     for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
         M[f"rs_method_{k}_pct"] = 100 * meth[k] / len(R)
+    large = [r for r in R if not small_table(r)]  # larger than 2 x 3: share where the words of the paper name an exact method
+    M["rs_exact_large_pct"] = 100 * sum(r.get("method_reported") == "exact" for r in large) / len(large)
+    M["rs_exact_large_tests"] = len(large)
     # the same shares with each paper weighted 1 (a paper with many tests does not dominate)
     for k in ("asymptotic", "exact", "monte_carlo", "unspecified"):
         M[f"rs_method_{k}_paper_pct"] = 100 * sum(
@@ -640,7 +986,7 @@ def trend():
         by[r["doi"]].append(r)
     papers = [(int(v[0]["year"]), any(r.get("reporting_error") for r in v), any(r.get("decision_change") for r in v))
               for v in by.values() if v[0].get("year")]
-    fig, ax = plt.subplots(figsize=(3.6, 2.4))
+    fig, ax = plt.subplots(figsize=(0.55 * FIGW, 2.3))
     for j, (name, col, mk, lab) in enumerate((("error", OURS, "o", "reporting error"),
                                                ("approx", EXIST, "s", "approximation changes the decision"))):
         ix = 1 if name == "error" else 2
@@ -679,5 +1025,8 @@ if __name__ == "__main__":
     fig_ordering()
     unified()
     montecarlo()
+    fig_outcomes()
+    table_twoway()
+    table_bounds()
     numbers()
     print(json.dumps({k: v for k, v in M.items()}, default=str)[:3000])
