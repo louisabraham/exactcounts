@@ -62,7 +62,11 @@ def cvm_test(x, p=None, *, y=None, stat="cvm", weights="t", grid=2000, method="a
     p-value is exact (exact is True). Else the partial sums are rounded down
     to `grid` steps from there on, and the result gives certified bounds
     p_lower <= p <= p_upper, of width about (k - 2) p log(1 / p) / grid for a
-    small p-value p. method="grid": the grid from the start.
+    small p-value p. method="grid": the grid from the start. Each step of the
+    grid is direct sums, or one FFT in the cumulative count for each step of
+    the grid (faster for large n: from about n = 5000 for k = 10); for grid >= 1024
+    the choice is automatic (both with grid / 16 steps first), and the
+    rounding error of the FFT has a certified bound, added to the bounds.
     """
     _one_or_two(p, y)
     if stat not in ("cvm", "ad") or weights not in ("t", "p"):

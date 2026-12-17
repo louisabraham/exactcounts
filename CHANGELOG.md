@@ -2,6 +2,35 @@
 
 ## 0.2.0 (unreleased)
 
+- Binning with the FFT. Binning (the certified bounds of `method = "dp"` for
+  multinomial tests, and the grid of `cvm_test`) can do each step with one
+  FFT in place of a loop over the next count. The law is written as a
+  product over the categories (independent Poisson counts conditioned on
+  their sum; binomial counts for the first row of a 2 x k table), so each
+  step is a convolution: in two dimensions (cumulative count and binned
+  statistic) for multinomial tests, and in the cumulative count for each bin
+  for Cramér-von Mises and Anderson-Darling (multinomial counts and 2 x k
+  tables). A step costs O(sqrt(n) G log(n G)) operations in place of O(n G).
+  The rounding error of the FFT has a certified bound (Higham 2002, Theorem
+  24.2), which is added to the bounds. This bound is an absolute error (3e-12
+  to 9e-11 in the measurements), so the FFT is not used for small p-values.
+  The FFT is in a new header, `fft.hpp`, shared with the Fourier method of
+  r x c tables (two radix-2 stages in one pass, with the same operations as
+  before). The choice is automatic, from counts of operations (not from
+  times, so the result does not depend on the load of the computer):
+  multinomial tests do one run with the FFT after the first grid (256 bins),
+  and the larger grids use the FFT if it needs fewer operations and if its
+  error bound stays below 5% of the requested width (the grids are then
+  powers of 2); CvM and AD with `grid >= 1024` run both methods with
+  `grid / 16` bins first. Measured (Apple M4 Max, one thread, G = 2048,
+  `experiments/bench/fft_binning`): for Benford's law (k = 9, X²) and p near
+  0.05, the direct sums are faster up to n = 3e5 (16 times faster at
+  n = 1e3), and the FFT is 1.5 times faster at n = 1e6 (2.2 times for p near
+  1e-6); for CvM with k = 10, the FFT is faster from n = 5000 (3.7 times at
+  n = 5e4). No change of the interface. The bounds can change a little: when
+  the FFT is used, its error bound is added and the grids are powers of 2,
+  and the first run with the FFT can make the interval of a multinomial test
+  smaller. Watson's test keeps the direct sums.
 - One interface in Python and R. Each test has one function, named as in the
   paper: `multinomial_test` (was `gof_test`), `table_test`, `ks_test`,
   `cvm_test`, `watson_test`, `mann_whitney_test` (was `rank_test`),

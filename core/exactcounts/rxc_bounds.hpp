@@ -48,6 +48,8 @@
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "fft.hpp"
 #ifdef RXCB_TRACE
 #include <cstdio>
 #define RXCB_LOG(...) std::fprintf(stderr, __VA_ARGS__)
@@ -58,18 +60,19 @@
 namespace exactcounts {
 namespace detail_rxcb {
 
-using cplx = std::complex<double>;
 using Clock = std::chrono::steady_clock;
+// the FFT and its error bound (fft.hpp)
+using detail_fft::cplx;
+using detail_fft::kU;
+using detail_fft::kPi;
+using detail_fft::kMu;
+using detail_fft::gam;
+using detail_fft::cmul;
+using detail_fft::unit_root;
+using detail_fft::FFT1;
 
-constexpr double kU = 1.1102230246251565e-16;      // unit roundoff 2^-53
 constexpr double kTiny = 2.2250738585072014e-308;  // smallest normal double
-constexpr double kPi = 3.141592653589793238462643383279502884;
 constexpr double kInf = std::numeric_limits<double>::infinity();
-inline double gam(double k) { return k * kU / (1 - k * kU); }
-// complex product by the usual formula (no checks of infinities)
-inline std::complex<double> cmul(std::complex<double> a, std::complex<double> b) {
-  return {a.real() * b.real() - a.imag() * b.imag(), a.real() * b.imag() + a.imag() * b.real()};
-}
 
 struct Stop : std::runtime_error {
   Stop() : std::runtime_error("time limit") {}
@@ -448,82 +451,7 @@ inline std::pair<double, double> minimize1(F f, double a, double b, int ngrid, i
 }
 
 // ---------------------------------------------------------------- FFT
-// Radix-2 Cooley-Tukey (decimation in time, bit reversal first). Weights
-// w_k = exp(-2 pi i k / n) from cos and sin of an angle reduced to
-// [0, pi/4] (error <= mu = 1e-15 assumed: 2.5u on the angle and one ulp of
-// cos and sin). Higham (2002), Theorem 24.2: ||fl(F x) - F x||_2 <=
-// t eta / (1 - t eta) ||F x||_2, t = log2 n, eta = mu + gam(4) (sqrt 2 + mu).
-constexpr double kMu = 1e-15;
-inline cplx unit_root(long long k, long long n) {  // exp(-2 pi i k / n)
-  k %= n;
-  if (k < 0) k += n;
-  if (n % 4 != 0) {
-    const double a = 2 * kPi * (double)k / (double)n;
-    return cplx(std::cos(a), -std::sin(a));
-  }
-  const long long qn = n / 4, quad = k / qn;
-  long long j = k % qn;  // angle 2 pi j / n in [0, pi/2)
-  double cs, sn;
-  if (2 * j <= qn) {
-    const double a = 2 * kPi * (double)j / (double)n;
-    cs = std::cos(a); sn = std::sin(a);
-  } else {
-    const double a = 2 * kPi * (double)(qn - j) / (double)n;
-    cs = std::sin(a); sn = std::cos(a);
-  }
-  cplx e(cs, sn);  // exp(+i angle)
-  for (long long q = 0; q < quad; ++q) e = cplx(-e.imag(), e.real());  // times i: exact
-  return std::conj(e);
-}
-
-struct FFT1 {
-  int n = 1, t = 0;
-  std::vector<cplx> w;   // w[k] = exp(-2 pi i k / n), k < n
-  std::vector<cplx> sw;  // weights of each stage, contiguous: stage len at sw[len / 2 - 1 ..]
-  std::vector<int> rev;
-  void init(int n_) {
-    n = n_; t = 0;
-    while ((1 << t) < n) ++t;
-    w.resize(n);
-    for (int k = 0; k < n; ++k) w[k] = unit_root(k, n);
-    sw.assign(n > 1 ? n - 1 : 0, cplx(1, 0));
-    for (int len = 2; len <= n; len <<= 1)
-      for (int j = 0; j < len / 2; ++j) sw[len / 2 - 1 + j] = w[(long long)j * (n / len)];
-    rev.assign(n, 0);
-    for (int k = 0; k < n; ++k) {
-      int x = k, y = 0;
-      for (int b = 0; b < t; ++b) { y = (y << 1) | (x & 1); x >>= 1; }
-      rev[k] = y;
-    }
-  }
-  // n-point FFT of the rows of a (row q at a + q st, st values each):
-  // the same operations on each of the st columns
-  void run(cplx* a, long long st) const {
-    for (int k = 0; k < n; ++k)
-      if (k < rev[k]) std::swap_ranges(a + (long long)k * st, a + (long long)(k + 1) * st, a + (long long)rev[k] * st);
-    double* d = reinterpret_cast<double*>(a);
-    for (int len = 2; len <= n; len <<= 1) {
-      const int half = len >> 1;
-      const cplx* wl = sw.data() + (half - 1);
-      for (int i = 0; i < n; i += len)
-        for (int j = 0; j < half; ++j) {
-          const double wr = wl[j].real(), wi = wl[j].imag();
-          double* p = d + 2 * (long long)(i + j) * st;
-          double* q = d + 2 * (long long)(i + j + half) * st;
-          for (long long c = 0; c < 2 * st; c += 2) {
-            const double vr = q[c] * wr - q[c + 1] * wi, vi = q[c] * wi + q[c + 1] * wr;
-            const double ur = p[c], ui = p[c + 1];
-            p[c] = ur + vr; p[c + 1] = ui + vi;
-            q[c] = ur - vr; q[c + 1] = ui - vi;
-          }
-        }
-    }
-  }
-  double relerr() const {  // Higham, Thm 24.2
-    const double eta = kMu + gam(4) * (std::sqrt(2.0) + kMu);
-    return t * eta / (1 - t * eta);
-  }
-};
+// FFT1 (fft.hpp): radix-2, with the error bound of Higham (2002), Thm 24.2.
 
 // d-dimensional FFT (row-major, the last coordinate contiguous): 1-D FFTs
 // along each axis (rows of the later coordinates as vectors). Error: e_k =

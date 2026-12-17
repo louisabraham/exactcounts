@@ -1365,6 +1365,14 @@ class GofChain {
   double tprime = 0.0, margin = 0.0;
   size_t max_cells = 25000000;  // memory limit of a run: cells of the new
                                 // states (3 arrays of this size, 600 MB)
+  size_t fft_cells = size_t(1) << 25;  // run_fft: complex cells of the FFT array (512 MB)
+  // Work of run_fft, in multiply-adds of run (0.22 ns on an Apple M4 Max):
+  // one butterfly of the FFT is about 3.8 of them, one multiply-add of the dense
+  // direct sums of run_fft about 0.8. The work counts choose the method of a
+  // step (run_fft) and of the runs (chain_bounds), so the choice does not
+  // depend on the time measured.
+  static constexpr double kButterflyCost = 3.8;
+  static constexpr double kDenseCost = 0.8;
 
   GofChain(const std::vector<double> &p, const std::vector<int> &x,
            const std::string &stat, double lam, double rtol,
@@ -1390,11 +1398,13 @@ class GofChain {
     std::stable_sort(ord.begin(), ord.end(),
                      [&](int a, int b) { return p[a] < p[b]; });
     r.resize(k);
+    pc.resize(k);
     for (int c = 0; c < k; ++c) {
       double rem = 0.0;
       for (int i = c; i < k; ++i)
         rem += p[ord[i]];
       r[c] = c == k - 1 ? 1.0 : std::min(1.0, p[ord[c]] / rem);
+      pc[c] = p[ord[c]];
     }
     // mu_c: below the minimum of g + beta x, which is at floor(n p) or
     // ceil(n p) (the real minimizer is n p, or in [n p - 1, n p] for the
@@ -1583,6 +1593,421 @@ class GofChain {
     return {plo, phi};
   }
 
+  // ─── The same bins, with one FFT per step ───
+  //
+  // Poisson form. With Y_c ~ Pois(m_c) independent, m_c = n p_c,
+  //   P(X = x) = prod_c P(Y_c = x_c) / P(Pois(n) = n).
+  // So the state A_c(s, b) = P(Y_0 + ... + Y_c = s, rounded partial sum = b)
+  // (Poisson law, no conditioning) follows from one two-dimensional
+  // convolution per step:
+  //   A_c(j, b) = sum_x A_{c-1}(j - x, b - q_c(x)) P(Y_c = x).
+  // The kernel has one cell per x, at (x, q_c(x)). A state (s, b) has the
+  // probability A_c(s, b) w_c(s) for the multinomial law, with
+  //   w_c(s) = P(Pois(M_c) = n - s) / P(Pois(n) = n),  M_c = m_{c+1} + ... + m_{k-1}.
+  // The weights P(Y_c = x) are near 1 / sqrt(m_c) at the mode: the arrays
+  // keep all their digits where the mass is (the weights pi^x / x! would not).
+  //
+  // One step (c >= 1). The kernel keeps the x with q_c(x) <= G - 1 (an
+  // interval [xl_q, xr_q] around the mode, because e_c is convex); the other
+  // x are surely in the tail. The destinations j are those of the band of
+  // S_c with G - 1 - L_c(n - j) >= 0 in bins ([jl, jr]); the other ones of
+  // the band are surely in the tail, and those out of the band are cut. For
+  // each state s these parts have binomial probabilities (X_c given
+  // S_{c-1} = s is Bin(n - s, r_c)): they go to the lower bound (tail) or to
+  // the upper bound only (cut). The rest is the convolution, computed by FFT
+  // (or by direct sums when this is cheaper, for example from the first
+  // state). Then a cell (j, b) with b > G - 1 - L_c(n - j) is surely in the
+  // tail. The last cell is not rounded, as in run().
+  //
+  // FFT. Cyclic in both directions, with periods N_s and N_g (powers of 2).
+  // In b, N_g >= (largest b of the states) + (largest q_c) + 1: no
+  // aliasing. In s, the destinations are cut into strips of B_s = N_s - X + 1
+  // values (X = number of values of x), and each strip takes the sources
+  // that reach it: no aliasing in the strip (overlap-save). Two strips share
+  // one complex FFT (real and imaginary parts), because the kernel is real.
+  // The kernel spectrum is computed row by row: in s, its rows are sums of
+  // P(Y_c = x) times FFT weights, and then one FFT in b.
+  //
+  // Rounding error of the FFT. The error of an FFT is bounded in norm 2
+  // (fft.hpp): with a = the input of the strips, k = the kernel and kappa =
+  // the sums of the kernel over x for each b, the computed convolution z'
+  // has ||z' - z||_2 <= ||a||_2 K_inf (2 e + sqrt 2 gam(2)) + ||kappa||_2 e'
+  // min(sqrt(N_g) ||a||_2, ||a||_1) (to first order), with e the error of the
+  // two passes, e' that of the kernel rows, K_inf >= sum_x P(Y_c = x) + the
+  // error of the kernel spectrum. A negative value is replaced by 0: this
+  // does not increase the error. The error of a cell is multiplied by
+  // w_c(j) at the end, and the steps after it do not increase it: the sum
+  // over j and b of |error(j, b)| w_c(j) of a step is at most that of the
+  // step before plus the new error, because sum_x P(Y_c = x) w_c(s + x) =
+  // w_{c-1}(s). So the bounds move by at most the sum over the steps and the
+  // strips of ||z' - z||_2 sqrt(sum over the cells used of w_c(j)^2), and
+  // this sum (err) is subtracted from p_lower and added to p_upper. It is
+  // an absolute error, near 1e-12 to 1e-10 (measured: Benford's law, n = 1e3
+  // to 1e6, G = 2048): the FFT is not used for small p-values (chain_bounds).
+  //
+  // mode: 0 = for each step, the cheaper of the FFT and the direct sums
+  // (estimated); 1 = the FFT from the second step; 2 = direct sums (a check).
+  // ferr: the FFT error added to the bounds. fft_cells: memory limit (cells of
+  // the FFT array, complex).
+  std::pair<double, double> run_fft(int G, int64_t &work, const Deadline &dl, int mode = 0,
+                                    double *ferr = nullptr) {
+    namespace f = detail_fft;
+    namespace d = detail_ordered;
+    const double thi = tprime + margin, tlo = tprime - margin;
+    if (ferr)
+      *ferr = 0.0;
+    if (!(thi > 0.0))
+      return {1.0, 1.0};
+    const double h = thi / G;
+    auto units = [&](double v) {  // floor(v / h), at most G, at least 0
+      const double u = v / h;
+      if (!(u < G + 1.0))
+        return G;
+      return std::max(0, static_cast<int>(std::floor(u - 1e-6)));
+    };
+    // m_c and M_c in the chain order
+    std::vector<double> mc(k), Mr(k, 0.0);
+    for (int c = 0; c < k; ++c)
+      mc[c] = n * pc[c];
+    for (int c = k - 2; c >= 0; --c) {
+      double s = 0.0;
+      for (int i = c + 1; i < k; ++i)
+        s += pc[i];
+      Mr[c] = n * s;
+    }
+    const double pnn = d::dpois_raw(n, n);
+    auto wgt = [&](int c, int s) {  // w_c(s)
+      return s > n ? 0.0 : d::dpois_raw(n - s, Mr[c]) / pnn;
+    };
+    double ext = 0.0, lost = 0.0, unc = 0.0, E = 0.0, err = 0.0;
+    // state: rows s0 .. s0 + S - 1, b in [0, gw), Poisson law
+    int s0 = 0, S = 1, gw = 1;
+    std::vector<double> A{1.0}, An, wj, qrow;
+    std::vector<int> gm, qx;
+    std::vector<double> px;
+    std::vector<f::cplx> D, buf, kbuf, buf2;
+    for (int c = 0; c + 1 < k; ++c) {
+      if (dl.passed())
+        throw ChainStop();
+      const int lo = blo[c], hi = bhi[c];
+      // destinations: gm[j - lo] = G - 1 - L_c(n - j) in bins; [jl, jr] = hull of gm >= 0
+      gm.resize(hi - lo + 1);
+      int jl = hi + 1, jr = hi;
+      for (int j = lo; j <= hi; ++j) {
+        gm[j - lo] = G - 1 - units(L[c][j - lo]);
+        if (gm[j - lo] >= 0) {
+          jl = std::min(jl, j);
+          jr = j;
+        }
+      }
+      if (jl > jr)
+        jl = hi + 1;  // empty: the whole band is in the tail
+      // kernel: [xl_q, xr_q] contains [floor(m) - 1, ceil(m) + 1] (the
+      // minimizer of the convex e_c and one more value), then grows while q <= G - 1
+      const double m = mc[c];
+      auto qof = [&](int x) {
+        double el, eh;
+        term(c, x, el, eh);
+        return units(el);
+      };
+      int xl_q = std::max(0, static_cast<int>(std::floor(m)) - 1);
+      int xr_q = std::min(n, static_cast<int>(std::ceil(m)) + 1);
+      while (xl_q > 0 && qof(xl_q - 1) <= G - 1)
+        --xl_q;
+      while (xr_q < n && qof(xr_q + 1) <= G - 1)
+        ++xr_q;
+      // states with their multinomial probability; the parts of each state
+      // that are surely in the tail or cut
+      for (int i = 0; i < S; ++i) {
+        const int s = s0 + i;
+        const double w = c == 0 ? 1.0 : wgt(c - 1, s);
+        const double Ms = w * d::sum_range(A.data() + static_cast<size_t>(i) * gw, gw);
+        if (!(Ms > 0.0))
+          continue;
+        const int mm = n - s;
+        const double rc = r[c];
+        const double pa = d::binom_outside(mm, rc, xl_q, xr_q);
+        const double pb = d::binom_between(mm, rc, std::max(xl_q, lo - s), std::min(xr_q, jl - 1 - s)) +
+                          d::binom_between(mm, rc, std::max(xl_q, jr + 1 - s), std::min(xr_q, hi - s));
+        const double pcut = d::binom_between(mm, rc, xl_q, std::min(xr_q, lo - 1 - s)) +
+                            d::binom_between(mm, rc, std::max(xl_q, hi + 1 - s), xr_q);
+        ext += Ms * (pa + pb);
+        lost += Ms * pcut;
+      }
+      // the window of destinations and the x that reach it
+      const int smin = s0, smax = s0 + S - 1;
+      const int ja = std::max(jl, smin + xl_q), jb = std::min(jr, smax + xr_q);
+      if (ja > jb) {
+        S = 0;
+        break;
+      }
+      const int xl = std::max(xl_q, ja - smax), xr = std::min(xr_q, jb - smin);
+      const int X = xr - xl + 1;
+      qx.resize(X);
+      px.resize(X);
+      int qmax = 0;
+      double emax = 0.0;
+      for (int x = xl; x <= xr; ++x) {
+        double el, eh;
+        term(c, x, el, eh);
+        qx[x - xl] = units(el);
+        qmax = std::max(qmax, qx[x - xl]);
+        emax = std::max(emax, eh - el);
+        px[x - xl] = d::dpois_raw(x, m);
+      }
+      E += emax;
+      const int Wd = jb - ja + 1, Gout = gw + qmax;
+      // new state: rows ja .. jb, b in [0, gn)
+      int gn = 1;
+      for (int j = ja; j <= jb; ++j)
+        gn = std::max(gn, std::min(gm[j - lo], Gout - 1) + 1);
+      wj.resize(Wd);
+      for (int j = ja; j <= jb; ++j)
+        wj[j - ja] = wgt(c, j);
+      if (static_cast<double>(Wd) * gn > static_cast<double>(max_cells))
+        throw ChainStop();
+      An.assign(static_cast<size_t>(Wd) * gn, 0.0);
+      // a computed row of the convolution (values v[0 .. Gout)): tail and kept cells
+      auto take = [&](int j, const double *v, double scale) {
+        const int g1 = gm[j - lo];
+        const double w = wj[j - ja];
+        double *out = An.data() + static_cast<size_t>(j - ja) * gn;
+        const int keep = std::min(g1, Gout - 1);
+        for (int g = 0; g <= keep; ++g) {
+          const double t = v[g] * scale;
+          out[g] = t > 0.0 ? t : 0.0;
+        }
+        double tail = 0.0;
+        for (int g = std::max(keep + 1, 0); g < Gout; ++g)
+          tail += v[g];
+        ext += w * tail * scale;
+      };
+      // sizes and costs of the two ways
+      const double direct_cost = static_cast<double>(S) * X * gw * kDenseCost;
+      int Ng = 2;
+      while (Ng < Gout)
+        Ng <<= 1;
+      int Ns = 2;
+      while (Ns < (Wd + 1) / 2 + X - 1)
+        Ns <<= 1;
+      while (Ns > 2 && static_cast<double>(Ns) * Ng > static_cast<double>(fft_cells) &&
+             Ns / 2 >= X + 1)
+        Ns >>= 1;
+      const bool fft_fits = static_cast<double>(Ns) * Ng <= static_cast<double>(fft_cells) && Ns >= X;
+      const int Bs = Ns - X + 1;
+      const int strips = fft_fits ? (Wd + Bs - 1) / Bs : 0;
+      const int pairs = (strips + 1) / 2;
+      int lns = 0, lng = 0;
+      while ((1 << lns) < Ns) ++lns;
+      while ((1 << lng) < Ng) ++lng;
+      const double fft_cost = fft_fits ? static_cast<double>(pairs) * Ns * Ng * 0.5 *
+                                             (2.0 * lns + 2.5 * lng) * kButterflyCost
+                                       : std::numeric_limits<double>::infinity();
+      const bool use_fft = mode == 1 ? (c > 0 && fft_fits) : mode == 2 ? false : fft_cost < direct_cost;
+      if (mode == 1 && c > 0 && !fft_fits)
+        throw ChainStop();
+      if (!use_fft) {
+        std::vector<double> row(static_cast<size_t>(Gout));
+        // direct sums, destination by destination
+        for (int j = ja; j <= jb; ++j) {
+          std::fill(row.begin(), row.end(), 0.0);
+          const int xa = std::max(xl, j - smax), xb = std::min(xr, j - smin);
+          for (int x = xa; x <= xb; ++x) {
+            const double w = px[x - xl];
+            const double *src = A.data() + static_cast<size_t>(j - x - s0) * gw;
+            axpy(row.data() + qx[x - xl], src, w, gw);
+          }
+          work += static_cast<int64_t>(std::max(0, xb - xa + 1) * gw * kDenseCost);
+          take(j, row.data(), 1.0);
+        }
+      } else {
+        if (fft_s.n != Ns)
+          fft_s.init(Ns);
+        if (fft_g.n != Ng)
+          fft_g.init(Ng);
+        const double es = fft_s.relerr(), eg = fft_g.relerr();
+        const double e2 = (1 + es) * (1 + eg) - 1;
+        // kernel: sum of P(Y_c = x), and kappa[b] = sum over the x with q = b
+        double k1 = 0.0, kap2 = 0.0;
+        int cmax = 1;
+        {
+          std::vector<double> kap(Ng, 0.0);
+          std::vector<int> cnt(Ng, 0);
+          for (int i = 0; i < X; ++i) {
+            k1 += px[i];
+            kap[qx[i]] += px[i];
+            cmax = std::max(cmax, ++cnt[qx[i]]);
+          }
+          for (double v : kap)
+            kap2 += v * v;
+          k1 *= 1 + f::gam(X + 1.0);
+          kap2 = std::sqrt(kap2 * (1 + f::gam(Ng + 2.0))) * (1 + f::kU) * (1 + f::gam(cmax + 1.0));
+        }
+        const double dk = 1.01 * (f::kMu + 2 * f::kU + std::sqrt(2.0) * f::gam(cmax + 1.0));
+        const double ek = eg * (1 + dk) + dk;
+        const double Kerr = std::sqrt(static_cast<double>(Ng)) * kap2 * ek;
+        const double Kinf = k1 + Kerr;
+        const double g2 = std::sqrt(2.0) * f::gam(2);
+        const double cfac = e2 + g2 * (1 + e2) + e2 * (1 + g2) * (1 + e2);
+        const size_t N = static_cast<size_t>(Ns) * Ng;
+        const double invN = 1.0 / static_cast<double>(N);
+        D.resize(N);
+        buf.resize(static_cast<size_t>(Ng) * 8);
+        kbuf.resize(static_cast<size_t>(Ng) * 4);
+        buf2.resize(static_cast<size_t>(Ng) * 8);
+        const int *rs = fft_s.rev.data(), *rg = fft_g.rev.data();
+        qrow.resize(Gout);
+        for (int pr = 0; pr < pairs; ++pr) {
+          if (dl.passed())
+            throw ChainStop();
+          const int ja_s = ja + 2 * pr * Bs, jb_s = ja + (2 * pr + 1) * Bs;  // first destinations
+          const bool hasb = 2 * pr + 1 < strips;
+          std::fill(D.begin(), D.end(), f::cplx(0.0, 0.0));
+          double a2 = 0.0, a1 = 0.0;
+          for (int i = 0; i < Ns; ++i) {
+            const int sa = ja_s - xr + i, sb = jb_s - xr + i;
+            const bool ina = sa >= smin && sa <= smax;
+            const bool inb = hasb && sb >= smin && sb <= smax;
+            if (!ina && !inb)
+              continue;
+            f::cplx *drow = D.data() + static_cast<size_t>(rs[i]) * Ng;  // bit reversal of the rows
+            const double *ra = ina ? A.data() + static_cast<size_t>(sa - s0) * gw : nullptr;
+            const double *rb = inb ? A.data() + static_cast<size_t>(sb - s0) * gw : nullptr;
+            for (int g = 0; g < gw; ++g) {
+              const double u = ra ? ra[g] : 0.0, v = rb ? rb[g] : 0.0;
+              drow[g] = f::cplx(u, v);
+              a2 += u * u + v * v;
+              a1 += u + v;  // >= the modulus (u, v >= 0)
+            }
+          }
+          a2 = std::sqrt(a2 * (1 + f::gam(N + 2.0))) * (1 + f::kU);
+          a1 *= 1 + f::gam(N + 1.0);
+          // FFT in s, then row by row: FFT in b, product with the kernel
+          // spectrum, inverse FFT in b; then FFT in s (the inverse, with conj)
+          // (the inputs of each FFT are put in the order of the bit reversal)
+          fft_s.stages(D.data(), Ng);
+          // rows xi and Ns - xi together: the kernel is real, so its spectrum
+          // at (Ns - xi, f) is conj(spectrum at (xi, Ng - f)), and only the
+          // rows xi <= Ns / 2 are computed (4 at a time, with 8 rows of data)
+          for (int x0 = 0; x0 <= Ns / 2; x0 += 4) {
+            const int nk = std::min(4, Ns / 2 + 1 - x0);
+            f::cplx *rows[8] = {nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr};
+            for (int b = 0; b < nk; ++b) {
+              const int xi = x0 + b, xm = (Ns - xi) & (Ns - 1);
+              rows[b] = D.data() + static_cast<size_t>(xi) * Ng;
+              if (xm != xi)
+                rows[4 + b] = D.data() + static_cast<size_t>(xm) * Ng;
+            }
+            for (int g = 0; g < Ng; ++g) {
+              f::cplx *o = buf.data() + static_cast<size_t>(g) * 8;
+              const int gr = rg[g];
+              for (int b = 0; b < 8; ++b)
+                o[b] = rows[b] ? rows[b][gr] : f::cplx(0.0, 0.0);
+            }
+            std::fill(kbuf.begin(), kbuf.end(), f::cplx(0.0, 0.0));
+            for (int i = 0; i < X; ++i) {
+              f::cplx *o = kbuf.data() + static_cast<size_t>(rg[qx[i]]) * 4;
+              const long long base = static_cast<long long>(i) * x0;
+              for (int b = 0; b < 4; ++b) {
+                const f::cplx w = fft_s.w[(base + static_cast<long long>(i) * b) & (Ns - 1)];
+                o[b] += f::cplx(px[i] * w.real(), px[i] * w.imag());
+              }
+            }
+            fft_g.stages(buf.data(), 8);
+            fft_g.stages(kbuf.data(), 4);
+            for (int g = 0; g < Ng; ++g) {
+              const int gr = rg[g];
+              const f::cplx *u = buf.data() + static_cast<size_t>(gr) * 8;
+              const f::cplx *kv = kbuf.data() + static_cast<size_t>(gr) * 4;
+              const f::cplx *km = kbuf.data() + static_cast<size_t>((Ng - gr) & (Ng - 1)) * 4;
+              f::cplx *o = buf2.data() + static_cast<size_t>(g) * 8;
+              for (int b = 0; b < 4; ++b) {
+                o[b] = std::conj(f::cmul(u[b], kv[b]));
+                o[4 + b] = std::conj(f::cmul(u[4 + b], std::conj(km[b])));
+              }
+            }
+            fft_g.stages(buf2.data(), 8);
+            for (int g = 0; g < Ng; ++g) {
+              const f::cplx *in = buf2.data() + static_cast<size_t>(g) * 8;
+              for (int b = 0; b < 8; ++b)
+                if (rows[b])
+                  rows[b][g] = in[b];
+            }
+          }
+          fft_s.run(D.data(), Ng);
+          work += static_cast<int64_t>(static_cast<double>(N) * 0.5 * (2.0 * lns + 2.5 * lng) *
+                                       kButterflyCost);
+          // the result is conj(D) / N: strip a in the real part, strip b in the imaginary part
+          double w2 = 0.0;
+          for (int t = 0; t < (hasb ? 2 : 1); ++t) {
+            const int j0 = t == 0 ? ja_s : jb_s;
+            const int j1 = std::min(jb, j0 + Bs - 1);
+            for (int j = j0; j <= j1; ++j) {
+              const int o = j - j0 + X - 1;
+              const f::cplx *drow = D.data() + static_cast<size_t>(o) * Ng;
+              for (int g = 0; g < Gout; ++g)
+                qrow[g] = t == 0 ? drow[g].real() : -drow[g].imag();
+              take(j, qrow.data(), invN);
+              w2 += wj[j - ja] * wj[j - ja];
+            }
+          }
+          const double ez = 1.01 * (a2 * Kinf * cfac + kap2 * ek * std::min(std::sqrt(static_cast<double>(Ng)) * a2, a1));
+          err += ez * std::sqrt(static_cast<double>(Gout) * w2 * (1 + f::gam(Wd + 4.0))) * 1.01;
+        }
+      }
+      // trim the rows of small probability at both ends
+      int first = 0, last = Wd - 1;
+      auto rowmass = [&](int i) {
+        return wj[i] * d::sum_range(An.data() + static_cast<size_t>(i) * gn, gn);
+      };
+      double mf = 0.0, ml = 0.0;
+      while (first <= last && (mf = rowmass(first)) < kStateCut) {
+        lost += mf;
+        ++first;
+      }
+      while (last > first && (ml = rowmass(last)) < kStateCut) {
+        lost += ml;
+        --last;
+      }
+      if (first > last) {
+        S = 0;
+        break;
+      }
+      s0 = ja + first;
+      S = last - first + 1;
+      gw = gn;
+      A.assign(An.begin() + static_cast<size_t>(first) * gn,
+               An.begin() + static_cast<size_t>(last + 1) * gn);
+    }
+    // last cell: x = n - s, term computed here (not rounded)
+    const double nr = (k - 1) * (1.0 + 2e-6);
+    for (int i = 0; i < S; ++i) {
+      const int s = s0 + i;
+      if (s > n)
+        continue;
+      double el, eh;
+      term(k - 1, n - s, el, eh);
+      const double w = d::dpois_raw(n - s, mc[k - 1]) / pnn;
+      const double *row = A.data() + static_cast<size_t>(i) * gw;
+      const double bh = std::ceil((thi - el) / h + 1e-6);
+      const double bl = std::floor((tlo - eh - E) / h - nr - 1e-6) + 1.0;
+      const int Bhi = static_cast<int>(std::min<double>(gw, std::max<double>(0.0, bh)));
+      const int Blo = static_cast<int>(std::min<double>(Bhi, std::max<double>(0.0, bl)));
+      double se = 0.0, su = 0.0;
+      for (int g = Bhi; g < gw; ++g)
+        se += row[g];
+      for (int g = Blo; g < Bhi; ++g)
+        su += row[g];
+      ext += w * se;
+      unc += w * su;
+    }
+    if (ferr)
+      *ferr = err;
+    const double plo = std::min(1.0, std::max(0.0, ext - err) * (1.0 - 1e-10));
+    const double phi = std::min(1.0, (ext + unc + lost + err) * (1.0 + 1e-10));
+    return {plo, phi};
+  }
+
   // The same chain with exact lists in place of the bins
   // (detail_ordered::exact_lists): each state keeps the values of the
   // partial sum, at most B per state, with no rounding of the terms. The run
@@ -1690,7 +2115,8 @@ class GofChain {
   StatTerms terms;
   double beta = 0.0;
   std::vector<int> ord, blo, bhi;
-  std::vector<double> r, mu;
+  std::vector<double> r, mu, pc;  // pc: p in the chain order
+  detail_fft::FFT1 fft_s, fft_g;  // FFTs of the last sizes used by run_fft
   std::vector<std::vector<double>> L;  // L[c][j - blo[c]]: lower bound of
                                        // the terms after c, given S_c = j
 
@@ -1790,8 +2216,10 @@ class GofChain {
 struct ChainResult {
   double lower = 0.0, upper = 1.0;
   int grid = 0;        // bins of the last complete run (0: the lists)
-  int64_t work = 0;    // multiply-adds
+  int64_t work = 0;    // multiply-adds (run_fft: converted, see kButterflyCost)
   bool exact = false;  // from the lists, with no merge and no uncertain mass
+  bool fft = false;    // the last complete run used the FFT (run_fft)
+  double fft_err = 0;  // its bound of the rounding error of the FFT (in the bounds)
 };
 
 constexpr int kChainLists = 8192;         // values of a state in the lists
@@ -1809,11 +2237,19 @@ constexpr int64_t kChainListWork = 200000000;  // work of the lists with no time
 // that reaches max_seconds stops; the result is then the intersection of the
 // bounds of the complete runs ([0, 1] if there is none). z: half width of
 // the band of S_c, in standard deviations.
+//
+// Direct sums (run) or FFT (run_fft). fft = 1: the FFT for all the runs;
+// fft = 0: the direct sums; fft = -1 (automatic): after the first run (G =
+// 256, direct sums), one run of the FFT with the same grid. The later runs
+// use the FFT if its work was smaller (in multiply-adds of run, see
+// kButterflyCost) and if its error bound, which grows about as sqrt(G),
+// stays below 5% of the tolerance (tol p_upper); else the direct sums. With
+// the FFT, the grids are powers of 2 (no padding of the FFT).
 inline ChainResult chain_bounds(const std::vector<double> &p,
                                 const std::vector<int> &x,
                                 const std::string &stat, double lam,
                                 double rtol, double max_seconds, double tol,
-                                int grid, double z = 12.0) {
+                                int grid, double z = 12.0, int fft = -1) {
   Deadline dl;
   dl.set(max_seconds);
   GofChain ch(p, x, stat, lam, rtol, z);
@@ -1836,33 +2272,76 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     }
   }
   int G = grid > 0 ? grid : 256;
+  const int64_t work_lists = res.work;  // work of the lists, before the bins
+  bool use_fft = fft == 1, tried = fft != -1;
+  double rate = 0.0, rate_direct = 0.0;  // seconds per bin of a run
+  double ferr = 0.0;
+  auto seconds = [](std::chrono::steady_clock::time_point t) {
+    return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
+  };
+  auto done = [&] { return res.upper - res.lower <= tol * res.upper; };
   for (;;) {
     const auto t1 = std::chrono::steady_clock::now();
     std::pair<double, double> b;
     try {
-      b = ch.run(G, res.work, dl);
+      b = use_fft ? ch.run_fft(G, res.work, dl, grid > 0 ? 1 : 0, &ferr)
+                  : ch.run(G, res.work, dl);
     } catch (const ChainStop &) {
       break;
     }
-    const double dt = std::chrono::duration<double>(
-                          std::chrono::steady_clock::now() - t1)
-                          .count();
+    rate = seconds(t1) / G;
+    if (!use_fft)
+      rate_direct = rate;
     res.lower = std::max(res.lower, b.first);
     res.upper = std::min(res.upper, b.second);
     res.grid = G;
-    if (grid > 0 || res.upper - res.lower <= tol * res.upper ||
-        G >= (1 << 24))
+    res.fft = use_fft;
+    res.fft_err = use_fft ? ferr : 0.0;
+    if (grid > 0 || done() || G >= (1 << 24))
       break;
+    if (!tried) {
+      // the FFT with the same grid: its work and its error choose the method
+      tried = true;
+      const auto t2 = std::chrono::steady_clock::now();
+      try {
+        int64_t wf = 0;
+        const auto bf = ch.run_fft(G, wf, dl, 0, &ferr);
+        const double rf = seconds(t2) / G;
+        res.work += wf;
+        res.lower = std::max(res.lower, bf.first);
+        res.upper = std::min(res.upper, bf.second);
+        if (done())
+          break;
+        if (wf < res.work - wf - work_lists && 2.0 * ferr <= 0.05 * tol * res.upper) {
+          use_fft = true;
+          rate = rf;
+        }
+      } catch (const ChainStop &) {
+        if (dl.passed())
+          break;
+      }
+    }
     // next grid: the width is about proportional to 1 / G, the cost to G.
     // Aim at the tolerance (with 30% more), at most 16 G, and at most what
     // fits in 80% of the time left.
     const double need = 1.3 * (res.upper - res.lower) / (tol * res.upper);
     double f = std::min(16.0, std::max(need, 2.0));
+    if (use_fft && 2.0 * ferr * std::sqrt(f) > 0.05 * tol * res.upper) {
+      use_fft = false;  // the error of the FFT would be too large
+      rate = rate_direct;
+    }
     if (dl.active)
-      f = std::min(f, 0.8 * dl.left() / std::max(dt, 1e-6));
+      f = std::min(f, 0.8 * dl.left() / std::max(rate * G, 1e-6));
     if (f < 1.5)
       break;
-    G = static_cast<int>(std::min<double>(G * f, 1 << 24));
+    int Gn = static_cast<int>(std::min<double>(G * f, 1 << 24));
+    if (use_fft) {  // a power of 2, at least 2 G
+      int g2 = 1;
+      while (2 * g2 <= Gn)
+        g2 *= 2;
+      Gn = std::max(g2, 2 * G);
+    }
+    G = Gn;
   }
   return res;
 }

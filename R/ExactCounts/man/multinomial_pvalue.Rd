@@ -72,8 +72,12 @@ values of the partial statistic with no rounding, as long as a state has
 at most 8192 of them: this ends for \eqn{X^2} with a uniform \code{p},
 and the p-value is then exact, or has bounds whose width is the
 probability of the outcomes tied with the observed statistic. Else the
-partial statistic is in G bins (cost about \eqn{k n G}): certified
-bounds.
+partial statistic is in G bins: certified bounds. Each step is direct sums
+(cost about \eqn{k n G}) or one FFT (the law as independent Poisson counts
+conditioned on their sum; cost about \eqn{k \sqrt{n} G \log(n G)}),
+whichever needs fewer operations; the FFT is faster for large \eqn{n}
+(from about \eqn{n = 3 \times 10^5} for \eqn{k = 9}), and its rounding error has a
+certified bound, added to the bounds.
 }
 \examples{
 multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5))

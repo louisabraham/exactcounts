@@ -195,3 +195,21 @@ def test_one_or_two():
         ks_test([1, 2, 3])
     with pytest.raises(ValueError):
         cvm_test([1, 2, 3], [0.3, 0.3, 0.4], y=[1, 2, 3])
+
+
+def test_cvm_large_n_grid_with_fft():
+    # n = 20000, k = 10: the grid of 2048 steps uses one FFT per step (automatic choice).
+    # Its bounds must overlap those of smaller grids (direct sums), and be narrower.
+    k, n = 10, 20000
+    p = [0.1] * k
+    x = [2000] * k
+    x[0] += 70
+    x[1] += 35
+    x[8] -= 35
+    x[9] -= 70
+    big = cvm_test(x, p, grid=2048, method="grid")
+    small = cvm_test(x, p, grid=256, method="grid")
+    assert not big.exact and big.method == "markov-chain-grid-dp"
+    assert big.p_lower <= small.p_upper and small.p_lower <= big.p_upper
+    assert 0 < big.p_upper - big.p_lower < small.p_upper - small.p_lower
+    assert 1e-4 < big.pvalue < 0.5

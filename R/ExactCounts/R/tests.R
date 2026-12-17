@@ -155,7 +155,12 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' steps from there on, and the p-value has certified bounds (\code{p.bounds})
 #' of width about \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value
 #' \eqn{p}; \code{p.value} is the upper bound. With \code{method = "grid"},
-#' the partial sums are rounded from the start.
+#' the partial sums are rounded from the start. Each step of the grid is
+#' direct sums, or one FFT in the cumulative count for each step of the grid
+#' (faster for large \eqn{n}: from about \eqn{n = 5000} for \eqn{k = 10}); for
+#' \code{grid >= 1024} the choice is automatic (both with \code{grid / 16}
+#' steps first), and the rounding error of the FFT has a certified bound,
+#' added to the bounds.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.

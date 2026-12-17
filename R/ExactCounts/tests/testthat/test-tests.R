@@ -56,3 +56,17 @@ test_that("bounds are ordered and box probability is a probability", {
                                        method = "mitm")), 1e-9)
   expect_error(ks_test(c(1, 2, 3)))
 })
+
+test_that("cvm_test with a large n: the grid with the FFT overlaps a smaller grid", {
+  # n = 20000, k = 10: the grid of 2048 steps uses one FFT per step (automatic choice)
+  p <- rep(0.1, 10)
+  x <- rep(2000L, 10)
+  x[c(1, 2, 9, 10)] <- x[c(1, 2, 9, 10)] + c(70L, 35L, -35L, -70L)
+  big <- cvm_test(x, p, grid = 2048, method = "grid")
+  small <- cvm_test(x, p, grid = 256, method = "grid")
+  b <- big$p.bounds
+  s <- small$p.bounds
+  expect_true(b[["lower"]] <= s[["upper"]] && s[["lower"]] <= b[["upper"]])
+  expect_true(b[["upper"]] - b[["lower"]] > 0 &&
+                b[["upper"]] - b[["lower"]] < s[["upper"]] - s[["lower"]])
+})

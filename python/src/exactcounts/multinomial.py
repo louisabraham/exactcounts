@@ -10,8 +10,9 @@ relative precision.
 method="dp" is dynamic programming over the categories for large n: exact when the partial
 statistic of each state takes few values (X^2 with a uniform p), else
 certified bounds p_lower <= p <= p_upper with the partial statistic in G bins
-(cost about k n G); "auto" uses it when max_seconds > 0 and the exact method
-is too slow.
+(cost about k n G with direct sums, or k sqrt(n) G log(n G) with one FFT per
+step, chosen automatically); "auto" uses it when max_seconds > 0 and the exact
+method is too slow.
 """
 
 from __future__ import annotations
@@ -96,7 +97,11 @@ def multinomial_pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", thet
         the float result is p_upper) with the partial statistic in G bins,
         refined (G = 256, then larger grids; the width is about proportional
         to 1 / G) until p_upper - p_lower <= tol * p_upper or until
-        max_seconds. For k = 9 and n = 7683 this takes about 1 s.
+        max_seconds. For k = 9 and n = 7683 this takes about 1 s. Each step
+        is direct sums or one FFT (the law as independent Poisson counts
+        conditioned on their sum), whichever needs fewer operations; the FFT
+        is faster for large n (from about n = 3e5 for k = 9), and its rounding
+        error has a certified bound, added to the bounds.
         "auto" (default) uses "bypass" for k < 5 and "mitm" from k = 5. With
         max_seconds > 0, if the predicted time of the exact method is above
         max_seconds, "auto" uses "dp"; else the exact method has

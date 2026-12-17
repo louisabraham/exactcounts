@@ -1,6 +1,7 @@
 // Checks the certified bounds of the chain (multinomial.hpp, method "chain")
 // against exact p-values on random small cases: the bounds must contain the
-// exact p-value. Reference: full enumeration when the outcomes are few, else
+// exact p-value. The bins are checked with the direct sums (run) and with one
+// FFT per step (run_fft). Reference: full enumeration when the outcomes are few, else
 // the rows and mitm methods when they agree (k <= 6), else mitm.
 // Build: c++ -O2 -std=c++17 -Wall -Wextra -I core core/tests/test_gof_chain.cpp -o /tmp/test_gof_chain
 // Exit code: number of failed checks (0 = all passed).
@@ -73,8 +74,8 @@ int main() {
   const char *stats[] = {"chisq", "llr", "cressie_read", "prob"};
   const double lams[] = {2.0 / 3.0, -0.5, 2.0, 0.3};
   int n_enum = 0, n_agree = 0, n_skip = 0, n_small = 0, n_tiny_grid = 0;
-  int n_lists = 0, n_lists_exact = 0;
-  double max_rel_width = 0;
+  int n_lists = 0, n_lists_exact = 0, n_fft = 0;
+  double max_rel_width = 0, max_ferr = 0;
   for (int it = 0; it < 300; ++it) {
     const int k = 3 + static_cast<int>(rng() % 7);  // 3 .. 9
     const int n = 5 + static_cast<int>(rng() % (k <= 5 ? 300 : k <= 7 ? 150 : 100));
@@ -147,6 +148,36 @@ int main() {
       std::printf("  %s G=%d z=%g: ref %.17g not in [%.17g, %.17g]\n", what, G, z, ref, c.lower,
                   c.upper);
     check(contains(c.lower, c.upper, ref), std::string(what) + " tiny grid");
+    // the bins with one FFT per step (run_fft): the same bounds as its direct sums, up
+    // to the bound of the rounding error of the FFT, and they contain the p-value
+    {
+      GofChain ch(stabilize_probs(p), x, stat, lam, 1e-8, rng() % 4 == 0 ? z : 12.0);
+      const int Gf = rng() % 2 ? G : 64 << (rng() % 6);
+      int64_t work = 0;
+      Deadline none;
+      double ferr = 0, ferr2 = 0;
+      const auto bf = ch.run_fft(Gf, work, none, 1, &ferr);
+      const auto bd = ch.run_fft(Gf, work, none, 2, &ferr2);
+      const auto bo = ch.run(Gf, work, none);
+      ++n_fft;
+      max_ferr = std::max(max_ferr, ferr);
+      // the rounding of the FFT moves each bound by at most ferr, and ferr is subtracted
+      // from p_lower and added to p_upper; the direct sums of run_fft are in the
+      // bounds of run (the same bins; run_fft puts the tail outside the band in p_lower,
+      // where run puts it in the cut mass, and cuts no cell)
+      const bool same = std::abs(bf.first - bd.first) <= 2 * ferr + 1e-9 * bd.first + 1e-300 &&
+                        std::abs(bf.second - bd.second) <= 2 * ferr + 1e-9 * bd.second + 1e-300;
+      const bool same_run = bd.first >= bo.first * (1 - 1e-9) && bd.second <= bo.second * (1 + 1e-9);
+      if (!contains(bf.first, bf.second, ref) || !same || !same_run)
+        std::printf("  %s run_fft G=%d: ref %.17g, fft [%.17g, %.17g] (err %.3g), direct [%.17g, "
+                    "%.17g], run [%.17g, %.17g]\n",
+                    what, Gf, ref, bf.first, bf.second, ferr, bd.first, bd.second, bo.first,
+                    bo.second);
+      check(contains(bf.first, bf.second, ref), std::string(what) + " run_fft contains");
+      check(same, std::string(what) + " run_fft within its error bound");
+      check(same_run, std::string(what) + " run_fft direct sums in the bounds of run");
+      check(ferr2 == 0.0 && ferr >= 0.0 && ferr < 1e-9, std::string(what) + " run_fft error");
+    }
   }
   // X^2 with a uniform p: the partial sums are on a lattice, so the lists are exact for
   // many cells and a large n (reference: mitm for k <= 8, else the bounds of the bins)
@@ -195,6 +226,64 @@ int main() {
               r.p_upper - r.p_lower < 1e-3,
           "auto uses the chain for k = 9, n = 7683");
   }
+  // chain_bounds with the FFT for all the runs, and with the automatic choice: certified
+  // bounds that contain the exact p-value (meet in the middle), for p from about 0.5 to
+  // about 1e-9, and 2 x k tables are not concerned (multinomial law only)
+  for (int it = 0; it < 24; ++it) {
+    const int k = 5 + it % 3;
+    const int n = 200 + 150 * (it % 5);
+    Vec p(k);
+    for (int i = 0; i < k; ++i) p[i] = 1.0 + 0.4 * i + 0.1 * (it % 4);
+    double s = 0;
+    for (double v : p) s += v;
+    for (double &v : p) v /= s;
+    IVec x(k, 0);
+    int tot = 0;
+    for (int i = 0; i < k; ++i) tot += (x[i] = static_cast<int>(n * p[i]));
+    x[k - 1] += n - tot;
+    const int d = static_cast<int>(std::lround((it % 4) * 0.9 * std::sqrt(n * p[0])));
+    x[0] += d;
+    x[k - 1] -= d;
+    const std::string stat = stats[it % 4];
+    const double ref = pvalue(p, x, stat, 2.0 / 3.0, "mitm").pvalue;
+    char what[160];
+    std::snprintf(what, sizeof what, "chain_bounds fft k=%d n=%d %s ref=%.3g", k, n, stat.c_str(),
+                  ref);
+    for (int mode : {1, -1}) {
+      const ChainResult c =
+          chain_bounds(stabilize_probs(p), x, stat, 2.0 / 3.0, 1e-8, 0.0, 1e-3, 0, 12.0, mode);
+      if (!contains(c.lower, c.upper, ref))
+        std::printf("  %s mode %d: [%.17g, %.17g]\n", what, mode, c.lower, c.upper);
+      check(contains(c.lower, c.upper, ref), std::string(what) + " contains");
+      if (mode == 1 && c.grid > 0)
+        check(c.fft && (c.grid & (c.grid - 1)) == 0, std::string(what) + " fft runs, grid 2^m");
+    }
+  }
+  // FFT with several strips (a small memory limit): the same bounds as with one strip
+  {
+    Vec p(9);
+    for (int d = 1; d <= 9; ++d) p[d - 1] = std::log10(1.0 + 1.0 / d);
+    const IVec x{960, 520, 420, 320, 230, 220, 190, 160, 150};
+    for (const char *stat : {"chisq", "prob"}) {
+      GofChain ch(stabilize_probs(p), x, stat, 2.0 / 3.0, 1e-8);
+      int64_t work = 0;
+      Deadline none;
+      double e1 = 0, e2 = 0;
+      const auto one = ch.run_fft(512, work, none, 1, &e1);
+      ch.fft_cells = 1 << 17;  // N_s at most 128: several pairs of strips
+      const auto many = ch.run_fft(512, work, none, 1, &e2);
+      const auto dir = ch.run(512, work, none);
+      char what[96];
+      std::snprintf(what, sizeof what, "Benford n=3170 %s, strips: [%.10g, %.10g], one [%.10g, %.10g]",
+                    stat, many.first, many.second, one.first, one.second);
+      check(std::abs(one.first - many.first) <= 2 * (e1 + e2) &&
+                std::abs(one.second - many.second) <= 2 * (e1 + e2) && e2 > 0,
+            std::string(what) + " strips");
+      check(many.first >= dir.first - 2 * e2 && many.second <= dir.second + 2 * e2,
+            std::string(what) + " in the bounds of run");
+    }
+  }
+  std::printf("run_fft: %d cases, largest error bound of the FFT %.3g\n", n_fft, max_ferr);
   std::printf("%d checks, %d failures; reference: %d by enumeration, %d by mitm (and rows), %d "
               "skipped; %d with p < 1e-6; %d tiny grids; largest relative width (p > 1e-3, "
               "n >= 100) %.3g; chain exact (lists) in %d cases; %d complete runs of the lists\n",

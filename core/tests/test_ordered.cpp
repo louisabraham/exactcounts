@@ -1,4 +1,5 @@
-// Checks core/exactcounts/ordered.hpp against full enumeration on small cases.
+// Checks core/exactcounts/ordered.hpp against full enumeration on small cases. The grid of
+// CvM and AD is checked with the direct sums and with one FFT per step.
 // Build: c++ -O2 -std=c++17 -Wall -Wextra -I core core/tests/test_ordered.cpp -o /tmp/test_ordered
 // Exit code: number of failed checks (0 = all passed).
 #include <algorithm>
@@ -29,7 +30,7 @@ static void check(bool ok, const std::string &what) {
 }
 
 // A result of cvm_1sample / cvm_2sample against the enumeration `ex`.
-static int n_cvm = 0, n_cvm_exact = 0;
+static int n_cvm = 0, n_cvm_exact = 0, n_cvm_fft = 0;
 static double max_err_cvm = 0, max_err_watson = 0;
 
 static void check_sum(const TestResult &c, double ex, const std::string &m, const std::string &tag) {
@@ -300,6 +301,17 @@ int main() {
                   ++n_cvm;
                   n_cvm_exact += c.exact;
                 }
+                // the grid with one FFT per step (grid_bounds_fft)
+                const Vec q = detail_ordered::normalized(p, p.size(), "t");
+                std::int64_t wk = 0;
+                const detail_ordered::SumBounds f =
+                    detail_ordered::cvm1_bounds(b.statistic, q, detail_ordered::cls_weights(q, st, w),
+                                                n, g, m, wk, 1);
+                check(f.lo <= ex + tolb && ex <= f.hi + tolb && f.lo <= f.hi,
+                      "cvm_1sample fft " + st + "/" + w + " " + m + " grid=" + std::to_string(g) +
+                          " " + tag + " lo=" + std::to_string(f.lo) + " ex=" + std::to_string(ex) +
+                          " hi=" + std::to_string(f.hi));
+                n_cvm_fft += f.fft;
               }
           }
         // Watson
@@ -401,6 +413,15 @@ int main() {
             ++n_cvm;
             n_cvm_exact += c2.exact;
           }
+          // the grid with one FFT per step
+          double wst = 0;
+          std::int64_t wk = 0;
+          const detail_ordered::SumBounds f = detail_ordered::cvm2_bounds(x, y, g, m, wst, wk, 1);
+          check(f.lo <= exc + tolb && exc <= f.hi + tolb && f.lo <= f.hi,
+                "cvm_2sample fft " + m + " grid=" + std::to_string(g) + " " + tag +
+                    " lo=" + std::to_string(f.lo) + " ex=" + std::to_string(exc) +
+                    " hi=" + std::to_string(f.hi));
+          n_cvm_fft += f.fft;
         }
 
       // hypergeometric box: urn cnt, n1 draws
@@ -474,6 +495,65 @@ int main() {
     check(hi - lo < 2e-3, "cvm_2sample large: width");
   }
 
+  // ---- the grid with one FFT per step against the direct sums: larger cases, p from about
+  // 0.05 to about 1e-10, multinomial counts and 2 x k tables; the two intervals must overlap,
+  // and the FFT bounds are those of the direct sums up to twice the error bound of the FFT
+  // (the bins are the same; the error bound is near 1e-11)
+  {
+    int n_auto_fft = 0;
+    for (int it = 0; it < 12; ++it) {
+      const int k = 6 + it % 5, n = 400 + 700 * (it % 4);
+      Vec p = rand_p(k, it % 3 == 0);
+      IVec x = rand_x(p, n, 0.15 * (it % 4));
+      const Vec q = detail_ordered::normalized(p, p.size(), "t");
+      for (std::string st : {"cvm", "ad"}) {
+        const Vec a = detail_ordered::cls_weights(q, st, "t");
+        const double wv = detail_ordered::quad_stat(x, q, a);
+        std::int64_t wk = 0;
+        const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "grid", wk, 0);
+        const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "grid", wk, 1);
+        const auto d2 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "auto", wk, -1);
+        const std::string tag = "cvm fft/direct k=" + std::to_string(k) + " n=" + std::to_string(n) +
+                                " " + st + " [" + std::to_string(d0.lo) + ", " + std::to_string(d0.hi) +
+                                "] fft [" + std::to_string(d1.lo) + ", " + std::to_string(d1.hi) + "]";
+        check(d1.fft && d1.fft_err < 1e-9 && std::fabs(d1.lo - d0.lo) <= 2 * d1.fft_err + 1e-9 * d0.lo &&
+                  std::fabs(d1.hi - d0.hi) <= 2 * d1.fft_err + 1e-9 * d0.hi,
+              tag + " err=" + std::to_string(d1.fft_err));
+        check(d2.lo <= d0.hi + 1e-12 && d0.lo <= d2.hi + 1e-12, tag + " auto overlaps");
+        n_auto_fft += d2.fft;
+      }
+      IVec y = rand_x(p, n / 2 + 37, 0.0);
+      double wv = 0;
+      std::int64_t wk = 0;
+      const auto e0 = detail_ordered::cvm2_bounds(x, y, 2048, "grid", wv, wk, 0);
+      const auto e1 = detail_ordered::cvm2_bounds(x, y, 2048, "grid", wv, wk, 1);
+      check(e1.fft && e1.fft_err < 1e-9 && std::fabs(e1.lo - e0.lo) <= 2 * e1.fft_err + 1e-9 * e0.lo &&
+                std::fabs(e1.hi - e0.hi) <= 2 * e1.fft_err + 1e-9 * e0.hi,
+            "cvm2 fft/direct k=" + std::to_string(k) + " n=" + std::to_string(n) + " [" +
+                std::to_string(e0.lo) + ", " + std::to_string(e0.hi) + "] fft [" +
+                std::to_string(e1.lo) + ", " + std::to_string(e1.hi) + "]");
+    }
+    // a small p-value (about 3e-11): the FFT bounds contain those of the direct sums widened
+    // by twice the error bound
+    {
+      Vec p(10, 0.1);
+      IVec x(10, 500);
+      x[0] += 160;
+      x[9] -= 160;
+      const Vec q = detail_ordered::normalized(p, p.size(), "t");
+      const Vec a = detail_ordered::cls_weights(q, "cvm", "t");
+      const double wv = detail_ordered::quad_stat(x, q, a);
+      std::int64_t wk = 0;
+      const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "grid", wk, 0);
+      const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "grid", wk, 1);
+      check(d0.hi < 1e-6 && d1.fft && d1.lo <= d0.hi && d0.lo <= d1.hi &&
+                std::fabs(d1.lo - d0.lo) <= 2 * d1.fft_err + 1e-9 * d0.lo &&
+                std::fabs(d1.hi - d0.hi) <= 2 * d1.fft_err + 1e-9 * d0.hi,
+            "cvm fft small p [" + std::to_string(d0.lo) + ", " + std::to_string(d0.hi) + "]");
+    }
+    std::printf("cvm, grid with FFT: %d cases of the automatic choice used the FFT\n", n_auto_fft);
+  }
+
   // ---- bad input
   auto throws = [](const std::function<void()> &f) {
     try {
@@ -501,5 +581,6 @@ int main() {
   std::printf("cvm, lists with grid = 5000: exact in %d of %d cases; max |error| of the exact results %.2e\n",
               n_cvm_exact, n_cvm, max_err_cvm);
   std::printf("watson, lists: max |error| %.2e\n", max_err_watson);
+  std::printf("cvm, grid with FFT (forced): %d runs used the FFT\n", n_cvm_fft);
   return failures;
 }
