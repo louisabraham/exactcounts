@@ -137,7 +137,7 @@ Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
     \item meet in the middle, for the other multinomial tests and tables, and for the Mann--Whitney test with few levels;
     \item dynamic programming, for the tests on ordered categories and for the Mann--Whitney test with many levels.
   \end{enumerate}
-  For general separable statistics with an even number of categories, the exponent of meet in the middle is optimal under the $k$-SUM hypothesis (Theorem~\ref{thm:lower}).
+  For general separable statistics with an even number of categories, the exponent of meet in the middle is optimal under the $k$-SUM hypothesis (Theorem~\ref{thm:lower}). For $k = 5$ and the usual statistics, it can be lowered from $3/2$ to $4/3$ (Proposition~\ref{prop:five}).
   \item \emph{Beyond the standard exact p-value} (Section~\ref{sec:extensions}):
   \begin{enumerate}[label=(\alph*),nosep]
     \item small p-values with their full relative precision, critical values, power, and the probability of any event;
@@ -546,7 +546,15 @@ This holds also for the inputs with $p \ge 1/2$ and with $\{x : \sum_i g_i(x_i) 
 \end{theorem}
 The proof (Appendix~\ref{app:proofs-lower}) builds, from $2j$ lists, a multinomial test whose p-values at two consecutive thresholds differ if and only if the lists have a solution. For even $k$, $j/2 = \lceil k/2\rceil/2$, and on the inputs of the theorem meet in the middle costs $O(n^{k/4}\log n)$: for these statistics, its exponent cannot be improved unless the hypothesis is false. For odd $k$, a factor $n^{1/2}$ is left. The hypothesis for an odd number of lists would close it, but it was refuted in 2026 \citep{chan2026}, as was the hypothesis for $3$SUM \citep{alman2026}; the hypothesis for an even number of lists was still open in December 2026. The construction cannot carry more lists: a test with $k$ categories holds $k - 1$ lists indexed by their counts, and one list indexed by the sum of their indices. This is Convolution-$k$-SUM, which reduces to $k$-SUM, so for odd $k$ it is not hard enough either.
 
-The functions $g_i$ of the proof are not convex. So the theorem is about general separable statistics, and it says nothing about $X^2$, $G$, $\mathrm{CR}_\lambda$ or the probability statistic. For these statistics, the exponent of meet in the middle is not always optimal. For $X^2$ with equal probabilities, $m X^2$ is an integer at most $O(n)$ on $\Omega_t$, so the exact lists of Section~\ref{sec:chain} have $O(n^{3/2})$ states per category and cost $O(kn^2)$ operations, less than $n^{\lceil k/2\rceil/2}$ from $k = 9$. For $k = 5$, a sketch, which we did not prove in full, gives $\tilde O(n^{4/3})$ in place of $n^{3/2}$ for these statistics: on each block of values of the sum of one group, the term of the middle category is replaced by its secant, which separates the two groups, and the outcomes whose statistic is near the threshold are then computed exactly. It needs a bound on the number of these outcomes, which we measured but did not prove.
+The functions $g_i$ of the proof are not convex. So the theorem is about general separable statistics, and it says nothing about $X^2$, $G$, $\mathrm{CR}_\lambda$ or the probability statistic. For these statistics, the exponent of meet in the middle is not always optimal. For $X^2$ with equal probabilities, $m X^2$ is an integer at most $O(n)$ on $\Omega_t$, so the exact lists of Section~\ref{sec:chain} have $O(n^{3/2})$ states per category and cost $O(kn^2)$ operations, less than $n^{\lceil k/2\rceil/2}$ from $k = 9$. For $k = 5$, the exponent can be lowered for these statistics, because their terms have a small curvature.
+\begin{proposition}[Five categories]\label{prop:five}
+Let $X \sim \Mult(n, \pi)$ with $k = 5$ categories and every $\pi_i > 0$. Let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic, let $p$ be the p-value, and let $0 < \varepsilon < 1$. There are constants $c, K > 0$ that depend only on $\pi$ (and $\lambda$) with this property. If $1 + \log(1/p) \le cn$, the block method of Appendix~\ref{app:proofs-five} returns $\hat p$ with $|\hat p - p| \le \varepsilon p$ in at most
+\[
+  K\bigl(n(1 + \log(1/p))\bigr)^{4/3}\log^2 n\,\bigl(1 + \log(1/\varepsilon)/\log n\bigr)
+\]
+operations. Operations on numbers are exact, and $\exp$, $\log\Gamma$ and a binomial tail count as one operation each.
+\end{proposition}
+The method splits the categories into the pair $P = \{1, 2\}$, the middle category $3$, and the pair $Q = \{4, 5\}$. A pair of counts of $P$ and a pair of $Q$ fix the outcome, and they interact only through the term of category $3$, a function of $s = x_1 + x_2 + x_4 + x_5$. On each block of about $\rho^{1/3}$ consecutive values of $s$, this term is replaced by its secant. The condition $T \ge t$ then compares a number of the pair of $P$ with a number of the pair of $Q$, as in meet in the middle. The outcomes whose statistic is within the error of the secant from $t$ are then computed exactly. There are $O(\rho^{8/3}\log n)$ of them (Lemma~\ref{lem:band}), and the $\rho^{2/3}$ blocks cost $O(\rho^2)$ each, up to logarithms. We have not implemented the method. For odd $k \ge 7$, the same method costs at least as much as meet in the middle.
 
 \subsection{Meet in the middle for tables}\label{sec:tables}
 
@@ -1006,6 +1014,7 @@ Theorem~\ref{thm:cost} (last-level bypass) & \ref{app:proofs-h} & Lemma~\ref{lem
 Proposition~\ref{prop:costgen} (its general form) & \ref{app:proofs-cost} & Lemmas~\ref{lem:interval}, \ref{lem:sums}, \ref{lem:walk}, \ref{lem:lattice}, \ref{lem:gallop}, \ref{lem:tailsum} \\
 Proposition~\ref{prop:t23} ($2 \times 3$ and $3 \times 3$ tables) & \ref{app:proofs-h}, \ref{app:proofs-dpmitm} & Lemmas~\ref{lem:walk}, \ref{lem:gallop}, \ref{lem:tailsum}; Proposition~\ref{prop:dpgen} \\
 Theorem~\ref{thm:mitm} (meet in the middle) & \ref{app:proofs-h} & Lemma~\ref{lem:pradius}, Proposition~\ref{prop:mitmgen} \\
+Proposition~\ref{prop:five} (five categories) & \ref{app:proofs-five} & Lemmas~\ref{lem:fivecurv} to~\ref{lem:pass} \\
 Theorem~\ref{thm:lower} (lower bound) & \ref{app:proofs-lower} & Lemmas~\ref{lem:conv}, \ref{lem:box}, \ref{lem:embed}; \citet{abboud2013}, \citet{chanhe2020} \\
 Theorem~\ref{thm:dpmitm} (tables) & \ref{app:proofs-dpmitm} & Proposition~\ref{prop:dpgen}; Lemmas~\ref{lem:reallattice}--\ref{lem:drawtail} \\
 Propositions~\ref{prop:ranklist}, \ref{prop:rankdp} (Mann--Whitney) & \ref{app:proofs-dpmitm} & Lemmas~\ref{lem:ignore}, \ref{lem:hradius}, \ref{lem:reallattice}; Hoeffding's inequality \\
@@ -2122,6 +2131,122 @@ Let $\varepsilon > 0$, and let $\mathcal A$ be an algorithm that does what the t
 \end{proof}
 
 On the inputs of Lemma~\ref{lem:embed}, the outcomes of $\{T < t\}$ have their first $k - 1$ counts in $W$, and the outcomes with a count outside $W$ have a probability that is a sum of binomial terms. So meet in the middle restricted to the windows lists $O(N^{\lfloor k/2\rfloor})$ partial outcomes per group for each of the $O(kN)$ values of the key, and costs $O(N^{\lceil k/2\rceil}\log N) = O(n^{\lceil k/2\rceil/2}\log n)$ operations. For even $k$ this matches the theorem.
+
+\subsection{Five categories}\label{app:proofs-five}
+
+We prove Proposition~\ref{prop:five}. In this section $k = 5$, $X \sim \Mult(n, \pi)$ with every $\pi_i > 0$, $m_i = n\pi_i$, and $T(x) = \kappa + \sum_i g_i(x_i)$. For $\rho \ge 1$, let $W_i = [m_i - \rho, m_i + \rho]$ and $\mathrm{Box} = \{x \in \N_0^5 : \sum_i x_i = n,\ x_i \in W_i \text{ for all } i\}$. Lemma~\ref{lem:fivecurv} bounds the curvature of the terms. Lemmas~\ref{lem:arc} to~\ref{lem:band} count the outcomes near the threshold. Lemmas~\ref{lem:secant} to~\ref{lem:pass} give one block of the method.
+
+\begin{lemma}[Curvature of the terms]\label{lem:fivecurv}
+Let $1 \le \rho \le \min_i m_i/2$, and let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic. Then each $g_i$ is, on the integers of $W_i$, the restriction of a function $\tilde g_i$ that is twice differentiable on $W_i$ with $c_0/n \le \tilde g_i'' \le C_0/n$, where $c_0, C_0 > 0$ depend only on $\pi$ (and $\lambda$).
+\end{lemma}
+\begin{proof}
+On $W_i$, $v/m_i \in [1/2, 3/2]$. Up to terms that are linear in $v$, which do not change $\tilde g_i''$:
+\begin{itemize}[nosep]
+  \item $X^2$: $\tilde g_i(v) = v^2/m_i$, and $\tilde g_i'' = 2/m_i$.
+  \item $G$: $\tilde g_i(v) = 2v\log(v/m_i)$, and $\tilde g_i'' = 2/v \in [4/(3m_i), 4/m_i]$.
+  \item $\mathrm{CR}_\lambda$, $\lambda \ne 0$: $\tilde g_i'' = (2/m_i)(v/m_i)^{\lambda - 1}$, and $(v/m_i)^{\lambda-1}$ is between $2^{-|\lambda-1|}$ and $2^{|\lambda-1|}$.
+  \item Probability statistic: $\tilde g_i(v) = \log\Gamma(v + 1) - v\log\pi_i$, and $\tilde g_i'' = \psi'(v + 1)$, where $\psi'(z) = \sum_{j \ge 0}(z + j)^{-2}$ is between $1/z$ and $1/z + 1/z^2$. With $v \ge m_i/2 \ge 1$, $\tilde g_i'' \in [1/(2m_i), 4/m_i]$.
+\end{itemize}
+With $m_i = n\pi_i$, each bound is a constant times $1/n$.
+\end{proof}
+
+\begin{lemma}[Integer points near a convex arc]\label{lem:arc}
+Let $I$ be an interval of length $L \ge 1$, let $F$ be twice differentiable on $I$ with $0 < \lambda \le F'' \le \Lambda$, let $0 \le w < 1/2$, and let $\ell = 1 + \ln(1 + 4\sqrt{w/\lambda})$. The number $N$ of $(x, y) \in \mathbb{Z}^2$ with $x \in I$ and $|y - F(x)| \le w$ satisfies
+\[
+  N \le 2 + 12L\Lambda^{1/3} + (16 + 8\ell\Lambda/\lambda)Lw + 40w/\lambda + 48\ell\sqrt{w/\lambda}.
+\]
+\end{lemma}
+\begin{proof}
+\emph{Step 1: pieces.} Because $2w < 1$, each abscissa has at most one point. Cut $I$ into at most $L/H + 1$ half-open pieces of length $H = \min((4/\Lambda)^{1/3}, 1/(8w))$.
+
+\emph{Step 2: the points of a piece are on one line.} Take three points $(x_j, y_j)$ of one piece, with $x_1 < x_2 < x_3$. The number $D = (x_2 - x_1)(y_3 - y_1) - (x_3 - x_1)(y_2 - y_1)$ is an integer. With $y_j$ replaced by $F(x_j)$, it is $(x_2 - x_1)(x_3 - x_1)(x_3 - x_2)F''(\xi)/2$ for some $\xi \in I$, of absolute value less than $\Lambda H^3/8$; the replacement changes it by less than $4wH$. So $|D| < \Lambda H^3/8 + 4wH \le 1$, $D = 0$, and the three points are on one line.
+
+\emph{Step 3: a piece with three points or more.} Its points are on one line, of slope $p/q$ with $q \ge 1$ and $\gcd(p, q) = 1$. The function $h = F - \text{line}$ is convex with $h'' \ge \lambda$, so $\{x : |h(x)| \le w\}$ is at most two intervals, each of length at most $4\sqrt{w/\lambda}$. Two integer points of the line have abscissas that differ by a multiple of $q$. So the piece has at most $m/q + 2$ points, with $m = 2\min(H, 4\sqrt{w/\lambda})$, and $q \le Q = \min(H, 4\sqrt{w/\lambda})$.
+
+\emph{Step 4: which slopes.} For two of these points, at $x_a < x_b$, the mean value theorem gives $\xi$ in the piece with $|F'(\xi) - p/q| \le 2w/(x_b - x_a) \le 2w/q$. So the piece meets $E = \{x \in I : |F'(x) - p/q| \le 2w/q\}$, an interval of length at most $4w/(q\lambda)$, which meets at most $4w/(q\lambda H) + 2$ pieces. For each $q$, at most $q\Lambda L + 3$ slopes $p/q$ have a non-empty $E$.
+
+\emph{Step 5: count.} $N \le 2(L/H + 1) + \sum_{q \le Q}(m/q)(q\Lambda L + 3)(4w/(q\lambda H) + 2)$. The bound follows from $m \le 2H$, $m \le 8\sqrt{w/\lambda}$, $Q \le H$, $\sum_{q \le Q}1/q \le \ell$ and $\sum_q 1/q^2 \le \varpi^2/6$.
+\end{proof}
+\citet{branton1994} give the sharper bound $O(L\Lambda^{1/3} + Lw + \sqrt{w/\lambda} + 1)$ (we read its statement in \citealp[Theorem~3.3]{zhao2024}); Lemma~\ref{lem:arc} is enough here, and its proof is short.
+
+\begin{lemma}[One plane]\label{lem:plane}
+Let $n \ge 1$, $0 < \lambda_0 \le \Lambda_0$, and let $\psi$ be twice differentiable on $\R^2$ with $(\lambda_0/n)I \preceq \nabla^2\psi \preceq (\Lambda_0/n)I$. Let $D \subset \R^2$ be convex, of diameter at most $d \ge 1$. For every $t'$ and every $\delta \ge 0$,
+\[
+  \#\{z \in \mathbb{Z}^2 \cap D : |\psi(z) - t'| \le \delta\} \le A\,(d^{2/3} + n\delta)\log(2 + n\delta),
+\]
+where $A$ depends only on $\lambda_0$ and $\Lambda_0$.
+\end{lemma}
+\begin{proof}
+Let $z^\star$ be the minimizer of $\psi$, $H = t' - \psi(z^\star)$, and $\mathcal{A}$ the set to count. For all $z$, $(\lambda_0/2n)|z - z^\star|^2 \le \psi(z) - \psi(z^\star) \le (\Lambda_0/2n)|z - z^\star|^2$ and $|\nabla\psi(z)| \ge (\lambda_0/n)|z - z^\star|$.
+
+\emph{Case $H \le 2\delta$.} Every $z \in \mathcal{A}$ has $\psi(z) - \psi(z^\star) \le 3\delta$, so $|z - z^\star| \le \sqrt{6n\delta/\lambda_0}$: $O(n\delta + 1)$ points.
+
+\emph{Case $H > 2\delta$.} Every $z \in \mathcal{A}$ has $\psi(z) - \psi(z^\star) \in [H/2, 3H/2]$, so $r \le |z - z^\star| \le R_1$ with $r = \sqrt{nH/\Lambda_0}$ and $R_1 = \sqrt{3\Lambda_0/\lambda_0}\,r$. On this ring, $|\nabla\psi| \ge \gamma = \lambda_0r/n$. Let $w_0 = \delta/\gamma$, so that $rw_0 = n\delta/\lambda_0$.
+\begin{itemize}[nosep]
+  \item If $r < 8\Lambda_0/\lambda_0$, the ring has a bounded radius: $O(1)$ points.
+  \item If $w_0 \ge 1/8$: $\mathcal{A}$ is in $K^+ \setminus K^-$, with the convex sets $K^\pm = \{\psi \le t' \pm \delta\}$ ($K^-$ with $<$), both in the disk of radius $R_1$ around $z^\star$. By the coarea formula, $\mathrm{area}(K^+ \setminus K^-) \le 2\delta \cdot 2\varpi R_1/\gamma$, because each level curve is a convex curve of length at most $2\varpi R_1$. The unit squares centered at the points of $\mathcal{A}$ do not overlap, and they lie in the set of the points within $a = \sqrt2/2$ of $K^+$ that are not at distance more than $a$ inside $K^-$. By Steiner's formula for convex sets, its area is at most $\mathrm{area}(K^+ \setminus K^-) + a(\mathrm{per}(K^+) + \mathrm{per}(K^-)) + \varpi a^2$. So $|\mathcal{A}| = O(R_1w_0 + R_1 + 1) = O(rw_0 + 1) = O(n\delta + 1)$.
+  \item If $w_0 < 1/8$ and $r \ge 8\Lambda_0/\lambda_0$: sort the points of $\mathcal{A}$ into four classes by the direction of $\nabla\psi$; take the class with $\psi_y \ge |\psi_x|$ (the others are the same after a symmetry). Let $\mathcal{G}(x) = \max\{y : \psi(x, y) \le t' + \delta\}$, a concave function. For a point $(x, y)$ of the class, $\psi(x, \cdot)$ is convex and $\psi_y \ge |\nabla\psi|/\sqrt2 \ge \gamma/\sqrt2$ at $(x, y)$, so $0 \le \mathcal{G}(x) - y \le 2\sqrt2\,w_0$. Between $(x, y)$ and $(x, \mathcal{G}(x))$, $\nabla\psi$ changes by at most $(\Lambda_0/n)2\sqrt2\,w_0 \le \gamma/20$, so $|\mathcal{G}'(x)| = |\psi_x/\psi_y| \le 2$ at $(x, \mathcal{G}(x))$. Because $\mathcal{G}'$ is monotone, the abscissas of the class lie in an interval $I$ on which $|\mathcal{G}'| \le 2$, of length $L \le \min(d, 2R_1)$. On $I$, $-\mathcal{G}'' = (\psi_y^2\psi_{xx} - 2\psi_x\psi_y\psi_{xy} + \psi_x^2\psi_{yy})/\psi_y^3$, whose numerator is between $(\lambda_0/n)|\nabla\psi|^2$ and $(\Lambda_0/n)|\nabla\psi|^2$, with $|\nabla\psi|/\sqrt5 \le \psi_y$ and $\gamma \le |\nabla\psi| \le \Lambda_0R_1/n$. So $-\mathcal{G}''$ is between $\lambda = \lambda_0/(\Lambda_0R_1)$ and $\Lambda = 5\sqrt5\,\Lambda_0/(\lambda_0r)$, both of order $1/r$. Lemma~\ref{lem:arc}, applied to $F = -\mathcal{G}$, the points $(x, -y)$ and $w = 2\sqrt2\,w_0 < 1/2$, gives the bound: $L\Lambda^{1/3} \le d^{2/3}(2R_1)^{1/3}\Lambda^{1/3} = O(d^{2/3})$, $Lw = O(rw_0) = O(n\delta)$, $\Lambda/\lambda = O(1)$, and $w/\lambda = O(rw_0) = O(n\delta)$.
+\end{itemize}
+\end{proof}
+
+\begin{lemma}[Band]\label{lem:band}
+Let $\rho \ge 1$, and let each $g_i$ be, on the integers of $W_i$, the restriction of a twice differentiable function $\tilde g_i$ with $c_0/n \le \tilde g_i'' \le C_0/n$ on $W_i$, for constants $0 < c_0 \le C_0$. For every $t$ and every $\delta \ge 0$,
+\[
+  \#\{x \in \mathrm{Box} : |T(x) - t| \le \delta\} \le A\,(\rho^{8/3} + n\delta\rho^2)\log(2 + n\delta),
+\]
+where $A$ depends only on $c_0$ and $C_0$.
+\end{lemma}
+\begin{proof}
+Extend each $\tilde g_i$ outside $W_i$ by its Taylor polynomial of degree $2$ at the nearest end of $W_i$: it keeps the bounds on $\tilde g_i''$ and does not change $T$ on $\mathrm{Box}$. Group the outcomes of $\mathrm{Box}$ by $(x_4, x_5)$: there are at most $(2\rho + 1)^2$ groups. In a group, $M = n - x_4 - x_5$ is fixed, $x_1 = M - x_2 - x_3$, and the statistic is $\psi(x_2, x_3) + \kappa + \tilde g_4(x_4) + \tilde g_5(x_5)$, with $\psi(x_2, x_3) = \tilde g_1(M - x_2 - x_3) + \tilde g_2(x_2) + \tilde g_3(x_3)$. The Hessian of $\psi$ has a trace at most $4C_0/n$ and a determinant $\tilde g_1''\tilde g_2'' + \tilde g_1''\tilde g_3'' + \tilde g_2''\tilde g_3'' \ge 3c_0^2/n^2$, so its eigenvalues are between $\lambda_0/n$ and $\Lambda_0/n$, with $\lambda_0 = 3c_0^2/(4C_0)$ and $\Lambda_0 = 4C_0$. The points $(x_2, x_3)$ of the group are in the convex set $\{|x_i - m_i| \le \rho,\ i = 1, 2, 3\}$, of diameter at most $2\sqrt2\,\rho$. Lemma~\ref{lem:plane} gives $O((\rho^{2/3} + n\delta)\log(2 + n\delta))$ per group.
+\end{proof}
+
+For the method, a \emph{$P$-pair} is a pair $(x_1, x_2) \in W_1 \times W_2$ of integers, with $s_P = x_1 + x_2$, $u_P = g_1(x_1) + g_2(x_2)$ and $w_P = \pi_1^{x_1}\pi_2^{x_2}/(x_1!\,x_2!)$; a $Q$-pair is the same for the categories $4$ and $5$. A $P$-pair and a $Q$-pair with $s = s_P + s_Q$ in $J = \{s \in \mathbb{Z} : n - s \in W_3\}$ give the outcome of $\mathrm{Box}$ with $x_3 = n - s$, and
+\[
+\begin{aligned}
+  \Pr(X = x) &= n!\,w_Pw_Q\,\omega(s), & \omega(s) &= \pi_3^{n-s}/(n - s)!, \\
+  T(x) &= \kappa + u_P + u_Q + \Phi(s), & \Phi(s) &= \tilde g_3(n - s).
+\end{aligned}
+\]
+Cut $J$ into $B$ blocks of at most $h = \lceil 2\rho/B\rceil$ consecutive integers.
+
+\begin{lemma}[Secant]\label{lem:secant}
+Let $c_0/n \le \tilde g_3'' \le C_0/n$ on $W_3$. On a block $I$, let $\hat\Phi(s) = \alpha + \beta s$ be the secant of $\Phi$ through the ends of $I$. Then $|\Phi(s) - \hat\Phi(s)| \le \delta_B = C_0h^2/(8n)$ on $I$, and $\kappa + u_P + u_Q + \hat\Phi(s) \ge t$ is the comparison $(u_P + \beta s_P) + (u_Q + \beta s_Q) \ge t - \kappa - \alpha$ of a number of the $P$-pair with a number of the $Q$-pair.
+\end{lemma}
+\begin{proof}
+The error of linear interpolation at the ends of an interval of length $h$ is at most $h^2/8$ times the largest $|\Phi''|$, and $\Phi''(s) = \tilde g_3''(n - s)$. The rest is $\hat\Phi(s_P + s_Q) = \alpha + \beta s_P + \beta s_Q$.
+\end{proof}
+
+\begin{lemma}[The weight on a block]\label{lem:weight}
+Let $\bar s$ be an integer with $z = n - \bar s + 1 \ge 4$, let $1 \le h \le \sqrt z$, and $0 < \varepsilon < 1$. Let $\ell(s) = \log\omega(s)$ and $E(u) = \omega(\bar s + u)/(\omega(\bar s)e^{\ell'(\bar s)u})$, and let $P_D$ be the Taylor polynomial of degree $D$ of $E$ at $0$. If $(D + 1)\log(2\sqrt z/h) \ge \log(2e^3/\varepsilon)$, then $|E(u) - P_D(u)| \le \varepsilon E(u)$ for every integer $u$ with $|u| \le h/2$. With $u = \xi + \eta$, $P_D(\xi + \eta) = \sum_{a \le D}\xi^a b_a(\eta)$ is a sum of $D + 1$ products of a function of $\xi$ and a function of $\eta$.
+\end{lemma}
+\begin{proof}
+For $r \ge 2$, $\ell^{(r)}(\bar s) = \pm\psi^{(r-1)}(z)$, and $|\psi^{(j)}(z)| = j!\sum_{i \ge 0}(z + i)^{-j-1} \le j!/z^{j+1} + (j-1)!/z^j$. So the function $\log E(u) = \sum_{r \ge 2}\ell^{(r)}(\bar s)u^r/r!$ is analytic for $|u| < z$, and $|\log E(u)| \le 2|u|^2/z$ for $|u| \le z/2$. On the circle $|u| = \sqrt z \le z/2$, $|E| \le e^2$, so the Taylor coefficients of $E$ are at most $e^2z^{-j/2}$ (Cauchy's estimate). For $|u| \le h/2 \le \sqrt z/2$, the terms of degree above $D$ add up to at most $2e^2(h/(2\sqrt z))^{D+1}$, and $E(u) \ge e^{-2|u|^2/z} \ge e^{-1/2}$. The last claim expands $(\xi + \eta)^j$.
+\end{proof}
+
+\begin{lemma}[One pass on a block]\label{lem:pass}
+Fix a block, its secant, and the $D + 1$ products of Lemma~\ref{lem:weight}. In $O(\rho^2(\log^2\rho + D\log\rho))$ operations, plus $O(1)$ per listed pair, one can add the approximate weight of the pairs of the block with $(u_P + \beta s_P) + (u_Q + \beta s_Q) > t - \kappa - \alpha + \delta_B$, and list the pairs of the block for which the two sides differ by at most $\delta_B$.
+\end{lemma}
+\begin{proof}
+Keep the $Q$-pairs in a balanced binary tree over $s_Q$, with $O(\rho)$ leaves. Each node holds the $Q$-pairs of its subtree, sorted by $u_Q + \beta s_Q$, with the cumulative sums from the end of $w_Q$ times each of the $D + 1$ functions of $\eta$. Building the tree costs $O(\rho^2\log^2\rho)$ for the sorts and $O(D\rho^2\log\rho)$ for the sums. For a $P$-pair, the $Q$-pairs that put $s$ in the block have $s_Q$ in an interval, which is the union of $O(\log\rho)$ nodes. In each node, one search finds the position of the threshold; the cumulative sums give the weight above it, and the pairs near it are consecutive in the sorted order. There are $O(\rho^2)$ $P$-pairs.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:five}]
+By Lemma~\ref{lem:pradius}(a), $\Omega_t$ is in the ball of radius $\rho$ around $m$, with $\rho^2 = Cn(1 + \log(1/p))$; so $\Omega_t \subseteq \mathrm{Box}$. Let $c = \min_i\pi_i^2/(4C)$; then $1 + \log(1/p) \le cn$ gives $\rho \le \min_i m_i/2$, and Lemma~\ref{lem:fivecurv} holds. The method has four steps.
+\begin{enumerate}[nosep]
+  \item Take $B = \lceil\rho^{2/3}\rceil$ blocks.
+  \item On each block, run the pass of Lemma~\ref{lem:pass}, with the secant of Lemma~\ref{lem:secant} and the products of Lemma~\ref{lem:weight} with the relative precision $\varepsilon$, at the center $\bar s$ of the block ($\xi = s_P - \bar s_P$, $\eta = s_Q - \bar s_Q$, $\bar s_P + \bar s_Q = \bar s$).
+  \item For each listed pair, compute $T(x)$ and $\Pr(X = x)$ exactly, and add the probability if $T(x) \ge t$.
+  \item Add $\Pr(X \notin \mathrm{Box})$, by dynamic programming over the partial sums $S_i = X_1 + \dots + X_i$. Given $S_{i-1} = s$, $X_i \sim \Bin(n - s, \pi_i/(\pi_i + \dots + \pi_5))$ (Lemma~\ref{lem:merge}). With $f_0(0) = 1$ and $f_i(s + x) = \sum_{x \in W_i} f_{i-1}(s)\Pr(X_i = x \mid S_{i-1} = s)$,
+  \[
+    \Pr(X \notin \mathrm{Box}) = \sum_{i=1}^{4}\sum_s f_{i-1}(s)\Pr(X_i \notin W_i \mid S_{i-1} = s) + \sum_s f_4(s)\mathbf{1}[n - s \notin W_5].
+  \]
+  Each $f_i$ has at most $2i\rho + 1$ values, so this costs $O(\rho^2)$ operations.
+\end{enumerate}
+
+\emph{Correctness.} Every outcome of $\mathrm{Box}$ is in exactly one block, fixed by its $s$. Let $\hat T = T - \Phi + \hat\Phi$, so that $|\hat T - T| \le \delta_B$. If $\hat T > t + \delta_B$, then $T > t$; if $\hat T < t - \delta_B$, then $T < t$; the other pairs are listed and settled exactly. The outcomes outside $\mathrm{Box}$ are not in $\Omega_t$, so they are in the tail, and step~4 adds them. All the terms are positive, and each has a relative error of at most $\varepsilon$ (Lemma~\ref{lem:weight}, with $z \ge m_3/2$ and $h = O(\rho^{1/3}) \le \sqrt z$ for $n$ large), so $|\hat p - p| \le \varepsilon p$.
+
+\emph{Cost.} With $\log(2\sqrt z/h) \ge c'\log n$, Lemma~\ref{lem:weight} needs $D + 1 = O(1 + \log(1/\varepsilon)/\log n)$ products. Step~2 costs $O(B\rho^2(\log^2\rho + D\log\rho))$, plus $O(\log\rho)$ per listed pair. A listed pair has $|T - t| \le 2\delta_B$, so by Lemma~\ref{lem:band} there are $O((\rho^{8/3} + n\delta_B\rho^2)\log(2 + n\delta_B))$ of them, and step~3 costs $O(1)$ each. With $h = O(\rho^{1/3})$, $n\delta_B = O(\rho^{2/3})$ and $n\delta_B\rho^2 = O(\rho^{8/3})$. Step~4 costs $O(\rho^2)$. The total is $O(\rho^{8/3}(\log^2\rho + D\log\rho))$, and $\rho^2 = Cn(1 + \log(1/p))$ with $\log\rho = O(\log n)$ gives the bound.
+\end{proof}
 
 \section{Implementation}\label{app:impl}
 
