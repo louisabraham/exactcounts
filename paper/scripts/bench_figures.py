@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Section 4: correctness table, time against n (Figure 3), largest n in 1 s (table).
 
-Reads experiments/bench/results/{frontier.jsonl, frontier_max_n_1s.json, correctness.json};
+Reads experiments/bench/results/{frontier.jsonl, frontier_max_n_10s.json, correctness.json};
 writes figures/fig_scaling.pdf, generated/table_correctness.tex, generated/table_frontier.tex,
 generated/numbers_bench.tex.
 """
@@ -32,7 +32,7 @@ NAMES = {"gof": "Multinomial test", "t2k": r"$2 \times k$ table", "rxc": r"$r \t
 TEXNAMES = {**NAMES, "ranks": "Mann--Whitney, ties"}
 ORDER = list(NAMES)
 TOOLS = {"gof": "ExactMultinom", "t2k": r"\texttt{fisher.test}", "rxc": r"\texttt{fisher.test}",
-         "ranks": r"\texttt{wilcox.test}", "ks1": r"\texttt{KSgeneral}", "ks2": r"\texttt{ks.test}",
+         "ranks": r"\texttt{wilcox.test}, \texttt{coin}", "ks1": r"\texttt{KSgeneral}", "ks2": r"\texttt{ks.test}",
          "barnard": r"SciPy \texttt{barnard\_exact}"}
 THEORY = {"gof": lambda s: (s - 2) / 2 if s < 6 else math.ceil(s / 2) / 2}
 
@@ -146,7 +146,7 @@ def table_frontier(front):
             first = False
         lines.append("\\addlinespace")
     tex = ("\\begin{tabular}{lllrrr}\n\\toprule\n"
-           "Test & Existing exact tool & Shape & \\multicolumn{2}{c}{Largest $n$ in 1~s} & Ratio \\\\\n"
+           "Test & Existing exact tool & Shape & \\multicolumn{2}{c}{Largest $n$ in 10~s} & Ratio \\\\\n"
            "\\cmidrule(lr){4-5}\n & & & existing & ours & \\\\\n\\midrule\n"
            + "\n".join(lines[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
     (GEN / "table_frontier.tex").write_text(tex)
@@ -218,8 +218,8 @@ def main():
             return f"10^{{{e + 1}}}" if v > 0 else "0"
         for f, v in fam_d.items():
             M["Agree" + {"gof": "Gof", "t2k": "Table", "rxc": "Rxc", "ranks": "Ranks", "ks1": "KsOne", "ks2": "KsTwo"}[f]] = f"${sci(v)}$"
-    if (RES / "frontier_max_n_1s.json").exists():
-        front = json.load(open(RES / "frontier_max_n_1s.json"))
+    if (RES / "frontier_max_n_10s.json").exists():
+        front = json.load(open(RES / "frontier_max_n_10s.json"))
         ratios = table_frontier(front)
         good = [r for r in ratios.values() if r]
         M["FrontierRatioMin"] = f"{min(good):.1f}" if good else "---"

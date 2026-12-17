@@ -36,13 +36,10 @@
 #' @param table A matrix of counts.
 #' @param stat \code{"prob"} or \code{"chisq"}.
 #' @param threads Threads for tables with at least 3 rows and 3 columns.
-#' @param max_seconds If positive, the call stops after this time. First
-#'   Chernoff bounds of the conditional law, then the exact search until
-#'   0.45 \code{max_seconds} (1 s when a certified bound below 1e-10 is
-#'   known); when it does not finish, certified bounds from the conditional
-#'   law of the statistic (Fourier method, Chernoff bounds on the lattice of
-#'   partial sums) and a bound search use the rest of the time. The result
-#'   then gives certified bounds \code{p.bounds} (lower, upper);
+#' @param max_seconds If positive, the call stops after this time. First a
+#'   Chernoff bound with Young's inequality, then the exact search, then, if
+#'   it does not finish, the Fourier method until \code{max_seconds}. The
+#'   result then gives certified bounds \code{p.bounds} (lower, upper);
 #'   \code{p.value} is the upper bound.
 #' @return An object of class \code{"htest"}.
 #' @examples
@@ -152,27 +149,20 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' (\code{"p"}). With \code{y}: the Cramer-von Mises test of the 2 x k
 #' table with the rows \code{x} and \code{y}, with ties.
 #'
-#' With \code{method = "lists"}, each state of the chain keeps a list of at
-#' most \code{grid} intervals of the partial sum. When the partial sums of
-#' each state take at most \code{grid} values, the p-value is exact. Else
-#' near values are merged, and the p-value has certified bounds
-#' (\code{p.bounds}); \code{p.value} is the upper bound. With
-#' \code{method = "grid"}, the partial sums are rounded down to \code{grid}
-#' steps: certified bounds of width about
-#' \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
-#' \code{"auto"} uses the lists while they are exact; when values must be
-#' merged, the grid continues from the exact states of the lists. For the
-#' same time, \code{"lists"} has narrower bounds than the grid for few
-#' categories (\eqn{k \le 6}) and a p-value that is not small, and wider
-#' bounds otherwise.
+#' With \code{method = "auto"}, each state of the chain keeps the list of the
+#' values of its partial sum. When no state has more than \code{grid} values,
+#' the p-value is exact. Else the partial sums are rounded down to \code{grid}
+#' steps from there on, and the p-value has certified bounds (\code{p.bounds})
+#' of width about \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value
+#' \eqn{p}; \code{p.value} is the upper bound. With \code{method = "grid"},
+#' the partial sums are rounded from the start.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.
 #' @param weights \code{"t"} or \code{"p"}.
-#' @param grid Largest number of intervals in the list of a state
-#'   (\code{"lists"}), or number of grid steps of the statistic
-#'   (\code{"grid"}); \code{"auto"} uses both.
-#' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @param grid Largest number of values in the list of a state, and number of
+#'   grid steps of the statistic.
+#' @param method \code{"auto"} or \code{"grid"}.
 #' @return An object of class \code{"htest"}; \code{p.bounds} is present
 #'   when the p-value is not exact.
 #' @examples
@@ -180,7 +170,7 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' @export
 cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
                      weights = c("t", "p"), grid = 2000,
-                     method = c("auto", "lists", "grid")) {
+                     method = c("auto", "grid")) {
   stat <- match.arg(stat)
   weights <- match.arg(weights)
   method <- match.arg(method)
@@ -200,22 +190,21 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
 
 #' Discrete Watson test for circular categories
 #'
-#' With \code{method = "lists"}, each state of the chain keeps the pairs of
-#' partial sums of its paths, and the p-value is exact. The cost is about
-#' that of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
-#' \code{p}), and the lists stop with an error above \code{cells / 16}
-#' pairs in one step. With \code{method = "grid"}, the p-value has
-#' certified bounds (\code{p.bounds}). \code{"auto"} uses the lists, and
-#' the grid when they stop.
+#' With \code{method = "auto"}, each state of the chain keeps the pairs of
+#' partial sums of its paths, and the p-value is exact. The cost is about that
+#' of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
+#' \code{p}). Above \code{cells / 16} pairs in one step, a grid gives certified
+#' bounds (\code{p.bounds}). With \code{method = "grid"}, the grid is used from
+#' the start.
 #'
 #' @inheritParams ks_test
 #' @param cells Size of the grid of states. The width of the bounds falls
 #'   as 1/cells; the default uses about 3 s and 5 GB of memory.
-#' @param method \code{"auto"}, \code{"lists"} or \code{"grid"}.
+#' @param method \code{"auto"} or \code{"grid"}.
 #' @param variant \code{"choulakian"} (default): \eqn{U^2} of Choulakian,
 #'   Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
 #'   \eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
-#'   Ruxton 2017). For \code{"brown"} the lists give the exact p-value; the
+#'   Ruxton 2017). For \code{"brown"} the
 #'   grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
 #'   (lower bound 0).
 #' @return An object of class \code{"htest"}; \code{p.bounds} is present
@@ -224,7 +213,7 @@ cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
 #' watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
 #' watson_test(c(16, 25, 22, 37), rep(1 / 4, 4), variant = "brown")
 #' @export
-watson_test <- function(x, p, cells = 1e8, method = c("auto", "lists", "grid"),
+watson_test <- function(x, p, cells = 1e8, method = c("auto", "grid"),
                         variant = c("choulakian", "brown")) {
   method <- match.arg(method)
   variant <- match.arg(variant)

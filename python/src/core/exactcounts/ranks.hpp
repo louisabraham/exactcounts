@@ -7,27 +7,21 @@
 // (an integer). Two-sided p-value = min(1, 2 * smaller one-sided p-value),
 // as SciPy and as R wilcox.test(exact = TRUE).
 //
-// Two methods; a cost model chooses one per case.
-// 1. Listing (good for few levels): a one-sided tail is the mass of
-//    {G(x) < lim}, G = sgn * W2 (linear), by meet in the middle over the
-//    2 x k table (same groups and listing as table2k.hpp). The listing is
+// Two methods:
+// 1. At most kMaxListLevels levels: listing by meet in the middle. A
+//    one-sided tail is the mass of {G(x) < lim}, G = sgn * W2 (linear), over
+//    the 2 x k table (same groups and listing as table2k.hpp). The listing is
 //    restricted to {log P(x) >= -Lgap}: the dropped mass is at most
 //    prod(c_i + 1) exp(-Lgap), and Lgap is chosen so this bound is <= 1e-25.
 //    Work grows fast with k.
-// 2. DP (good for many levels): DP over the levels with state (j, s) =
+// 2. More levels: dynamic programming over the levels with state (j, s) =
 //    (number of sample-1 items so far, partial score sum), in true
-//    probabilities (each level is a hypergeometric step). Entries below
-//    tau are dropped and their mass is counted: the error of each tail is
-//    at most the dropped mass, made <= 1e-25. Meet in the middle: one DP
-//    pass from the first level, one from the last, joined on j with prefix
-//    sums over s. Work about N^3 for any k (N = total count), against N^4
-//    for the shift algorithm of R wilcox.test.
-// The cost model: estimated DP work (Gaussian model of the state set) and
-// estimated listing steps (lattice points in a ball). The listing runs
-// only when it looks cheaper, and it stops (then the DP runs) when it uses
-// more steps than the DP time.
-//
-// The listing method is ported from prototypes/rank_ties/mwu.cpp.
+//    probabilities (each level is a hypergeometric step). The states with a
+//    known result are counted and removed; the states below tau are dropped
+//    and their mass is counted: the error of each tail is at most the dropped
+//    mass, made <= 1e-25. Work about N^3 for any k (N = total count), against
+//    N^4 for the shift algorithm of R wilcox.test.
+// The limit of 6 levels is measured (experiments/bench/review4, "choice").
 #pragma once
 #include <algorithm>
 #include <climits>
@@ -50,17 +44,12 @@ using detail_table2k::at_or_inf;
 using detail_table2k::Groups;
 using detail_table2k::LogFact;
 
-// Cost model (measured on one core): about 0.18 ns per unit of dp_cost and
-// 20 to 80 ns per listing step (more for large k and N: sorts and searches).
-// The step budget uses 150 ns per step, so that a stopped listing costs at
-// most about half of the DP time.
-constexpr double kNsPerDp = 0.18, kNsPerStep = 30, kNsPerStepMax = 150;
+constexpr int kMaxListLevels = 6;  // listing up to 6 levels, dynamic programming above
 
 struct RankSum : Groups {
   LogFact lc;
   std::vector<double> S;          // integer scores (2 * midrank), same order as c
   double sgn = 1, Lcut = 0;       // G = sgn * W2; listing keeps -sum lchoose < Lcut
-  mutable std::int64_t budget = INT64_MAX;  // calls of list() left; < 0: stopped
   std::vector<std::vector<double>> FL, FP;  // group minima of G and of -sum lchoose
 
   explicit RankSum(int N_) : lc(N_) {}
@@ -97,7 +86,6 @@ struct RankSum : Groups {
   // out(G, sum lchoose).
   template <class Out>
   void list(int i, int M, double pG, double pC, double limG, double limP, Out& out) const {
-    if (--budget < 0) return;
     if (i == start[i]) {
       if (M > c[i]) return;
       const double G = pG + sgn * S[i] * M, C = pC + lc(c[i], M);
@@ -126,7 +114,7 @@ struct RankSum : Groups {
     std::vector<std::pair<double, double>> B;
     std::vector<double> cum;
     double total = 0, comp = 0, total2 = 0;
-    for (int r = std::max(0, n1 - CB); r <= std::min(CA, n1) && budget >= 0; ++r) {
+    for (int r = std::max(0, n1 - CB); r <= std::min(CA, n1); ++r) {
       const int rb = n1 - r;
       const double pa = fP(a - 1, r), pb = fP(k - 1, rb), la = fL(a - 1, r), lb = fL(k - 1, rb);
       if (!(pa + pb < Lcut) || !(la + lb < lim)) continue;
@@ -188,13 +176,34 @@ struct Rows {
   std::vector<std::vector<double>> v;
 };
 
-// DP over the levels in the given order. Transition of level i from row j:
-// x_i ~ hypergeometric (c_i items of the R items left, n1 - j to take), so
-// the rows stay true probabilities. An entry or a transition with mass < tau
-// is dropped and its mass is added to drop (the descendants of a dropped
-// mass have the same total mass, so the error of any tail is <= drop).
-inline Rows dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vector<std::int64_t>& T,
-                    int n1, int N, double tau, double& drop, std::int64_t& work) {
+struct Tails {
+  double lower = 0, upper = 0;  // P(W2 <= w), P(W2 >= w)
+  double drop = 0;              // bound on the error of each tail
+  std::int64_t work = 0, states = 0;  // multiply-adds, states kept (diagnostic)
+};
+
+// One pass over the levels, in value order. Transition of level i from row
+// j: x_i ~ hypergeometric (c_i items of the R items left, n1 - j to take),
+// so the rows stay true probabilities. Two prunings:
+// - decided states: if every completion of (j, s) gives W2 < w, or every one
+//   gives W2 > w, the mass of the state is added to below or above, and the
+//   state is removed. The sum of the r items left is between the sums of the
+//   r smallest and of the r largest scores of the levels left. After the
+//   last level, only the state with W2 = w is left.
+// - negligible states: an entry at an end of a row or a transition with mass
+//   < tau is dropped and its mass is added to drop (the descendants of a
+//   dropped mass have the same total mass, so the error of each tail is
+//   <= drop).
+// c, T: totals and scores of the levels; w: observed statistic.
+inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vector<std::int64_t>& T,
+                     int n1, int N, std::int64_t w, double tau) {
+  Tails res;
+  double& drop = res.drop;
+  std::int64_t& work = res.work;
+  double below = 0, belowc = 0, above = 0, abovec = 0;
+  std::vector<std::int64_t> G(N + 1, 0);  // G[m] = sum of the m smallest scores of the N items
+  for (int i = 0, m = 0; i < (int)c.size(); ++i)
+    for (int t = 0; t < c[i]; ++t, ++m) G[m + 1] = G[m] + T[i];
   Rows cur;
   cur.lo = {0};
   cur.v = {{1.0}};
@@ -218,18 +227,18 @@ inline Rows dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vec
       const int xlo = std::max(0, need - (R - ci)), xhi = std::min(ci, need);
       const double lden = lc(R, need);
       for (int x = xlo; x <= xhi; ++x) {
-        const double w = std::exp(lc(ci, x) + lc(R - ci, need - x) - lden);
-        if (w * mass < tau) {
-          drop += w * mass;
+        const double px = std::exp(lc(ci, x) + lc(R - ci, need - x) - lden);
+        if (px * mass < tau) {
+          drop += px * mass;
           continue;
         }
-        mv.push_back({r, x, w});
+        mv.push_back({r, x, px});
         jlo = std::min(jlo, j + x);
         jhi = std::max(jhi, j + x);
       }
     }
     Rows nx;
-    if (mv.empty()) {  // all mass dropped
+    if (mv.empty()) {  // every state is decided or dropped
       cur = nx;
       break;
     }
@@ -305,10 +314,18 @@ inline Rows dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vec
       }
       m0 = m1;
     }
-    // trim the small entries at the two ends of each row
+    R -= ci;
+    // prune the two ends of each row: decided states, then negligible ones
     for (int t = 0; t < nr; ++t) {
       auto& row = nx.v[t];
       size_t b = 0, e = row.size();
+      const int left = n1 - (jlo + t);  // items still to take, from the R last ones
+      const std::int64_t least = G[N - R + left] - G[N - R], most = G[N] - G[N - left];
+      double lo = 0, up = 0;
+      while (b < e && nx.lo[t] + (std::int64_t)b + most < w) lo += row[b++];
+      while (e > b && nx.lo[t] + (std::int64_t)e - 1 + least > w) up += row[--e];
+      add_comp(below, belowc, lo);
+      add_comp(above, abovec, up);
       while (b < e && row[b] < tau) drop += row[b++];
       while (e > b && row[e - 1] < tau) drop += row[--e];
       if (b == e) {
@@ -320,152 +337,39 @@ inline Rows dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vec
         row.erase(row.begin(), row.begin() + b);
         nx.lo[t] += (std::int64_t)b;
       }
+      res.states += (std::int64_t)row.size();
     }
     cur = std::move(nx);
-    R -= ci;
   }
-  return cur;
-}
-
-// Estimated work (multiply-adds and row entries) of dp_pass over the levels
-// [b, e) in the order given by step (+1 or -1). Gaussian model of the rows:
-// P(J = j, S = s) >= tau on an ellipse with half-axes lam sd(J) and
-// lam sd(S | J). Per level: (states before) x (values of x_i) for the
-// transitions, plus the states after (allocation and trim).
-inline double dp_cost(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
-                      int b, int e, int step) {
-  const double lam = 12.5, pN = double(n1) / N, f = double(N - n1) / std::max(N - 1, 1);
-  double C = 0, s1 = 0, s2 = 0, cost = 0;
-  auto states = [&]() {  // states after a run of C items
-    const double q = C / N, sdJ = std::sqrt(n1 * q * (1 - q) * f);
-    double sdS = 0;
-    if (C > 1) {
-      const double m = s1 / C, V = std::max(0.0, s2 / C - m * m), j = pN * C;
-      sdS = std::sqrt(std::max(0.0, j * (C - j) / (C - 1) * V));
-    }
-    return 3.1416 * (lam * sdJ + 1) * (lam * sdS + 1);
-  };
-  for (int i = (step > 0 ? b : e - 1); step > 0 ? i < e : i >= b; i += step) {
-    const double R = N - C, sdX = std::sqrt(std::max(0.0, (n1 - pN * C) * (c[i] / R) * (1 - c[i] / R)));
-    cost += states() * std::min(c[i] + 1.0, 2 * lam * sdX + 1);
-    C += c[i];
-    s1 += double(c[i]) * T[i];
-    s2 += double(c[i]) * T[i] * double(T[i]);
-    cost += states();
-  }
-  return cost;
-}
-
-struct Tails {
-  double lower = 0, upper = 0;  // P(W2 <= w), P(W2 >= w)
-  double drop = 0;              // bound on the error of each tail
-  std::int64_t work = 0;
-};
-
-// P(W2 <= w) and P(W2 >= w) by meet in the middle on two DP passes: forward
-// over the levels [0, a), backward over [a, k). With J = count in [0, a),
-// the two runs are independent given J, so
-//   P(W2 <= w) = sum_j sum_s F(j, s) P_B(S' <= w - s | J' = n1 - j)
-//              = sum_j sum_s F(j, s) cumB_{n1-j}(w - s) / P(J = j).
-// c, S in value order (S = integer scores).
-inline Tails dp_tails(const std::vector<int>& c, const std::vector<double>& S, int n1, double w) {
-  const int k = (int)c.size();
-  int N = 0;
-  for (int v : c) N += v;
-  // centered scores keep the sums small
-  std::vector<std::int64_t> T(k);
-  for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
-  const std::int64_t wt = (std::int64_t)std::llround(w) - (std::int64_t)(N + 1) * n1;
-  // split: smallest estimated total work
-  int a = 1;
-  double best = 1e300;
-  for (int t = 1; t < k; ++t) {
-    const double cst = dp_cost(c, T, n1, N, 0, t, 1) + dp_cost(c, T, n1, N, t, k, -1);
-    if (cst < best) {
-      best = cst;
-      a = t;
-    }
-  }
-  LogFact lc(N);
-  Tails res;
-  std::vector<int> cA(c.begin(), c.begin() + a), cB(c.rbegin(), c.rend() - a);
-  std::vector<std::int64_t> TA(T.begin(), T.begin() + a), TB(T.rbegin(), T.rend() - a);
-  // Dropped mass <= 1e-25: tau = 1e-33 is enough up to about 1e8 dropped
-  // entries; if not, run again with a smaller tau.
-  Rows F, B;
-  for (double tau = 1e-33;; tau *= 1e-6) {
-    res.drop = 0;
-    F = dp_pass(lc, cA, TA, n1, N, tau, res.drop, res.work);
-    B = dp_pass(lc, cB, TB, n1, N, tau, res.drop, res.work);
-    if (res.drop <= 1e-25 || tau < 1e-280) break;
-  }
-  int CA = 0;
-  for (int v : cA) CA += v;
-  const int CB = N - CA;
-  const double lN = lc(N, n1);
-  std::vector<double> cum, suf;
-  double lo = 0, loc = 0, up = 0, upc = 0;
-  for (int r = 0; r < (int)F.v.size(); ++r) {
-    const auto& fr = F.v[r];
-    const int j = F.j0 + r, rb = n1 - j - B.j0;
-    if (fr.empty() || rb < 0 || rb >= (int)B.v.size() || B.v[rb].empty()) continue;
-    const auto& br = B.v[rb];
-    const std::int64_t Lb = (std::int64_t)br.size(), lb = B.lo[rb], lf = F.lo[r];
-    cum.assign(Lb + 1, 0.0);
-    suf.assign(Lb + 1, 0.0);
-    for (std::int64_t u = 0; u < Lb; ++u) cum[u + 1] = cum[u] + br[u];
-    for (std::int64_t u = Lb; u-- > 0;) suf[u] = suf[u + 1] + br[u];
-    double sl = 0, su = 0;
-    for (std::int64_t t = 0; t < (std::int64_t)fr.size(); ++t) {
-      // s' <= wt - s  <=>  index u <= wt - s - lb
-      const std::int64_t d = wt - (lf + t) - lb;
-      sl += fr[t] * cum[std::clamp<std::int64_t>(d + 1, 0, Lb)];
-      su += fr[t] * suf[std::clamp<std::int64_t>(d, 0, Lb)];
-    }
-    res.work += (std::int64_t)fr.size() + Lb;
-    const double ih = std::exp(lN - lc(CA, j) - lc(CB, n1 - j));
-    add_comp(lo, loc, sl * ih);
-    add_comp(up, upc, su * ih);
-  }
-  res.lower = std::min(1.0, lo + loc);
-  res.upper = std::min(1.0, up + upc);
+  double equal = 0;  // the states left have W2 = w
+  for (const auto& row : cur.v)
+    for (double e : row) equal += e;
+  res.lower = std::min(1.0, below + belowc + equal);
+  res.upper = std::min(1.0, above + abovec + equal);
   return res;
 }
 
-// Estimated listing steps of the listing method: in each group of
-// columns, the lattice points in the ball {log P >= -Lgap} of a Gaussian
-// model with sd(x_i) from the hypergeometric law. It is high by a factor
-// 2 to 20 (measured): the ball is cut by 0 <= x_i <= c_i.
-inline double mitm_steps(const std::vector<int>& cs, int n1) {
-  const int k = (int)cs.size();
-  int N = 0;
-  for (int v : cs) N += v;
-  const double f = double(n1) * (N - n1) / (double(N) * N);
-  std::vector<double> sd(k);
-  double lgap = 25 * std::log(10.0), lpmax = -(k - 1) / 2.0 * std::log(2 * 3.141592653589793);
-  for (int i = 0; i < k; ++i) {
-    sd[i] = std::sqrt(std::max(1e-12, f * cs[i] * double(N - cs[i]) / std::max(N - 1, 1)));
-    lgap += std::log(cs[i] + 1.0);
-    if (i < k - 1) lpmax -= std::log(sd[i]);
+// P(W2 <= w) and P(W2 >= w) by dynamic programming. c, T: totals and
+// centered integer scores of the levels, in value order; w: centered statistic. Dropped mass <= 1e-25: tau = 1e-33 is enough up to
+// about 1e8 dropped entries; if not, run again with a smaller tau.
+inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
+                      std::int64_t w) {
+  const LogFact lc(N);
+  std::int64_t work = 0;
+  for (double tau = 1e-33;; tau *= 1e-6) {
+    Tails t = dp_pass(lc, c, T, n1, N, w, tau);
+    work += t.work;
+    if (t.drop <= 1e-25 || tau < 1e-280) {
+      t.work = work;
+      return t;
+    }
   }
-  const double r = std::sqrt(std::max(1.0, 2 * (lgap + lpmax)));
-  const int a = (k + 1) / 2;
-  double tot = 0;
-  for (int g = 0; g < 2; ++g) {
-    const int b = g ? a : 0, e = g ? k : a, m = e - b;
-    double lv = m / 2.0 * std::log(3.141592653589793) - std::lgamma(m / 2.0 + 1) + m * std::log(r);
-    for (int i = b; i < e; ++i) lv += std::log(sd[i]);
-    tot += std::exp(std::min(lv, 700.0));
-  }
-  return tot;
 }
 
-// Listing method (meet in the middle over the 2 x k table) for the p-value
-// of the given alternative. Stops after `budget` listing steps: then
-// returns false.
-inline bool mitm_pvalue(const std::vector<int>& cs, const std::vector<double>& Ss, int n1, double W2,
-                        double E2, int alt, std::int64_t budget, double& pv, std::int64_t& pts,
-                        std::int64_t* steps = nullptr) {
+// Listing method (meet in the middle over the 2 x k table): p-value of the
+// given alternative.
+inline double mitm_pvalue(const std::vector<int>& cs, const std::vector<double>& Ss, int n1, double W2,
+                          double E2, int alt, std::int64_t& pts) {
   int N = 0;
   double lpts = 0;
   for (int v : cs) {
@@ -475,21 +379,13 @@ inline bool mitm_pvalue(const std::vector<int>& cs, const std::vector<double>& S
   const double Lgap = lpts + 25 * std::log(10.0);
   RankSum t(N);
   t.init(cs, Ss, n1, Lgap);
-  t.budget = budget;
-  if (alt > 0) {
-    pv = t.tail(W2, true, E2, pts);
-  } else if (alt < 0) {
-    pv = t.tail(W2, false, E2, pts);
-  } else {
-    // one listing of the observed side gives both one-sided p-values
-    const bool up = W2 >= E2;
-    double m2 = 0;
-    t.setSign(up ? -1 : 1);
-    const double m1 = t.mass(up ? -W2 + 0.5 : W2 + 0.5, pts, &m2);  // P(obs side incl. W2), m2 excl.
-    pv = std::min(1.0, 2 * std::min(m1, std::max(0.0, 1 - m2)));
-  }
-  if (steps) *steps = budget - t.budget;
-  return t.budget >= 0;
+  if (alt != 0) return t.tail(W2, alt > 0, E2, pts);
+  // one listing of the observed side gives both one-sided p-values
+  const bool up = W2 >= E2;
+  double m2 = 0;
+  t.setSign(up ? -1 : 1);
+  const double m1 = t.mass(up ? -W2 + 0.5 : W2 + 0.5, pts, &m2);  // P(obs side incl. W2), m2 excl.
+  return std::min(1.0, 2 * std::min(m1, std::max(0.0, 1 - m2)));
 }
 
 // p-value of the alternative (alt: +1 greater, -1 less, 0 two-sided) from
@@ -500,7 +396,7 @@ inline double tails_pvalue(const Tails& t, int alt) {
   return std::min(1.0, 2 * std::min(t.lower, t.upper));
 }
 
-// method: "auto" (cost model), "dp" or "mitm" (to test each method).
+// method: "auto" (by the number of levels), "dp" or "mitm" (to test each method).
 inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int>& y,
                                 const std::string& alternative, const std::string& method) {
   namespace d = detail_ranks;
@@ -527,16 +423,10 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
   for (size_t j = 0; j < c.size(); ++j) W2 += S[j] * xs[j];
   const double U1 = W2 / 2 - n1 * (n1 + 1) / 2.0, E2 = double(n1) * (N + 1);
   if (c.size() <= 1) return exact_result(U1, 1.0, 0, "mitm-ranksum");
-  // DP work estimate (centered scores)
   const int k = (int)c.size();
-  std::vector<std::int64_t> T(k);
-  for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
-  double dpc = 1e300;
-  for (int t = 1; t < k; ++t)
-    dpc = std::min(dpc, d::dp_cost(c, T, n1, N, 0, t, 1) + d::dp_cost(c, T, n1, N, t, k, -1));
-  if (method != "dp") {
-    // listing method: sort by total decreasing (better groups)
-    std::vector<int> o(c.size());
+  if (method == "mitm" || (method == "auto" && k <= d::kMaxListLevels)) {
+    // sort by total decreasing (better groups)
+    std::vector<int> o(k);
     std::iota(o.begin(), o.end(), 0);
     std::stable_sort(o.begin(), o.end(), [&](int p, int q) { return c[p] > c[q]; });
     std::vector<int> cs;
@@ -545,18 +435,15 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
       cs.push_back(c[j]);
       Ss.push_back(S[j]);
     }
-    // Use the listing when its estimated time (high by 2 to 20) is at most
-    // 4 times the DP time; stop it when it costs more than the DP would.
-    const double tdp = d::kNsPerDp * dpc;
-    const bool try_list = method == "mitm" || 0.5 * d::kNsPerStep * d::mitm_steps(cs, n1) <= 4 * tdp;
-    const std::int64_t budget =
-        method == "mitm" ? INT64_MAX : (std::int64_t)std::min(9e18, 1e5 + tdp / d::kNsPerStepMax);
-    double pv = 1;
     std::int64_t pts = 0;
-    if (try_list && (d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, budget, pv, pts) || method == "mitm"))
-      return exact_result(U1, pv, pts, "mitm-ranksum");
+    const double pv = d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, pts);
+    return exact_result(U1, pv, pts, "mitm-ranksum");
   }
-  const d::Tails t = d::dp_tails(c, S, n1, W2);
+  // scores centered at N + 1 keep the sums small
+  std::vector<std::int64_t> T(k);
+  for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
+  const std::int64_t w = (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1;
+  const d::Tails t = d::dp_tails(c, T, n1, N, w);
   return exact_result(U1, d::tails_pvalue(t, alt), t.work, "dp-ranksum");
 }
 }  // namespace detail_ranks

@@ -60,7 +60,7 @@ template <typename F> static SEXP guard(F f) {
 extern "C" {
 
 // p-value, below_theta, outcomes, evaluations, exact (1/0), lower, upper,
-// method (0 rows, 1 mitm, 2 bb, 3 chain, 4 chernoff), grid
+// method (0 rows, 1 mitm, 2 chain, 3 chernoff), grid
 SEXP ec_pvalue(SEXP p, SEXP x, SEXP stat, SEXP lam, SEXP method, SEXP theta,
                SEXP rtol, SEXP max_seconds, SEXP tol) {
   return guard([&] {
@@ -68,9 +68,9 @@ SEXP ec_pvalue(SEXP p, SEXP x, SEXP stat, SEXP lam, SEXP method, SEXP theta,
         fm::pvalue(dvec(p), ivec(x), str(stat), Rf_asReal(lam), str(method),
                    Rf_asReal(theta), Rf_asReal(rtol), Rf_asReal(max_seconds),
                    Rf_asReal(tol));
-    const char *names[] = {"rows", "mitm", "bb", "chain", "chernoff"};
+    const char *names[] = {"rows", "mitm", "chain", "chernoff"};
     double code = -1.0;
-    for (int i = 0; i < 5; ++i)
+    for (int i = 0; i < 4; ++i)
       if (r.method == names[i]) code = i;
     SEXP out = PROTECT(Rf_allocVector(REALSXP, 9));
     REAL(out)[0] = r.pvalue;

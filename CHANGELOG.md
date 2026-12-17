@@ -10,7 +10,7 @@
   `_critical_value`, `_power`, `_outcomes` (was `high_mass_outcomes`),
   `_expectation` (Python: no prefix before; R: prefix `gof_` before). Their
   methods have the names of the paper: `"bypass"` (was `"rows"`), `"mitm"`,
-  `"dp"` (was `"chain"`), `"bb"`. The old names are removed.
+  `"dp"` (was `"chain"`). The old names are removed.
 - Updates of the tails (`tail_update.hpp`): the numbers are pairs of doubles
   (about 32 digits), with a bound of the rounding error. Before, with one
   double, a tail was summed again every 100 to 400 steps, and these sums took
@@ -22,6 +22,43 @@
   next, and three rows with equal totals are listed one at a time when this is
   cheaper: O(N^1.5) instead of O(N^2) (9 to 18 times faster for N from 65536
   to 524288).
+- Multinomial tests: one pass that sums the tail P(T >= t) directly, for
+  every p, with both exact methods. The second pass (the "tail pass" for
+  p < 1e-3), its listing with a limit that depended on p, and the tables of
+  the distribution function per M are removed (`multinomial.hpp`: 3162 to
+  2147 lines). Meet in the middle is used from k = 5 (was 6). The branch and
+  bound of Bejerano et al. (`method = "bb"`) is removed. Time: 1.3 to 2.3
+  times the old time at p near 0.5, faster for small p (0.04 to 0.8 times at
+  p near 1e-6). Fixed: meet in the middle lost a relative 1e-7 when one group
+  had a very small probability. The time model of `"auto"` with a time limit
+  has its own fit for k = 5 (1.1 N^0.75 / 5e7 s).
+- Fixed: `theta` did not end for Cressie-Read with lambda < 0 (the Newton step
+  of the Chernoff bound was infinite; it is now limited to 50).
+- Fixed: `multinomial_critical_value` failed ("no level found") when a
+  category probability was 1e-5 or less and alpha was small: the search of
+  the level now doubles its step when the tail does not fall.
+- Tables with a time limit: two certified bounds in place of four. First a
+  Chernoff bound with Young's inequality, then the exact search, then the
+  Fourier method. The Chernoff bound on the lattice and the second pass of the
+  stopped search ("bound search") are removed (about 440 lines). The 79
+  published tables without an exact p-value are all decided, in 60 s and in
+  10 s (before: two were not decided in 10 s). The `method` text says `young`
+  in place of `chernoff-hoelder`. Fixed: an overflow of the size of the
+  lattice for tables with many rows.
+- The Lagrange bound of the probability statistic uses its start point, with
+  no bisection: the proof needs no condition on the bisection steps. Time of
+  the exact search: 0.93 to 1.21 times the time before.
+- Cramer-von Mises, Anderson-Darling and Watson: `method` is `"auto"` or
+  `"grid"`; `"lists"` is removed. The exact lists no longer merge values: when
+  a state has more than `grid` values, the grid continues from the exact
+  states.
+- Mann-Whitney: a simpler algorithm. At most 6 levels: listing by meet in the
+  middle; more levels: dynamic programming in one pass. The two passes joined
+  in the middle, the cost model that chose the method, and the limit on the
+  steps of the listing are removed. New pruning: a state is removed when all
+  its completions are in the tail, or none is. Against the old version, with 7
+  levels or more: up to 2 times faster for N below about 700, up to 1.9 times
+  slower at N = 3000 (7 levels). The p-values do not change.
 - Barnard and Boschloo: 12 local maxima of the grid are refined instead of 6.
   For equal group sizes and a two-sided test, the old choice missed 11 of 300
   maxima for n >= 4096 (by at most 0.0014).

@@ -277,33 +277,46 @@ int main(int argc, char** argv) {
     }
   }
 
-  // 2f. the bound search stopped at many points (cap on its work):
-  //     p_lower <= p <= p_upper; with no cap the bounds are close to p
-  for (int cs = 0; cs < ncases / 2; ++cs) {
-    const int r = 2 + rng() % 3, c = 2 + rng() % 4, n = 5 + rng() % 60;
-    Table t(r, std::vector<int>(c, 0));
-    for (int q = 0; q < n; ++q) {
-      const int i = rng() % r;
-      t[i][(rng() % 3) ? i % c : rng() % c]++;
-    }
-    for (const char* stat : {"prob", "chisq"}) {
-      const double p = table_rxc(t, stat).pvalue;
-      for (long long cap : {1LL, 2LL, 4LL, 8LL, 16LL, 32LL, 64LL, 128LL, 256LL, 1024LL, 4096LL, 0LL}) {
-        const auto b = detail_rxc::bound_search_capped(t, stat, cap);
-        char msg[300];
-        std::snprintf(msg, sizeof msg, "bound search cap %lld %s [%.17g, %.17g] p %.17g %s", cap, stat, b.first,
-                      b.second, p, show(t).c_str());
-        check(b.first <= p * (1 + 1e-12) && p <= b.second * (1 + 1e-12) && b.first <= b.second, msg);
-        if (cap == 0) check(b.second - b.first <= 1e-9 * p + 1e-12, std::string("bound search complete: ") + msg);
+  // 2f. table_rxc when the exact search is stopped at many points (a small
+  //     limit of the number of transitions): p_lower <= p <= p_upper, for p
+  //     from 1 to below 1e-12
+  {
+    const size_t limit0 = detail_rxc::max_transitions;
+    int stopped = 0, two = 0, fourier = 0;
+    double pmin = 1, pmax = 0;
+    for (int cs = 0; cs < ncases; ++cs) {
+      const int r = 2 + rng() % 3, c = 3 + rng() % 3, n = 8 + rng() % 70, as = rng() % 5;
+      Table t(r, std::vector<int>(c, 0));
+      for (int q = 0; q < n; ++q) {
+        const int i = rng() % r;
+        t[i][(int)(rng() % 5) < as ? i % c : rng() % c]++;
+      }
+      for (const char* stat : {"prob", "chisq"}) {
+        const double p = table_rxc(t, stat).pvalue;
+        detail_rxc::max_transitions = cs % 3 == 0 ? 0 : cs % 3 == 1 ? 5 : 50;
+        const TestResult b = table_rxc(t, stat, 1, cs % 50 == 0 ? 0.0 : 0.02);
+        detail_rxc::max_transitions = limit0;
+        char msg[400];
+        std::snprintf(msg, sizeof msg, "stopped search %s [%.17g, %.17g] p %.17g (%s) %s", stat, b.p_lower, b.p_upper, p,
+                      b.method.c_str(), show(t).c_str());
+        check(b.p_lower <= p * (1 + 1e-9) && p <= b.p_upper * (1 + 1e-9) && b.p_lower <= b.p_upper &&
+                  b.pvalue == b.p_upper, msg);
+        if (b.exact) continue;
+        ++stopped;
+        two += b.p_lower > 0;
+        fourier += b.method.find("fourier") != std::string::npos;
+        pmin = std::min(pmin, p); pmax = std::max(pmax, p);
       }
     }
+    std::printf("stopped searches: %d (p_lower > 0: %d, Fourier method: %d), p from %.3g to %.3g\n", stopped, two,
+                fourier, pmin, pmax);
   }
 
   // 2g. bounds of rxc_bounds.hpp against full enumeration (long double) on
-  //     the sorted table of the network: E[e^{sT} 1_G] (Hoelder and the
-  //     lattice, also with heavy aliasing), the characteristic function
-  //     chi(w) within its error bound, and the intervals of tail_bounds
-  //     (each method alone, small lattices, few frequencies)
+  //     the sorted table of the network: E[e^{sT} 1_G] (Young's inequality),
+  //     the characteristic function chi(w) within its error bound (also with
+  //     heavy aliasing), and the intervals of the two methods (Young's bound
+  //     alone, small lattices, few frequencies)
   {
     namespace B = detail_rxcb;
     int ntab = 0;
@@ -320,8 +333,8 @@ int main(int argc, char** argv) {
         for (auto& row : t)
           for (int v : row) tot += v;
         detail_rxc::Net N;
-        double statistic = 0, lb = 0;
-        if (!detail_rxc::setup_net(t, std::string(stat) == "chisq", 1, tot, N, statistic, lb)) continue;
+        double statistic = 0;
+        if (!detail_rxc::setup_net(t, std::string(stat) == "chisq", 1, tot, N, statistic)) continue;
         B::Prob P = detail_rxc::bounds_problem(N);
         const double Bw = 3 + rng() % 12;  // narrow windows: G matters
         const B::Grid G = B::make_windows(P, Bw);
@@ -392,50 +405,47 @@ int main(int argc, char** argv) {
           const double lm = (double)logl(mg[q]);
           B::Tilt tl;
           B::fit_tilt(P, G, ss[q], tl);
-          const double hl = B::holder_log2(P, G, tl, ss[q]);
-          check(hl >= lm - 1e-9 * (std::fabs(lm) + 1), std::string("Hoelder >= E[e^{sT} 1_G]: ") + msg);
-          for (double delta : {1e-6, 0.5}) {  // delta 0.5: small periods, heavy aliasing
-            B::Lattice L;
-            if (!B::plan_best(P, G, tl, ss[q], delta, 1 << 16, L)) continue;
-            const double ll = B::lattice_log_mgf(P, G, L, tl, ss[q]);
-            check(ll >= lm - 1e-9 * (std::fabs(lm) + 1), std::string("lattice >= E[e^{sT} 1_G]: ") + msg);
-            if (delta < 1e-3)
-              check(ll <= lm + 0.05, std::string("lattice close to E[e^{sT} 1_G] (small aliasing): ") + msg);
-          }
+          const double yl = B::young_log(P, G, tl, ss[q]);
+          check(yl >= lm - 1e-9 * (std::fabs(lm) + 1), std::string("Young >= E[e^{sT} 1_G]: ") + msg);
         }
         {  // characteristic function on G
           B::Tilt t0;
           B::fit_tilt(P, G, 0.0, t0);
-          for (double delta : {1e-6, 0.3}) {
+          for (double delta : {1e-6, 0.3, 1.0}) {  // delta 0.3 and 1: small periods, heavy aliasing
             B::Lattice L;
-            if (!B::plan_best(P, G, t0, 0.0, delta, 1 << 16, L)) continue;
+            if (!B::plan_best(P, G, t0, delta, 1 << 16, L)) continue;
             const B::View V{&P, L.rows};
-            std::vector<double> A, N2;
-            const B::LatVal r0 = B::lattice_conv(L, G, B::real_factors(P, G, t0, 0.0, V), A, N2, true);
+            B::Norms A;
+            const B::Factors F0 = B::char_factors(P, G, t0, 0.0, V);
+            const B::LatVal r0 = B::lattice_conv(L, G, F0, A, true);
             double ew = 0;
             const double lw0 = B::log_w0(P, t0, &ew);
-            const double scale = std::exp(r0.lscale - lw0);
-            const double alias = std::max(0.0, scale * std::exp(ew + 1e-12) * (r0.val.real() + r0.err) - (1 - G.eps));
-            double cph = 0, cphe = 0;
-            const B::LatVal r = B::lattice_conv(L, G, B::char_factors(P, G, t0, w, V, cph, cphe), A, N2, false);
-            const std::complex<double> cv = scale * r.val * std::complex<double>(std::cos(cph), std::sin(cph));
-            const double e = scale * std::exp(ew + 1e-12) * r.err + alias + std::abs(cv) * (1e-10 + cphe) + 1e-14;
+            const double scale = std::exp(F0.shift - lw0);
+            const double v0 = scale * std::exp(ew + 1e-12) * (r0.val.real() + r0.err);
+            check(v0 >= (double)pG - 1e-12, std::string("lattice sum for z = 0 >= P(G): ") + msg);
+            if (delta < 1e-3) check(v0 <= (double)pG + 0.05, std::string("lattice sum for z = 0 close to P(G): ") + msg);
+            const double alias = std::max(0.0, v0 - (1 - G.eps));
+            const B::Factors F = B::char_factors(P, G, t0, w, V);
+            const B::LatVal r = B::lattice_conv(L, G, F, A, false);
+            const std::complex<double> cv = scale * r.val * std::complex<double>(std::cos(F.phase), std::sin(F.phase));
+            const double e = scale * std::exp(ew + 1e-12) * r.err + alias + std::abs(cv) * (1e-10 + F.phase_err) + 1e-14;
             const double dist = std::abs(cv - std::complex<double>((double)chr, (double)chi));
             check(dist <= e, std::string("chi(w) within its error bound: ") + msg);
             if (alias < 1e-9) check(dist <= 1e-8, std::string("chi(w) close (no aliasing): ") + msg);
           }
         }
-        // the intervals of tail_bounds: each method, and all of them
-        for (int mode = 0; mode < 4; ++mode) {
+        // the intervals: Young's bound alone, then with the Fourier method
+        // (also with a small lattice and few frequencies)
+        for (int mode = 0; mode < 3; ++mode) {
           B::Options o;
-          o.lattice = mode >= 1;
-          o.fourier = mode >= 2;
-          o.hmax = mode == 3 ? 8 : 64;
-          o.nmax = mode == 3 ? 256 : (1 << 16);
+          o.hmax = mode == 2 ? 8 : 64;
+          o.nmax = mode == 2 ? 256 : (1 << 16);
           o.fourier_min = 0;
-          const B::Bounds bb = B::tail_bounds(P, o);
+          B::Bounds bb;
+          if (mode == 0) B::young_bounds(P, bb);
+          else bb = B::tail_bounds(P, o);
           char m2[500];
-          std::snprintf(m2, sizeof m2, "tail_bounds mode %d [%.10g, %.10g] (%s) %s", mode, bb.lo, bb.hi, bb.how.c_str(), msg);
+          std::snprintf(m2, sizeof m2, "bounds, mode %d [%.10g, %.10g] (%s) %s", mode, bb.lo, bb.hi, bb.how().c_str(), msg);
           check(bb.lo <= (double)pex * (1 + 1e-9) + 1e-300 && (double)pex <= bb.hi * (1 + 1e-9) + 1e-300 &&
                     bb.lo <= bb.hi * (1 + 1e-12) + 1e-300,
                 m2);
@@ -513,6 +523,15 @@ int main(int argc, char** argv) {
     const TestResult res = table_rxc(big, "prob", 1, 0.05);
     check(!res.exact && res.p_lower <= res.p_upper && res.pvalue == res.p_upper,
           "6x6 n=1455 with max_seconds = 0.05: bound result");
+    check(res.method.find("lattice too large") != std::string::npos,
+          "6x6 n=1455: no lattice of the Fourier method fits, got " + res.method);
+    // 15 coordinates: the number of points of the lattice is above 2^64
+    Table t516(5, std::vector<int>(16));
+    for (int i = 0; i < 5; ++i)
+      for (int j = 0; j < 16; ++j) t516[i][j] = 1000 + (7 * i + 3 * j) % 11;
+    const TestResult big2 = table_rxc(t516, "chisq", 1, 0.05);
+    check(!big2.exact && big2.p_lower <= big2.p_upper && big2.method.find("lattice too large") != std::string::npos,
+          "5x16 n=80000: no lattice of the Fourier method fits, got " + big2.method);
   }
 
   // 5. transpose gives the same p-value

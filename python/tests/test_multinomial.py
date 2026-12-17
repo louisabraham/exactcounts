@@ -53,8 +53,6 @@ def test_pvalue_matches_enumeration(p, n, stat, lam):
         assert multinomial_pvalue(x, p, stat, lam) == pytest.approx(ref, abs=1e-12)
         assert multinomial_pvalue(x, p, stat, lam, method="bypass") == pytest.approx(ref, abs=1e-12)
         assert multinomial_pvalue(x, p, stat, lam, method="mitm") == pytest.approx(ref, abs=1e-12)
-        if stat != "prob":
-            assert multinomial_pvalue(x, p, stat, lam, method="bb") == pytest.approx(ref, abs=1e-12)
 
 
 @pytest.mark.parametrize("p,n", CASES)
@@ -92,7 +90,7 @@ def test_large_n_agrees_between_methods():
     p = [0.25] * 4
     x = [2600, 2400, 2550, 2450]
     a = multinomial_pvalue(x, p)
-    b = multinomial_pvalue(x, p, method="bb")
+    b = multinomial_pvalue(x, p, method="mitm")
     assert a == pytest.approx(b, rel=1e-9, abs=1e-12)
 
 
@@ -269,7 +267,7 @@ def test_errors():
     with pytest.raises(Exception):
         multinomial_pvalue([1, 2], [0.5, 0.0])
     with pytest.raises(Exception):
-        multinomial_pvalue([1, 2], [0.5, 0.5], stat="prob", method="bb")
+        multinomial_pvalue([1, 2], [0.5, 0.5], method="bb")
     with pytest.raises(Exception):
         multinomial_pvalue([1, 2], [0.5, 0.5], method="nope")
     with pytest.raises(Exception):

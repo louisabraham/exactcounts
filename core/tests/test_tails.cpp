@@ -1,22 +1,32 @@
-// Checks the two methods of the tail sums (TailMethod::Direct and
-// TailMethod::Update, see tail_update.hpp):
+// Checks the sums of the tail P(T >= t) and the two methods of the binomial and
+// hypergeometric tails (TailMethod::Direct and TailMethod::Update, see
+// tail_update.hpp):
 // 1. TailTracker along random walks of (m, e), binomial and hypergeometric,
 //    against the direct sums (tails down to 1e-300);
-// 2. multinomial p-values (rows method, k = 3, 4, tail pass) of both methods
-//    against each other and against full enumeration;
-// 3. 2 x k tables (k = 2, 3) of both methods against each other and against
+// 2. multinomial p-values by the rows (k = 3, 4, 5) of both methods against
+//    each other and against full enumeration, for large n too;
+// 3. multinomial tests for k = 2..8 against full enumeration with pairs of
+//    doubles (about 32 digits): p-values from 1 to the smallest one, by the
+//    rows and by meet in the middle, distribution function, power, critical
+//    values (also with a probability of 1e-9 in p), listing of the most
+//    probable outcomes, and the option theta (also for Cressie-Read with
+//    lam < 0);
+// 4. 2 x k tables (k = 2, 3) of both methods against each other and against
 //    full enumeration.
 // Relative errors: at most 1e-12 between the two methods (p-values down to
-// 1e-40 and below), 4e-12 for single tails, 1e-11 against enumeration. The
-// direct sums and the references have the error of exp(log P) for large
-// counts (bd0 and lgamma near 1e4: up to about 1e-12).
+// 1e-40 and below) and in part 3, 4e-12 for single tails, 1e-11 against
+// the enumerations of parts 2 and 4. The direct sums and these two references
+// have the error of exp(log P) for large counts (bd0 and lgamma near 1e4: up
+// to about 1e-12).
 // Build: c++ -O2 -std=c++17 -Wall -Wextra -I core core/tests/test_tails.cpp -o /tmp/test_tails
 // Exit code: number of failed checks (0 = all passed).
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <functional>
 #include <map>
 #include <random>
+#include <stdexcept>
 #include <string>
 #include <vector>
 
@@ -66,7 +76,7 @@ static void test_tracker(std::mt19937 &rng) {
     detail_tails::TailTracker<multinomial::BinomLaw> tb[2];
     detail_tails::TailTracker<detail_table2k::HypLaw> th[2];
     for (int u = 0; u < 2; ++u) {
-      tb[u].law.init(w, tab.h.data());
+      tb[u].law.init(w, 1.0 - w, tab.h.data());
       tb[u].upper = u == 1;
       th[u].law.c0 = c0;
       th[u].law.c1 = c1;
@@ -104,8 +114,8 @@ static void test_tracker(std::mt19937 &rng) {
             ref = e < h.lo ? 0.0 : h.sum(std::min(e, h.hi), h.lo, -1, true, work);
         } else {
           got = tb[u].get(m, e, work);
-          ref = u == 1 ? multinomial::binom_upper(m, w, e - 1, tab.h.data())
-                       : multinomial::binom_lower(m, w, e + 1, tab.h.data());
+          ref = u == 1 ? multinomial::binom_upper(tb[u].law, m, e - 1)
+                       : multinomial::binom_lower(tb[u].law, m, e + 1);
         }
         check_rel(got, ref, 4e-12, std::string(hyp ? "hypergeometric" : "binomial") + " tracker vs direct");
       }
@@ -156,19 +166,20 @@ static void test_multinomial(std::mt19937 &rng) {
   std::uniform_real_distribution<double> U(0.0, 1.0);
   const char *stats[] = {"chisq", "llr", "prob"};
   int small = 0;
-  for (int rep = 0; rep < 240; ++rep) {
-    const int k = U(rng) < 0.5 ? 3 : 4;
+  for (int rep = 0; rep < 300; ++rep) {
+    const int k = 3 + rep % 3;
     const bool enumerate = U(rng) < 0.4;
-    const int n = enumerate ? (k == 3 ? 40 + static_cast<int>(U(rng) * 260)
-                                      : 20 + static_cast<int>(U(rng) * 60))
-                            : static_cast<int>(std::pow(10.0, 2.0 + 2.7 * U(rng)));
+    const int n = enumerate ? (k == 3   ? 40 + static_cast<int>(U(rng) * 260)
+                               : k == 4 ? 20 + static_cast<int>(U(rng) * 60)
+                                        : 15 + static_cast<int>(U(rng) * 25))
+                            : static_cast<int>(std::pow(10.0, 2.0 + (k == 5 ? 1.2 : 2.7) * U(rng)));
     Vec p(k);
     double s = 0;
     for (int i = 0; i < k; ++i) s += p[i] = rep % 5 == 0 ? 1.0 : 0.05 + U(rng);
     for (auto &v : p) v /= s;
-    // x = n p moved by z sd toward a random corner: p-values from 1e-3 to
-    // far below 1e-40
-    const double z = 3.3 + 20.0 * U(rng);
+    // x = n p moved by z sd toward a random corner: p-values from 1 to far
+    // below 1e-40
+    const double z = 20.0 * U(rng);
     IVec x(k);
     Vec dir(k);
     double dn = 0;
@@ -187,8 +198,7 @@ static void test_multinomial(std::mt19937 &rng) {
     const std::string stat = stats[static_cast<int>(U(rng) * 3) % 3];
     const double a = mn_pvalue(TailMethod::Direct, p, x, stat);
     const double b = mn_pvalue(TailMethod::Update, p, x, stat);
-    if (a >= 1e-3) continue;  // no tail pass
-    ++small;
+    if (a < 1e-3) ++small;
     char what[200];
     std::snprintf(what, sizeof what, "multinomial k=%d %s update vs direct (n=%d p=%.3g)", k,
                   stat.c_str(), n, a);
@@ -203,7 +213,236 @@ static void test_multinomial(std::mt19937 &rng) {
   std::printf("multinomial: %d cases with p < 1e-3\n", small);
 }
 
-// ---- 3. 2 x k tables
+// ---- 3. multinomial, small cases, against an enumeration with pairs of doubles
+
+using detail_tails::DD;
+
+static double rel_error(double got, DD ref) {  // |got - ref| / ref
+  const DD d = detail_tails::add(DD{got, 0.0}, detail_tails::neg(ref));
+  return std::abs(d.hi) / ref.hi;
+}
+
+// All the outcomes of Mult(n, p), sorted by the statistic T (computed with p).
+// tail[i], tail_q[i]: probability of the outcomes i, i + 1, ... under p and q.
+struct Enumeration {
+  struct Item {
+    double T;
+    IVec x;
+    DD pp, pq;
+  };
+  std::vector<Item> items;
+  std::vector<DD> tail, tail_q;
+
+  // P(x) = n! / n^n prod_i (n p_i)^(x_i) / x_i!, with p normalized here: the
+  // sum of the entries of p is not exactly 1.
+  static std::vector<std::vector<DD>> factors(const Vec &p, int n) {
+    DD sum{0.0, 0.0};
+    for (double v : p) sum = detail_tails::add(sum, DD{v, 0.0});
+    std::vector<std::vector<DD>> f(p.size(), std::vector<DD>(n + 1));
+    for (size_t i = 0; i < p.size(); ++i) {
+      const DD m = detail_tails::div(detail_tails::mul(DD{p[i], 0.0}, double(n)), sum);
+      f[i][0] = DD{1.0, 0.0};
+      for (int v = 1; v <= n; ++v) f[i][v] = detail_tails::div(detail_tails::mul(f[i][v - 1], m), double(v));
+    }
+    return f;
+  }
+  Enumeration(const Vec &p, const Vec &q, int n, const std::string &stat, double lam) {
+    const int k = static_cast<int>(p.size());
+    multinomial::StatTerms tt;
+    tt.init(stat, p.data(), k, n, lam);
+    const auto fp = factors(p, n), fq = factors(q, n);
+    DD c{1.0, 0.0};  // n! / n^n
+    for (int v = 1; v <= n; ++v) c = detail_tails::div(detail_tails::mul(c, double(v)), double(n));
+    IVec x(k);
+    std::function<void(int, int, double, DD, DD)> rec = [&](int i, int left, double T, DD a, DD b) {
+      for (int v = i == k - 1 ? left : 0; v <= left; ++v) {
+        x[i] = v;
+        const double Tv = T + tt(i, v);
+        const DD av = detail_tails::mul(a, fp[i][v]), bv = detail_tails::mul(b, fq[i][v]);
+        if (i == k - 1)
+          items.push_back({Tv, x, av, bv});
+        else
+          rec(i + 1, left - v, Tv, av, bv);
+      }
+    };
+    rec(0, n, tt.offset, c, c);
+    std::sort(items.begin(), items.end(), [](const Item &a, const Item &b) { return a.T < b.T; });
+    tail.assign(items.size() + 1, DD{0.0, 0.0});
+    tail_q = tail;
+    for (size_t i = items.size(); i-- > 0;) {
+      tail[i] = detail_tails::add(tail[i + 1], items[i].pp);
+      tail_q[i] = detail_tails::add(tail_q[i + 1], items[i].pq);
+    }
+  }
+  // first outcome with T >= t
+  size_t first(double t) const {
+    return std::lower_bound(items.begin(), items.end(), t,
+                            [](const Item &a, double v) { return a.T < v; }) -
+           items.begin();
+  }
+};
+
+static void check_dd(double got, DD ref, const std::string &kind, const std::string &what) {
+  if (ref.hi < 1e-290) return;  // the factors can be below the range of a double
+  check_rel(rel_error(got, ref), 0.0, 1e-12, kind + " (" + what + ")");
+  auto &sm = summary[kind];
+  sm.first = std::max(sm.first, rel_error(got, ref));
+  sm.second = std::min(sm.second, ref.hi);
+}
+
+static void test_enumeration(std::mt19937 &rng) {
+  std::uniform_real_distribution<double> U(0.0, 1.0);
+  struct Stat { const char *name; double lam; };
+  const Stat stats[] = {{"chisq", 1.0}, {"llr", 0.0}, {"cressie_read", 2.0 / 3.0},
+                        {"cressie_read", -0.5}, {"prob", 0.0}};
+  const int nmax[] = {0, 0, 200, 80, 35, 22, 15, 12, 10};  // by k
+  size_t outcomes = 0;
+  for (int k = 2; k <= 8; ++k)
+    for (int rep = 0; rep < 10; ++rep) {
+      const Stat st = stats[rep % 5];
+      const int n = rep < 5 ? nmax[k] : 1 + static_cast<int>(U(rng) * nmax[k]);
+      // rep 1, 6: uniform; rep 2, 7: one very small probability; else random
+      Vec p(k), q(k);
+      double sp = 0, sq = 0;
+      for (int i = 0; i < k; ++i) {
+        p[i] = rep % 5 == 1 ? 1.0 : 0.05 + U(rng);
+        if (rep % 5 == 2 && i == k / 2) p[i] = rep == 2 ? 1e-9 : 1e-3;
+        q[i] = 0.05 + U(rng);
+        sp += p[i];
+        sq += q[i];
+      }
+      for (int i = 0; i < k; ++i) {
+        p[i] /= sp;
+        q[i] /= sq;
+      }
+      const Enumeration E(p, q, n, st.name, st.lam);
+      outcomes += E.items.size();
+      std::vector<size_t> at;  // outcomes tested: the two ends, and others in between
+      const int cases = 24;
+      for (int i = 0; i <= cases; ++i) at.push_back((E.items.size() - 1) * i / cases);
+      for (int i = 1; i <= 12; ++i)  // the last outcomes: the smallest p-values
+        at.push_back(E.items.size() - 1 - std::min(E.items.size() - 1, size_t(i)));
+      for (size_t i : at) {
+        const IVec &x = E.items[i].x;
+        const double T = multinomial::observed_threshold(p, x, n, st.name, st.lam, 1e-8);
+        const size_t f = E.first(T);
+        char what[200];
+        std::snprintf(what, sizeof what, "k=%d n=%d %s lam=%.2g p=%.3g", k, n, st.name, st.lam,
+                      E.tail[f].hi);
+        for (const char *m : {"rows", "mitm"})
+          for (TailMethod tm : {TailMethod::Direct, TailMethod::Update}) {
+            tail_method_option = tm;
+            const multinomial::PValueResult r = multinomial::pvalue(p, x, st.name, st.lam, m);
+            check_dd(r.pvalue, E.tail[f], std::string("p-value, ") + m, what);
+            if (!(r.exact && r.method == m && r.p_lower == r.pvalue && r.p_upper == r.pvalue)) {
+              ++failures;
+              std::printf("FAIL flags of the p-value (%s)\n", what);
+            }
+          }
+        tail_method_option = TailMethod::Auto;
+        // t between two values of T: distribution function and power
+        const size_t g = std::min(f + 1, E.items.size() - 1);
+        const double t = 0.5 * (E.items[g].T + E.items[g > 0 ? g - 1 : 0].T);
+        if (g > 0 && E.items[g].T - E.items[g - 1].T < 1e-9 * (1.0 + std::abs(t))) continue;
+        const size_t h = E.first(t);
+        for (const char *m : {"rows", "mitm"}) {
+          check_dd(multinomial::power(p, q, n, t, st.name, st.lam, m), E.tail_q[h],
+                   std::string("power, ") + m, what);
+          check_rel(multinomial::cdf(p, n, t, st.name, st.lam, m) + E.tail[h].hi, 1.0, 1e-12,
+                    std::string("distribution function, ") + m + " (" + what + ")");
+        }
+      }
+      // critical values: the smallest t with P(T >= t) <= alpha
+      for (double alpha : {0.3, 0.05, 1e-4, 1e-12}) {
+        if (alpha < 0.01 && k == 8) continue;  // time
+        for (const char *m : {"rows", "mitm"}) {
+          const double t = multinomial::critical_value(p, n, alpha, st.name, st.lam, m);
+          const size_t i = E.first(t);
+          ++checks;
+          // the outcomes of the largest value of T below t
+          size_t j = i;
+          while (j > 0 && E.items[j - 1].T > E.items[i - 1].T - 1e-7 * (1.0 + std::abs(t))) --j;
+          const bool small = E.tail[i].hi <= alpha * (1 + 1e-12);
+          const bool smallest = i == 0 || E.tail[j].hi > alpha * (1 - 1e-12);
+          if (!small || !smallest) {
+            ++failures;
+            std::printf("FAIL critical value (k=%d n=%d %s %s alpha=%g): t=%.12g tail %.6g, below %.6g\n", k,
+                        n, st.name, m, alpha, t, E.tail[i].hi, E.tail[j].hi);
+          }
+        }
+      }
+      // theta: an upper bound below theta, or the p-value
+      for (int i : {3, 12, 20, 24}) {
+        const IVec &x = E.items[at[i]].x;
+        const double pv = multinomial::pvalue(p, x, st.name, st.lam).pvalue;
+        for (double theta : {1e-6, 0.05, 1.0}) {
+          const multinomial::PValueResult r = multinomial::pvalue(p, x, st.name, st.lam, "auto", theta);
+          ++checks;
+          const bool ok = r.below_theta
+                              ? !r.exact && r.method == "chernoff" && r.pvalue < theta &&
+                                    r.p_upper == r.pvalue && r.p_lower == 0.0 && pv <= r.pvalue * (1 + 1e-9)
+                              : r.exact && r.pvalue == pv;
+          if (!ok) {
+            ++failures;
+            std::printf("FAIL theta (k=%d n=%d %s theta=%g): %.12g, p-value %.12g\n", k, n, st.name,
+                        theta, r.pvalue, pv);
+          }
+        }
+      }
+      // the most probable outcomes
+      if (std::string(st.name) == "prob") {
+        const double eps = 0.01;
+        const multinomial::HighMassResult h = multinomial::high_mass(p, n, eps);
+        double s = 0;
+        std::map<IVec, double> pr;
+        for (const auto &it : E.items) pr[it.x] = it.pp.hi;
+        bool same = h.x.size() == h.prob.size() * k;
+        for (size_t i = 0; same && i < h.prob.size(); ++i) {
+          const auto it = pr.find(IVec(h.x.begin() + i * k, h.x.begin() + (i + 1) * k));
+          same = it != pr.end() && std::abs(h.prob[i] - it->second) <= 1e-12 * it->second;
+          if (same) pr.erase(it);  // each outcome once
+          s += h.prob[i];
+        }
+        ++checks;
+        if (!same || std::abs(s - h.mass) > 1e-12 || h.mass < 1 - eps) {
+          ++failures;
+          std::printf("FAIL high_mass (k=%d n=%d): mass %.12g, sum %.12g\n", k, n, h.mass, s);
+        }
+      }
+    }
+  // theta with lam < 0: the Newton steps of log_tail_bound were infinite and
+  // the call did not end
+  {
+    const Vec p{0.079312305097571104, 0.1255307337874485, 0.17765797515552642, 0.42098170146122432,
+                0.19651728449822967};
+    const IVec x{1, 5, 1, 2, 2};
+    const double pv = multinomial::pvalue(p, x, "cressie_read", -0.5).pvalue;
+    const multinomial::PValueResult r = multinomial::pvalue(p, x, "cressie_read", -0.5, "auto", 1e-6);
+    ++checks;
+    if (r.below_theta || r.pvalue != pv) {
+      ++failures;
+      std::printf("FAIL theta, cressie_read lam = -0.5: %.12g, p-value %.12g\n", r.pvalue, pv);
+    }
+  }
+  // names of the methods, and the checks of the arguments
+  auto throws = [](const Vec &p, const IVec &x, const char *m) {
+    try {
+      multinomial::pvalue(p, x, "chisq", 1.0, m);
+    } catch (const std::runtime_error &) {
+      return true;
+    }
+    return false;
+  };
+  checks += 3;
+  if (!throws({0.5, 0.5}, {3, 4}, "bb") || !throws({0.5, 0.5, 0.0}, {3, 4, 0}, "auto") ||
+      throws({0.5, 0.5}, {3, 4}, "rows")) {
+    ++failures;
+    std::printf("FAIL checks of the arguments\n");
+  }
+  std::printf("enumeration with pairs of doubles: %zu outcomes\n", outcomes);
+}
+
+// ---- 4. 2 x k tables
 
 // P(T >= T_obs - tau) by enumeration of the first row, in long double
 static double enum_2xk(const IVec &x, const IVec &y, bool chisq) {
@@ -317,6 +556,7 @@ int main() {
   std::mt19937 rng(12345);
   test_tracker(rng);
   test_multinomial(rng);
+  test_enumeration(rng);
   test_2xk(rng);
   for (const auto &kv : summary)
     std::printf("%-40s worst relative error %.2g, smallest value %.2g\n", kv.first.c_str(),

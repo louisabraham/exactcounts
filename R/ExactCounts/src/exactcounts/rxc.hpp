@@ -24,10 +24,10 @@
 //
 // Bounds. For each node, a lower bound lb and an upper bound ub of the rest
 // of T (the columns not yet filled):
-//   lb: Lagrangian dual of min sum_ij g_ij(x_ij) with the row and column
-//       totals as constraints (the cell problems are separable and convex).
-//       Dual values: one round of coordinate ascent ("prob"); the exact
-//       continuous optimum ("chisq"). Any dual values give a valid bound.
+//   lb: Lagrange bound of min sum_ij g_ij(x_ij) with the row and column
+//       totals as constraints: the minimum is found for each cell apart. Any
+//       multipliers give a valid bound. They have a closed form: those of the
+//       best table of real numbers ("chisq"), or nearly those ("prob").
 //   ub: each convex cell function is below its chord on [0, cap]; any dual
 //       point of the resulting transportation LP bounds the max. For "prob"
 //       also min(sum_i log rho_i!, sum_j log C_j!).
@@ -70,22 +70,23 @@
 // is convex in one count y, so its tail is y <= a or y >= b, two sums of a
 // hypergeometric law. This removes the stage c - 1 nodes and transitions.
 //
-// Stopped search. When max_seconds > 0 (times from the start of the call):
-//  1. Chernoff bounds with Hoelder (rxc_bounds.hpp), up to 0.05 max_seconds;
-//     the upper bound is also at most exp(log_bound).
-//  2. The exact search, until 0.45 max_seconds; when the upper bound of 1 is
-//     below 1e-10, the decision does not depend on the exact value: the
-//     search stops after at most 1 s and the result is the bounds of 1
-//     (search_seconds).
-//  3. When the search stops (time, or the memory limit): the bounds of
-//     rxc_bounds.hpp (Fourier method and Chernoff bounds on the lattice of
-//     the partial sums), until 0.9 max_seconds, then the bound search (see
-//     bound_search) until max_seconds, unless the interval is already
-//     narrow (width <= 2 % of p_upper). The result is the intersection of
-//     all the certified intervals (exact = false).
+// Time limit. When max_seconds > 0 (times from the start of the call):
+//  1. Young's bound (rxc_bounds.hpp): cheap, at most 0.1 max_seconds.
+//  2. The exact search. When the upper bound of 1 is below 1e-10, the
+//     decision does not depend on the exact value: the search stops after at
+//     most 1 s. Else it stops when the time left is the time that the Fourier
+//     method needs (1000 sums on its lattice, at most 0.8 max_seconds). It
+//     has all the time when the Fourier method cannot be used: its lattice is
+//     too large, or the upper bound of 1 is below 1e-5.
+//  3. When the search stops (time, or the memory limit): the Fourier method
+//     (rxc_bounds.hpp), until max_seconds or until the interval is narrow
+//     (width <= 2 % of p_upper).
+// The result is the larger lower bound and the smaller upper bound of 1 and
+// 3 (exact = false). Without a time limit, only the memory limit can stop the
+// search; 1 and 3 then run after it, without a time limit.
 //
 // Memory: the transitions of all stages are kept (24 bytes each); more than
-// 1e8 transitions stop the search ("memory limit", a bound as above).
+// 1e8 transitions (max_transitions) stop the search ("memory limit").
 #pragma once
 #include <algorithm>
 #include <atomic>
@@ -335,13 +336,13 @@ inline int argmin(const F& f, int lo, int hi, int h) {
   return r;
 }
 
-// Time of the exact search when the call has a time limit (max_seconds > 0).
-// When the log of a certified upper bound (log_bound, or the bounds of
-// rxc_bounds.hpp) is already below log 1e-10, the decision does not depend on
-// the exact value: the search stops after at most 1 s and the bound is
-// returned.
+// An upper bound below this value decides the test: the exact value is not
+// needed, and the exact search then has at most 1 s.
+constexpr double kFarBelow = 1e-10;
+// Time of the exact search when the call has a time limit (max_seconds > 0),
+// log_bound: log of a certified upper bound.
 inline double search_seconds(double max_seconds, double log_bound) {
-  if (max_seconds > 0 && log_bound < std::log(1e-10)) return std::min(max_seconds, 1.0);
+  if (max_seconds > 0 && log_bound < std::log(kFarBelow)) return std::min(max_seconds, 1.0);
   return max_seconds;
 }
 
@@ -350,6 +351,9 @@ inline int close2_max_c = 3;
 // Rows with equal totals (Net::split_run): 0 = the cheaper listing, 1 = always as
 // a run, 2 = always one row at a time (1 and 2: for the tests).
 inline int run_option = 0;
+// The search stops ("memory limit") when it has more transitions (24 bytes each;
+// smaller values: for the tests).
+inline size_t max_transitions = 100000000;
 
 // Runs f(worker, i) for i in [0, n) on `threads` threads.
 template <class F>
@@ -428,66 +432,25 @@ struct Net {
     return (g[i][j][x] - th * x <= g[i][j][x + 1] - th * (x + 1)) ? x : x + 1;
   }
 
-  // Lower bound of the rest of T (columns k..c-1) given rho: Lagrangian dual
+  // Lower bound of the rest of T (columns k..c-1) given rho, the Lagrange
+  // function
   //   sum_i lam_i rho_i + sum_j mu_j C_j + sum_ij min_x (g_ij(x) - (lam_i + mu_j) x).
+  // Multipliers, with S0 = sum_i rho_i:
+  //   chisq: those of the best real table x_ij = rho_i C_j / S0 (e_ij has the
+  //          product form R_i C_j / N), mu_j = 0;
+  //   prob : lam_i = log((rho_i + 1/2) / sqrt(S0)), mu_j = log((C_j + 1/2) / sqrt(S0)).
   // th, m0: the terms of the cells of column k.
-  std::vector<double> lam, mu, el_, em_;
+  std::vector<double> lam, mu;
   double bound(const int* rho, int k, double* th, double* m0) {
     double S0 = 0;
     for (int i = 0; i < r; ++i) S0 += rho[i];
     lam.assign(r, 0.0); mu.assign(c, 0.0);
-    if (chisq) {  // continuous optimum (e_ij has the product form R_i C_j / N)
+    if (chisq) {
       for (int i = 0; i < r; ++i) lam[i] = 2 * (rho[i] * double(N) / (double(R[i]) * S0) - 1);
-    } else {  // start: log of the expected cell; one round of coordinate ascent
-      // The argmin of log x! - (lam_i + mu_j) x is min(cap, floor(el_i em_j))
-      // with el = e^lam, em = e^mu: the bisections work on el and em (no exp).
-      el_.resize(r); em_.resize(c);
-      // bisection steps: fewer for small tables (there the set-up time counts
-      // more than the quality of the bound)
-      const int nbis = N <= 300 ? 7 : 14;
-      const double sq = std::sqrt(S0), E2 = 7.38905609893065;  // e^2
-      for (int i = 0; i < r; ++i) el_[i] = (rho[i] + 0.5) / sq;
-      for (int j = k; j < c; ++j) em_[j] = (C[j] + 0.5) / sq;
-      auto xs = [](double v, int cap) { return v >= cap ? cap : (int)v; };
-      for (int i = 0; i < r; ++i) {
-        if (!rho[i]) continue;
-        auto cnt = [&](double l) {
-          int s = 0;
-          for (int j = k; j < c; ++j) s += xs(l * em_[j], std::min(rho[i], C[j]));
-          return s;
-        };
-        double a = el_[i] / 2.718281828459045, b = el_[i] * 2.718281828459045;
-        while (cnt(a) > rho[i]) a /= E2;
-        while (cnt(b) < rho[i]) b *= E2;
-        for (int q = 0; q < nbis; ++q) { const double md = std::sqrt(a * b); if (cnt(md) < rho[i]) a = md; else b = md; }
-        el_[i] = b;
-      }
-      for (int j = k; j < c; ++j) {
-        auto cnt = [&](double l) {
-          int s = 0;
-          for (int i = 0; i < r; ++i) s += xs(el_[i] * l, std::min(rho[i], C[j]));
-          return s;
-        };
-        double a = em_[j] / 2.718281828459045, b = em_[j] * 2.718281828459045;
-        while (cnt(a) > C[j]) a /= E2;
-        while (cnt(b) < C[j]) b *= E2;
-        for (int q = 0; q < nbis; ++q) { const double md = std::sqrt(a * b); if (cnt(md) < C[j]) a = md; else b = md; }
-        em_[j] = b;
-      }
-      for (int i = 0; i < r; ++i) lam[i] = std::log(el_[i]);
-      for (int j = k; j < c; ++j) mu[j] = std::log(em_[j]);
-      double v = 0;
-      for (int i = 0; i < r; ++i) v += lam[i] * rho[i];
-      for (int j = k; j < c; ++j) v += mu[j] * C[j];
-      for (int i = 0; i < r; ++i)
-        for (int j = k; j < c; ++j) {
-          const double t = lam[i] + mu[j];
-          const int x = xs(el_[i] * em_[j], std::min(rho[i], C[j]));
-          const double mm = g[i][j][x] - t * x;
-          v += mm;
-          if (j == k) { th[i] = t; m0[i] = mm; }
-        }
-      return v;
+    } else {
+      const double h = 0.5 * std::log(S0);
+      for (int i = 0; i < r; ++i) lam[i] = std::log(rho[i] + 0.5) - h;
+      for (int j = k; j < c; ++j) mu[j] = std::log(C[j] + 0.5) - h;
     }
     double v = 0;
     for (int i = 0; i < r; ++i) v += lam[i] * rho[i];
@@ -580,12 +543,6 @@ struct Net {
   std::vector<int> xv, yv, runl_;
   std::vector<Trans> tmp;
   Neu bulkacc;
-  // bound mode (bound_pass): outacc = mass of the columns with no completion
-  // in the tail; branches with log mass (given the node) below cut_ are not
-  // listed (their mass is neither in nor out).
-  bool bmode_ = false;
-  Neu outacc;
-  double cut_ = -1e300;
   const int* rho_ = nullptr;
   const double *th_ = nullptr, *m0_ = nullptr, *tu_ = nullptr, *cm_ = nullptr;
   double slack_ = 0, bo_ = 0;
@@ -595,7 +552,7 @@ struct Net {
   void leaf(double lh, double gg) {
     if ((++nleaf_ & 4095) == 0) {
       tick();
-      if (tmp.size() + ntrans > 100000000) throw std::runtime_error("memory limit");
+      if (tmp.size() + ntrans > max_transitions) throw std::runtime_error("memory limit");
     }
     for (int t = 0; t < r; ++t) yv[t] = rho_[t] - xv[t];
     canon(yv.data());
@@ -610,7 +567,7 @@ struct Net {
     auto qd = [&](int x) { return cm_[i] - (gi[x] - tu_[i] * x); };
     if (i == r - 1) {  // last row: forced
       if (acc + pen(rem) >= slack_) { bulkacc.add(std::exp(lh)); return; }
-      if (aq + qd(rem) > bo_) { if (bmode_) outacc.add(std::exp(lh)); return; }
+      if (aq + qd(rem) > bo_) return;
       xv[i] = rem;
       leaf(lh, gg + gi[rem]);
       return;
@@ -622,23 +579,12 @@ struct Net {
     while (a - 1 >= d.lo && acc + pen(a - 1) < slack_) --a;
     while (b + 1 <= d.hi && acc + pen(b + 1) < slack_) ++b;
     double kept = 0;
-    int xa = a, xb = b;
-    if (bmode_) {  // only the values with lh + log P(x) >= cut_ (an interval: log-concave law)
-      const int m = std::min(b, std::max(a, d.mode));
-      if (lh + d.lh(m) < cut_) { xa = 1; xb = 0; }
-      else {
-        xa = xb = m;
-        while (xa - 1 >= a && lh + d.lh(xa - 1) >= cut_) --xa;
-        while (xb + 1 <= b && lh + d.lh(xb + 1) >= cut_) ++xb;
-      }
-      kept = 1.0;  // outside() then sums the two tails directly
-    }
-    for (int x = xa; x <= xb; ++x) {
+    for (int x = a; x <= b; ++x) {
       if ((++nleaf_ & 4095) == 0) tick();
       const double l = d.lh(x);
-      if (!bmode_) kept += std::exp(l);
+      kept += std::exp(l);
       const double q = aq + qd(x);
-      if (q > bo_) { if (bmode_) outacc.add(std::exp(lh + l)); continue; }
+      if (q > bo_) continue;
       xv[i] = x;
       rec(i + 1, pop - rho_[i], rem - x, lh + l, acc + pen(x), gg + gi[x], q);
     }
@@ -666,7 +612,7 @@ struct Net {
       }
       const double lt = rlh_ + rlt_ + lp + lm;
       if (racc_ + P >= slack_) { bulkacc.add(std::exp(lt)); return; }
-      if (raq_ + Q > bo_) { if (bmode_) outacc.add(std::exp(lt)); return; }
+      if (raq_ + Q > bo_) return;
       if (rlast_) leaf(lt, rgg_ + G);
       else rec(ri_ + rL_, rpop_ - rL_ * rho, rrem_ - rt_, lt, racc_ + P, rgg_ + G, raq_ + Q);
       return;
@@ -704,21 +650,10 @@ struct Net {
     while (a - 1 >= lo && acc + D(a - 1) < slack_) --a;
     while (b + 1 <= hi && acc + D(b + 1) < slack_) ++b;
     double kept = 0;
-    int ta = a, tb = b;
-    if (bmode_ && !last) {  // as in rec: only t with lh + log P(t) >= cut_
-      const int m = std::min(b, std::max(a, d.mode));
-      if (lh + d.lh(m) < cut_) { ta = 1; tb = 0; }
-      else {
-        ta = tb = m;
-        while (ta - 1 >= a && lh + d.lh(ta - 1) >= cut_) --ta;
-        while (tb + 1 <= b && lh + d.lh(tb + 1) >= cut_) ++tb;
-      }
-      kept = 1.0;
-    }
-    for (int t = ta; t <= tb; ++t) {
+    for (int t = a; t <= b; ++t) {
       const double lt = last ? 0.0 : d.lh(t);
-      if (!bmode_) kept += std::exp(lt);
-      if (aq + Qmin(t) > bo_) { if (bmode_) outacc.add(std::exp(lh + lt)); continue; }
+      kept += std::exp(lt);
+      if (aq + Qmin(t) > bo_) continue;
       // parts() can call rec() and run() again: keep the state of this run
       const int s_ri = ri_, s_rL = rL_, s_pop = rpop_, s_rem = rrem_, s_t = rt_;
       const double s_lh = rlh_, s_acc = racc_, s_gg = rgg_, s_lt = rlt_, s_aq = raq_;
@@ -742,7 +677,7 @@ struct Net {
   // number of these values. True when the second way is clearly cheaper (large
   // tables: w is of order sqrt(C)).
   bool split_run(int i, int L) const {
-    if (L < 3 || bmode_ || run_option == 1) return false;
+    if (L < 3 || run_option == 1) return false;
     if (run_option == 2) return true;
     const double C_k = C[k_];
     double seq = 1.0;
@@ -788,9 +723,8 @@ struct Net {
     }
     tmp.clear();
     bulkacc = Neu();
-    outacc = Neu();
     if (slack_ <= 0) return 1.0;
-    if (bo_ < 0) { outacc.add(1.0); return 0.0; }
+    if (bo_ < 0) return 0.0;
     int pop = 0;
     for (int i = 0; i < r; ++i) pop += rho[i];
     rec(0, pop, C[k], 0.0, 0.0, 0.0, 0.0);
@@ -843,7 +777,7 @@ struct Net {
         work += tmp.size();
         cur.bulk[u] = bk.val();
         cur.tb.push_back(cur.tr.size());
-        if (cur.tr.size() + ntrans > 100000000) throw std::runtime_error("memory limit");
+        if (cur.tr.size() + ntrans > max_transitions) throw std::runtime_error("memory limit");
       }
       ntrans += cur.tr.size();
 #ifdef RXC_TRACE
@@ -852,195 +786,6 @@ struct Net {
 #endif
       nx.pmin.resize(nx.size(), 1e300); nx.pmax.resize(nx.size(), -1e300);
     }
-  }
-
-  // ---- bound search (after a stopped exact search)
-  // A forward pass, stage by stage (the nodes with the largest mass first),
-  // with lists of entries per node. An entry is an interval [lo, hi] of past
-  // values with its total mass m. Each mass goes to one of three places:
-  // "in" (all its completions are in the tail), "out" (no completion is in
-  // the tail), or the list of a child node. In a node, a branch of the column
-  // listing with probability (given the node) below tau is not listed
-  // (cut_ = log tau). The entries of a node are merged by cells of width w of
-  // lo (at most about bmaxn entries per node when tau > 0: w grows for a wide
-  // range).
-  //
-  // No mass is lost or counted two times. The columns of node u (given u)
-  // have probabilities that sum to 1, and expand() puts each column in one
-  // part: bulk (in, for all pasts of u: the in-test uses the smallest lo),
-  // outacc (out, for all pasts: the out-test uses the largest hi), tmp
-  // (listed), or not listed (cut). For each entry [lo, hi] with mass m and
-  // each listed column (g, h), the mass m h goes to in (lo + g + lb(child) >=
-  // lim + margin), to out (hi + g + ub(child) < lim - margin), or to the
-  // list of the child. At the last stage the table is complete: lo + g >= lim
-  // gives in, hi + g < lim gives out, else the mass stays in no part. At
-  // stage c - 2 (r <= last2_rows), the rest is in closed form: q(P) = tail
-  // mass of the rest for the past P (last2) increases with P, so m q(lo) goes
-  // to in and m (1 - q(hi)) to out. A node is listed once per pass, and its
-  // list is empty after that. So at all times
-  //   in + out + (mass in the lists) + (mass in no part) = 1,
-  // and in <= p <= 1 - out. A stop (time, memory, work cap) at any point of a
-  // pass keeps this property, because a node adds its masses to in, out and
-  // the lists only after its listing is complete. The bounds are valid at all
-  // times. The passes use tau = 1e-4, 1e-7, ..., then a pass with tau = 0
-  // and w = eps; the best bounds of all passes are kept (each pass gives
-  // valid bounds). The rounding of the masses is in the margin rel.
-  Neu bin_, bout_;
-  long long bwork_ = 0, bcap_ = 0;  // work of the bound search; cap (0: none)
-  // An entry of the bound search: past values in [lo, hi], total mass m.
-  struct BEnt { double lo, hi, m; };
-  static constexpr double bmaxn = 128;  // about the largest number of entries of a node
-  int last2_rows = 3;                   // last2 in the bound search when r <= last2_rows
-  // sorts by lo and merges the entries whose lo is in the same cell of width w
-  // wide = true: at most about bmaxn cells (wider cells for a wide range)
-  static void bmerge(std::vector<BEnt>& v, double w, bool wide) {
-    std::sort(v.begin(), v.end(), [](const BEnt& a, const BEnt& b) { return a.lo < b.lo; });
-    if (wide && v.size() > bmaxn) {  // at most about bmaxn bins: wider bins for a wide range
-      double top = v[0].hi;
-      for (auto& e : v) top = std::max(top, e.hi);
-      w = std::max(w, (top - v[0].lo) / bmaxn);
-    }
-    if (v.empty()) return;
-    // cells [base + j w, base + (j + 1) w) of lo; hi - lo of a merged entry is
-    // below w + (the largest width before), so the widths grow at most by w
-    // per stage
-    const double base = v[0].lo;
-    size_t o = 0;
-    double cell = std::floor((v[0].lo - base) / w);
-    for (size_t k = 1; k < v.size(); ++k) {
-      const double ck = w > 0 ? std::floor((v[k].lo - base) / w) : (v[k].lo == v[o].lo ? cell : cell + 1);
-      if (ck == cell) { v[o].hi = std::max(v[o].hi, v[k].hi); v[o].m += v[k].m; }
-      else { v[++o] = v[k]; cell = ck; }
-    }
-    v.resize(o + 1);
-  }
-  void bound_pass(double tau, double w) {
-    bin_ = Neu(); bout_ = Neu();
-    std::vector<std::vector<BEnt>> cur(1, std::vector<BEnt>{{0.0, 0.0, 1.0}}), nxt;
-    std::vector<double> sf;
-    q_ha.assign(1, -1); q_hb.assign(1, -1); q_hm.assign(1, -1);
-    for (int k = 0; k < c; ++k) {
-      Stage& nx = S[k + 1];
-      nxt.assign(nx.size(), {});
-      std::vector<size_t> mlim(nx.size(), 1024);  // merge a list when it is longer
-      // the nodes with a large mass first
-      std::vector<std::pair<double, int>> order;
-      for (int u = 0; u < (int)cur.size(); ++u) {
-        if (cur[u].empty()) continue;
-        bmerge(cur[u], w, tau > 0);
-        double M = 0;
-        for (auto& e : cur[u]) M += e.m;
-        order.push_back({-M, u});
-      }
-      std::sort(order.begin(), order.end());
-#ifdef RXC_TRACE
-      { size_t ne = 0; for (auto& v : cur) ne += v.size();
-        std::fprintf(stderr, "  pass tau %g stage %d: nodes %zu entries %zu in %.3g out %.3g t=%.2f\n", tau, k, order.size(), ne,
-                     bin_.val(), bout_.val(), std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()); }
-#endif
-      size_t nent = 0;
-      for (auto& ou : order) {
-        const int u = ou.second;
-        std::vector<BEnt>& E = cur[u];
-        const double M = -ou.first;
-        double wmax = 0, pmax = -1e300;
-        for (const auto& e : E) { wmax = std::max(wmax, e.hi - e.lo); pmax = std::max(pmax, e.hi); }
-        if (k == c - 2 && r <= last2_rows) {  // the last two columns in closed form (last2)
-          // the tail mass of the rest increases with the past: in with lo, out with hi
-          for (const auto& e : E) {
-            const double qlo = std::min(1.0, std::max(0.0, last2(u, e.lo)));
-            const double qhi = e.hi == e.lo ? qlo : std::min(1.0, std::max(0.0, last2(u, e.hi)));
-            bin_.add(e.m * qlo);
-            bout_.add(e.m * (1 - qhi));
-          }
-          bwork_ += (long long)E.size();
-          std::vector<BEnt>().swap(E);
-          if (bcap_ > 0 && bwork_ > bcap_) throw std::runtime_error("work cap");
-          tick();
-          continue;
-        }
-        cut_ = tau > 0 ? std::log(tau) : -1e300;
-        const double bulk = expand(k, u, E.front().lo, pmax);
-        bin_.add(M * bulk);
-        bout_.add(M * outacc.val());
-        if ((int)nxt.size() < nx.size()) { nxt.resize(nx.size()); mlim.resize(nx.size(), 1024); }
-        sf.assign(E.size() + 1, 0.0);  // suffix sums of the masses (E sorted by lo)
-        for (size_t q = E.size(); q-- > 0;) sf[q] = sf[q + 1] + E[q].m;
-        auto first_lo = [&](double x) {  // first entry with lo >= x
-          return (size_t)(std::lower_bound(E.begin(), E.end(), x, [](const BEnt& a, double v) { return a.lo < v; }) -
-                          E.begin());
-        };
-        for (const Trans& t : tmp) {
-          // in: lo + g >= X_in; out: hi + g < X_out (sure when lo + g < X_out - wmax)
-          const bool last = k + 1 == c;  // complete table: T >= lim decides
-          const double Xin = last ? lim - t.g : lim + margin - t.g - nx.lb[t.child];
-          const double Xout = last ? lim - t.g : lim - margin - t.g - nx.ub[t.child];
-          const size_t qi = first_lo(Xin);
-          const size_t qo = std::min(qi, first_lo(Xout - wmax));
-          bin_.add(t.h * sf[qi]);
-          bout_.add(t.h * (sf[0] - sf[qo]));
-          for (size_t q = qo; q < qi; ++q) {
-            const BEnt& e = E[q];
-            if (e.hi < Xout) { bout_.add(t.h * e.m); continue; }
-            if (last) continue;  // lo < lim <= hi: neither (only when w > 0)
-            auto& L = nxt[t.child];
-            L.push_back({e.lo + t.g, e.hi + t.g, e.m * t.h});
-            ++nent;
-            if (L.size() > mlim[t.child]) {
-              nent -= L.size();
-              bmerge(L, w, tau > 0);
-              nent += L.size();
-              mlim[t.child] = 2 * L.size() + 1024;
-            }
-          }
-        }
-        bwork_ += (long long)tmp.size() + (long long)E.size();
-        std::vector<BEnt>().swap(E);
-        if (nent > 50000000 || nx.size() > 20000000) throw std::runtime_error("memory limit");
-        if (bcap_ > 0 && bwork_ > bcap_) throw std::runtime_error("work cap");
-        tick();
-      }
-      cur.swap(nxt);
-    }
-  }
-  // Runs the passes until a limit; returns [p_lower, p_upper].
-  std::pair<double, double> bound_search() {
-    S.assign(c + 1, Stage());
-    for (auto& st : S) st.r = r;
-    xv.assign(r, 0); yv.assign(r, 0);
-    ntrans = 0;
-    node(0, R.data());
-    bmode_ = true;
-    double lo = 0, hi = 1;
-    // rounding: masses are products of exp(log binomial) terms
-    const double rel = 1e-15 * (N * std::log(N + 1.0) + 100);
-    auto keep = [&]() {
-#ifdef RXC_TRACE
-      std::fprintf(stderr, "bound pass: in %.3g out %.6g work %lld t=%.2f\n", bin_.val(), bout_.val(), bwork_,
-                   std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count());
-#endif
-      lo = std::max(lo, bin_.val() * (1 - rel));
-      hi = std::min(hi, 1 - bout_.val() * (1 - rel) + rel);
-    };
-    const double scale = std::max(1.0, std::fabs(lim));
-    for (double tau = 1e-4;; tau *= 1e-3) {
-      if (tau < 1e-30) tau = 0;
-      try {
-        bound_pass(tau, tau > 0 ? 1e-2 * scale : eps);
-      } catch (const std::runtime_error& e) {
-        const std::string w = e.what();
-        if (w != "time limit" && w != "memory limit" && w != "work cap") throw;
-#ifdef RXC_TRACE
-        std::fprintf(stderr, "bound pass stopped: %s\n", w.c_str());
-#endif
-        keep();
-        break;
-      }
-      keep();
-      if (tau == 0 || hi - lo <= 1e-12 * lo) break;
-    }
-    bmode_ = false;
-    return {std::max(0.0, lo), std::min(1.0, std::max(lo, hi))};
   }
 
   // ---- lists
@@ -1367,9 +1112,9 @@ inline double log_bound(const std::vector<int>& R, const std::vector<int>& C, in
 namespace detail_rxc {
 // Set-up of the network for a table (checks done). Returns false when the
 // table has fewer than 2 non-empty rows or columns (p = 1). statistic: as
-// table_rxc; lb: log_bound.
+// table_rxc.
 inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, int threads, long long total, Net& P,
-                      double& statistic, double& lb) {
+                      double& statistic) {
   namespace d = detail_rxc;
   const size_t c0 = table[0].size();
   // drop empty rows and columns; rows = the smaller dimension
@@ -1438,7 +1183,6 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
   for (int v : P.R) lconst += P.lf[v];
   for (int v : P.C) lconst += P.lf[v];
   statistic = chisq ? Tobs : Tobs - lconst;
-  lb = d::log_bound(P.R, P.C, P.N, lconst, chisq, -statistic, P.lim);
   return true;
 }
 
@@ -1454,28 +1198,14 @@ inline detail_rxcb::Prob bounds_problem(const Net& P) {
   return q;
 }
 
-// The certified bounds of the bound search with a cap on its work (no
-// exact search before). For the tests: a stop at any point gives valid
-// bounds. Returns {p_lower, p_upper}.
-inline std::pair<double, double> bound_search_capped(const std::vector<std::vector<int>>& table,
-                                                     const std::string& stat, long long work_cap) {
-  long long total = 0;
-  for (auto& row : table)
-    for (int v : row) total += v;
-  Net P;
-  double statistic = 0, lb = 0;
-  if (!setup_net(table, stat == "chisq", 1, total, P, statistic, lb)) return {1.0, 1.0};
-  P.bcap_ = work_cap;
-  return P.bound_search();
-}
 }  // namespace detail_rxc
 
 // Exact conditional test of independence for an r x c table given both
 // margins. stat: "prob" (Fisher-Freeman-Halton; statistic = -log P(x |
 // margins)) or "chisq" (Pearson X^2). threads >= 1 (the list steps use the
-// threads; the discovery and the bounds use one thread). max_seconds > 0:
-// when the exact search stops (see "Stopped search" above), the result is a
-// certified bound (exact = false, p_lower <= p <= p_upper, pvalue = p_upper).
+// threads; the discovery and the bounds use one thread). When the exact
+// search stops (see "Time limit" above), the result is a certified interval
+// (exact = false, p_lower <= p <= p_upper, pvalue = p_upper).
 // Rows and columns with zero total are dropped; a table that then has fewer
 // than 2 rows or columns gives p = 1.
 inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const std::string& stat = "prob",
@@ -1501,88 +1231,46 @@ inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const st
   const bool chisq = stat == "chisq";
 
   d::Net P;
-  double statistic = 0, lb = 0;
-  if (!d::setup_net(table, chisq, threads, total, P, statistic, lb)) return exact_result(0.0, 1.0, 0, method);
-  if (!(max_seconds > 0)) {  // no time limit: the exact search only
-    P.maxsec = 0;
-    P.t0 = std::chrono::steady_clock::now();
-    try {
-      const double p = std::min(1.0, std::max(0.0, P.solve()));
-      return exact_result(statistic, p, P.work, method);
-    } catch (const std::runtime_error& e) {
-      if (std::string(e.what()) != "memory limit") throw;
-      // no time limit but too many transitions: the cheap Chernoff bounds of
-      // rxc_bounds.hpp (no lattice: that needs a time limit), then the bound
-      // search, as before
-      b::Prob bp = d::bounds_problem(P);
-      b::Options o;
-      o.lattice = false;
-      o.fourier = false;
-      const b::Bounds bb = b::tail_bounds(bp, o);
-      double hi = std::min(bb.hi, lb < 0 ? std::exp(lb) : 1.0), lo = std::min(bb.lo, hi);
-      std::string how = bb.how;
-      long long work = P.work + bb.work;
-      if (hi - lo > 0.02 * hi) {
-        const auto bs = P.bound_search();
-        work += P.bwork_;
-        if (bs.second < hi || bs.first > lo) how += "; bound search";
-        hi = std::min(hi, bs.second);
-        lo = std::max(lo, std::min(bs.first, hi));
-      }
-      return bounds_result(statistic, lo, hi, work, "rxc-bound (memory limit; " + how + ")");
-    }
-  }
+  double statistic = 0;
+  if (!d::setup_net(table, chisq, threads, total, P, statistic)) return exact_result(0.0, 1.0, 0, method);
+  const bool timed = max_seconds > 0;
   const auto start = std::chrono::steady_clock::now();
   auto at = [&](double frac) {
     return start + std::chrono::duration_cast<std::chrono::steady_clock::duration>(
                        std::chrono::duration<double>(frac * max_seconds));
   };
-  auto since = [&]() { return std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count(); };
-  // 1. Chernoff bounds with Hoelder (cheap)
   b::Prob bp = d::bounds_problem(P);
-  bp.has_deadline = true;
-  bp.deadline = at(0.05);
-  b::Options quick_opt;
-  quick_opt.lattice = false;
-  quick_opt.fourier = false;
-  const b::Bounds q = b::tail_bounds(bp, quick_opt);
-  double lo = q.lo, hi = std::min(q.hi, lb < 0 ? std::exp(lb) : 1.0);
-  std::string how = q.how;
-  long long work = q.work;
-  // 2. the exact search: 0.45 max_seconds, or 1 s when hi < 1e-10
-  const double quick = d::search_seconds(max_seconds, hi > 0 ? std::log(hi) : -1e300);
-  const bool short_search = quick < max_seconds;
+  const b::Options opt;
+  b::Bounds bd;
+  b::Plan plan;
+  const double fourier_max = 0.8 * max_seconds;
+  auto young = [&]() {  // Young's bound, and the lattice of the Fourier method
+    bp.has_deadline = timed;
+    bp.deadline = at(0.1);
+    b::young_bounds(bp, bd);
+    bp.deadline = at(1.0);
+    plan = b::fourier_plan(bp, bd, opt, timed ? fourier_max : b::kInf);
+  };
   P.t0 = start;
-  P.maxsec = short_search ? since() + quick : 0.45 * max_seconds;
+  if (timed) {
+    young();
+    const double since = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    P.maxsec = bd.hi < d::kFarBelow ? std::min(max_seconds, since + 1.0)
+                                    : max_seconds - (plan.ok ? std::min(fourier_max, 1000 * plan.seconds) : 0.0);
+  }
   std::string stop;
   try {
     const double p = std::min(1.0, std::max(0.0, P.solve()));
-    return exact_result(statistic, p, P.work + work, method);
+    return exact_result(statistic, p, P.work + bp.work, method);
   } catch (const std::runtime_error& e) {
     stop = e.what();
     if (stop != "time limit" && stop != "memory limit") throw;
   }
-  work += P.work;
-  auto result = [&]() {
-    lo = std::min(lo, hi);
-    return bounds_result(statistic, std::max(0.0, lo), std::min(1.0, hi), work, "rxc-bound (" + stop + "; " + how + ")");
-  };
-  if (short_search) return result();
-  // 3. the bounds of rxc_bounds.hpp, then the bound search
-  bp.deadline = at(0.9);
-  const b::Bounds nb = b::tail_bounds(bp);
-  work += nb.work;
-  if (nb.hi < hi || nb.lo > lo) how = nb.how;
-  hi = std::min(hi, nb.hi);
-  lo = std::max(lo, nb.lo);
-  if (hi - lo <= 0.02 * hi) return result();
-  P.maxsec = max_seconds;
-  const auto bs = P.bound_search();
-  work += P.bwork_;
-  if (bs.second < hi || bs.first > lo) how += "; bound search";
-  hi = std::min(hi, bs.second);
-  lo = std::max(lo, std::min(bs.first, hi));
-  return result();
+  std::vector<d::Stage>().swap(P.S);  // the memory of the search
+  if (!timed) young();
+  if (plan.ok) b::fourier_bounds(bp, plan, opt, bd);
+  return bounds_result(statistic, std::min(bd.lo, bd.hi), bd.hi, P.work + bp.work,
+                       "rxc-bound (" + stop + "; " + bd.how() + (plan.too_large ? "; lattice too large" : "") + ")");
 }
 
 }  // namespace exactcounts

@@ -648,7 +648,7 @@ inline void block_kernel(const double *V, std::size_t stride, const std::vector<
 #endif
 
 // The states of the chain before a step, with the exact values of their partial sums: what
-// interval_bounds gives to grid_bounds when it stops.
+// exact_lists gives to grid_bounds when it stops.
 struct ChainStart {
   int c = 0;                    // next step
   double h = 1, ext = 0, lost = 0;
@@ -803,65 +803,54 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
   }
 }
 
-// ---------------------------------------------------------------- interval lists
+// ---------------------------------------------------------------- exact lists
 
 constexpr int kListBuckets = 2;  // a union of T values uses kListBuckets * min(T, B) buckets
 constexpr int kListSmall = 64;   // a union of at most kListSmall values is sorted
-constexpr int kListSort = 4;     // an exact run sorts up to kListSort * B values of shared buckets
-constexpr int kListDense = 8;    // stop rule 1: at the last lists, stop from kListDense * B values
+constexpr int kListSort = 4;     // at most kListSort * B values of shared buckets are sorted
 
+// a value of the partial sum, known to be in [lo, hi] (the rounding bounds), and its mass
 struct Interval {
   double lo, hi, m;
 };
 
 struct ListOpts {
-  int B = 2000;              // intervals of a state, at most
+  int B = 2000;              // values of a state, at most
   double thi = 0, tlo = 0;   // a sum >= thi is in the tail; a sum < tlo is not (tlo <= thi)
   double tol = 0;            // values closer than tol are one value
-  double wtol = -1;          // an interval wider than wtol is a merge (default: tol)
+  double wtol = -1;          // a bucket wider than wtol holds several values (default: tol)
   double drop = kDrop;       // states below this mass are removed (mass -> upper bound)
-  bool widths = false;       // the terms are intervals, or tlo < thi
-  int stop = 0;              // 0: no stop; 1: when the grid is the better method from there
-                             // (see interval_bounds); 2: at the first merge
-  std::int64_t max_work = 0; // with stop: stop above this work (0: no limit)
-  std::size_t max_items = 0; // with stop: stop above this number of intervals of a step
-  ChainStart *start = nullptr;  // gets the states at the stop (exact only for a stop by
-                                // rule 1 or 2: max_work and max_items can stop after a merge)
+  bool widths = false;       // the terms have rounding bounds (lo < hi), or tlo < thi
+  std::int64_t max_work = 0; // stop above this work (0: no limit)
+  std::size_t max_items = 0; // stop above this number of values of a step (0: no limit)
+  ChainStart *start = nullptr;  // gets the states at the stop
 };
 
 struct ListOut {
   double lo = 0, hi = 1;
-  bool exact = false;    // no two different values were merged
+  bool exact = false;    // the uncertain part is below 1e-12 of the lower bound
   bool stopped = false;  // the run stopped (lo, hi not set)
 };
 
-// The same chain as grid_bounds, with no grid.  Each state s keeps the law of the partial
-// sum as a list of at most B intervals [lo, hi] with their mass, sorted by lo: the partial
-// sums of this mass are in [lo, hi].  A step to the state j adds to the list of each source
-// s the term of the step from s to j (an interval [dlo, dhi]; no rounding), then takes the
-// union of these lists.  While the union has at most B different values, it is kept as it
-// is: the result is exact.  The T intervals of a union go (by lo) to kListBuckets *
-// min(T, B) buckets of equal width between the smallest and the largest one; a bucket keeps
-// its mass and the smallest lo and largest hi it received.  Buckets with one value are
-// exact; while the run is exact, the values of the other buckets are sorted.  If there are
-// more than B values, buckets b0 .. b0 + r - 1 (b0 not empty, r the smallest width that
-// gives at most B groups) form one interval.  So the intervals follow the values: empty
-// ranges cost nothing and the width of an interval is the range of the values of this
-// state, not of all states, over B.  Mass with lo + term + rest >= thi is final and enters
-// no list, with rest(c, j) a lower bound of the terms after step c from the state j.  The
-// last step builds no list: for each source and each j, the mass with lo + dlo >= thi is in
-// the tail and the mass with lo + dlo < thi and hi + dhi >= tlo is uncertain.
+// The same chain as grid_bounds, with no grid.  Each state keeps the law of its partial sum:
+// the list of the different values, sorted, each with its mass.  A step to the state j adds
+// the term of the step to the list of each source, then takes the union of these lists.
+// Values that differ by at most tol are one value.  The run stops at the first state with
+// more than B values; `start` then gets the states before this step, all exact, and the grid
+// can continue from them.  If the run does not stop, the result is exact.
+//
+// Union of T values: they go to kListBuckets * min(T, B) buckets of equal width between the
+// smallest and the largest one.  A bucket with one value needs no sort; the values of the
+// other buckets are sorted.  Mass with lo + term + rest >= thi is final and enters no list,
+// with rest(c, j) a lower bound of the terms after step c from the state j.  The last step
+// builds no list: for each source and each j, the mass with lo + dlo >= thi is in the tail
+// and the mass with lo + dlo < thi and hi + dhi >= tlo is uncertain.
 //
 // rowfn(c, s, row): transition row of the state s at step c (absolute destinations);
 // returns the part of the mass of s that the row leaves out (-> upper bound).
 // shift(c, s, j, dlo, dhi): the term.  tick(): called once per destination (may throw).
-//
-// Stop rule 1 stops when values must be merged before the last step that builds lists (all
-// later lists would then be full), or at this last step when a state receives more than
-// kListDense * B values; rule 2 at the first merge.  `start` then gets the states before
-// the step, all exact.
 template <class RowFn, class ShiftFn, class RestFn, class Tick>
-inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftFn shift,
+inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn shift,
                                RestFn rest, Tick tick, std::int64_t &work) {
   const std::size_t B = static_cast<std::size_t>(o.B);
   const std::size_t Mmax = B * kListBuckets;
@@ -873,7 +862,6 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
   std::vector<double> LO{0.0}, HI{0.0}, MS{1.0}, mass{1.0}, nLO, nHI, nMS, nmass;
   std::vector<double> SUF{1.0};  // SUF[e]: mass of the intervals e, e + 1, ... of the state
   double ext = 0, unc = 0, lost = 0;
-  bool merged = false;
   struct In {  // a source of a destination: state, weight, term, end of its intervals
     std::size_t i;
     double w, dlo, dhi;
@@ -962,8 +950,7 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
       if (in.empty()) continue;
       tick();
       work += static_cast<std::int64_t>(T);
-      if (o.stop && ((o.max_work > 0 && work - work0 > o.max_work) ||
-                     (o.max_items > 0 && nLO.size() > o.max_items)))
+      if ((o.max_work > 0 && work - work0 > o.max_work) || (o.max_items > 0 && nLO.size() > o.max_items))
         return stop_here();
       bool done = false;
       if (T <= kListSmall || !(vmax > vmin)) {
@@ -1009,9 +996,8 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
           for (int b : ids) cand.push_back(Interval{blo[b], bhi[b], bm[b]});
           unite_sorted(cand);  // one value at the limit of two buckets
           done = true;
-        } else if (N <= B && !merged) {
-          // The run is exact and some buckets hold several values: sort the values of
-          // these buckets.  If there are at most B values in all, the union is exact.
+        } else if (N <= B) {
+          // some buckets hold several values: sort the values of these buckets
           split.clear();
           for (const In &s : in) {
             const double base = s.dlo - vmin;
@@ -1037,34 +1023,7 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
             }
           }
         }
-        if (!done && !merged &&
-            (o.stop == 2 || (o.stop == 1 && (c + 2 < steps || T > B * kListDense))))
-          return stop_here();
-        if (!done) {
-          cand.clear();
-          // groups of buckets b0 .. b0 + r - 1: the smallest r with at most B groups
-          int r = static_cast<int>((N + B - 1) / B);
-          for (;; ++r) {
-            std::size_t cnt = 0;
-            int end = -1;
-            for (int b : ids)
-              if (b >= end) {
-                ++cnt;
-                end = b + r;
-              }
-            if (cnt <= B) break;
-          }
-          int end = -1;
-          for (int b : ids) {
-            if (b >= end) {
-              cand.push_back(Interval{blo[b], bhi[b], bm[b]});
-              end = b + r;
-            } else {
-              cand.back().hi = std::max(cand.back().hi, bhi[b]);
-              cand.back().m += bm[b];
-            }
-          }
-        }
+        if (!done) return stop_here();  // more than B values
       }
       const std::size_t base = nLO.size();
       double m = 0;
@@ -1073,7 +1032,6 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
           lost += it.m;
           continue;
         }
-        if (it.hi - it.lo > wtol) merged = true;
         nLO.push_back(it.lo);
         nHI.push_back(it.hi);
         nMS.push_back(it.m);
@@ -1100,7 +1058,7 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
   // last step
   {
     const int c = steps - 1;
-    const bool two = merged || o.widths;
+    const bool two = o.widths;
     Row R;
     std::vector<double> slo, shi, his;
     std::vector<std::size_t> ord;
@@ -1136,7 +1094,7 @@ inline ListOut interval_bounds(int steps, const ListOpts &o, RowFn rowfn, ShiftF
   }
   out.lo = std::min(1.0, ext);
   out.hi = std::min(1.0, ext + unc + lost);
-  out.exact = !merged && unc + lost <= 1e-12 * ext;
+  out.exact = unc + lost <= 1e-12 * ext;
   return out;
 }
 
@@ -1148,19 +1106,13 @@ struct SumBounds {
 
 // The method argument of the tests that have lists and a grid (CvM, AD, Watson).
 inline void check_chain_method(const std::string &method, const char *fn) {
-  if (method != "auto" && method != "lists" && method != "grid")
-    throw std::invalid_argument(std::string(fn) +
-                                ": method must be \"auto\", \"lists\" or \"grid\"");
+  if (method != "auto" && method != "grid")
+    throw std::invalid_argument(std::string(fn) + ": method must be \"auto\" or \"grid\"");
 }
 
-// P(sum of the terms >= wt) along the chain.  "lists": interval_bounds with B = grid.
-// "grid": grid_bounds with G = grid.  "auto": the lists while they are exact, and with
-// merges at the last lists only; else the grid, from the exact states of the lists.
-// The inner loop of the grid is a sum of aligned rows.  For the same time, lists with
-// merges at all steps have narrower bounds than the grid for few categories and a p-value
-// that is not small (up to 10 times for k <= 6), and wider bounds for many categories or a
-// small p-value (2 to 20 times); the p-value is not known before, and "auto" costs at most
-// 1.3 times the grid.
+// P(sum of the terms >= wt) along the chain.  "auto": exact lists with at most `grid` values
+// per state; when a state has more values, the grid with `grid` steps continues from the
+// exact states.  "grid": the grid from the start.
 template <class RowFn, class TFn>
 inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowFn rowfn, TFn tfn,
                             const std::string &method, std::int64_t &work) {
@@ -1173,11 +1125,8 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     o.B = grid;
     o.thi = o.tlo = wt;
     o.tol = 1e-12 * wt;  // rounding of the sums; the tolerance of ties is 1e-9
-    if (method == "auto") {
-      o.stop = 1;
-      o.start = &start;
-    }
-    const ListOut r = interval_bounds(
+    o.start = &start;
+    const ListOut r = exact_lists(
         steps, o,
         [&](int c, int s, Row &R) {
           rowfn(c, s, R);
@@ -1821,12 +1770,10 @@ inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &
 
 // One-sample Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of Choulakian,
 // Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
-// ("p").  method "lists": each state of the chain keeps a list of at most `grid` intervals
-// of the partial sum; the p-value is exact when the partial sums of each state take at most
-// `grid` values, else the result gives certified bounds.  "grid": partial sums rounded down
-// to `grid` steps, certified bounds.  "auto": the lists while they are exact (and with
-// merges at the last lists only); else the grid, from the exact states of the lists.
-// The width of the bounds decreases as 1 / grid.
+// ("p").  method "auto": each state of the chain keeps the list of the values of its partial
+// sum; the p-value is exact when no state has more than `grid` values.  Else the partial
+// sums are rounded down to `grid` steps from there on: certified bounds.  "grid": rounded
+// from the start.  The width of the bounds decreases as 1 / grid.
 inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
                               const std::string &stat = "cvm", const std::string &weights = "t",
                               int grid = 2000, const std::string &method = "auto") {
@@ -1865,12 +1812,12 @@ inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> 
                  : bounds_result(w, b.lo, b.hi, work, b.method);
 }
 
-// Watson U^2 of Choulakian et al. (1994), one sample.  method "lists": each state keeps
+// Watson U^2 of Choulakian et al. (1994), one sample.  method "auto": each state keeps
 // the pairs (A, B) of its paths (watson1_lists); the p-value is exact, at about the cost
-// of a list of the outcomes (less when many paths have the same pair: uniform p); stops
-// with an error above cells / 16 pairs in one step or 2 * cells operations.  "grid":
-// certified bounds; `cells` is the number of grid cells of the state (memory: about
-// 8 bytes x cells x 2).  "auto": the lists, and the grid when they stop.
+// of a list of the outcomes (less when many paths have the same pair: uniform p).  Above
+// cells / 16 pairs in one step or 2 * cells operations, the grid is used: certified bounds;
+// `cells` is the number of grid cells of the state (memory: about 8 bytes x cells x 2).
+// "grid": the grid from the start.
 // variant "brown": Brown's (1994) U_d^2 for grouped data (brown_stat). The lists give
 // the exact p-value; the grid gives only an upper bound: U_d^2 = U^2 - sum p_j D_j^2 /
 // (6 n) + C0 <= U^2 + C0, so P(U_d^2 >= u) <= P(U^2 >= u - C0) (p_lower = 0).
@@ -1896,9 +1843,6 @@ inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<do
                          lo, hi, work, brown))
       return hi - lo <= 1e-12 * lo ? exact_result(u, hi, work, tag + "markov-chain-list-dp")
                                    : bounds_result(u, lo, hi, work, tag + "markov-chain-list-dp");
-    if (method == "lists")
-      throw std::runtime_error("watson_1sample: too many pairs for the lists; use a larger "
-                               "`cells` or method = \"auto\"");
   }
   if (brown) {
     // P(U_d^2 >= u) <= P(U^2 >= u - C0); the ties of U^2 at u - C0 are in the tail

@@ -3,9 +3,10 @@
 stat="chisq" (Pearson X^2), "llr" (log-likelihood ratio G), "cressie_read"
 (power divergence with parameter lam) or "prob" (probability of the outcome:
 the exact multinomial test). method="bypass" (last-level bypass) sums one
-binomial probability per row of outcomes, O(n^((k-2)/2)); "mitm" (meet in the middle) splits the
+binomial tail per row of outcomes, O(n^((k-2)/2)); "mitm" (meet in the middle) splits the
 categories in two groups, O(n^(ceil(k/2)/2) log n); "auto" uses the bypass
-for k < 6; "bb" is the branch and bound of Bejerano et al. (2004), for comparison.
+for k < 5. Both sum the tail P(T >= t) directly, so a small p-value keeps its
+relative precision.
 method="dp" is dynamic programming over the categories for large n: exact when the partial
 statistic of each state takes few values (X^2 with a uniform p), else
 certified bounds p_lower <= p <= p_upper with the partial statistic in G bins
@@ -22,7 +23,7 @@ from ._result import TestResult
 
 _STATS = ("chisq", "llr", "cressie_read", "prob")
 # the names of the methods (as in the paper) and those of the C++ core
-_METHODS = {"auto": "auto", "bypass": "rows", "mitm": "mitm", "dp": "chain", "bb": "bb"}
+_METHODS = {"auto": "auto", "bypass": "rows", "mitm": "mitm", "dp": "chain"}
 _NAMES = {v: k for k, v in _METHODS.items()}
 
 
@@ -82,10 +83,9 @@ def multinomial_pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", thet
     stat : {"chisq", "llr", "cressie_read", "prob"}
     lam : float
         Parameter of the Cressie-Read statistic (lam > -1).
-    method : {"auto", "bypass", "mitm", "dp", "bb"}
-        "bypass" (last-level bypass), "mitm" (meet in the middle) and "bb" (the branch and bound of
-        Bejerano, Friedman and Tishby (2004), for comparison, not for
-        stat="prob") are exact. "dp" is dynamic programming over the
+    method : {"auto", "bypass", "mitm", "dp"}
+        "bypass" (last-level bypass) and "mitm" (meet in the middle) are
+        exact. "dp" is dynamic programming over the
         categories whose state is the cumulative count and the partial statistic. It
         first keeps the values of the partial statistic of each state with
         no rounding, as long as a state has at most 8192 of them: this ends
@@ -97,7 +97,7 @@ def multinomial_pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", thet
         refined (G = 256, then larger grids; the width is about proportional
         to 1 / G) until p_upper - p_lower <= tol * p_upper or until
         max_seconds. For k = 9 and n = 7683 this takes about 1 s.
-        "auto" (default) uses "bypass" for k < 6 and "mitm" from k = 6. With
+        "auto" (default) uses "bypass" for k < 5 and "mitm" from k = 5. With
         max_seconds > 0, if the predicted time of the exact method is above
         max_seconds, "auto" uses "dp"; else the exact method has
         max_seconds / 2, and if it does not end, "dp" has the time that
@@ -107,8 +107,8 @@ def multinomial_pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", thet
         If > 0, only "p < theta" is needed: a certified upper bound on the
         p-value (Chernoff's inequality for the Poisson representation, cost
         O(k n)) is computed first, and if it is below theta it is returned
-        (full=True reports it in "below_theta"); otherwise the computation
-        may still stop as soon as p < theta is certain. Use it for very small
+        (full=True reports it in "below_theta"); otherwise the p-value is
+        computed as with theta = 0. Use it for very small
         p-values, whose exact value can be costly for large k.
     max_seconds : float
         Time limit for "auto" and "dp" (0: no limit).
@@ -117,12 +117,12 @@ def multinomial_pvalue(x, p, stat="chisq", lam=2.0 / 3.0, *, method="auto", thet
         tol * p_upper.
     full : bool
         Return a dict instead of a float: "pvalue", "exact", "p_lower",
-        "p_upper", "method" (the method used: bypass, mitm, dp, chernoff
-        or bb), "grid" (dp: bins of the last run, 0 when the values were kept
+        "p_upper", "method" (the method used: bypass, mitm, dp or
+        chernoff), "grid" (dp: bins of the last run, 0 when the values were kept
         with no rounding), "below_theta" and counters.
     """
     if method not in _METHODS:
-        raise ValueError("method must be 'auto', 'bypass', 'mitm', 'dp' or 'bb'")
+        raise ValueError("method must be 'auto', 'bypass', 'mitm' or 'dp'")
     if not max_seconds >= 0:
         raise ValueError("max_seconds must be >= 0")
     if not tol > 0:

@@ -9,7 +9,7 @@ multinomial_pvalue(
   p,
   stat = c("chisq", "llr", "cressie_read", "prob"),
   lambda = 2/3,
-  method = c("auto", "bypass", "mitm", "dp", "bb"),
+  method = c("auto", "bypass", "mitm", "dp"),
   theta = 0,
   rtol = 1e-08,
   max_seconds = 0,
@@ -29,20 +29,17 @@ extreme).}
 
 \item{lambda}{Parameter of the Cressie-Read statistic (\code{lambda > -1}).}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-from \eqn{k = 6}; see \code{max_seconds}), \code{"bypass"},
+\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
 \code{"mitm"}, \code{"dp"} (exact when it can keep all values of
 the partial statistic, else certified bounds, refined with larger
 grids, from G = 256 bins, until the relative width is at most
-\code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
-Bejerano, Friedman and Tishby, 2004, for comparison; not for
-\code{stat = "prob"}).}
+\code{tol} or until \code{max_seconds}).}
 
 \item{theta}{If positive, only "p < theta" is needed: a certified upper
 bound on the p-value (Chernoff's inequality for the Poisson
 representation, cost O(k n)) is returned if it is below \code{theta};
-otherwise the computation may still stop as soon as p < theta is
-certain. Use it for very small p-values, whose exact value can be costly
+otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
 for large k.}
 
 \item{rtol}{Relative tolerance for ties with the observed statistic.}

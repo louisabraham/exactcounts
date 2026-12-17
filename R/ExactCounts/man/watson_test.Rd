@@ -8,7 +8,7 @@ watson_test(
   x,
   p,
   cells = 1e+08,
-  method = c("auto", "lists", "grid"),
+  method = c("auto", "grid"),
   variant = c("choulakian", "brown")
 )
 }
@@ -20,12 +20,12 @@ watson_test(
 \item{cells}{Size of the grid of states. The width of the bounds falls
 as 1/cells; the default uses about 3 s and 5 GB of memory.}
 
-\item{method}{\code{"auto"}, \code{"lists"} or \code{"grid"}.}
+\item{method}{\code{"auto"} or \code{"grid"}.}
 
 \item{variant}{\code{"choulakian"} (default): \eqn{U^2} of Choulakian,
 Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
 \eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
-Ruxton 2017). For \code{"brown"} the lists give the exact p-value; the
+Ruxton 2017). For \code{"brown"} the
 grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
 (lower bound 0).}
 }
@@ -34,13 +34,12 @@ An object of class \code{"htest"}; \code{p.bounds} is present
   when the p-value is not exact.
 }
 \description{
-With \code{method = "lists"}, each state of the chain keeps the pairs of
-partial sums of its paths, and the p-value is exact. The cost is about
-that of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
-\code{p}), and the lists stop with an error above \code{cells / 16}
-pairs in one step. With \code{method = "grid"}, the p-value has
-certified bounds (\code{p.bounds}). \code{"auto"} uses the lists, and
-the grid when they stop.
+With \code{method = "auto"}, each state of the chain keeps the pairs of
+partial sums of its paths, and the p-value is exact. The cost is about that
+of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
+\code{p}). Above \code{cells / 16} pairs in one step, a grid gives certified
+bounds (\code{p.bounds}). With \code{method = "grid"}, the grid is used from
+the start.
 }
 \examples{
 watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))

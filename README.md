@@ -29,7 +29,7 @@ of the grid for Cramér-von Mises, Anderson-Darling and Watson.
 Every test returns the statistic and the p-value; the tests with certified
 bounds also return `p_lower` and `p_upper` (R: `p.bounds`). In the benchmark,
 the package solves larger n than the exact tool in use today (ExactMultinom,
-`fisher.test`, `wilcox.test`, KSgeneral) for every shape, in 1 s and in 10 s.
+`fisher.test`, `wilcox.test`, coin, KSgeneral) for every shape, in 1 s and in 10 s.
 
 ```python
 from exactcounts import multinomial_test, table_test, ks_test
@@ -60,7 +60,7 @@ groups of categories are independent given their totals. This gives three techni
   count. Exact for KS; for Cramér-von Mises, Watson and multinomial tests
   with many categories, exact when the partial sums take few values, and
   certified bounds otherwise. For Mann-Whitney with many levels: about n^3,
-  against n^4 for `wilcox.test`.
+  against n^4 for `wilcox.test` and coin.
 
 ## Contents
 

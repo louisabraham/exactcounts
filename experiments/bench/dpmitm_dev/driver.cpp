@@ -16,9 +16,8 @@
 // the median of 3 means of r calls (r doubled until the r calls take 0.2 s).
 // Tables: the stderr of the first call goes to TRACEFILE (the RXC_TRACE
 // lines); the repeated calls write to /dev/null.
-// Ranks: the counts come from copies of dp_pass and RankSum::mass below
-// (same logic, with counters); the driver checks that their work equals the
-// work of the package.
+// Ranks: the counts of the dynamic programming come from the core; those of
+// the listing come from a copy of RankSum::mass below, with counters.
 #include <algorithm>
 #include <chrono>
 #include <cstdio>
@@ -57,143 +56,18 @@ static double timed(F f, double first) {
   return m[1];
 }
 
-static void print_list(const char* name, const std::vector<long long>& v) {
-  std::printf(", \"%s\": [", name);
-  for (size_t i = 0; i < v.size(); ++i) std::printf("%s%lld", i ? ", " : "", v[i]);
-  std::printf("]");
-}
-
 // ------------------------------------------------------------ ranks: DP counts
 namespace cnt {
 namespace dr = exactcounts::detail_ranks;
-using dr::Rows;
-using dr::LogFact;
 
-struct DpCount {
-  std::vector<long long> states;  // states (j, s) kept after each level
-  std::vector<long long> moves;   // transitions (row, x) kept at each level
-  long long work = 0;
-};
-
-// Copy of detail_ranks::dp_pass with counters (same arithmetic; the order of
-// the sums is simpler, which does not change the sets of kept states up to
-// rounding at the threshold tau).
-inline Rows dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
-                    double tau, double& drop, DpCount& K) {
-  Rows cur;
-  cur.lo = {0};
-  cur.v = {{1.0}};
-  int R = N;
-  struct Move { int r, x; double w; };
-  std::vector<Move> mv;
-  for (size_t i = 0; i < c.size(); ++i) {
-    const int ci = c[i];
-    const std::int64_t Ti = T[i];
-    mv.clear();
-    int jlo = INT_MAX, jhi = INT_MIN;
-    for (int r = 0; r < (int)cur.v.size(); ++r) {
-      const auto& row = cur.v[r];
-      if (row.empty()) continue;
-      const int j = cur.j0 + r, need = n1 - j;
-      double mass = 0;
-      for (double e : row) mass += e;
-      const int xlo = std::max(0, need - (R - ci)), xhi = std::min(ci, need);
-      const double lden = lc(R, need);
-      for (int x = xlo; x <= xhi; ++x) {
-        const double w = std::exp(lc(ci, x) + lc(R - ci, need - x) - lden);
-        if (w * mass < tau) { drop += w * mass; continue; }
-        mv.push_back({r, x, w});
-        jlo = std::min(jlo, j + x);
-        jhi = std::max(jhi, j + x);
-      }
-    }
-    K.moves.push_back((long long)mv.size());
-    Rows nx;
-    if (mv.empty()) { cur = nx; K.states.push_back(0); break; }
-    nx.j0 = jlo;
-    const int nr = jhi - jlo + 1;
-    std::vector<std::int64_t> hi(nr, INT64_MIN);
-    nx.lo.assign(nr, INT64_MAX);
-    for (const Move& m : mv) {
-      const int t = cur.j0 + m.r + m.x - jlo;
-      const std::int64_t a = cur.lo[m.r] + Ti * m.x;
-      nx.lo[t] = std::min(nx.lo[t], a);
-      hi[t] = std::max(hi[t], a + (std::int64_t)cur.v[m.r].size());
-    }
-    nx.v.resize(nr);
-    for (int t = 0; t < nr; ++t)
-      if (hi[t] > nx.lo[t]) nx.v[t].assign(hi[t] - nx.lo[t], 0.0);
-    for (const Move& m : mv) {
-      const int t = cur.j0 + m.r + m.x - jlo;
-      const std::int64_t off = cur.lo[m.r] + Ti * m.x - nx.lo[t];
-      const auto& sp = cur.v[m.r];
-      for (size_t u = 0; u < sp.size(); ++u) nx.v[t][off + u] += m.w * sp[u];
-      K.work += (long long)sp.size();
-    }
-    long long st = 0;
-    for (int t = 0; t < nr; ++t) {
-      auto& row = nx.v[t];
-      size_t b = 0, e = row.size();
-      while (b < e && row[b] < tau) drop += row[b++];
-      while (e > b && row[e - 1] < tau) drop += row[--e];
-      if (b == e) { std::vector<double>().swap(row); continue; }
-      if (b > 0 || e < row.size()) {
-        row.erase(row.begin() + e, row.end());
-        row.erase(row.begin(), row.begin() + b);
-        nx.lo[t] += (std::int64_t)b;
-      }
-      st += (long long)row.size();
-    }
-    K.states.push_back(st);
-    cur = std::move(nx);
-    R -= ci;
-  }
-  return cur;
-}
-
-// As detail_ranks::dp_tails: split, the two passes, the join (rows matched).
-inline void dp_counts(const std::vector<int>& c, const std::vector<double>& S, int n1) {
-  const int k = (int)c.size();
+// Dynamic programming: the core counts its states and its multiply-adds.
+inline void dp_counts(const std::vector<int>& c, const std::vector<double>& S, int n1, double W2) {
   int N = 0;
   for (int v : c) N += v;
-  std::vector<std::int64_t> T(k);
-  for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
-  int a = 1;
-  double best = 1e300;
-  for (int t = 1; t < k; ++t) {
-    const double cst = dr::dp_cost(c, T, n1, N, 0, t, 1) + dr::dp_cost(c, T, n1, N, t, k, -1);
-    if (cst < best) { best = cst; a = t; }
-  }
-  LogFact lc(N);
-  std::vector<int> cA(c.begin(), c.begin() + a), cB(c.rbegin(), c.rend() - a);
-  std::vector<std::int64_t> TA(T.begin(), T.begin() + a), TB(T.rbegin(), T.rend() - a);
-  DpCount KA, KB;
-  Rows F, B;
-  for (double tau = 1e-33;; tau *= 1e-6) {
-    double drop = 0;
-    KA = DpCount(); KB = DpCount();
-    F = dp_pass(lc, cA, TA, n1, N, tau, drop, KA);
-    B = dp_pass(lc, cB, TB, n1, N, tau, drop, KB);
-    if (drop <= 1e-25 || tau < 1e-280) break;
-  }
-  long long join_entries = 0, join_rows = 0;
-  for (int r = 0; r < (int)F.v.size(); ++r) {
-    const int j = F.j0 + r, rb = n1 - j - B.j0;
-    if (F.v[r].empty() || rb < 0 || rb >= (int)B.v.size() || B.v[rb].empty()) continue;
-    ++join_rows;
-    join_entries += (long long)F.v[r].size() + (long long)B.v[rb].size();
-  }
-  long long tot = 0, mx = 0;
-  for (long long v : KA.states) { tot += v; mx = std::max(mx, v); }
-  for (long long v : KB.states) { tot += v; mx = std::max(mx, v); }
-  std::printf(", \"dp_split\": %d", a);
-  print_list("dp_states_fwd", KA.states);
-  print_list("dp_states_bwd", KB.states);
-  print_list("dp_moves_fwd", KA.moves);
-  print_list("dp_moves_bwd", KB.moves);
-  std::printf(", \"states_total\": %lld, \"states_max\": %lld, \"join_rows\": %lld, \"join_entries\": %lld"
-              ", \"count_work\": %lld",
-              tot, mx, join_rows, join_entries, KA.work + KB.work + join_entries);
+  std::vector<std::int64_t> T;
+  for (double v : S) T.push_back((std::int64_t)std::llround(v) - (N + 1));
+  const dr::Tails t = dr::dp_tails(c, T, n1, N, (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1);
+  std::printf(", \"states_total\": %lld, \"count_work\": %lld", (long long)t.states, (long long)t.work);
 }
 
 // ---------------------------------------------------------- ranks: MITM counts
@@ -298,7 +172,7 @@ int main(int argc, char** argv) {
       for (size_t j = 0; j < cc.size(); ++j) W2 += S[j] * xs[j];
       const double E2 = double(n1) * (N + 1);
       if (cc.size() > 1) {
-        if (res.method == "dp-ranksum") cnt::dp_counts(cc, S, n1);
+        if (res.method == "dp-ranksum") cnt::dp_counts(cc, S, n1, W2);
         else cnt::mitm_counts(cc, S, n1, W2, E2);
       }
       std::printf("}\n");

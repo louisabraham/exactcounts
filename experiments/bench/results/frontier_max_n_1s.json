@@ -1,277 +1,5 @@
 [
  {
-  "family": "gof",
-  "shape": 3,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "gof",
-  "shape": 3,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "gof",
-  "shape": 4,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8388608,
-  "capped": true
- },
- {
-  "family": "gof",
-  "shape": 4,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 741455,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 5,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 101070,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 5,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 17867,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 6,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 60097,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 6,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 1961,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 8,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 3597,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 8,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 166,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 10,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 664,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 10,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 45,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 12,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 256,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 12,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 23,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 16,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 67,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 16,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": null,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 20,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 36,
-  "capped": false
- },
- {
-  "family": "gof",
-  "shape": 20,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": null,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 3,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8032959,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 3,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 267,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 5,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 8192,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 5,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 279,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 7,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1328,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 7,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 267,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 10,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1166,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 10,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 267,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 15,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1069,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 15,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 267,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 20,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1117,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 20,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 267,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 30,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 1069,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 30,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 279,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 50,
-  "tool": "ours",
-  "budget": 1.0,
-  "max_n": 981,
-  "capped": false
- },
- {
-  "family": "ranks",
-  "shape": 50,
-  "tool": "existing",
-  "budget": 1.0,
-  "max_n": 279,
-  "capped": false
- },
- {
   "family": "ks1",
   "shape": 5,
   "tool": "ours",
@@ -837,6 +565,278 @@
   "tool": "existing",
   "budget": 1.0,
   "max_n": 67,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 3,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8032959,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 3,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 413,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 5,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 7845,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 5,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 7,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1218,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 7,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 10,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1117,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 10,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 15,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1069,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 15,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 20,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1069,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 20,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 362,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 30,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1024,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 30,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 50,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 1024,
+  "capped": false
+ },
+ {
+  "family": "ranks",
+  "shape": 50,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 378,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 3,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "gof",
+  "shape": 3,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "gof",
+  "shape": 4,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 8388608,
+  "capped": true
+ },
+ {
+  "family": "gof",
+  "shape": 4,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 741455,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 5,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 120194,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 5,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 17867,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 6,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 60097,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 6,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 1961,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 8,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 3298,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 8,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 166,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 10,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 512,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 10,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 45,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 12,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 189,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 12,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": 23,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 16,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 51,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 16,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": null,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 20,
+  "tool": "ours",
+  "budget": 1.0,
+  "max_n": 32,
+  "capped": false
+ },
+ {
+  "family": "gof",
+  "shape": 20,
+  "tool": "existing",
+  "budget": 1.0,
+  "max_n": null,
   "capped": false
  }
 ]

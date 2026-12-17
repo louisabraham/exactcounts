@@ -20,8 +20,6 @@ test_that("p-values match full enumeration", {
       ref <- sum(P[Tv >= t - 1e-8 * max(abs(t), 1)])
       expect_lt(abs(multinomial_pvalue(X[i, ], cs$p, stat, lam) - ref), 1e-12)
       expect_lt(abs(multinomial_pvalue(X[i, ], cs$p, stat, lam, method = "mitm") - ref), 1e-12)
-      if (stat != "prob")
-        expect_lt(abs(multinomial_pvalue(X[i, ], cs$p, stat, lam, method = "bb") - ref), 1e-12)
     }
   }
 })
@@ -71,7 +69,7 @@ test_that("bad inputs are refused", {
   expect_error(multinomial_pvalue(c(1, 2, 3), c(0.5, 0.5)))
   expect_error(multinomial_pvalue(c(1, -1), c(0.5, 0.5)))
   expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0)))
-  expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0.5), stat = "prob", method = "bb"))
+  expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0.5), method = "bb"))
 })
 
 test_that("expectation brackets non-convex events", {

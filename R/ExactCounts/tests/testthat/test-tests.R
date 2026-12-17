@@ -30,7 +30,7 @@ test_that("bounds are ordered and box probability is a probability", {
   e <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
   expect_null(e$p.bounds)
   expect_true(r$p.bounds[["lower"]] <= e$p.value && e$p.value <= r$p.bounds[["upper"]])
-  i <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), method = "lists", grid = 5)
+  i <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), grid = 5)
   expect_true(i$p.bounds[["lower"]] <= e$p.value && e$p.value <= i$p.bounds[["upper"]])
   t2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
   g2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9), method = "grid")
@@ -40,8 +40,8 @@ test_that("bounds are ordered and box probability is a probability", {
   wg <- watson_test(c(8, 2, 4, 6), rep(0.25, 4), cells = 2e6, method = "grid")
   expect_null(w$p.bounds)
   expect_true(wg$p.bounds[["lower"]] <= w$p.value && w$p.value <= wg$p.bounds[["upper"]])
-  expect_error(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
-                           cells = 1e4, method = "lists"))
+  expect_true(!is.null(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
+                                   cells = 1e4)$p.bounds))
   # Brown's U_d^2: exact by the lists (full enumeration: 0.0927763699680...),
   # upper bound by the grid
   b <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), variant = "brown")

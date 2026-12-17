@@ -13,13 +13,10 @@ table_test(table, stat = c("prob", "chisq"), threads = 1, max_seconds = 0)
 
 \item{threads}{Threads for tables with at least 3 rows and 3 columns.}
 
-\item{max_seconds}{If positive, the call stops after this time. First
-Chernoff bounds of the conditional law, then the exact search until
-0.45 \code{max_seconds} (1 s when a certified bound below 1e-10 is
-known); when it does not finish, certified bounds from the conditional
-law of the statistic (Fourier method, Chernoff bounds on the lattice of
-partial sums) and a bound search use the rest of the time. The result
-then gives certified bounds \code{p.bounds} (lower, upper);
+\item{max_seconds}{If positive, the call stops after this time. First a
+Chernoff bound with Young's inequality, then the exact search, then, if
+it does not finish, the Fourier method until \code{max_seconds}. The
+result then gives certified bounds \code{p.bounds} (lower, upper);
 \code{p.value} is the upper bound.}
 }
 \value{

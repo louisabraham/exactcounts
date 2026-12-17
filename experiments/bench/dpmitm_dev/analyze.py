@@ -67,17 +67,16 @@ def join_count(d):
     if d["family"] != "ranks":
         return d.get("join_searches")
     if d.get("method") == "dp-ranksum":
-        return d.get("states_max")
+        return None
     return d.get("mitm_listB")
 
 
 def aux_count(d):
-    """tables: transitions of the network (discovery); ranks DP: transitions
-    (row, x) kept; MITM: keys."""
+    """tables: transitions of the network (discovery); ranks MITM: keys."""
     if d["family"] != "ranks":
         return d.get("trans_total")
     if d.get("method") == "dp-ranksum":
-        return sum(d["dp_moves_fwd"]) + sum(d["dp_moves_bwd"])
+        return None
     return d.get("mitm_keys")
 
 
@@ -93,8 +92,9 @@ def conj(fam, shape, method):
 
 
 def fit(ns, ys):
-    ns, ys = np.asarray(ns, float), np.asarray(ys, float)
-    m = (ys > 0) & np.isfinite(ys)
+    ns, ys = np.asarray(ns, float), np.asarray(ys, float)  # None -> nan
+    with np.errstate(invalid="ignore"):
+        m = np.isfinite(ys) & (ys > 0)
     ns, ys = ns[m], ys[m]
     if len(ns) < 2:
         return None

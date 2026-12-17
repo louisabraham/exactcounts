@@ -6,29 +6,59 @@ This note gives the method, the proofs and the results of the bounds in
 
 ## 1. Result
 
-Before: 30 published tests with counts had no exact p-value and no certified
-decision (29 r x c tables with Pearson X^2, 1 discrete Watson U^2 test).
-After (`data/published_tests/published_tests.json`, 60 s protocol of
-`recompute.py`): **all 30 have a certified decision at their level 0.05**
-(26 significant, 4 not significant). The table is in section 8.
+There are two bounds:
 
-- 19 tables with p_upper <= 2e-6: Chernoff upper bounds by Hoelder's
-  inequality (section 3.4) for 13 of them (12 in about 1 s: the bound is
-  below 1e-10, so the exact search stops after 1 s), on the lattice of
-  partial sums (section 3.5) for 5, and the Fourier method for 1.
-- 10 tables with p from 1e-5 to 0.8: the Fourier method (section 3.7) gives
-  two-sided bounds for 9 of them, for example [0.00596, 0.00611] for a 4 x 4
-  table with N = 1449 (approximate p 0.0059) and [0.109, 0.165] for a 4 x 4
-  table with N = 34104 (approximate p 0.135). The tenth (N = 34104, p near
-  0.002): Hoelder's bound 0.029.
-- The Watson test: the existing grid with 2e8 cells instead of 1e8 (when the
-  bounds of 1e8 cells contain alpha), 6.7 s: [0.0301, 0.0475].
+- **Young's bound** (section 3.4): a Chernoff bound, with Young's inequality
+  for the moment generating function. It is cheap (at most about 1 s) and
+  gives an upper bound when p is far below the level, and a lower bound
+  when p is near 1.
+- **The Fourier method** (sections 3.5 to 3.7): the characteristic function
+  of the statistic on a periodic lattice, and the trigonometric polynomials
+  of Vaaler above and below the indicator of the tail. It gives two close
+  bounds when p is near the level or above it.
 
-All 29 tables are decided within the 60 s of `table_test(T, "chisq",
-max_seconds=60)` with one thread (no extra time was needed). The exact
-search alone (no time limit) did not finish in 25 minutes for three of them.
+The 79 published tables of the dataset that have no exact p-value
+(`table_test(T, "chisq")`, all at the level 0.05), with
+`table_rxc(T, "chisq", 1, max_seconds)` (`table_2xk` for 2 x k), one
+process per table, at most 3 at the same time on a shared 16-core machine
+(section 8):
 
-Two more rows (Brown's U_d^2) now have a statistic and a decision (section 9).
+| limit | decided | same decision as recorded | Young's bound gives p_upper | the Fourier method gives p_upper | two-sided (p_lower > 0) | sum of the times |
+|---|---|---|---|---|---|---|
+| 60 s | 79 | 79 | 65 | 14 | 13 | 1078 s |
+| 10 s | 79 | 79 | 66 | 13 | 11 | 336 s |
+
+- 49 tables: Young's bound is below 1e-10 (3.4e-18 to 6e-11), so the
+  exact search stops after 1 s; time 1.0 to 2.0 s.
+- 16 more tables (17 at 10 s): p_upper from Young's bound, 1.5e-10 to
+  1.7e-6 (and 0.029 for `random_pmc-232-24` at 10 s; at 60 s the Fourier
+  method gives 0.0093 for it).
+- 14 tables (13 at 10 s): the Fourier method gives the smallest p_upper
+  (6 not significant, p from 0.078 to 0.8; 8 significant, p from 4e-7 to
+  0.022). Young's bound alone does not decide 8 of the 79 tables (5 not
+  significant; 3 significant, p from 0.003 to 0.022): the Fourier method
+  decides them, at 60 s and at 10 s. For example
+  [0.00597, 0.00609] (60 s) and [0.00583, 0.00624] (10 s) for a 4 x 4 table
+  with N = 1449, and [0.115, 0.157] (60 s) and [0.080, 0.207] (10 s) for a
+  4 x 4 table with N = 34104 (approximate p 0.135).
+
+Each interval overlaps the interval that was stored in the dataset (the
+same tables, computed before with four bounds): no bound contradicts
+another one. For the tables with a small p, the old version had a lower
+bound (the old bound search gave p_lower > 0 for 41 tables); now p_lower =
+0 for most of them. For the decision, only p_upper < 0.05 counts there.
+
+Before this change, the code also had a Chernoff bound on the lattice and a
+second pass of the stopped search ("bound search"). Without them the code is
+about 440 lines shorter, and no decision changes. The two hardest tables
+(N = 34104, 4 x 4, `random_pmc-232-16` and `random_pmc-232-26`) are now
+decided in 10 s (section 4): the exact search stops earlier when the
+Fourier method needs the time, the bounds are computed after each
+frequency, and the lattice is chosen for the time that is left (2^23 points,
+0.9 s per sum, instead of 2^24 or 2^25).
+
+The Watson test and Brown's U_d^2 (two more rows of the same study) do not
+use these bounds; section 9 has Brown's U_d^2.
 
 ## 2. Setting
 
@@ -154,9 +184,10 @@ returned log bound is the computed one plus all these terms.
 
 s is chosen by a grid of 14 values and 18 golden-section steps (any s is
 valid). Then the windows are made again with B from the bound found, and
-the search is done again.
+the search is done again. The same is done for 1 - p (a lower bound of p,
+useful when p is near 1).
 
-### 3.5 Exact W(s) on the lattice of partial sums
+### 3.5 The lattice of partial sums
 
 Let the units be the columns (or the rows: the code takes the cheaper
 choice). Column j gives K_j(y) = prod_i phi_ij(y_i) on the slab {y in Z^r:
@@ -172,18 +203,16 @@ Per K~_c = Per(K~_1 * ... * K~_c), so its value at R~ mod M is
 
     V = W(z) + sum_{w != 0} (K~_1 * ... * K~_c)(R~ + M w).        (1)
 
-Theorem 2. For real z = s, V >= W(s). For complex z, |V - W(z)| <=
-V_0 - W_G(0), where V_0 is (1) for the moduli |phi_ij| and W_G(0) >= W0 (1 -
-eps_G).
+Theorem 2. For z = i w (w real), |V - W(z)| <= V_0 - W_G(0), where V_0 is
+(1) for z = 0 and W_G(0) >= W0 (1 - eps_G).
 
-Proof. For real s every term of (1) is >= 0. For complex z, each term of
-the sum in (1) is at most, in modulus, the same term with |phi_ij|; this
-sum is V_0 - W_G(0). By Lemma 2 with z = 0, W_G(0) = W0 P(G) >= W0 (1 -
-eps_G).
+Proof. |phi_ij(x)| for z = i w is phi_ij(x) for z = 0, so each term of the
+sum in (1) is at most, in modulus, the same term for z = 0; for z = 0 the
+terms are >= 0 and their sum is V_0 - W_G(0). By Lemma 2 with z = 0,
+W_G(0) = W0 P(G) >= W0 (1 - eps_G).
 
-So Lemma 3 with V in place of W(s) is a certified bound for any M: a small
-M only makes it larger (the code takes the periods with an estimated
-aliased mass below 0.02 for the Chernoff bound).
+So the aliased mass is computed (with z = 0), not assumed: a small M only
+makes the error larger.
 
 The cyclic convolution at t = R~ mod M is (1/n) sum_theta prod_j F_j(theta)
 e^{2 pi i theta.t / M}, n = prod M_d, F_j = DFT of Per K~_j. The kernels
@@ -218,6 +247,19 @@ sin there (typical libraries: below one). The entries of a kernel are sums of
 at most m_e terms (m_e from the widths of the windows and the periods), each
 a product of K + 1 complex factors: g_j = (1 + input error)(1 + gam(3K + 6))
 (1 + gam(m_e + 2)) - 1.
+
+Size. The periods are powers of 2, doubled until a Gaussian estimate of the
+aliased mass is below a goal delta. The lattice has at most nmax = 2^25
+points (two arrays of complex numbers: 1 GB). The number of coordinates is
+min(r, c) - 1, so the size grows fast with the smaller dimension. With
+balanced totals, a lattice with delta <= 0.05 fits for N up to about: 10^7
+(3 rows), 40000 (4 rows), 2650 (5 rows), 680 (6 rows), 200 (7 rows); none
+for 8 rows or more (rows: the smaller dimension). When no lattice fits,
+only Young's bound is left: the result is valid, and the text of `method`
+ends with "lattice too large". In the dataset, no lattice fits for 4 of the
+79 tables (7 x 16 and 7 x 8 with N = 2442, 5 x 5 and 5 x 16 with N =
+50825); Young's bound decides all 4 (it is below 1e-5, so the Fourier
+method is not tried and the text does not say it).
 
 ### 3.6 Characteristic function
 
@@ -279,15 +321,20 @@ is at least lim. Hence S-(X) 1_G <= 1{T >= lim} + 1{T̂ not in [T0, T0 + P)}
 because q is an integer.
 
 In the code: T0 is the smallest T̂ on G, or a larger value with P(T̂ < T0,
-G) <= 1e-4 times the target (lower Chernoff bound, Hoelder); P is such that
-P(T̂ >= T0 + P, G) <= 1e-4 times the target (upper Chernoff bound, Hoelder);
-both tails are then bounded again at the chosen T0 and P. chi_0 = P(G) is in
+G) <= 1e-4 times the target (Young's bound of the lower tail); P is such
+that P(T̂ >= T0 + P, G) <= 1e-4 times the target (Young's bound of the
+upper tail); both tails are then bounded again at the chosen T0 and P (with
+the same s). The target is min(p_upper, 1 - p_lower) of Young's bound. chi_0 = P(G) is in
 [1 - eps_G, 1] and the code takes the end that makes the bound larger (upper)
 or smaller (lower). The chi_q come from the lattice (section 3.6), q = 1 ...
 H, with chi_{-q} = conj(chi_q); the error of the sum is sum_q 2 |s_q| err_q,
 plus the error of the computed coefficients (the angles 2 pi q al have an
-error <= 8u (2 pi q |al| + 4)), plus the rounding of the sum. H = 4, 8, 16,
-... until p_upper - p_lower <= 2 % of p_upper, the time limit, or H = 4096.
+error <= 8u (2 pi q |al| + 4)), plus the rounding of the sum. The bounds of degree H are computed
+after the frequency H, for H = 1, ..., 16 and then each time that H has
+grown by 1/16 (a stop at the time limit keeps the bounds of the last H),
+until p_upper - p_lower <= 2 % of p_upper, the time limit, or H = 4096. A
+new frequency is not started when the time of the last one is more than
+the time that is left.
 
 The width of the interval is about P f(lim) / (H + 1), f the density of T
 near lim (the Fejer kernel at the end al of the arc): the method suits p
@@ -296,72 +343,93 @@ section 3.4 is above 1e-5.
 
 ### 3.8 Combination
 
-All bounds are valid at the same time, so the result is the intersection:
-max of the lower bounds, min of the upper bounds (with the old bound search
-of `rxc.hpp` and the old a priori bound `log_bound`). A stop by the time
-limit at any point keeps the bounds found so far: each one is kept as soon as
-it is computed.
+Both bounds are valid at the same time, so the result is the largest lower
+bound and the smallest upper bound. A stop by the time limit at any point
+keeps the bounds found so far: each one is kept as soon as it is computed.
 
 ## 4. Use in table_rxc
 
 With `max_seconds > 0` (times from the start of the call):
 
-1. Chernoff bounds with Hoelder (section 3.4), up to 0.05 `max_seconds`.
-2. The exact search, until 0.45 `max_seconds`. When the upper bound of step
-   1 (or `log_bound`) is below 1e-10, the search stops after 1 s and the
-   result is the bound (the old rule, now with the new bound).
-3. If the search stops: Fourier method (section 3.7) if the upper bound is
-   above 1e-5, then Chernoff bounds on the lattice (section 3.5), until 0.9
-   `max_seconds`; then the old bound search until `max_seconds`, unless the
-   interval is narrower than 2 % of p_upper.
+1. Young's bound (section 3.4), at most 0.1 `max_seconds`. Then the plan of
+   the Fourier method (windows, tilt and lattice).
+2. The exact search. When Young's upper bound is below 1e-10, the search
+   stops after at most 1 s: the decision does not depend on the exact value.
+   Else the search stops when the time left is the time that the Fourier
+   method needs: 1000 lattice sums (estimated from the size of the
+   lattice), at most 0.8 `max_seconds`. When the Fourier method cannot be
+   used (no lattice fits, or Young's bound is below 1e-5), the search has
+   all the time.
+3. When the search stops (time, or the memory limit of 1e8 transitions):
+   the Fourier method until `max_seconds`, or until the interval is narrow
+   (width <= 2 % of p_upper).
 
-With `max_seconds = 0` and the memory limit of the search: the Chernoff
-bounds of section 3.4 (fast), then the old bound search (as before); the
-lattice methods need a time limit.
+With `max_seconds = 0`, only the memory limit stops the search; steps 1 and
+3 then run after it, without a time limit (H up to 4096).
 
-Parameters: lattice of at most 2^25 points (1 GB: two complex arrays). The
-Fourier plan takes the smallest aliasing goal (1e-5, 1e-4, 1e-3, 3e-3) that
-fits and leaves time for about 9 lattice sums.
+Choice of the lattice. A small lattice is fast but has a large aliased mass
+delta. The error of the bounds is about 2 delta + target / H, where H is the
+number of lattice sums that fit in the time of the method. The plan tries
+delta = 1e-5, 1e-4, 1e-3, 1e-2 and 5e-2 and keeps the lattice with the
+smallest value. The time of a sum is estimated as 1e-9 s times
+U n (log2 n + 4) plus the number of kernel terms (U units, n points); the
+measured time was 0.5 to 1 times this estimate.
+
+Why these values. The Fourier method with H sums gives an interval of
+width about P f(lim) / H; for the tables of the dataset, H from 8 to 32
+decides, and H near 1000 gives the 2 % width. The exact search was useful
+only for tables that it finishes in a few seconds; the tables of the
+dataset that need the Fourier method do not finish in 25 minutes. With 0.8
+`max_seconds` for the Fourier method, the two tables with N = 34104 get
+about 9 sums at 10 s, enough for H = 8. The old code at 10 s (0.45
+`max_seconds` for the search, bounds at H = 4, 8, 16, ...) gave [0, 0.45]
+for `random_pmc-232-16` (H = 4) and [5.5e-6, 1] for `random_pmc-232-26`
+(a lattice of 2^25 points, no bound of the Fourier method).
 
 ## 5. Cost
 
-- Section 3.4: one 1-D convolution per unit and per value of s; about 64
-  values of s. Less than 0.1 s for N = 1500, 0.5 to 2 s for N = 34104 to
-  73129 (16 cells per unit).
-- Section 3.5/3.6: per value of z, the kernels (a loop over the box of the
-  windows, about 1e5 to 1e8 terms) and c FFTs of n points, n = 2^16 to 2^25:
-  0.02 s (N = 1068, 4 x 5) to 4 s (N = 34104, 4 x 4, n = 2^25), one thread.
-- Section 3.7: H + 1 lattice sums. H = 16 is enough for most of the tests of
-  the dataset.
-
-The exact network search of the same tables did not finish in 25 minutes
-for three of them (noparking, 301-2, gov: runs with no time limit, stopped
-at 1500 s).
+- Young's bound: one 1-D convolution per unit and per value of s; about 64
+  values of s. Less than 0.1 s for N = 1500, up to 1 s for N = 2283214
+  (2 x 5).
+- One lattice sum (section 3.5): the kernels (a loop over the box of the
+  windows, about 1e5 to 1e8 terms) and U FFTs of n points, n = 2^14 to 2^25:
+  1 ms (n = 2^14, 3 x 6) to 0.9 s (n = 2^23, 4 x 4, N = 34104), one thread.
+  The FFT takes most of the time for the large lattices. A version of the
+  FFT that copies blocks of lines to a buffer (for the cache) was not
+  faster on this machine, so the FFT is unchanged.
+- The Fourier method: H + 1 lattice sums.
 
 ## 6. Tests
 
-`core/tests/test_rxc.cpp` (18393 checks, 0 failures), part 2g: 388 random
-tables (r, c <= 4, N <= 53; X^2 and the probability statistic), full
-enumeration in long double:
+`core/tests/test_rxc.cpp` (13033 checks, 0 failures):
 
-- eps_G >= P(not G) (windows of depth 3 to 14, so G matters);
-- Hoelder bound >= E[e^{sT} 1_G] for s in {-1, -0.3, 0.1, 0.3, 0.45};
-- lattice bound >= E[e^{sT} 1_G], also with periods so small that the
-  aliasing is heavy, and close to it (within 5 %) with small aliasing;
-- |computed chi(w) - chi(w)| <= its error bound, and < 1e-8 without
-  aliasing;
-- p_lower <= p <= p_upper for tail_bounds with each method alone and all
-  together, also with 8 frequencies and a lattice of 256 points;
-- the Vaaler polynomials: S- <= I <= S+ on 4000 points, H = 1, 4, 13, 64;
-- part 2h: table_rxc with max_seconds = 0.02 on 4 x 4, 4 x 3 and 3 x 5
-  tables (N = 149 to 170; X^2 and the probability statistic): the interval
-  contains the exact p.
+- part 2f: `table_rxc` with the exact search stopped at many points
+  (`detail_rxc::max_transitions` = 0, 5 or 50), with a time limit of 0.02 s
+  or without a time limit: 400 random tables (r = 2..4, c = 3..5, N = 8 to
+  77; X^2 and the probability statistic), 648 stopped searches, p from
+  1.6e-30 to 0.998: p_lower <= p <= p_upper (exact p from the exact
+  search). p_lower > 0 for 451 of them; the Fourier method gave a bound for
+  485.
+- part 2g: 384 random tables (r, c <= 4, N <= 53), full enumeration in long
+  double: eps_G >= P(not G) (windows of depth 3 to 14, so G matters);
+  Young's bound >= E[e^{sT} 1_G] for s in {-1, -0.3, 0.1, 0.3, 0.45}; the
+  lattice sum for z = 0 is >= P(G), and close to it with small aliasing;
+  |computed chi(w) - chi(w)| <= its error bound (also with periods so small
+  that the aliasing is heavy), and < 1e-8 without aliasing; p_lower <= p <=
+  p_upper for Young's bound alone, with the Fourier method, and with 8
+  frequencies and a lattice of 256 points; the Vaaler polynomials: S- <= I
+  <= S+ on 4000 points, H = 1, 4, 13, 64.
+- part 2h: `table_rxc` with max_seconds = 0.02 on 4 x 4, 4 x 3 and 3 x 5
+  tables (N = 149 to 170): the interval contains the exact p.
+- part 4: a 6 x 6 table (N = 1455) and a 5 x 16 table (N = 80401) with
+  max_seconds = 0.05: no lattice fits, and `method` says it.
 
-With 1200 random cases instead of 400: 55070 checks, 0 failures. The other
-C++ test programs pass. `python -m pytest python/tests`: 301 passed. R
-(testthat): 955 checks, 0 failures.
+`core/tests/test_tails.cpp` and `core/tests/test_ranks.cpp` pass. The exact
+p-values of 1200 random tables (600 tables, both statistics, 2 x 2 to 5 x
+6, p down to 7.5e-203) are equal before and after this change to a
+relative 3.5e-15.
 
-## 7. Prototypes
+## 7. Prototypes and tools
 
 `prototypes/chi_square_comparison.py`: the chi-square model of the Chernoff
 bound, of a hybrid (some degrees of freedom exact) and of a linear program on
@@ -370,56 +438,57 @@ bound is not enough at p = 0.006 to 0.13 (a factor 8 to 16).
 `prototypes/holder_chernoff.py`: the first prototype of section 3.4 (no
 windows). `tools/run_table.cpp`: `table_rxc` with a time limit on one table.
 `tools/bounds_only.cpp`: the bounds of `rxc_bounds.hpp` alone on the tables
-of `tools/tables.txt` (compile with `-DRXCB_TRACE` for the plans and the
-bounds at each H). `make_certificates.py`: `certificates.json` (one JSON row
-per test) and the table below, from the dataset.
+of `tools/tables.txt` (mode 0: Young's bound; 1: also the Fourier method;
+compile with `-DRXCB_TRACE` for the bounds at each H).
+`make_certificates.py`: `certificates.json` (one JSON row per test) and a
+table, from the dataset.
 
-## 8. The 30 tests
+## 8. The 79 tables
 
-Bounds of `table_test(T, "chisq", max_seconds=60)` (r x c rows) or of
-`watson_test` (the last 3 rows), as stored in the dataset by `recompute.py`
-(the old bounds: the dataset before). Decision: certified at alpha = 0.05.
-Time: wall time of the bound call in `results/runs_60s.txt` (a separate run of
-the same calls, 6 at a time on a 16-core machine; the dataset keeps the time
-of the exact call, 60 = stopped), or of the dataset for the last 3 rows. The
-methods: those that gave the final lower and upper bounds ("memory limit" or
-"time limit": why the exact search stopped). One JSON row per test with all
-the values: `certificates.json`.
+The tables of `data/published_tests` with `table_test(T, "chisq")` and no
+exact p-value (`exact_status` not "ok"), level 0.05 for all. Bounds of
+`table_rxc(T, "chisq", 1, max_seconds)` (2 x k: `table_2xk`) at 60 s and at
+10 s; time: wall time of the call. "Stored": the interval in the dataset
+before this change (four bounds). "lower, upper": the bound that gave each
+side. All decisions are equal to the stored ones (73 significant, 6 not
+significant).
 
-| id | shape | N | approx p | old bounds | new bounds | decision at 0.05 | time (s) | methods of the bounds |
-|---|---|---|---|---|---|---|---|---|
-| random_pmc-175-21 | 3x4 | 9898 | 1.77e-09 | [1.31e-10, 0.0567] | [1.2e-10, 6.02e-08] | significant | 60.0 | (memory limit; lower: none; upper: chernoff-lattice; bound search) |
-| random_pmc-232-14 | 4x4 | 34104 | 0.799 | [0.0497, 1] | [0.738, 0.857] | not significant | 59.3 | (time limit; lower: fourier; upper: fourier) |
-| random_pmc-232-16 | 4x4 | 34104 | 0.135 | [1.04e-10, 1] | [0.109, 0.165] | not significant | 54.9 | (time limit; lower: fourier; upper: fourier) |
-| random_pmc-232-24 | 4x4 | 34104 | 0.0019 | [1.34e-16, 1] | [1.34e-16, 0.029] | significant | 52.9 | (time limit; lower: none; upper: chernoff-hoelder; bound search) |
-| random_pmc-232-26 | 4x4 | 34104 | 0.354 | [5.54e-06, 1] | [0.188, 0.569] | not significant | 56.9 | (time limit; lower: fourier; upper: fourier) |
-| random_pmc-232-3 | 4x4 | 34104 | 1.66e-65 | [6.71e-254, 1] | [0, 5.9e-18] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-232-35 | 3x4 | 34104 | 9.39e-13 | [1.61e-17, 0.993] | [0, 4.89e-11] | significant | 1.1 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-301-2 | 4x5 | 1068 | 0.0222 | [0.001, 0.352] | [0.0219, 0.0222] | significant | 38.5 | (memory limit; lower: fourier; upper: fourier) |
-| random_pmc-326-1 | 3x8 | 22093 | 0.00303 | [7.57e-16, 1] | [0.00298, 0.00307] | significant | 60.0 | (memory limit; lower: fourier; upper: fourier) |
-| random_pmc-326-7 | 3x7 | 22091 | 9.81e-13 | [8.57e-74, 0.654] | [8.57e-74, 1.52e-10] | significant | 60.0 | (memory limit; lower: none; upper: chernoff-lattice; bound search) |
-| random_pmc-678-10 | 3x7 | 2444 | 2.75e-08 | [3.72e-11, 0.147] | [3.72e-11, 7.14e-07] | significant | 60.0 | (memory limit; lower: none; upper: chernoff-lattice; bound search) |
-| random_pmc-678-11 | 4x16 | 2419 | 8.81e-23 | [1.4e-63, 1] | [0, 1.76e-17] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-678-12 | 4x8 | 2419 | 3.11e-13 | [2.89e-36, 1] | [0, 5.96e-11] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-678-7 | 3x16 | 2442 | 2.32e-94 | [0, 0.187] | [0, 1.16e-17] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-678-8 | 7x16 | 2442 | 7.24e-29 | [5.56e-73, 1] | [0, 2.62e-17] | significant | 1.1 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-678-9 | 7x8 | 2442 | 3.95e-09 | [1.2e-32, 1] | [1.2e-32, 1.68e-06] | significant | 60.0 | (time limit; lower: none; upper: chernoff-hoelder; bound search) |
-| random_pmc-859-3 | 4x5 | 50825 | 4.7e-251 | [0, 1] | [0, 6.96e-18] | significant | 1.1 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-859-4 | 5x16 | 50825 | 5.61e-137 | [0, 1] | [0, 2.56e-17] | significant | 1.2 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-b149-17 | 3x5 | 10157 | 3.59e-10 | [6.03e-13, 0.296] | [6.03e-13, 1.42e-08] | significant | 60.0 | (memory limit; lower: none; upper: chernoff-lattice; bound search) |
-| random_pmc-b149-28 | 3x5 | 15449 | 1.02e-21 | [3.4e-25, 0.201] | [0, 6.44e-18] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-b149-34 | 3x5 | 11051 | 5.27e-28 | [4.6e-32, 0.289] | [0, 5.54e-18] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-b149-40 | 3x5 | 11144 | 0.000139 | [1.74e-06, 0.287] | [0.000138, 0.00014] | significant | 21.2 | (memory limit; lower: fourier; upper: fourier) |
-| random_pmc-b149-5 | 3x4 | 73129 | 1.06e-37 | [2.41e-41, 0.854] | [0, 4.37e-18] | significant | 1.0 | (time limit; lower: none; upper: chernoff-hoelder) |
-| random_pmc-b149-6 | 3x5 | 73122 | 1.31e-29 | [2.55e-35, 0.862] | [0, 5.63e-18] | significant | 1.1 | (time limit; lower: none; upper: chernoff-hoelder) |
-| medicine_h-akhtar-gov | 4x6 | 1452 | 0.127 | [3.34e-08, 1] | [0.125, 0.128] | not significant | 60.0 | (memory limit; lower: fourier; upper: fourier) |
-| medicine_h-akhtar-noparking | 4x4 | 1449 | 0.00592 | [6.71e-05, 0.724] | [0.00596, 0.00611] | significant | 60.0 | (memory limit; lower: fourier; upper: fourier) |
-| medicine_h-akhtar-speedtix | 4x4 | 1449 | 3.39e-06 | [1.5e-24, 0.776] | [2.71e-27, 1.14e-05] | significant | 60.0 | (memory limit; lower: none; upper: fourier; bound search) |
-| psych_h-anand19_i7 | 4x5 | 366 | 4.25e-07 | [1.75e-10, 0.228] | [2.95e-07, 9.45e-07] | significant | 60.0 | (memory limit; lower: fourier; upper: fourier) |
-| econ_h-cruz-1 | 4x5 | 654 | 1.94e-11 | [1.3e-30, 0.526] | [1.25e-30, 1.61e-09] | significant | 60.0 | (memory limit; lower: none; upper: chernoff-lattice; bound search) |
-| cvm_h-lesperance16_u2 | k=9 | 121 | 0.0388 | [0.0278, 0.053] | [0.0301, 0.0475] | significant | 6.7 | Watson grid, 2e8 cells |
-| cvm_h-humphreys17_marriages_brown | k=4 | 100 | 0.123 | - | [0.0928, 0.0928] | not significant | 0.0 | Brown: lists of the Watson chain (exact) |
-| cvm_h-humphreys17_martins_brown | k=8 | 253 | 4.75e-06 | - | [0, 1.24e-05] | significant | 4.8 | Brown: upper bound from Watson's U^2 |
+The 48 tables not listed: Young's upper bound is below 1e-10 (from 3.8e-18
+to 6e-11), time 1.0 to 1.2 s at 60 s and at 10 s.
+
+| id | shape | N | approx p | stored bounds | 60 s: bounds | time (s) | lower, upper | 10 s: bounds | time (s) | lower, upper |
+|---|---|---|---|---|---|---|---|---|---|---|
+| random_pmc-232-14 | 4x4 | 34104 | 0.799 | [0.738, 0.857] | [0.752, 0.845] | 59.7 | fourier, fourier | [0.668, 0.919] | 9.7 | fourier, fourier |
+| random_pmc-33-2 | 3x6 | 3308 | 0.42 | [0.244, 0.501] | [0.416, 0.424] | 58.1 | fourier, fourier | [0.416, 0.424] | 8.7 | fourier, fourier |
+| random_pmc-232-26 | 4x4 | 34104 | 0.354 | [0.188, 0.569] | [0.309, 0.404] | 59.2 | fourier, fourier | [0.229, 0.504] | 9.6 | fourier, fourier |
+| random_pmc-232-16 | 4x4 | 34104 | 0.135 | [0.109, 0.165] | [0.115, 0.157] | 59.0 | fourier, fourier | [0.0796, 0.207] | 9.7 | fourier, fourier |
+| medicine_h-akhtar-gov | 4x6 | 1452 | 0.127 | [0.125, 0.128] | [0.125, 0.128] | 38.1 | fourier, fourier | [0.123, 0.13] | 10.0 | fourier, fourier |
+| random_pmc-b149-11 | 3x5 | 10702 | 0.0783 | [0.0537, 0.154] | [0.0773, 0.0789] | 59.2 | fourier, fourier | [0.0773, 0.0789] | 9.1 | fourier, fourier |
+| random_pmc-301-2 | 4x5 | 1068 | 0.0222 | [0.0219, 0.0222] | [0.0218, 0.0223] | 25.1 | fourier, fourier | [0.0216, 0.0224] | 10.0 | fourier, fourier |
+| random_pmc-232-24 | 4x4 | 34104 | 0.0019 | [1.34e-16, 0.029] | [0, 0.00931] | 59.6 | none, fourier | [0, 0.029] | 8.7 | none, young |
+| medicine_h-akhtar-noparking | 4x4 | 1449 | 0.00592 | [0.00596, 0.00611] | [0.00597, 0.00609] | 45.4 | fourier, fourier | [0.00583, 0.00624] | 10.0 | fourier, fourier |
+| random_pmc-326-1 | 3x8 | 22093 | 0.00303 | [0.00298, 0.00307] | [0.00299, 0.00306] | 48.6 | fourier, fourier | [0.00292, 0.00313] | 10.0 | fourier, fourier |
+| random_pmc-b149-40 | 3x5 | 11144 | 0.000139 | [0.000138, 0.00014] | [0.000138, 0.000141] | 16.8 | fourier, fourier | [0.000137, 0.000141] | 10.0 | fourier, fourier |
+| random_pmc-347-21 | 3x4 | 20027 | 1.71e-05 | [1.23e-05, 0.000208] | [2.02e-06, 4.06e-05] | 12.2 | fourier, fourier | [1.95e-06, 4.08e-05] | 10.0 | fourier, fourier |
+| medicine_h-akhtar-speedtix | 4x4 | 1449 | 3.39e-06 | [2.71e-27, 1.14e-05] | [6.32e-07, 9.09e-06] | 60.0 | fourier, fourier | [0, 4.55e-05] | 10.0 | none, fourier |
+| random_pmc-678-10 | 3x7 | 2444 | 2.75e-08 | [3.72e-11, 7.14e-07] | [0, 1.69e-06] | 4.9 | none, young | [0, 1.69e-06] | 4.7 | none, young |
+| random_pmc-678-9 | 7x8 | 2442 | 3.95e-09 | [1.2e-32, 1.68e-06] | [0, 1.68e-06] | 60.0 | none, young | [0, 1.68e-06] | 10.0 | none, young |
+| psych_h-anand19_i7 | 4x5 | 366 | 4.25e-07 | [2.95e-07, 9.45e-07] | [2.79e-07, 9.62e-07] | 34.3 | fourier, fourier | [0, 2.67e-06] | 10.0 | none, fourier |
+| rxc_h-hein-1 | 4x5 | 887 | 8.64e-11 | [3.3e-10, 0.000118] | [0, 8.41e-07] | 16.9 | none, young | [0, 8.41e-07] | 10.0 | none, young |
+| ext_smallp-hh_ferritin | 2x10 | 207855 | 2.65e-16 | [4.45e-09, 2.84e-08] | [0, 4.64e-07] | 60.5 | none, young | [0, 4.64e-07] | 10.0 | none, young |
+| random_pmc-b149-33 | 3x4 | 11091 | 2.66e-09 | [1.29e-09, 0.000241] | [0, 2.15e-07] | 16.6 | none, young | [0, 2.15e-07] | 10.0 | none, young |
+| random_pmc-33-3 | 3x5 | 3308 | 7.01e-10 | [8.89e-10, 0.000153] | [0, 1.26e-07] | 7.7 | none, young | [0, 1.26e-07] | 7.7 | none, young |
+| random_pmc-175-21 | 3x4 | 9898 | 1.77e-09 | [1.2e-10, 6.02e-08] | [0, 8.39e-08] | 9.4 | none, young | [0, 8.39e-08] | 9.5 | none, young |
+| random_pmc-326-4 | 3x4 | 22030 | 1.45e-09 | [3.76e-10, 0.000442] | [0, 7.02e-08] | 17.0 | none, young | [0, 7.02e-08] | 10.0 | none, young |
+| random_pmc-b149-17 | 3x5 | 10157 | 3.59e-10 | [6.03e-13, 1.42e-08] | [0, 2.04e-08] | 7.3 | none, young | [0, 2.04e-08] | 6.8 | none, young |
+| random_pmc-343-8 | 2x8 | 12927 | 2.17e-10 | [1.01e-10, 2.25e-09] | [0, 8.89e-09] | 60.1 | none, young | [0, 8.89e-09] | 10.1 | none, young |
+| random_pmc-b149-22 | 3x5 | 14619 | 2.62e-11 | [9.58e-11, 2.88e-05] | [0, 6.36e-09] | 60.2 | none, young | [0, 6.36e-09] | 10.0 | none, young |
+| econ_h-cruz-1 | 4x5 | 654 | 1.94e-11 | [1.25e-30, 1.61e-09] | [0, 4.39e-09] | 12.3 | none, young | [0, 4.39e-09] | 10.0 | none, young |
+| random_pmc-b149-16 | 3x4 | 10153 | 1.87e-11 | [1.56e-11, 0.000232] | [0, 3.26e-09] | 12.4 | none, young | [0, 3.26e-09] | 10.0 | none, young |
+| econ_h-cruz-2 | 4x5 | 654 | 1.94e-11 | [3.18e-17, 0.000167] | [0, 1.59e-09] | 20.3 | none, young | [0, 1.59e-09] | 10.0 | none, young |
+| random_pmc-326-7 | 3x7 | 22091 | 9.81e-13 | [8.57e-74, 1.52e-10] | [0, 1.71e-10] | 15.1 | none, young | [0, 1.71e-10] | 10.0 | none, young |
+| random_pmc-175-19 | 3x4 | 9898 | 1.64e-12 | [1.33e-13, 0.0085] | [0, 1.53e-10] | 10.4 | none, young | [0, 1.53e-10] | 10.0 | none, young |
+| random_pmc-133-1 | 2x5 | 2283214 | 0 | [0, 0] | [0, 3.79e-18] | 2.0 | none, young | [0, 3.79e-18] | 2.0 | none, young |
 
 ## 9. Brown's U_d^2 (two more rows)
 

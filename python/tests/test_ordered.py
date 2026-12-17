@@ -95,14 +95,13 @@ def test_cvm_bounds_contain_exact(kind, k, n):
         assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
         assert r.p_upper - r.p_lower < 0.1   # small n: atoms of the statistic near w
         assert not r.exact and r.method == "markov-chain-grid-dp"
-        # lists: exact when the values fit, bounds when they are merged
+        # exact when the values fit in the lists, else bounds
         r = cvm_test(x.tolist(), p.tolist(), stat=kind)
         assert r.exact and r.p_lower == r.p_upper == r.pvalue
         assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
         for grid in (2, 9):
-            r = cvm_test(x.tolist(), p.tolist(), stat=kind, grid=grid, method="lists")
+            r = cvm_test(x.tolist(), p.tolist(), stat=kind, grid=grid)
             assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
-            assert r.method == "markov-chain-list-dp"
 
 
 def test_watson_bounds_contain_exact():
@@ -121,13 +120,12 @@ def test_watson_bounds_contain_exact():
         assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
     # too many pairs for the lists
     x, p = [12, 9, 25, 30, 14, 10], [0.1, 0.15, 0.2, 0.25, 0.2, 0.1]
-    with pytest.raises(RuntimeError):
-        watson_test(x, p, cells=1e4, method="lists")
+    assert not watson_test(x, p, cells=1e4).exact
     with pytest.raises(ValueError):
-        cvm_test(x, p, method="intervals")
+        cvm_test(x, p, method="lists")
     g = watson_test(x, p, cells=1e6)
     assert not g.exact and g.method == "markov-chain-grid-dp"
-    e = watson_test(x, p, method="lists")
+    e = watson_test(x, p)
     assert e.exact and g.p_lower <= e.pvalue <= g.p_upper
 
 

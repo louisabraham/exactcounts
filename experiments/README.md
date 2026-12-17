@@ -10,7 +10,7 @@ under one protocol (see the docstring of `bench/tools.py`):
 | `bench/isospec/compare.py` | `bench/isospec/results.json`: listing of the most probable outcomes, against IsoSpec and the greedy listing | Section 4.3 |
 
 The existing tools: ExactMultinom (R), `fisher.test`, `wilcox.test(exact =
-TRUE)`, KSgeneral (R), `ks.test(exact = TRUE)`, SciPy's `barnard_exact`. The
+TRUE)` or coin (the faster one), KSgeneral (R), `ks.test(exact = TRUE)`, SciPy's `barnard_exact`. The
 R packages are found in `R_LIBS_USER`, or in `experiments/_rlib` (not in git).
 `frontier.py` skips the points already in `frontier.jsonl`, so it can stop and
 restart.

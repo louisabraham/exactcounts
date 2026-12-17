@@ -4,7 +4,7 @@ NULL
 .stats <- c("chisq", "llr", "cressie_read", "prob")
 
 # the names of the methods (as in the paper) -> those of the C++ core
-.methods <- c(auto = "auto", bypass = "rows", mitm = "mitm", dp = "chain", bb = "bb")
+.methods <- c(auto = "auto", bypass = "rows", mitm = "mitm", dp = "chain")
 
 .probs <- function(p, name = "p") {
   p <- as.numeric(p)
@@ -65,19 +65,16 @@ multinomial_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read",
 #' bounds.
 #'
 #' @inheritParams multinomial_statistic
-#' @param method \code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-#'   from \eqn{k = 6}; see \code{max_seconds}), \code{"bypass"},
+#' @param method \code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+#'   from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
 #'   \code{"mitm"}, \code{"dp"} (exact when it can keep all values of
 #'   the partial statistic, else certified bounds, refined with larger
 #'   grids, from G = 256 bins, until the relative width is at most
-#'   \code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
-#'   Bejerano, Friedman and Tishby, 2004, for comparison; not for
-#'   \code{stat = "prob"}).
+#'   \code{tol} or until \code{max_seconds}).
 #' @param theta If positive, only "p < theta" is needed: a certified upper
 #'   bound on the p-value (Chernoff's inequality for the Poisson
 #'   representation, cost O(k n)) is returned if it is below \code{theta};
-#'   otherwise the computation may still stop as soon as p < theta is
-#'   certain. Use it for very small p-values, whose exact value can be costly
+#'   otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
 #'   for large k.
 #' @param rtol Relative tolerance for ties with the observed statistic.
 #' @param max_seconds Time limit for \code{"auto"} and \code{"dp"} (0: no
@@ -97,7 +94,7 @@ multinomial_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read",
 #'            log10(1 + 1 / (1:9)), method = "dp", max_seconds = 5)
 #' @export
 multinomial_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
-                               lambda = 2 / 3, method = c("auto", "bypass", "mitm", "dp", "bb"),
+                               lambda = 2 / 3, method = c("auto", "bypass", "mitm", "dp"),
                                theta = 0, rtol = 1e-8, max_seconds = 0, tol = 1e-3) {
   stat <- match.arg(stat)
   method <- match.arg(method)
@@ -109,7 +106,7 @@ multinomial_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "p
   out <- r[1]
   if (r[5] == 0) {
     attr(out, "p.bounds") <- c(lower = r[6], upper = r[7])
-    attr(out, "method") <- c("bypass", "mitm", "bb", "dp", "chernoff")[r[8] + 1]
+    attr(out, "method") <- c("bypass", "mitm", "dp", "chernoff")[r[8] + 1]
   }
   out
 }
@@ -127,7 +124,7 @@ multinomial_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "p
 #' @export
 multinomial_test <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
                              lambda = 2 / 3, theta = 0,
-                             method = c("auto", "bypass", "mitm", "dp", "bb"),
+                             method = c("auto", "bypass", "mitm", "dp"),
                              max_seconds = 0, tol = 1e-3) {
   stat <- match.arg(stat)
   method <- match.arg(method)
@@ -155,8 +152,8 @@ multinomial_test <- function(x, p, stat = c("chisq", "llr", "cressie_read", "pro
 #' @inheritParams multinomial_statistic
 #' @param t Threshold.
 #' @param n Number of trials.
-#' @param method \code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-#'   from \eqn{k = 6}), \code{"bypass"} or \code{"mitm"}.
+#' @param method \code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+#'   from \eqn{k = 5}), \code{"bypass"} or \code{"mitm"}.
 #' @return \eqn{P(T(X) < t)} for \eqn{X \sim \mathrm{Mult}(n, p)}.
 #' @examples
 #' multinomial_cdf(5.99, c(0.2, 0.3, 0.5), 20)

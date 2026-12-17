@@ -35,8 +35,8 @@ extreme).}
 \item{t}{Rejection threshold; by default the critical value of level
 \code{alpha} under \code{p}.}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-from \eqn{k = 6}), \code{"bypass"} or \code{"mitm"}.}
+\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+from \eqn{k = 5}), \code{"bypass"} or \code{"mitm"}.}
 }
 \value{
 \eqn{P_q(T_p(X) \ge t)} for \eqn{X \sim \mathrm{Mult}(n, q)}, with

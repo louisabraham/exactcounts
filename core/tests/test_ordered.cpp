@@ -31,14 +31,7 @@ static void check(bool ok, const std::string &what) {
 // A result of cvm_1sample / cvm_2sample against the enumeration `ex`.
 static int n_cvm = 0, n_cvm_exact = 0;
 static double max_err_cvm = 0, max_err_watson = 0;
-static bool throws_any(const std::function<void()> &f) {
-  try {
-    f();
-  } catch (const std::exception &) {
-    return true;
-  }
-  return false;
-}
+
 static void check_sum(const TestResult &c, double ex, const std::string &m, const std::string &tag) {
   const std::string val = " lo=" + std::to_string(c.p_lower) + " ex=" + std::to_string(ex) +
                           " hi=" + std::to_string(c.p_upper);
@@ -50,7 +43,6 @@ static void check_sum(const TestResult &c, double ex, const std::string &m, cons
     check(c.p_lower == c.p_upper && std::fabs(c.pvalue - ex) <= 1e-13, tag + " exact" + val);
   }
   check(m != "grid" || c.method == "markov-chain-grid-dp", tag + " method");
-  check(m != "lists" || c.method == "markov-chain-list-dp", tag + " method");
 }
 
 // ---------------------------------------------------------------- enumeration
@@ -299,12 +291,12 @@ int main() {
                   "cvm_1sample " + st + "/" + w + " " + tag + " lo=" + std::to_string(b.p_lower) +
                       " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
             // each method and several sizes: bounds; exact results are equal to the enumeration
-            for (std::string m : {"lists", "grid", "auto"})
+            for (std::string m : {"grid", "auto"})
               for (int g : {2, 7, 40, 5000}) {
                 TestResult c = cvm_1sample(x, p, st, w, g, m);
                 check_sum(c, ex, m, "cvm_1sample " + st + "/" + w + " " + m + " grid=" +
                                         std::to_string(g) + " " + tag);
-                if (m == "lists" && g == 5000) {
+                if (m == "auto" && g == 5000) {
                   ++n_cvm;
                   n_cvm_exact += c.exact;
                 }
@@ -319,7 +311,8 @@ int main() {
                 "watson_1sample " + tag + " lo=" + std::to_string(b.p_lower) +
                     " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
           // lists of points: exact
-          for (std::string m : {"lists", "auto"}) {
+          {
+            const std::string m = "auto";
             TestResult l = watson_1sample(x, p, 2e6, m);
             max_err_watson = std::max(max_err_watson, std::fabs(l.pvalue - ex));
             check(l.exact && l.method == "markov-chain-list-dp" && l.p_lower == l.p_upper &&
@@ -332,12 +325,11 @@ int main() {
             TestResult a = watson_1sample(x, p, 1000, "auto");
             check(a.method == "markov-chain-grid-dp" && a.p_lower <= ex + tolb && ex <= a.p_upper + tolb,
                   "watson_1sample auto, small cells " + tag);
-            check(throws_any([&] { watson_1sample(x, p, 1000, "lists"); }), "watson lists stop " + tag);
           }
         }
         // Brown's U_d^2: lists exact, grid an upper bound (from Watson's U^2)
         {
-          TestResult l = watson_1sample(x, p, 2e6, "lists", "brown");
+          TestResult l = watson_1sample(x, p, 2e6, "auto", "brown");
           const double ex = tail(p, n, l.statistic, [&](const IVec &z) { return st_brown(z, p); });
           check(std::fabs(l.statistic - st_brown(x, p)) <= 1e-12 * (1 + l.statistic), "brown statistic " + tag);
           check(l.exact && std::fabs(l.pvalue - ex) <= tolx,
@@ -401,11 +393,11 @@ int main() {
       check(c.p_lower <= exc + tolb && exc <= c.p_upper + tolb,
             "cvm_2sample " + tag + " lo=" + std::to_string(c.p_lower) +
                 " ex=" + std::to_string(exc) + " hi=" + std::to_string(c.p_upper));
-      for (std::string m : {"lists", "grid", "auto"})
+      for (std::string m : {"grid", "auto"})
         for (int g : {2, 7, 40, 5000}) {
           TestResult c2 = cvm_2sample(x, y, g, m);
           check_sum(c2, exc, m, "cvm_2sample " + m + " grid=" + std::to_string(g) + " " + tag);
-          if (m == "lists" && g == 5000) {
+          if (m == "auto" && g == 5000) {
             ++n_cvm;
             n_cvm_exact += c2.exact;
           }
@@ -437,7 +429,7 @@ int main() {
       const std::string tag = "k=" + std::to_string(k) + " x=" + desc(x);
       Vec a = weights(p, "cvm", "t");
       double ex = -1;
-      for (std::string m : {"lists", "grid", "auto"})
+      for (std::string m : {"grid", "auto"})
         for (int g : {3, 30, 20000}) {
           TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
           if (ex < 0) ex = tail(p, n, c.statistic, [&](const IVec &z) { return st_quad(z, p, a); });
@@ -458,7 +450,7 @@ int main() {
     Vec p = rand_p(7, false);
     IVec x = rand_x(p, 150, 0.4);
     double lo = 0, hi = 1, wprev = 1;
-    for (std::string m : {"grid", "lists"})
+    for (std::string m : {"grid", "auto"})
       for (int g : {50, 400, 3200}) {
         TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
@@ -471,7 +463,7 @@ int main() {
     check(hi - lo < 2e-3, "cvm_1sample large: width");
     IVec y = rand_x(p, 120, 0.0);
     lo = 0, hi = 1;
-    for (std::string m : {"grid", "lists"})
+    for (std::string m : {"grid", "auto"})
       for (int g : {50, 400, 3200}) {
         TestResult c = cvm_2sample(x, y, g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
@@ -496,6 +488,7 @@ int main() {
   check(throws([] { ks_1sample({0, 0, 0}, {0.5, 0.3, 0.2}); }), "throw: n = 0");
   check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "xx"); }), "throw: stat");
   check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "xx"); }), "throw: method");
+  check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "lists"); }), "throw: removed method");
   check(throws([] { cvm_2sample({1, 2, 3}, {3, 2, 1}, 100, "xx"); }), "throw: method (two samples)");
   check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "xx"); }), "throw: method (Watson)");
   check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "auto", "xx"); }), "throw: variant (Watson)");

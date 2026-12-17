@@ -7,16 +7,17 @@
 // that moves by small steps. TailTracker keeps the last tail and changes it
 // by one term per step, with these identities (h(m, y) = probability that
 // draw m + 1 is a success when Y_m = y, P_m(y) = P(Y_m = y)):
-//   P(Y_m <= a + 1)  = P(Y_m <= a) + P_m(a + 1)
-//   P(Y_{m+1} <= a)  = P(Y_m <= a) - h(m, a) P_m(a)
-//   P(Y_{m+1} >= b)  = P(Y_m >= b) + h(m, b - 1) P_m(b - 1)
-// and the same identities read in the other direction. Some steps subtract a
-// term, and the term P_m(y) follows from the last one by a ratio, so rounding
-// errors add up. The numbers are therefore pairs of doubles (class DD, about
-// 32 digits). A bound of the rounding error is kept; the tail is summed again
-// from its end when the bound is more than kRelTol of the tail, which happens
-// only after the tail has fallen by a factor of about 1e10 or more, or when
-// the step count is more than the cost of a new sum (the turn of a loop).
+//   P(Y_m <= e + 1)  = P(Y_m <= e) + P_m(e + 1)
+//   P(Y_{m+1} <= e)  = P(Y_m <= e) - h(m, e) P_m(e)
+// The upper tail P(Y_m > e) is 1 minus this, so each step adds the same term
+// with the opposite sign. The identities are also read in the other direction.
+// Some steps subtract a term, and the term P_m(y) follows from the last one by
+// a ratio, so rounding errors add up. The numbers are therefore pairs of
+// doubles (class DD, about 32 digits). A bound of the rounding error is kept;
+// the tail is summed again from its end when the bound is more than kRelTol of
+// the tail, which happens only after the tail has fallen by a factor of about
+// 1e10 or more, or when the number of steps is more than the cost of a new sum
+// (a jump between two loops).
 // (With plain doubles, a new sum was necessary every 100 to 400 steps, and
 // these sums dominated the time for large n.)
 //
@@ -33,8 +34,9 @@
 
 namespace exactcounts {
 
-// Method of the tails of the rows (multinomial, k <= 4) and of the pairs
-// (2 x k tables, k <= 3). Internal option for the tests and benchmarks:
+// Method of the binomial and hypergeometric tails: the rows and the meet in
+// the middle of the multinomial tests, and the pairs of the 2 x k tables (k <= 3)
+// and of the 3 x 3 tables. Internal option for the tests and benchmarks:
 // Auto uses the rule of each file, Direct sums each tail again from its end,
 // Update changes the last tail (TailTracker).
 enum class TailMethod { Auto = 0, Direct = 1, Update = 2 };
@@ -134,7 +136,7 @@ constexpr double kTinyDD = 1e-270;
 template <class Law>
 struct TailTracker {
   Law law;
-  bool upper = false;  // false: P(Y_m <= e); true: P(Y_m >= e)
+  bool upper = false;  // false: P(Y_m <= e); true: P(Y_m > e)
   bool valid = false;  // (m, e, acc, pm) hold a tail
   int m = 0, e = 0;
   DD acc;              // the tail
@@ -153,17 +155,18 @@ struct TailTracker {
 
   // The tail at (mm, ee), summed from its end outward by ratios of terms
   // until the rest is below kCut of the sum (log-concave law: the ratios
-  // decrease). All the terms have the scale of P_mm(ee): the error of its
+  // decrease). All the terms have the scale of the first one: the error of its
   // logarithm is one common factor, which the updates do not change.
   double sum_from_end(int mm, int ee, int64_t &work) {
     constexpr double kCut = 1e-30;
     ++sums;
     const int lo = law.lo(mm), hi = law.hi(mm);
-    const double p0 = std::exp(law.lpmf(mm, ee));
+    const int first = upper ? ee + 1 : ee;
+    const double p0 = std::exp(law.lpmf(mm, first));
     DD total{1.0, 0.0}, t{1.0, 0.0};
     double rest = 0.0, u = 0.0;  // terms below 1e-16 of the sum: one double is enough
     int64_t cnt = 1;
-    for (int y = ee;;) {
+    for (int y = first;;) {
       const int next = upper ? y + 1 : y - 1;
       if (next < lo || next > hi)
         break;
@@ -191,8 +194,11 @@ struct TailTracker {
     m = mm;
     e = ee;
     acc = mul(total, p0);
+    valid = inside(mm, ee);
     pm = DD{p0, 0.0};
-    valid = inside(mm, ee) && p0 > kTinyDD;
+    if (valid && upper)
+      pm = times(pm, law.ryi(mm, ee));
+    valid = valid && pm.hi > kTinyDD && acc.hi > kTinyDD;
     err = (kCut + (2.0 * kEpsDD + 2.0 * law.ratio_eps()) * static_cast<double>(cnt + 2)) * acc.hi +
           4.5e-16 * static_cast<double>(cnt) * rest * p0;  // the terms kept in one double
     drift = 0.0;
@@ -207,61 +213,35 @@ struct TailTracker {
 
   // One step toward (mm, ee); returns false if it leaves the inside.
   bool step(int mm, int ee) {
-    const bool lower = !upper;
-    int dm = 0, de = 0;
-    // Do an adding step first when both coordinates move.
-    if (mm != m && ee != e) {
-      const bool add_m = lower ? mm < m : mm > m;
-      if (add_m)
-        dm = mm > m ? 1 : -1;
+    int dm = (mm > m) - (mm < m), de = (ee > e) - (ee < e);
+    if (dm != 0 && de != 0) {  // both move: first the step that adds a term
+      if ((dm < 0) != upper)
+        de = 0;
       else
-        de = ee > e ? 1 : -1;
-    } else if (mm != m) {
-      dm = mm > m ? 1 : -1;
-    } else {
-      de = ee > e ? 1 : -1;
+        dm = 0;
     }
     if (!inside(m + dm, e + de))
       return false;
     ++steps;
-    drift += 8.0 * kEpsDD + 6.0 * law.ratio_eps();  // at most 3 ratios from the old pm to a term
-    if (de == 1) {
-      const DD nx = times(pm, law.ry(m, e));
-      if (lower)
-        change(nx, true);
-      else
-        change(pm, false);
-      pm = nx;
+    drift += 8.0 * kEpsDD + 6.0 * law.ratio_eps();  // at most 2 ratios in a step, and 1 in sum_from_end
+    if (de > 0) {
+      pm = times(pm, law.ry(m, e));
       ++e;
-    } else if (de == -1) {
-      const DD pv = times(pm, law.ryi(m, e - 1));
-      if (lower)
-        change(pm, false);
-      else
-        change(pv, true);
-      pm = pv;
+      change(pm, !upper);
+    } else if (de < 0) {
+      change(pm, upper);
+      pm = times(pm, law.ryi(m, e - 1));
       --e;
-    } else if (dm == 1) {
-      if (lower) {
-        change(times(pm, law.h(m, e)), false);
-      } else {
-        const DD pb = times(pm, law.ryi(m, e - 1));  // P_m(e - 1)
-        change(times(pb, law.h(m, e - 1)), true);
-      }
+    } else if (dm > 0) {
+      change(times(pm, law.h(m, e)), upper);
       pm = times(pm, law.rm(m, e));
       ++m;
     } else {
-      const DD pn = times(pm, law.rmi(m - 1, e));  // P_{m-1}(e)
-      if (lower) {
-        change(times(pn, law.h(m - 1, e)), true);
-      } else {
-        const DD pb = times(pn, law.ryi(m - 1, e - 1));  // P_{m-1}(e - 1)
-        change(times(pb, law.h(m - 1, e - 1)), false);
-      }
-      pm = pn;
+      pm = times(pm, law.rmi(m - 1, e));
       --m;
+      change(times(pm, law.h(m, e)), !upper);
     }
-    return pm.hi > kTinyDD && acc.hi > 0.0 && err <= kRelTol * acc.hi;
+    return pm.hi > kTinyDD && acc.hi > kTinyDD && err <= kRelTol * acc.hi;
   }
 
   // lower: P(Y_mm <= ee); upper: P(Y_mm >= ee).
@@ -277,6 +257,7 @@ struct TailTracker {
         return 0.0;
       if (ee <= lo)
         return 1.0;
+      --ee;  // P(Y_mm > ee)
     }
     if (valid) {
       const int64_t dist = std::abs(mm - m) + std::abs(ee - e);

@@ -43,115 +43,157 @@ def table(head, body):
 
 
 # ------------------------------------------------------------ 1: tails
-KINDS = ("first", "long", "edge", "error")
+# Reasons of a sum of a tail from its end (make_counted.py): first = no tail to
+# update, jump = the update is longer than the last sum, edge = a step leaves
+# the support, error = the bound of the rounding error, tiny = below 1e-270.
+KINDS = ("first", "jump", "edge", "error", "tiny")
+SMALL, LARGE = 1e-8, 0.5  # targets of the fits and of the ratio of the costs
 
 
-def crossing(pts, level=0.5):
-    """First n where the share reaches level (log-log interpolation); None if never."""
-    for (n0, s0), (n1, s1) in zip(pts, pts[1:]):
-        if s0 < level <= s1:
-            return math.exp(math.log(n0) + math.log(level / s0) / math.log(s1 / s0) * math.log(n1 / n0))
-    return None
+def chi2_quantile(df, p):
+    """x with P(chi2(df) >= x) = p (bisection on the upper regularized gamma)."""
+    a = df / 2
+
+    def upper(x):  # Q(a, x / 2)
+        z = x / 2
+        if z < a + 1:  # series of P(a, z)
+            t = s = 1 / a
+            for i in range(1, 1000):
+                t *= z / (a + i)
+                s += t
+                if t < s * 1e-16:
+                    break
+            return 1 - s * math.exp(-z + a * math.log(z) - math.lgamma(a))
+        b, c, d = z + 1 - a, 1e300, 1 / (z + 1 - a)  # continued fraction of Q(a, z)
+        h = d
+        for i in range(1, 1000):
+            an = -i * (i - a)
+            b += 2
+            d = 1 / (an * d + b)
+            c = b + an / c
+            h *= d * c
+            if abs(d * c - 1) < 1e-15:
+                break
+        return math.exp(-z + a * math.log(z) - math.lgamma(a)) * h
+    lo, hi = 0.0, 10.0
+    while upper(hi) > p:
+        hi *= 2
+    for _ in range(200):
+        mid = (lo + hi) / 2
+        lo, hi = (mid, hi) if upper(mid) > p else (lo, mid)
+    return lo
+
+
+def spread(v):
+    v = [x for x in v if x is not None]
+    return dict(median=st.median(v), lo=min(v), hi=max(v)) if v else None
 
 
 def tails():
     time = {(r["family"], r["shape"], r["stat"], r["target"], r["n"]): r for r in rows("tails_time")}
-    data = defaultdict(list)
-    worst, free = 0.0, defaultdict(float)
-    for r in rows("tails_count"):
-        u, f = r["update"], r["free"]
-        key = (r["family"], r["shape"], r["stat"], r["target"])
-        t = time.get(key + (r["n"],), {})
-        d = dict(n=r["n"], k=r["k"], p=r["p"], rows=u["rows"], walk=u["rows"] + u["nodes"], steps=u["steps"],
-                 sums=sum(u["sums_" + x] for x in KINDS), terms=sum(u["terms_" + x] for x in KINDS),
-                 sums_error=u["sums_error"], terms_error=u["terms_error"],
-                 free_steps=f["steps"], free_terms=sum(f["terms_" + x] for x in KINDS),
-                 direct=r.get("direct", {}).get("direct_terms"), over=r["t_update"] / r["t_free"],
-                 t_first=t.get("t_first"), t_setup=t.get("t_setup"), t_update=t.get("t_update"), t_direct=t.get("t_direct"))
-        d["share"] = d["terms"] / (d["terms"] + d["steps"])
-        data[key].append(d)
+    count = {(r["family"], r["shape"], r["stat"], r["target"], r["n"]): r for r in rows("tails_count")}
+    worst = 0.0
+    for r in list(time.values()) + list(count.values()):
         if r["p_direct"] > 0:
             worst = max(worst, abs(r["p"] / r["p_direct"] - 1))
-            g = (r["family"], r["k"])
-            free[g] = max(free[g], abs(r["p_free"] / r["p_direct"] - 1))
-    MD.append("## 1. Tail pass\n")
-    MD.append(f"Largest relative difference of p, updates against direct sums: {worst:.1e}. With no limit on the "
-              "rounding error: " + ", ".join(f"{g[0]} k={g[1]}: {v:.1e}" for g, v in sorted(free.items())) + ".\n")
-    OUT["tails_worst"] = worst
-    OUT["tails_free_worst"] = {f"{g[0]}{g[1]}": v for g, v in free.items()}
-    agg = {}
+    MD.append("## 1. Direct sum of the tail\n")
+    MD.append(f"Largest relative difference of p, updates against the direct sums: {worst:.1e}.\n")
+    OUT["tails"] = {"worst_update_vs_direct": worst}
     for fam, k in (("mn", 3), ("mn", 4), ("t23", 3)):
         name = f"{fam}{k}" if fam == "mn" else fam
-        ser = {key: v for key, v in data.items() if key[0] == fam and v[0]["k"] == k}
-        ns = sorted({d["n"] for v in ser.values() for d in v})
-        MD.append(f"### {name}: median over the shapes and the levels of p (all n: {len(ser)} series)\n")
-        body, A = [], {}
-        for n in ns:
-            ds = [d for v in ser.values() for d in v if d["n"] == n]
-
-            def med(f):
-                x = [f(d) for d in ds if f(d) is not None]
-                return st.median(x) if len(x) >= 6 else None  # not a median of a few easy cases
-            row = dict(
-                cases=len(ds),
-                update=med(lambda d: d["t_update"] / d["t_first"] if d["t_first"] else None),
-                update_setup=med(lambda d: d["t_update"] / (d["t_first"] + d["t_setup"]) if d["t_first"] else None),
-                direct=med(lambda d: d["t_direct"] / d["t_first"] if d["t_first"] and d["t_direct"] else None),
-                gain=med(lambda d: d["t_direct"] / d["t_update"] if d["t_direct"] and d["t_update"] else None),
-                steps=med(lambda d: d["steps"] / d["walk"]), sums=med(lambda d: d["sums"] / d["walk"]),
-                per_sum=med(lambda d: d["terms"] / d["sums"]), between=med(lambda d: d["steps"] / d["sums"]),
-                share=med(lambda d: d["share"]), share_lo=min(d["share"] for d in ds), share_hi=max(d["share"] for d in ds),
-                over=med(lambda d: d["over"]), over_hi=max(d["over"] for d in ds),
-                direct_terms=med(lambda d: d["direct"] / d["walk"] if d["direct"] else None),
-                err=med(lambda d: d["terms_error"] / d["terms"]))
-            A[n] = row
-            body.append([n, row["cases"], fmt(row["update"]), fmt(row["update_setup"]), fmt(row["direct"]), fmt(row["gain"], 1), fmt(row["steps"]),
-                         fmt(row["sums"], 3), fmt(row["between"], 0), fmt(row["per_sum"], 0),
-                         f"{row['share'] or row['share_lo']:.0%} ({row['share_lo']:.0%}-{row['share_hi']:.0%})", f"{row['err']:.0%}" if row["err"] else "-",
-                         fmt(row["over"]), fmt(row["direct_terms"], 0)])
-        table(["n", "cases", "update / first", "update / (set-up + first)", "direct / first", "direct / update", "steps per row", "new sums per row",
-               "steps per new sum", "terms per new sum", "share of terms from new sums", "of them: error limit",
-               "time with / without the error limit", "direct: terms per row"], body)
-        # exponents, n >= 1e4
+        keys = sorted(key for key in count if key[0] == fam and count[key]["k"] == k)
+        D = []
+        for key in keys:
+            c, t = count[key], time.get(key, {})
+            u, dr = c["update"], c.get("direct", {})
+            walk = u["rows"] + u["nodes"]
+            D.append(dict(series=key[1:3], target=key[3], n=key[4], p=c["p"], rows=u["rows"], walk=walk,
+                          calls=u["calls"], steps=u["steps"], sums={x: u["sums_" + x] for x in KINDS},
+                          terms=u["steps"] + sum(u["terms_" + x] for x in KINDS), direct_terms=dr.get("direct_terms"),
+                          t=(t["t_setup"] + t["t_update"]) if t else None,
+                          t_direct=(t["t_setup"] + t["t_direct"]) if t and t["t_direct"] > 0 else None))
+        G = {"k": k, "series": len({d["series"] for d in D}), "cases": len(D),
+             "n_range": [min(d["n"] for d in D), max(d["n"] for d in D)]}
+        # (a) update steps per row
+        G["steps_per_row"] = spread([d["steps"] / d["rows"] for d in D])
+        G["steps_per_call"] = spread([d["steps"] / d["walk"] for d in D])
+        # (b) sums of a tail from its end, by reason
+        tot_rows = sum(d["rows"] for d in D)
+        G["sums"] = {"calls": sum(d["calls"] for d in D), "rows": tot_rows,
+                     **{x: sum(d["sums"][x] for d in D) for x in KINDS}}
+        G["sums_per_1000_rows"] = {x: 1000 * G["sums"][x] / tot_rows for x in KINDS}
+        # terms: update steps, and terms of the sums from the end by reason
+        G["terms"] = {"steps": sum(d["steps"] for d in D),
+                      **{x: sum(count[key]["update"]["terms_" + x] for key in keys) for x in KINDS}}
+        # (c) exponents of n at p near 1e-8, n from 1e4
         ex = defaultdict(list)
-        cross, half = [], []
-        for key, v in sorted(ser.items()):
-            w = [d for d in v if d["n"] >= 1e4]
-            for q, f in (("t_first", lambda d: d["t_first"]), ("t_update", lambda d: d["t_update"]),
-                         ("t_direct", lambda d: d["t_direct"]),
-                         ("set-up + first + update (whole call)", lambda d: d["t_setup"] + d["t_first"] + d["t_update"] if d["t_first"] else None),
-                         ("set-up + first + direct (whole call)", lambda d: d["t_setup"] + d["t_first"] + d["t_direct"] if d["t_first"] and d["t_direct"] else None),
-                         ("walk", lambda d: d["walk"]), ("steps", lambda d: d["steps"]),
-                         ("new terms", lambda d: d["terms"]), ("steps + new terms", lambda d: d["steps"] + d["terms"]),
-                         ("no error limit: steps + terms", lambda d: d["free_steps"] + d["free_terms"]),
-                         ("new sums", lambda d: d["sums"]), ("direct terms", lambda d: d["direct"])):
-                s = slope([(d["n"], f(d)) for d in w if f(d)])
-                if s is not None:
-                    ex[q].append(s)
-            # n where half of the terms come from new sums (n >= 1e4: the first sums count for small n)
-            w = [(d["n"], d["share"]) for d in v if d["n"] >= 1e4]
-            cross.append((key, w[0][1], crossing(w), w[-1]))
-            # n where the new sums take half of the time of the tail pass
-            half.append(crossing([(d["n"], d["over"]) for d in v if d["n"] >= 1e4], 2.0))
-        table(["fitted exponent of n (n >= 1e4)", "median", "lowest", "highest"],
-              [[q, f"{st.median(v):.2f}", f"{min(v):.2f}", f"{max(v):.2f}"] for q, v in ex.items()])
-        bytarget = {}
-        for tg in (1e-4, 1e-10, 1e-20):
-            bytarget[str(tg)] = {str(n): st.median([d["share"] for key, v in ser.items() if key[3] == tg for d in v if d["n"] == n])
-                                 for n in ns if any(d["n"] == n for key, v in ser.items() if key[3] == tg for d in v)}
-        table(["share of terms from new sums, by p"] + [str(n) for n in ns],
-              [[tg] + [f"{b[str(n)]:.0%}" if str(n) in b else "-" for n in ns] for tg, b in bytarget.items()])
-        reached = sorted(h for h in half if h)
-        MD.append(f"n where the new sums of the error limit double the time (n >= 1e4): reached in {len(reached)} of {len(half)} series"
-                  + (f", median {st.median(reached):.1e}, from {reached[0]:.1e} to {reached[-1]:.1e}" if reached else "") + ".\n")
-        agg[name] = dict(double_time=half,by_n={str(n): r for n, r in A.items()}, share_by_p=bytarget,
-                         exponents={q: dict(median=st.median(v), lo=min(v), hi=max(v)) for q, v in ex.items()},
-                         cross=[dict(shape=c[0][1], stat=c[0][2], target=c[0][3], share_1e4=c[1], n_half=c[2], last=c[3])
-                                for c in cross])
-        table(["shape", "statistic", "p", "share at n = 1e4", "n where the share reaches 50 %", "largest n", "share there"],
-              [[c[0][1], c[0][2], c[0][3], f"{c[1]:.0%}", "below 1e4" if c[1] >= 0.5 else (f"{c[2]:.1e}" if c[2] else "not reached"),
-                c[3][0], f"{c[3][1]:.0%}"] for c in cross])
-    OUT["tails"] = agg
+        nmax = defaultdict(int)
+        for ser in sorted({d["series"] for d in D}):
+            w = sorted((d for d in D if d["series"] == ser and d["target"] == SMALL and d["n"] >= 1e4), key=lambda d: d["n"])
+            for q in ("t", "t_direct", "terms", "direct_terms", "rows", "walk"):
+                pts = [(d["n"], d[q]) for d in w if d[q]]
+                s_ = slope(pts)
+                if s_ is not None:
+                    ex[q].append(s_)
+                    nmax[q] = max(nmax[q], max(x for x, _ in pts))
+        names = {"t": "time_update", "t_direct": "time_direct", "terms": "terms_update", "direct_terms": "terms_direct",
+                 "rows": "rows", "walk": "rows_and_nodes"}
+        G["exponents"] = {names[q]: dict(spread(v), n_max=nmax[q]) for q, v in ex.items()}
+        # (d) a small p against p near 0.5: the same series and n
+        half = 0.5 * (k - 2) if fam == "mn" else 0.5
+        fac = defaultdict(lambda: defaultdict(list))
+        for d in D:
+            if d["target"] != SMALL:
+                continue
+            b = next((e for e in D if e["series"] == d["series"] and e["n"] == d["n"] and e["target"] == LARGE), None)
+            if not b:
+                continue
+            f = fac[d["n"]]
+            f["predicted"].append(((1 + math.log(1 / d["p"])) / (1 + math.log(1 / b["p"]))) ** half)
+            # the square of the radius of {T < t} is about the chi-square quantile of p (k - 1 or 2
+            # degrees of freedom): the number of rows follows its power (k - 2) / 2
+            df = k - 1 if fam == "mn" else 2
+            f["chi2"].append((chi2_quantile(df, d["p"]) / chi2_quantile(df, b["p"])) ** half)
+            f["rows"].append(d["walk"] / b["walk"])
+            f["terms"].append(d["terms"] / b["terms"])
+            if d["t"] and b["t"]:
+                f["time"].append(d["t"] / b["t"])
+        G["p_factor"] = {"small": SMALL, "large": LARGE, "power": half,
+                         "by_n": {str(n): {q: st.median(v) for q, v in f.items()} for n, f in sorted(fac.items())},
+                         **{q: spread([x for f in fac.values() for x in f[q]]) for q in ("predicted", "chi2", "rows", "terms", "time")}}
+        # table by n
+        by_n = {}
+        for n in sorted({d["n"] for d in D}):
+            w = [d for d in D if d["n"] == n]
+            s1 = [d for d in w if d["target"] == SMALL]
+            sl = [d for d in w if d["target"] == LARGE]
+            med = lambda v: st.median(v) if v else None
+            by_n[str(n)] = dict(cases=len(w), steps_per_row=med([d["steps"] / d["rows"] for d in w]),
+                                sums_per_1000_rows=1000 * sum(sum(d["sums"].values()) for d in w) / sum(d["rows"] for d in w),
+                                t_small=med([d["t"] for d in s1 if d["t"]]), t_large=med([d["t"] for d in sl if d["t"]]),
+                                t_direct_small=med([d["t_direct"] for d in s1 if d["t_direct"]]),
+                                ns_per_row_small=med([1e9 * d["t"] / d["walk"] for d in s1 if d["t"]]))
+        G["by_n"] = by_n
+        OUT["tails"][name] = G
+        # markdown
+        what = {"mn3": "multinomial, k = 3 (rows)", "mn4": "multinomial, k = 4 (rows)", "t23": "2 x 3 tables"}[name]
+        MD.append(f"### {what}: {G['series']} series, {G['cases']} cases, n from {G['n_range'][0]} to {G['n_range'][1]}\n")
+        MD.append(f"Update steps per row: median {G['steps_per_row']['median']:.2f} ({G['steps_per_row']['lo']:.2f} to "
+                  f"{G['steps_per_row']['hi']:.2f}); per row or loop node: {G['steps_per_call']['median']:.2f}.\n")
+        MD.append(f"Tails summed again from their end, of {G['sums']['calls']} tails asked in {G['sums']['rows']} rows: "
+                  + ", ".join(f"{x} {G['sums'][x]}" for x in KINDS) + ". Terms: " + ", ".join(
+                      f"{x} {v}" for x, v in G["terms"].items()) + ".\n")
+        table(["n", "cases", "steps per row", "sums from the end per 1000 rows", f"time, p near {SMALL:g} (s)",
+               f"time, p near {LARGE:g} (s)", f"direct, p near {SMALL:g} (s)", f"ns per row, p near {SMALL:g}"],
+              [[n, r["cases"], fmt(r["steps_per_row"]), fmt(r["sums_per_1000_rows"], 3), fmt(r["t_small"]), fmt(r["t_large"]),
+                fmt(r["t_direct_small"]), fmt(r["ns_per_row_small"], 0)] for n, r in by_n.items()])
+        table([f"fitted exponent of n, p near {SMALL:g}, n >= 1e4", "median", "lowest", "highest", "largest n"],
+              [[q, f"{v['median']:.2f}", f"{v['lo']:.2f}", f"{v['hi']:.2f}", v["n_max"]] for q, v in G["exponents"].items()])
+        pf = G["p_factor"]
+        table([f"n: p near {SMALL:g} / p near {LARGE:g}", "time", "rows", "terms", f"((1 + log 1/p) ratio)^{half:g}",
+               f"(chi-square quantile ratio)^{half:g}"],
+              [[n, fmt(r.get("time")), fmt(r["rows"]), fmt(r["terms"]), fmt(r["predicted"]), fmt(r["chi2"])]
+               for n, r in pf["by_n"].items()])
 
 
 # ------------------------------------------------------------ 2: merge
@@ -224,71 +266,52 @@ def merge():
 
 # ------------------------------------------------------------ 3: rank test
 def ranks():
-    cnt, tim = rows("ranks_count"), {}
-    for r in rows("ranks_time"):
-        tim[(r["k"], r["levels"], r["f1"], r["N"], r["drop"])] = r
-    MD.append("## 3. Mann-Whitney test with many levels\n")
+    MD.append("## 3. Mann-Whitney test\n")
     ser = defaultdict(list)
-    for r in cnt:
-        K = len(r["work_fwd"])
-        F, B = r["work_fwd"], r["work_bwd"]
-        one = min(sum(F), sum(B))
-        two = [sum(F[:a]) + sum(B[:K - a]) for a in range(1, K)]
-        a = r["split"]
-        t = tim.get((r["k"], r["levels"], r["f1"], r["N"], r["drop"]), {})
-        ser[(r["k"], r["levels"], r["f1"], r["drop"])].append(dict(
-            N=r["N"], one=one, two=two[a - 1], best=min(two), best_at=two.index(min(two)) + 1, split=a, K=K,
-            states=sum(r["stored_fwd"][:a]) + sum(r["stored_bwd"][:K - a]),
-            reach=sum(r["reach_fwd"][:a]) + sum(r["reach_bwd"][:K - a]),
-            t_one=t.get("t_one"), t_two=t.get("t_two"), est=r["est"]))
-    S = {}
-    MD.append("### Two passes joined (level of the core) against one pass over all the levels, with the drop\n")
-    body = []
+    for r in rows("ranks_dp"):
+        ser[(r["k"], r["levels"], r["f1"], r["drop"])].append(r)
+    MD.append("### Dynamic programming: with the drop of the negligible states against no drop\n")
+    body, gain = [], []
     for key, v in sorted(ser.items()):
-        S["|".join(map(str, key))] = v
         if key[3]:
+            full = {d["N"]: d for d in ser[(*key[:3], False)]}
             for d in v:
-                body.append([key[0], key[1], key[2], d["N"], f"{d['split']} of {d['K']}", fmt(d["one"]), fmt(d["two"]), fmt(d["one"] / d["two"]),
-                             fmt(d["two"] / d["best"], 3), fmt(d["t_one"]), fmt(d["t_two"]), fmt(d["t_one"] / d["t_two"]) if d["t_two"] else "-"])
-    table(["k", "levels", "n1 / N", "N", "join after level", "work, one pass", "work, two passes", "gain (work)",
-           "work / work of the best level", "time one pass (s)", "time two passes (s)", "gain (time)"], body)
-    MD.append("### With the drop against no drop (two passes, the same join)\n")
-    MD.append("The method stores, for each j, one cell for every integer s between the smallest and the largest kept value. With "
-              "equal level totals, most of these cells are not reachable (the scores have a common divisor).\n")
-    body = []
-    for key, v in sorted(ser.items()):
-        if not key[3]:
-            full = {d["N"]: d for d in v}
-            for d in ser[(*key[:3], True)]:
-                if d["N"] in full:
-                    f = full[d["N"]]
-                    body.append([key[0], key[1], key[2], d["N"], fmt(f["states"]), fmt(d["states"]), f"{d['states'] / f['states']:.0%}",
-                                 fmt(f["reach"]), fmt(d["reach"]), f"{d['reach'] / f['reach']:.0%}",
-                                 fmt(f["two"]), fmt(d["two"]), fmt(f["two"] / d["two"])])
-    table(["k", "levels", "n1 / N", "N", "cells stored, no drop", "cells stored, drop", "kept",
-           "reachable states, no drop", "with the drop", "kept", "work, no drop", "work, drop", "gain (work)"], body)
+                f = full.get(d["N"])
+                if f:
+                    gain.append(dict(N=d["N"], kept=d["states"] / f["states"], gain=f["work"] / d["work"]))
+                    assert abs(d["p"] - f["p"]) <= 1e-12 * f["p"], (key, d["N"])
+                body.append([*key[:3], d["N"], fmt(d["states"]), f"{d['states'] / f['states']:.0%}" if f else "-", fmt(d["work"]),
+                             fmt(f["work"] / d["work"]) if f else "-", fmt(d["t"])])
+    table(["k", "levels", "n1 / N", "N", "states", "kept by the drop", "multiply-adds", "gain of the drop", "time (s)"], body)
     MD.append("### Fitted exponents of N\n")
     body, EX = [], {}
     for key, v in sorted(ser.items()):
         for lo, hi in ((50, 200), (200, 1000), (1000, 4000)):
             w = [d for d in v if lo <= d["N"] <= hi]
-            e = {q: slope([(d["N"], d[q]) for d in w]) for q in ("two", "one", "states", "reach", "t_one", "t_two")}
-            if e["two"] is None:
+            e = {q: slope([(d["N"], d[q]) for d in w]) for q in ("work", "states", "t")}
+            if e["work"] is None:
                 continue
             EX["|".join(map(str, (*key, lo)))] = e
-            body.append([key[0], key[1], key[2], "yes" if key[3] else "no", f"{lo}-{w[-1]['N']}", fmt(e["two"]), fmt(e["one"]), fmt(e["states"]), fmt(e["t_one"]), fmt(e["t_two"])])
-    table(["k", "levels", "n1 / N", "drop", "N", "work, two passes", "work, one pass", "cells stored", "time, one pass", "time, two passes"], body)
-    OUT["ranks"], OUT["ranks_exp"] = S, EX
-    MD.append("### Check of the constants of the cost model (one thread)\n")
-    body, mod = [], rows("ranks_model")
-    for r in mod:
-        body.append([r["k"], r["N"], fmt(r["dp_cost"]), fmt(1e9 * r["t_dp"] / r["dp_cost"], 3), fmt(r["est_steps"]),
-                     ("" if r["complete"] else "> ") + fmt(r["steps"]), fmt(r["est_steps"] / r["steps"], 1) if r["complete"] else "-",
-                     fmt(1e9 * r["t_list"] / r["steps"], 1), "yes" if r["tried"] else "no", fmt(r["budget"]),
-                     "-" if not r["tried"] else "yes" if r["complete"] and r["steps"] <= r["budget"] else "no (stopped)"])
-    table(["k", "N", "dp_cost (units)", "DP: ns per unit", "estimated steps", "steps", "estimate / steps", "listing: ns per step",
-           "listing tried", "budget (steps)", "listing finishes"], body)
-    OUT["model"] = mod
+            body.append([*key[:3], "yes" if key[3] else "no", f"{lo}-{w[-1]['N']}", fmt(e["work"]), fmt(e["states"]), fmt(e["t"])])
+    table(["k", "levels", "n1 / N", "drop", "N", "multiply-adds", "states", "time"], body)
+    MD.append("### Choice of the method: listing for at most K levels, dynamic programming above\n")
+    data = rows("ranks_choice")
+    for d in data:
+        if "t_list" in d:
+            assert abs(d["p"] - d["p_list"]) <= 1e-11 * d["p"] + 1e-24, d
+    body, CH = [], []
+    for K in range(2, 10):
+        ok = [d for d in data if d["k"] > K or "t_list" in d]
+        t = [d["t_list"] if d["k"] <= K else d["t_dp"] for d in ok]
+        b = [min(d["t_dp"], d.get("t_list", math.inf)) for d in ok]
+        q = [x / y for x, y in zip(t, b)]
+        w = max(range(len(q)), key=q.__getitem__)
+        CH.append(dict(K=K, tables=len(ok), missing=len(data) - len(ok), mean=math.exp(sum(map(math.log, q)) / len(q)), worst=q[w],
+                       worst_k=ok[w]["k"], worst_N=ok[w]["N"], worst_t=t[w]))
+        body.append([K, len(ok), fmt(CH[-1]["mean"]), fmt(q[w], 1), f"k = {ok[w]['k']}, N = {ok[w]['N']}, {t[w]:.2g} s", fmt(sum(t))])
+    table(["K", "tables", "time / time of the better method (geometric mean)", "worst ratio", "worst case", "total time (s)"], body)
+    OUT["ranks"] = dict(exponents=EX, gain=gain, choice=CH, sizes=[min(d["N"] for d in data), max(d["N"] for d in data)],
+                        published=sum(d["tag"] == "published" for d in data))
 
 
 if __name__ == "__main__":

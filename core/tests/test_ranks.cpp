@@ -123,6 +123,28 @@ int main() {
       ++n_cases;
     }
   }
+  // no ties (one item per level): W is the rank sum of a random subset
+  for (int rep = 0; rep < 12; ++rep) {
+    const int N = 6 + rep;
+    IVec x(N), y(N);
+    for (int i = 0; i < N; ++i) (rep % 3 == 0 ? i < N / 2 : rng() % 2 == 0) ? x[i] = 1 : y[i] = 1;
+    if (rep % 3) x[0] = 1, y[0] = 0, x[N - 1] = 0, y[N - 1] = 1;
+    check_case(x, y, "no-ties");
+    ++n_cases;
+  }
+  // separated samples: one outcome in the tail, p = 1 / C(N, n1), down to
+  // the limit of the dropped mass
+  for (int m : {5, 10, 20, 40}) {
+    IVec x(2 * m), y(2 * m);
+    for (int i = 0; i < m; ++i) x[i] = y[m + i] = 1;
+    const double ref = std::exp(2 * std::lgamma(m + 1.0) - std::lgamma(2 * m + 1.0));
+    const double p = exactcounts::rank_sum_ties(x, y, "less").pvalue;
+    ++checks;
+    if (!(std::fabs(p - ref) <= 1e-11 * ref + 1e-24)) {
+      ++failures;
+      std::printf("FAIL separated m%d: p = %.17g, 1/C = %.17g\n", m, p, ref);
+    }
+  }
   // medium cases (no enumeration): the two methods agree
   int n_med = 0;
   double pmin = 1;

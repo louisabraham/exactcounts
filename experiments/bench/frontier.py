@@ -60,6 +60,8 @@ def point(fam, shape, tool, n, done):
              status="ok" if len(ok) == DRAWS else (runs[0]["status"] if not ok else "partial"),
              t=statistics.median(r["t"] for r in ok) if len(ok) == DRAWS else None,
              p=[r["p"] for r in runs], statuses=[r["status"] for r in runs])
+    if any(r.get("name") for r in runs):  # two existing tools: which one was faster
+        d["names"] = [r.get("name") for r in runs]
     with open(OUT, "a") as f:
         f.write(json.dumps(d) + "\n")
     done[k] = d

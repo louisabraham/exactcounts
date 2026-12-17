@@ -13,11 +13,11 @@
    "n": 300,
    "eps": 1e-06,
    "ours_outcomes": 6135680,
-   "ours_ns": 17,
+   "ours_ns": 31,
    "greedy_outcomes": 5850963,
-   "greedy_ns": 3893,
+   "greedy_ns": 4491,
    "isospec_outcomes": 5850963,
-   "isospec_ns": 42.88416556029654
+   "isospec_ns": 58.951627630814045
   },
   {
    "name": "FiveSmall",
@@ -31,11 +31,11 @@
    "n": 300,
    "eps": 1e-10,
    "ours_outcomes": 14430113,
-   "ours_ns": 17,
+   "ours_ns": 29,
    "greedy_outcomes": 13954320,
-   "greedy_ns": 4281,
+   "greedy_ns": 4937,
    "isospec_outcomes": 13927719,
-   "isospec_ns": 41.36340157641109
+   "isospec_ns": 50.14519965533948
   },
   {
    "name": "Three",
@@ -47,11 +47,11 @@
    "n": 1000,
    "eps": 1e-06,
    "ours_outcomes": 14753,
-   "ours_ns": 17,
+   "ours_ns": 29,
    "greedy_outcomes": 14385,
-   "greedy_ns": 366,
+   "greedy_ns": 425,
    "isospec_outcomes": 14385,
-   "isospec_ns": 30.880011838262263
+   "isospec_ns": 39.934517985982204
   }
  ]
 }

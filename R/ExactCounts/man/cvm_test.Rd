@@ -11,7 +11,7 @@ cvm_test(
   stat = c("cvm", "ad"),
   weights = c("t", "p"),
   grid = 2000,
-  method = c("auto", "lists", "grid")
+  method = c("auto", "grid")
 )
 }
 \arguments{
@@ -25,11 +25,10 @@ cvm_test(
 
 \item{weights}{\code{"t"} or \code{"p"}.}
 
-\item{grid}{Largest number of intervals in the list of a state
-(\code{"lists"}), or number of grid steps of the statistic
-(\code{"grid"}); \code{"auto"} uses both.}
+\item{grid}{Largest number of values in the list of a state, and number of
+grid steps of the statistic.}
 
-\item{method}{\code{"auto"}, \code{"lists"} or \code{"grid"}.}
+\item{method}{\code{"auto"} or \code{"grid"}.}
 }
 \value{
 An object of class \code{"htest"}; \code{p.bounds} is present
@@ -42,19 +41,13 @@ Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 table with the rows \code{x} and \code{y}, with ties.
 }
 \details{
-With \code{method = "lists"}, each state of the chain keeps a list of at
-most \code{grid} intervals of the partial sum. When the partial sums of
-each state take at most \code{grid} values, the p-value is exact. Else
-near values are merged, and the p-value has certified bounds
-(\code{p.bounds}); \code{p.value} is the upper bound. With
-\code{method = "grid"}, the partial sums are rounded down to \code{grid}
-steps: certified bounds of width about
-\eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p}.
-\code{"auto"} uses the lists while they are exact; when values must be
-merged, the grid continues from the exact states of the lists. For the
-same time, \code{"lists"} has narrower bounds than the grid for few
-categories (\eqn{k \le 6}) and a p-value that is not small, and wider
-bounds otherwise.
+With \code{method = "auto"}, each state of the chain keeps the list of the
+values of its partial sum. When no state has more than \code{grid} values,
+the p-value is exact. Else the partial sums are rounded down to \code{grid}
+steps from there on, and the p-value has certified bounds (\code{p.bounds})
+of width about \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value
+\eqn{p}; \code{p.value} is the upper bound. With \code{method = "grid"},
+the partial sums are rounded from the start.
 }
 \examples{
 cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

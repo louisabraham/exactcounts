@@ -28,8 +28,8 @@ extreme).}
 
 \item{lambda}{Parameter of the Cressie-Read statistic (\code{lambda > -1}).}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-from \eqn{k = 6}), \code{"bypass"} or \code{"mitm"}.}
+\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+from \eqn{k = 5}), \code{"bypass"} or \code{"mitm"}.}
 }
 \value{
 The smallest \eqn{t} with \eqn{P(T(X) \ge t) \le \alpha}: the test

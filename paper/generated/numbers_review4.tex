@@ -1,74 +1,37 @@
 % written by paper/scripts/review4_numbers.py
-\newcommand{\MrTailThreeExpFirst}{0.50} % k = 3: exponent of n, time of the first pass (n >= 1e4)
-\newcommand{\MrTailThreeExpUpdate}{0.51} % k = 3: exponent of n, time of the tail pass, updates (n >= 1e4)
-\newcommand{\MrTailThreeExpDirect}{0.98} % k = 3: exponent of n, time of the tail pass, direct sums (n >= 1e4)
-\newcommand{\MrTailThreeExpWhole}{0.50} % k = 3: exponent of n, time of the whole call, updates (n >= 1e4)
-\newcommand{\MrTailThreeExpRows}{0.50} % k = 3: exponent of n, rows and loop nodes (n >= 1e4)
-\newcommand{\MrTailThreeExpSteps}{0.50} % k = 3: exponent of n, update steps (n >= 1e4)
-\newcommand{\MrTailThreeExpTerms}{0.50} % k = 3: exponent of n, all terms, updates and new sums (n >= 1e4)
-\newcommand{\MrTailThreeExpFree}{0.50} % k = 3: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
-\newcommand{\MrTailThreeRatioUpdateNfour}{2.4} % k = 3, n = 1e+04: tail pass with updates / first pass (median)
-\newcommand{\MrTailThreeRatioDirectNfour}{20} % k = 3, n = 1e+04: tail pass with direct sums / first pass (median)
-\newcommand{\MrTailThreeGainNfour}{8} % k = 3, n = 1e+04: time, direct sums / updates (median)
-\newcommand{\MrTailThreeStepsPerRowNfour}{4.4} % k = 3, n = 1e+04: update steps per row (median)
-\newcommand{\MrTailThreeStepsPerSumNfour}{374} % k = 3, n = 1e+04: update steps per new sum (median)
-\newcommand{\MrTailThreeTermsPerSumNfour}{261} % k = 3, n = 1e+04: terms per new sum (median)
-\newcommand{\MrTailThreeOverheadNfour}{1.0} % k = 3, n = 1e+04: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailThreeSumsPctNfour}{1.2} % k = 3, n = 1e+04: new sums per 100 rows (median)
-\newcommand{\MrTailThreeSharePctNfour}{42} % k = 3, n = 1e+04: percent of the terms from new sums (median)
-\newcommand{\MrTailThreeRatioUpdateNseven}{2.4} % k = 3, n = 1e+07: tail pass with updates / first pass (median)
-\newcommand{\MrTailThreeRatioDirectNseven}{495} % k = 3, n = 1e+07: tail pass with direct sums / first pass (median)
-\newcommand{\MrTailThreeGainNseven}{199} % k = 3, n = 1e+07: time, direct sums / updates (median)
-\newcommand{\MrTailThreeStepsPerRowNseven}{4.5} % k = 3, n = 1e+07: update steps per row (median)
-\newcommand{\MrTailThreeStepsPerSumNseven}{12047} % k = 3, n = 1e+07: update steps per new sum (median)
-\newcommand{\MrTailThreeTermsPerSumNseven}{8260} % k = 3, n = 1e+07: terms per new sum (median)
-\newcommand{\MrTailThreeOverheadNseven}{1.0} % k = 3, n = 1e+07: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailThreeSumsPctNseven}{0.0} % k = 3, n = 1e+07: new sums per 100 rows (median)
-\newcommand{\MrTailThreeSharePctNseven}{41} % k = 3, n = 1e+07: percent of the terms from new sums (median)
-\newcommand{\MrTailFourExpFirst}{1.00} % k = 4: exponent of n, time of the first pass (n >= 1e4)
-\newcommand{\MrTailFourExpUpdate}{0.99} % k = 4: exponent of n, time of the tail pass, updates (n >= 1e4)
-\newcommand{\MrTailFourExpDirect}{1.43} % k = 4: exponent of n, time of the tail pass, direct sums (n >= 1e4)
-\newcommand{\MrTailFourExpWhole}{0.99} % k = 4: exponent of n, time of the whole call, updates (n >= 1e4)
-\newcommand{\MrTailFourExpRows}{1.00} % k = 4: exponent of n, rows and loop nodes (n >= 1e4)
-\newcommand{\MrTailFourExpSteps}{1.00} % k = 4: exponent of n, update steps (n >= 1e4)
-\newcommand{\MrTailFourExpTerms}{1.00} % k = 4: exponent of n, all terms, updates and new sums (n >= 1e4)
-\newcommand{\MrTailFourExpFree}{1.00} % k = 4: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
-\newcommand{\MrTailFourRatioUpdateNfour}{2.0} % k = 4, n = 1e+04: tail pass with updates / first pass (median)
-\newcommand{\MrTailFourRatioDirectNfour}{16} % k = 4, n = 1e+04: tail pass with direct sums / first pass (median)
-\newcommand{\MrTailFourGainNfour}{8} % k = 4, n = 1e+04: time, direct sums / updates (median)
-\newcommand{\MrTailFourStepsPerRowNfour}{4.9} % k = 4, n = 1e+04: update steps per row (median)
-\newcommand{\MrTailFourStepsPerSumNfour}{724} % k = 4, n = 1e+04: update steps per new sum (median)
-\newcommand{\MrTailFourTermsPerSumNfour}{273} % k = 4, n = 1e+04: terms per new sum (median)
-\newcommand{\MrTailFourOverheadNfour}{1.0} % k = 4, n = 1e+04: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailFourSumsPctNfour}{0.6} % k = 4, n = 1e+04: new sums per 100 rows (median)
-\newcommand{\MrTailFourSharePctNfour}{25} % k = 4, n = 1e+04: percent of the terms from new sums (median)
-\newcommand{\MrTailFourRatioUpdateNsix}{1.8} % k = 4, n = 1e+06: tail pass with updates / first pass (median)
-\newcommand{\MrTailFourStepsPerRowNsix}{5.0} % k = 4, n = 1e+06: update steps per row (median)
-\newcommand{\MrTailFourStepsPerSumNsix}{7299} % k = 4, n = 1e+06: update steps per new sum (median)
-\newcommand{\MrTailFourTermsPerSumNsix}{2827} % k = 4, n = 1e+06: terms per new sum (median)
-\newcommand{\MrTailFourOverheadNsix}{1.0} % k = 4, n = 1e+06: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailFourSumsPctNsix}{0.1} % k = 4, n = 1e+06: new sums per 100 rows (median)
-\newcommand{\MrTailFourSharePctNsix}{25} % k = 4, n = 1e+06: percent of the terms from new sums (median)
-\newcommand{\MrTailTabExpUpdate}{0.47} % 2 x 3 tables: exponent of n, time of the tail pass, updates (n >= 1e4)
-\newcommand{\MrTailTabExpDirect}{0.97} % 2 x 3 tables: exponent of n, time of the tail pass, direct sums (n >= 1e4)
-\newcommand{\MrTailTabExpRows}{0.50} % 2 x 3 tables: exponent of n, rows and loop nodes (n >= 1e4)
-\newcommand{\MrTailTabExpSteps}{0.51} % 2 x 3 tables: exponent of n, update steps (n >= 1e4)
-\newcommand{\MrTailTabExpTerms}{0.51} % 2 x 3 tables: exponent of n, all terms, updates and new sums (n >= 1e4)
-\newcommand{\MrTailTabExpFree}{0.50} % 2 x 3 tables: exponent of n, all terms with no limit on the rounding error (n >= 1e4)
-\newcommand{\MrTailTabGainNfour}{6} % 2 x 3 tables, n = 1e+04: time, direct sums / updates (median)
-\newcommand{\MrTailTabStepsPerRowNfour}{4.0} % 2 x 3 tables, n = 1e+04: update steps per row (median)
-\newcommand{\MrTailTabStepsPerSumNfour}{389} % 2 x 3 tables, n = 1e+04: update steps per new sum (median)
-\newcommand{\MrTailTabTermsPerSumNfour}{204} % 2 x 3 tables, n = 1e+04: terms per new sum (median)
-\newcommand{\MrTailTabOverheadNfour}{1.0} % 2 x 3 tables, n = 1e+04: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailTabSumsPctNfour}{1.0} % 2 x 3 tables, n = 1e+04: new sums per 100 rows (median)
-\newcommand{\MrTailTabSharePctNfour}{31} % 2 x 3 tables, n = 1e+04: percent of the terms from new sums (median)
-\newcommand{\MrTailTabGainNseven}{191} % 2 x 3 tables, n = 1e+07: time, direct sums / updates (median)
+\newcommand{\MrTailThreeExpUpdate}{0.49} % k = 3: exponent of n, time with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailThreeExpDirect}{0.96} % k = 3: exponent of n, time with a new sum of each tail (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailThreeExpTerms}{0.50} % k = 3: exponent of n, terms with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailThreeExpRows}{0.50} % k = 3: exponent of n, rows (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailThreeStepsPerRowNfour}{4.1} % k = 3, n = 1e+04: update steps per row (median)
+\newcommand{\MrTailThreeStepsPerRowNseven}{4.3} % k = 3, n = 1e+07: update steps per row (median)
+\newcommand{\MrTailThreeErrSumsPerK}{0.16} % k = 3: new sums for the bound of the rounding error, per 1000 rows
+\newcommand{\MrTailThreeErrTermsPct}{4} % k = 3: percent of the terms in these new sums
+\newcommand{\MrTailThreeRowsFactor}{5.1} % k = 3: p near 1e-8 against p near 0.5, ratio of the rows (median over n)
+\newcommand{\MrTailThreeChiFactor}{5.2} % k = 3: p near 1e-8 against p near 0.5, ratio of the chi-square quantiles to the power (k-2)/2 (median over n)
+\newcommand{\MrTailThreeTimeFactor}{2.8} % k = 3: p near 1e-8 against p near 0.5, ratio of the time (median over n)
+\newcommand{\MrTailFourExpUpdate}{1.00} % k = 4: exponent of n, time with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailFourExpDirect}{1.44} % k = 4: exponent of n, time with a new sum of each tail (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailFourExpTerms}{1.00} % k = 4: exponent of n, terms with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailFourExpRows}{1.00} % k = 4: exponent of n, rows (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailFourStepsPerRowNfour}{4.2} % k = 4, n = 1e+04: update steps per row (median)
+\newcommand{\MrTailFourStepsPerRowNsix}{4.2} % k = 4, n = 1e+06: update steps per row (median)
+\newcommand{\MrTailFourErrSumsPerK}{0.08} % k = 4: new sums for the bound of the rounding error, per 1000 rows
+\newcommand{\MrTailFourErrTermsPct}{5} % k = 4: percent of the terms in these new sums
+\newcommand{\MrTailFourRowsFactor}{19.1} % k = 4: p near 1e-8 against p near 0.5, ratio of the rows (median over n)
+\newcommand{\MrTailFourChiFactor}{19.2} % k = 4: p near 1e-8 against p near 0.5, ratio of the chi-square quantiles to the power (k-2)/2 (median over n)
+\newcommand{\MrTailFourTimeFactor}{18.5} % k = 4: p near 1e-8 against p near 0.5, ratio of the time (median over n)
+\newcommand{\MrTailTabExpUpdate}{0.47} % 2 x 3 tables: exponent of n, time with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailTabExpDirect}{0.97} % 2 x 3 tables: exponent of n, time with a new sum of each tail (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailTabExpTerms}{0.51} % 2 x 3 tables: exponent of n, terms with the updates (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailTabExpRows}{0.50} % 2 x 3 tables: exponent of n, rows (p near 1e-8, n >= 1e4)
+\newcommand{\MrTailTabStepsPerRowNfour}{3.9} % 2 x 3 tables, n = 1e+04: update steps per row (median)
 \newcommand{\MrTailTabStepsPerRowNseven}{4.1} % 2 x 3 tables, n = 1e+07: update steps per row (median)
-\newcommand{\MrTailTabStepsPerSumNseven}{12808} % 2 x 3 tables, n = 1e+07: update steps per new sum (median)
-\newcommand{\MrTailTabTermsPerSumNseven}{6727} % 2 x 3 tables, n = 1e+07: terms per new sum (median)
-\newcommand{\MrTailTabOverheadNseven}{1.0} % 2 x 3 tables, n = 1e+07: time with / without the limit on the rounding error (median)
-\newcommand{\MrTailTabSumsPctNseven}{0.0} % 2 x 3 tables, n = 1e+07: new sums per 100 rows (median)
-\newcommand{\MrTailTabSharePctNseven}{32} % 2 x 3 tables, n = 1e+07: percent of the terms from new sums (median)
+\newcommand{\MrTailTabErrSumsPerK}{0.32} % 2 x 3 tables: new sums for the bound of the rounding error, per 1000 rows
+\newcommand{\MrTailTabErrTermsPct}{5} % 2 x 3 tables: percent of the terms in these new sums
+\newcommand{\MrTailTabRowsFactor}{5.1} % 2 x 3 tables: p near 1e-8 against p near 0.5, ratio of the rows (median over n)
+\newcommand{\MrTailTabChiFactor}{5.2} % 2 x 3 tables: p near 1e-8 against p near 0.5, ratio of the chi-square quantiles to the power (k-2)/2 (median over n)
+\newcommand{\MrTailTabTimeFactor}{3.4} % 2 x 3 tables: p near 1e-8 against p near 0.5, ratio of the time (median over n)
 \newcommand{\MrMergeTwoSixUnequalChisq}{1.00} % 2 x 6, unequal margins, chisq, N = 6144, p near 1e-3: pairs / entries
 \newcommand{\MrTablesTwoSixUnequalChisq}{1.00} % 2 x 6, unequal margins, chisq, N = 6144, p near 1e-3: partial tables per entry
 \newcommand{\MrMergeTwoSixUnequalProb}{1.00} % 2 x 6, unequal margins, prob, N = 6144, p near 1e-3: pairs / entries
@@ -125,49 +88,42 @@
 \newcommand{\MrTablesThreeSixEqualProb}{29} % 3 x 6, equal margins, prob, N = 192, p near 1e-3: partial tables per entry
 \newcommand{\MrGrowThreeSixN}{768} % 3 x 6, equal margins, X^2, p near 1e-3: largest N
 \newcommand{\MrGrowThreeSixMerge}{149} % the same: pairs / entries at this N
-\newcommand{\MrJoinWorkLo}{1.8} % rank test, N >= 200: work of one pass / two passes joined, smallest
-\newcommand{\MrJoinWorkHi}{3.2} % the same, largest
-\newcommand{\MrJoinTimeLo}{2.0} % rank test, N >= 200: time of one pass / two passes joined, smallest
-\newcommand{\MrJoinTimeHi}{3.9} % the same, largest
-\newcommand{\MrKeptPctLoNtwohundred}{95} % rank test, N = 200: percent of the states kept by the drop, smallest
-\newcommand{\MrKeptPctHiNtwohundred}{97} % the same, largest
-\newcommand{\MrDropGainLoNtwohundred}{1.0} % rank test, N = 200: work with no drop / with the drop, smallest
+\newcommand{\MrDropGainLoNtwohundred}{1.0} % Mann-Whitney, N = 200: operations with no drop / with the drop, smallest
 \newcommand{\MrDropGainHiNtwohundred}{1.0} % the same, largest
-\newcommand{\MrKeptPctLoNthousand}{31} % rank test, N = 1000: percent of the states kept by the drop, smallest
-\newcommand{\MrKeptPctHiNthousand}{38} % the same, largest
-\newcommand{\MrDropGainLoNthousand}{2.7} % rank test, N = 1000: work with no drop / with the drop, smallest
-\newcommand{\MrDropGainHiNthousand}{3.1} % the same, largest
-\newcommand{\MrDpExpDropMidLo}{3.3} % rank test, N from 200 to 1000: exponent of N of the work, drop, smallest
-\newcommand{\MrDpExpDropMidHi}{3.3} % the same, largest
-\newcommand{\MrDpExpNodropMidLo}{3.9} % rank test, N from 200 to 1000: exponent of N of the work, nodrop, smallest
-\newcommand{\MrDpExpNodropMidHi}{4.0} % the same, largest
-\newcommand{\MrDpExpDropHighLo}{2.6} % rank test, N from 1000 to 2000 or 3000: exponent of N of the work, drop, smallest
-\newcommand{\MrDpExpDropHighHi}{2.9} % the same, largest
-\newcommand{\MrNsDpLo}{0.06} % measured ns per unit of dp_cost (k >= 5, N >= 100), smallest
-\newcommand{\MrNsDpHi}{0.15} % the same, largest
-\newcommand{\MrNsStepLo}{14} % measured ns per listing step (at least 1000 steps), smallest
-\newcommand{\MrNsStepHi}{66} % the same, largest
+\newcommand{\MrDropGainLoNthousand}{1.6} % Mann-Whitney, N = 1000: operations with no drop / with the drop, smallest
+\newcommand{\MrDropGainHiNthousand}{2.3} % the same, largest
+\newcommand{\MrDpExpDropMidLo}{3.5} % Mann-Whitney, N from 200 to 1000: exponent of N of the operations, drop, smallest
+\newcommand{\MrDpExpDropMidHi}{3.7} % the same, largest
+\newcommand{\MrDpExpNodropMidLo}{4.0} % Mann-Whitney, N from 200 to 1000: exponent of N of the operations, nodrop, smallest
+\newcommand{\MrDpExpNodropMidHi}{4.1} % the same, largest
+\newcommand{\MrDpExpDropHighLo}{2.9} % Mann-Whitney, N from 1000 to 3000: exponent of N of the operations, drop, smallest
+\newcommand{\MrDpExpDropHighHi}{3.2} % the same, largest
+\newcommand{\MrChoiceTables}{432} % Mann-Whitney: tables used to choose the number of levels
+\newcommand{\MrChoicePublished}{276} % of them, published tests
+\newcommand{\MrChoiceMeanSix}{1.07} % limit of 6 levels: time / time of the better method, geometric mean
+\newcommand{\MrChoiceWorstSix}{4.4} % the same, largest
+\newcommand{\MrChoiceWorstSixUs}{50} % time of this case, microseconds
 \newcommand{\MrIsoVersion}{2.6.1} % version of IsoSpecPy
-\newcommand{\MrListOursNsFive}{17} % k = 5, n = 300, eps = 1e-06: ns per outcome, ours
+\newcommand{\MrListOursNsFive}{31} % k = 5, n = 300, eps = 1e-06: ns per outcome, ours
 \newcommand{\MrListOursSizeFive}{6.1} % k = 5, n = 300, eps = 1e-06: millions of outcomes, ours
-\newcommand{\MrListOursTimeFive}{0.1} % k = 5, n = 300, eps = 1e-06: seconds, ours
-\newcommand{\MrListIsospecNsFive}{43} % k = 5, n = 300, eps = 1e-06: ns per outcome, isospec
+\newcommand{\MrListOursTimeFive}{0.19} % k = 5, n = 300, eps = 1e-06: seconds, ours
+\newcommand{\MrListIsospecNsFive}{59} % k = 5, n = 300, eps = 1e-06: ns per outcome, isospec
 \newcommand{\MrListIsospecSizeFive}{5.9} % k = 5, n = 300, eps = 1e-06: millions of outcomes, isospec
-\newcommand{\MrListIsospecTimeFive}{0.25} % k = 5, n = 300, eps = 1e-06: seconds, isospec
-\newcommand{\MrListGreedyNsFive}{3\,893} % k = 5, n = 300, eps = 1e-06: ns per outcome, greedy
+\newcommand{\MrListIsospecTimeFive}{0.34} % k = 5, n = 300, eps = 1e-06: seconds, isospec
+\newcommand{\MrListGreedyNsFive}{4\,491} % k = 5, n = 300, eps = 1e-06: ns per outcome, greedy
 \newcommand{\MrListGreedySizeFive}{5.9} % k = 5, n = 300, eps = 1e-06: millions of outcomes, greedy
-\newcommand{\MrListGreedyTimeFive}{23} % k = 5, n = 300, eps = 1e-06: seconds, greedy
-\newcommand{\MrListOursNsFiveSmall}{17} % k = 5, n = 300, eps = 1e-10: ns per outcome, ours
+\newcommand{\MrListGreedyTimeFive}{26} % k = 5, n = 300, eps = 1e-06: seconds, greedy
+\newcommand{\MrListOursNsFiveSmall}{29} % k = 5, n = 300, eps = 1e-10: ns per outcome, ours
 \newcommand{\MrListOursSizeFiveSmall}{14.4} % k = 5, n = 300, eps = 1e-10: millions of outcomes, ours
-\newcommand{\MrListOursTimeFiveSmall}{0.25} % k = 5, n = 300, eps = 1e-10: seconds, ours
-\newcommand{\MrListIsospecNsFiveSmall}{41} % k = 5, n = 300, eps = 1e-10: ns per outcome, isospec
+\newcommand{\MrListOursTimeFiveSmall}{0.42} % k = 5, n = 300, eps = 1e-10: seconds, ours
+\newcommand{\MrListIsospecNsFiveSmall}{50} % k = 5, n = 300, eps = 1e-10: ns per outcome, isospec
 \newcommand{\MrListIsospecSizeFiveSmall}{13.9} % k = 5, n = 300, eps = 1e-10: millions of outcomes, isospec
-\newcommand{\MrListIsospecTimeFiveSmall}{0.58} % k = 5, n = 300, eps = 1e-10: seconds, isospec
-\newcommand{\MrListGreedyNsFiveSmall}{4\,281} % k = 5, n = 300, eps = 1e-10: ns per outcome, greedy
+\newcommand{\MrListIsospecTimeFiveSmall}{0.7} % k = 5, n = 300, eps = 1e-10: seconds, isospec
+\newcommand{\MrListGreedyNsFiveSmall}{4\,937} % k = 5, n = 300, eps = 1e-10: ns per outcome, greedy
 \newcommand{\MrListGreedySizeFiveSmall}{14.0} % k = 5, n = 300, eps = 1e-10: millions of outcomes, greedy
-\newcommand{\MrListGreedyTimeFiveSmall}{60} % k = 5, n = 300, eps = 1e-10: seconds, greedy
-\newcommand{\MrListOursNsThree}{17} % k = 3, n = 1000, eps = 1e-06: ns per outcome, ours
-\newcommand{\MrListIsospecNsThree}{31} % k = 3, n = 1000, eps = 1e-06: ns per outcome, isospec
-\newcommand{\MrListGreedyNsThree}{366} % k = 3, n = 1000, eps = 1e-06: ns per outcome, greedy
-\newcommand{\MrListGainLo}{1.8} % time per outcome of IsoSpec / ours, smallest
-\newcommand{\MrListGainHi}{2.5} % the same, largest
+\newcommand{\MrListGreedyTimeFiveSmall}{69} % k = 5, n = 300, eps = 1e-10: seconds, greedy
+\newcommand{\MrListOursNsThree}{29} % k = 3, n = 1000, eps = 1e-06: ns per outcome, ours
+\newcommand{\MrListIsospecNsThree}{40} % k = 3, n = 1000, eps = 1e-06: ns per outcome, isospec
+\newcommand{\MrListGreedyNsThree}{425} % k = 3, n = 1000, eps = 1e-06: ns per outcome, greedy
+\newcommand{\MrListGainLo}{1.4} % time per outcome of IsoSpec / ours, smallest
+\newcommand{\MrListGainHi}{1.9} % the same, largest

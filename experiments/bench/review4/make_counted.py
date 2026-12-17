@@ -15,21 +15,17 @@ OUT = HERE / "build" / "exactcounts"
 COUNTERS = """
 // ---- counters of experiments/bench/review4 (not in the core)
 struct TailCount {
-  // why a tail is summed from its end: 0 = no tail to update (first call,
-  // or the last one was at an end of the support), 1 = the update is longer than the
-  // last sum, 2 = a step leaves the inside of the support, 3 = the bound of
-  // the rounding error is above the limit
-  long long sums[4] = {0, 0, 0, 0}, terms[4] = {0, 0, 0, 0};
+  // why a tail is summed from its end: 0 = no tail to update (first call, or
+  // the last sum was at an end of the support), 1 = the update is longer than
+  // the last sum (a jump), 2 = a step leaves the inside of the support, 3 = the
+  // bound of the rounding error is above the limit, 4 = a term or the tail is
+  // below 1e-270 (pairs of doubles lose digits there)
+  long long sums[5] = {0, 0, 0, 0, 0}, terms[5] = {0, 0, 0, 0, 0};
   long long calls = 0, steps = 0;          // tails asked (not 0 or 1), update steps
   long long direct_sums = 0, direct_terms = 0;  // sums of the method Direct
   long long rows = 0, nodes = 0;           // rows and loop nodes visited
 };
 inline TailCount tail_count;
-inline double tail_rel_tol = 1e-13;        // limit of the error bound (core: kRelTol)
-struct RankCount {  // one entry per level of dp_pass
-  std::vector<long long> work, stored, nonzero;
-};
-inline RankCount rank_count;
 struct MergeStep { bool fwd; int stage; long long states, pairs, entries; double tables; };
 inline std::vector<MergeStep> merge_steps;
 """
@@ -38,8 +34,8 @@ inline std::vector<MergeStep> merge_steps;
 PATCHES = {
     "tail_update.hpp": [
         ("#include <cstdlib>\n", "#include <cstdlib>\n#include <vector>\n", 1),
-        ("namespace exactcounts {\n\n// Method of the tails", "namespace exactcounts {\n" + COUNTERS +
-         "\n// Method of the tails", 1),
+        ("namespace exactcounts {\n\n// Method of the", "namespace exactcounts {\n" + COUNTERS +
+         "\n// Method of the", 1),
         ("  int64_t sums = 0, steps = 0;  // counts (diagnostic)\n",
          "  int64_t sums = 0, steps = 0;  // counts (diagnostic)\n  int why = 0;\n", 1),
         ("    work += cnt;\n    last_cost = cnt;\n",
@@ -47,39 +43,27 @@ PATCHES = {
         ("    if (!inside(m + dm, e + de))\n      return false;\n    ++steps;\n",
          "    if (!inside(m + dm, e + de)) {\n      why = 2;\n      return false;\n    }\n    ++steps;\n"
          "    ++tail_count.steps;\n    why = 3;\n", 1),
-        ("err <= kRelTol * acc.hi", "err <= tail_rel_tol * acc.hi", 1),
+        ("    return pm.hi > kTinyDD && acc.hi > kTinyDD && err <= kRelTol * acc.hi;\n",
+         "    if (!(pm.hi > kTinyDD && acc.hi > kTinyDD))\n      why = 4;\n"
+         "    return pm.hi > kTinyDD && acc.hi > kTinyDD && err <= kRelTol * acc.hi;\n", 1),
         ("    if (valid) {\n      const int64_t dist",
          "    ++tail_count.calls;\n    why = valid ? 1 : 0;\n    if (valid) {\n      const int64_t dist", 1),
     ],
     "multinomial.hpp": [
-        ("  double t = std::exp(binom_lpmf(M, y, w, hs)), acc = t;\n",
-         "  double t = std::exp(binom_lpmf(M, y, w, hs)), acc = t;\n  ++tail_count.direct_sums;\n"
-         "  ++tail_count.direct_terms;\n", 2),
-        ("    const double r = static_cast<double>(y) / (M - y + 1) * down;\n    t *= r;\n    acc += t;\n",
-         "    const double r = static_cast<double>(y) / (M - y + 1) * down;\n    t *= r;\n    acc += t;\n"
-         "    ++tail_count.direct_terms;\n", 1),
-        ("    const double r = static_cast<double>(M - y) / (y + 1) * up;\n    t *= r;\n    acc += t;\n",
-         "    const double r = static_cast<double>(M - y) / (y + 1) * up;\n    t *= r;\n    acc += t;\n"
-         "    ++tail_count.direct_terms;\n", 1),
-        ("    auto psi = [&](int y) { return g(1, y) + g(0, M - y); };\n",
-         "    ++tail_count.rows;\n    auto psi = [&](int y) { return g(1, y) + g(0, M - y); };\n", 1),
-        ("    auto phi = [&](int x) { return g(c, x) + f(c - 1, M - x); };\n    const double lim = limit_exact + margin",
-         "    ++tail_count.nodes;\n    auto phi = [&](int x) { return g(c, x) + f(c - 1, M - x); };\n"
-         "    const double lim = limit_exact + margin", 1),
+        ("    t *= r;\n    acc += t;\n", "    t *= r;\n    acc += t;\n    ++tail_count.direct_terms;\n", 2),
+        ("  double t = std::exp(law.lpmf(m, e - 1)), acc = t;\n",
+         "  double t = std::exp(law.lpmf(m, e - 1)), acc = t;\n  ++tail_count.direct_sums;\n  ++tail_count.direct_terms;\n", 1),
+        ("  double t = std::exp(law.lpmf(m, e + 1)), acc = t;\n",
+         "  double t = std::exp(law.lpmf(m, e + 1)), acc = t;\n  ++tail_count.direct_sums;\n  ++tail_count.direct_terms;\n", 1),
+        ("    const double w = std::exp(partLP + RT[M]);\n",
+         "    ++tail_count.rows;\n    const double w = std::exp(partLP + RT[M]);\n", 1),
+        ("    const double w = std::exp(partLP + merged_term(c, M));\n",
+         "    ++tail_count.nodes;\n    const double w = std::exp(partLP + merged_term(c, M));\n", 1),
     ],
     "table2k.hpp": [
         ("      ++work;\n      acc += t;\n      if (!tail) continue;\n",
          "      ++work;\n      ++tail_count.direct_terms;\n      acc += t;\n      if (!tail) continue;\n", 1),
         ("    ha[a] = ya; hb[a] = yb;\n", "    ha[a] = ya; hb[a] = yb;\n    ++tail_count.rows;\n", 1),
-    ],
-    "ranks.hpp": [
-        ("    mv.clear();\n    int jlo = INT_MAX, jhi = INT_MIN;\n",
-         "    mv.clear();\n    const std::int64_t work0 = work;\n    int jlo = INT_MAX, jhi = INT_MIN;\n", 1),
-        ("    cur = std::move(nx);\n    R -= ci;\n",
-         "    {\n      long long st = 0, nz = 0;\n      for (const auto& row : nx.v) {\n"
-         "        st += (long long)row.size();\n        for (double v : row) nz += v > 0;\n      }\n"
-         "      rank_count.work.push_back(work - work0);\n      rank_count.stored.push_back(st);\n"
-         "      rank_count.nonzero.push_back(nz);\n    }\n    cur = std::move(nx);\n    R -= ci;\n", 1),
     ],
     # n = number of distinct partial tables (rows in their original order)
     # that an entry or a transition stands for

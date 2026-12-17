@@ -10,7 +10,7 @@ multinomial_test(
   stat = c("chisq", "llr", "cressie_read", "prob"),
   lambda = 2/3,
   theta = 0,
-  method = c("auto", "bypass", "mitm", "dp", "bb"),
+  method = c("auto", "bypass", "mitm", "dp"),
   max_seconds = 0,
   tol = 0.001
 )
@@ -31,18 +31,15 @@ extreme).}
 \item{theta}{If positive, only "p < theta" is needed: a certified upper
 bound on the p-value (Chernoff's inequality for the Poisson
 representation, cost O(k n)) is returned if it is below \code{theta};
-otherwise the computation may still stop as soon as p < theta is
-certain. Use it for very small p-values, whose exact value can be costly
+otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
 for large k.}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 6}, meet in the middle
-from \eqn{k = 6}; see \code{max_seconds}), \code{"bypass"},
+\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
+from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
 \code{"mitm"}, \code{"dp"} (exact when it can keep all values of
 the partial statistic, else certified bounds, refined with larger
 grids, from G = 256 bins, until the relative width is at most
-\code{tol} or until \code{max_seconds}), or \code{"bb"} (the branch and bound of
-Bejerano, Friedman and Tishby, 2004, for comparison; not for
-\code{stat = "prob"}).}
+\code{tol} or until \code{max_seconds}).}
 
 \item{max_seconds}{Time limit for \code{"auto"} and \code{"dp"} (0: no
 limit). With \code{max_seconds > 0}, \code{"auto"} uses \code{"dp"} if the

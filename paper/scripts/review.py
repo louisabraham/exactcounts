@@ -724,9 +724,8 @@ def table_twoway():
 
 
 # ------------------------------------------------------------ the tests without an exact p-value: which bound decides
-BOUNDS = [("binning", "Binning"), ("search", "Search stopped at a limit"),
-          ("chernoff", "Chernoff, multinomial"), ("young", "Chernoff, tables (Young)"),
-          ("lattice", "Chernoff, tables (lattice)"), ("fourier", "Fourier method, tables"), ("dkw", "Inequality for KS")]
+BOUNDS = [("binning", "Binning"), ("chernoff", "Chernoff, multinomial"), ("young", "Chernoff, tables (Young)"),
+          ("fourier", "Fourier method, tables"), ("dkw", "Inequality for KS")]
 
 
 def bound_class(r):
@@ -734,8 +733,7 @@ def bound_class(r):
     e = r.get("extra") or {}
     if r["test_family"] in TABLE_FAMILIES:
         m = re.search(r"upper: ([a-z-]+)", e.get("bound_detail") or "")
-        return {None: "search", "chernoff-hoelder": "young", "chernoff-lattice": "lattice",
-                "fourier": "fourier"}[m and m.group(1)]
+        return {"young": "young", "fourier": "fourier"}[m and m.group(1)]
     if r["test_family"] == "gof_multinomial":  # both bounds are computed
         return "chernoff" if r["bound_p"] < e["bounds"][1] else "binning"
     return "dkw" if "DKW" in (e.get("bound_method") or "") else "binning"
@@ -784,6 +782,11 @@ def table_bounds():
         lines.append(" & ".join([lab, str(len(R)), num(n[0]) + (f"--{num(n[-1])}" if len(n) > 1 else ""),
                                  str(len(sig)), span(sig, upper), str(len(ns)), span(ns, lower),
                                  f"{two} ({tight})"]) + " \\\\")
+    # multinomial tests: binning and the Chernoff bound are both computed
+    G = [r for r in stop if r["test_family"] == "gof_multinomial"]
+    M["bnd_mult_tests"] = len(G)
+    M["bnd_mult_binning"] = sum(bound_class(r) == "binning" for r in G)
+    M["bnd_mult_chernoff_alone"] = sum((r.get("extra") or {}).get("chernoff_p", 1.0) < r["alpha"] for r in G)
     (GEN / "table_bounds.tex").write_text(
         "\\setlength{\\tabcolsep}{3pt}%\n\\begin{tabular}{@{}lrrrlrlr@{}}\n\\toprule\n"
         " & & & \\multicolumn{2}{c}{$p < \\alpha$} & \\multicolumn{2}{c}{$p \\geq \\alpha$} & Two-sided \\\\\n"
@@ -899,6 +902,63 @@ def wilson(k, n, z=1.96):
     return (100 * (c - h), 100 * (c + h))
 
 
+def p_2x2(table, stat):
+    """The p-values of a 2 x 2 table: (chi-square law with Yates' correction, exact, mid-p), two-sided.
+    exact = P(T >= t) given the totals, with T = X^2 ("chisq") or minus the log of the probability ("prob");
+    mid-p = P(T > t) + P(T = t) / 2 (Lancaster 1961)."""
+    from scipy.stats import chi2, hypergeom
+    (a, b), (c, d) = table
+    n1, n2, k, N = a + b, c + d, a + c, a + b + c + d
+    if not n1 * n2 * k * (N - k):  # an empty row or column: one possible table, every p-value is 1
+        return 1.0, 1.0, 1.0
+    xs = range(max(0, k - n2), min(k, n1) + 1)
+    pr = [float(v) for v in hypergeom.pmf(list(xs), N, n1, k)]
+    if stat == "prob":  # ties: relative 1e-7 on the probability
+        p0 = pr[a - xs[0]]
+        more, tie = [v < p0 * (1 - 1e-7) for v in pr], [abs(v - p0) <= 1e-7 * p0 for v in pr]
+    else:  # X^2 is a constant times (x - n1 k / N)^2
+        t = [abs(x * N - n1 * k) for x in xs]
+        t0 = abs(a * N - n1 * k)
+        more, tie = [v > t0 for v in t], [v == t0 for v in t]
+    above, at = sum(v for v, m in zip(pr, more) if m), sum(v for v, m in zip(pr, tie) if m)
+    y = max(0.0, abs(a * d - b * c) - N / 2) ** 2 * N / (n1 * n2 * k * (N - k))
+    return float(chi2.sf(y, 1)), above + at, above + at / 2
+
+
+def references(R, by):
+    """The decisions of the random sample for other p-values of the 2 x 2 tables. The other tests keep their
+    approximate and exact p-values."""
+    alt = {}
+    for r in R:
+        t = r.get("counts")
+        t = json.loads(t) if isinstance(t, str) and t else t
+        if (r["test_family"].startswith("contingency") and t and len(t) == 2 and len(t[0]) == 2
+                and r.get("alternative") == "two-sided" and r.get("exact_status") == "ok"):
+            y, e, m = p_2x2(t, r["exact_stat_used"])
+            assert abs(e - r["exact_p"]) <= 1e-7 * max(e, 1e-300) + 1e-12, (r["id"], e, r["exact_p"])
+            alt[r["id"]] = dict(chi=r["approx_p"], yates=y, exact=e, mid=m)
+    M["rs_two"] = len(alt)
+    lines = []
+    for key, a, b, la, lb in (("ref_chi_exact", "chi", "exact", "$\\chi^2$", "exact"), ("ref_yates_exact", "yates", "exact", "$\\chi^2$, Yates", "exact"),
+                              ("ref_chi_mid", "chi", "mid", "$\\chi^2$", "mid-p"), ("ref_yates_mid", "yates", "mid", "$\\chi^2$, Yates", "mid-p")):
+        def change(r):
+            if r["id"] in alt:
+                q = alt[r["id"]]
+                return (q[a] < r["alpha"]) != (q[b] < r["alpha"])
+            return bool(r.get("decision_change"))
+        two = [r for r in R if r["id"] in alt and change(r)]
+        sig = sum(alt[r["id"]][a] < r["alpha"] for r in two)
+        k = sum(any(change(r) for r in rs) for rs in by.values())
+        lo, hi = wilson(k, len(by))
+        M[f"rs_{key}_tests"], M[f"rs_{key}_sig"], M[f"rs_{key}_papers"] = len(two), sig, k
+        M[f"rs_{key}_pct"], M[f"rs_{key}_lo"], M[f"rs_{key}_hi"] = 100 * k / len(by), lo, hi
+        lines.append(f"{la} & {lb} & {len(two)} & {sig} & {len(two) - sig} & {k} ({100 * k / len(by):.0f}\\%, {lo:.0f}--{hi:.0f}\\%) \\\\")
+    (GEN / "table_references.tex").write_text(
+        "\\begin{tabular}{llrrrr}\n\\toprule\n & & \\multicolumn{3}{c}{$2 \\times 2$ tables with different decisions} & Papers \\\\\n"
+        "\\cmidrule(lr){3-5}\nApproximation & Reference & all & only approximation $< \\alpha$ & only reference $< \\alpha$ & (all tests) \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
 def random_sample():
     import csv
     P = list(csv.DictReader(open(PAPERS)))
@@ -938,10 +998,18 @@ def random_sample():
         M[f"rs_{name}_lo"], M[f"rs_{name}_hi"] = wilson(k, len(by))
     per_paper("approx", lambda r: r.get("decision_change"))
     per_paper("error", lambda r: r.get("reporting_error"))
+    checked = [r for r in R if r.get("reporting_error") is not None]  # a printed statistic or p-value
+    M["rs_checked"] = len(checked)
+    M["rs_error_test_pct"] = 100 * sum(r["reporting_error"] is True for r in checked) / len(checked)
+    references(R, by)
     per_paper("repchange", lambda r: r.get("reported_vs_exact_change"))
     # the printed decision of the paper differs from the exact one because of the approximation, and
     # among these: a significant result in the paper that the exact p-value does not support
     per_paper("revapprox", lambda r: r.get("decision_change_cause") == "approximation")
+    # a reporting error with another decision: the printed decision is not the one of the approximate p-value,
+    # and not the one of the exact p-value
+    per_paper("gross", lambda r: r.get("reporting_error") is True and r.get("decision_reported") is not None
+              and r["decision_reported"] != r.get("decision_exact") and r["decision_reported"] != r.get("decision_at_reported_alpha_approx"))
     per_paper("revsig", lambda r: r.get("decision_change_cause") == "approximation"
               and r.get("decision_reported") is True and r.get("decision_exact") is False)
     ch = [r for r in R if r.get("decision_change")]

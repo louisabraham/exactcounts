@@ -1,0 +1,46 @@
+% Packages, theorems and macros of the two papers (methods and review).
+\usepackage[paperwidth=595bp,paperheight=842bp,margin=1in]{geometry}
+\usepackage{amssymb,amsmath,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\usepackage{natbib}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{corollary}{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}{Definition}
+\newtheorem*{assumptionA}{Assumption A}
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Mult}{\mathrm{Mult}}
+\newcommand{\Bin}{\mathrm{Bin}}
+\newcommand{\Pois}{\mathrm{Poisson}}
+\newcommand{\Hyp}{\mathrm{Hyp}}
+\newcommand{\Tmin}{\underline{T}}
+\newcommand{\tbd}[1]{\textcolor{red}{[#1]}}
+
+\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+
+% Numbers written by paper/scripts/*.py from the stored results; do not edit.
+\IfFileExists{generated/numbers_bench.tex}{\input{generated/numbers_bench.tex}}{}
+\IfFileExists{generated/numbers_review.tex}{\input{generated/numbers_review.tex}}{}
+\IfFileExists{generated/numbers_review4.tex}{\input{generated/numbers_review4.tex}}{}
+\IfFileExists{generated/numbers_ablation.tex}{\input{generated/numbers_ablation.tex}}{}
+
+\newcommand{\aogonek}{{\fontencoding{T1}\fontfamily{lmr}\selectfont\k{a}}}

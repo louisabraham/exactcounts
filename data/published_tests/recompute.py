@@ -20,7 +20,7 @@ dgof) is stopped after LIMIT = 60 s; it is then recorded as "timeout > 60 s",
 with time = 60 and no p-value.
 
 Tools (see README.md): ours = the package exactcounts (pip install -e python);
-existing = R fisher.test, ExactMultinom, wilcox.test, KSgeneral, ks.test, and
+existing = R fisher.test, ExactMultinom, wilcox.test or coin (the faster one), KSgeneral, ks.test, and
 SciPy's barnard_exact / boschloo_exact; approximations from SciPy and R dgof.
 R libraries: R_LIBS_USER, or EXACTMULTINOM_LIB and DGOF_LIB (default:
 experiments/_rlib of the repository).
@@ -322,6 +322,33 @@ def r_wilcox(x, y):
     return dict(p=o["v"][0], t=o["t"], status="ok", setting=f"{sett}; {o['how']}")
 
 
+def r_coin(x, y):
+    """coin::wilcox_test, algorithm "shift"; p = twice the smaller tail, as wilcox.test."""
+    a = ",".join(f"rep({i},{c})" for i, c in enumerate(x) if c)
+    b = ",".join(f"rep({i},{c})" for i, c in enumerate(y) if c)
+    setup = f'suppressMessages(library(coin, lib.loc = c("{RLIB}", .libPaths()))); a <- c({a}); b <- c({b})'
+    expr = ('{ w <- wilcox_test(c(a, b) ~ factor(rep(1:2, c(length(a), length(b)))), distribution = exact(algorithm = "shift")); '
+            's <- statistic(w); lo <- pperm(w, s); min(1, 2 * min(lo, 1 - lo + dperm(w, s))) }')
+    o = r_call(setup, expr)
+    sett = "coin::wilcox_test 1.4.6, exact(algorithm='shift')"
+    if o["status"] == "timeout":
+        return dict(p=None, t=LIMIT, status=TIMEOUT_STATUS, setting=sett)
+    if o["status"] != "ok":
+        return dict(p=None, t=None, status="failed: " + o.get("msg", ""), setting=sett)
+    return dict(p=o["v"][0], t=o["t"], status="ok", setting=f"{sett}; {o['how']}")
+
+
+def r_rank_test(x, y):
+    """The faster of the two exact tools of R: (tool, result). The p-value is that of wilcox.test when
+    it finishes (coin gives the upper tail as 1 - lower tail, without relative precision)."""
+    w, c = r_wilcox(x, y), r_coin(x, y)
+    if w["status"] == "ok" and (c["status"] != "ok" or w["t"] <= c["t"]):
+        return "R wilcox.test(exact=TRUE)", w
+    if c["status"] == "ok" and w["status"] == "ok":
+        c["p"] = w["p"]
+    return ("R coin::wilcox_test(exact, shift)", c) if c["status"] == "ok" else ("R wilcox.test(exact=TRUE)", w)
+
+
 def r_dgof_ks(x, p):
     setup = f"""suppressMessages(library(dgof, lib.loc = "{DGOF_LIB}"))
 x <- c({','.join(map(str, x))}); p <- c({','.join(repr(float(a)) for a in p)}); p <- p / sum(p)
@@ -420,8 +447,7 @@ def table_bounds(T, stat, out, extra):
         extra["bounds"] = [float(res.pvalue), float(res.pvalue)]
     else:
         extra["bound_method"] = (f"exactcounts.table_test(stat='{stat}', max_seconds={LIMIT:.0f}): certified bounds "
-                                 "(Chernoff bounds of the conditional law, exact search, then the Fourier method and "
-                                 "Chernoff bounds on the lattice of partial sums, then a forward bound search)")
+                                 "(a Chernoff bound with Young's inequality, the exact search, then the Fourier method)")
         extra["bound_detail"] = res.method
         extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
     out["bound_p"] = extra["bounds"][1]
@@ -449,6 +475,7 @@ def do_gof(r, x, p, stat):
         try:
             b = limited(lambda: pvalue(x, p, stat=stat, theta=1.0, full=True))[0]
             out["bound_p"] = float(b["pvalue"])
+            extra["chernoff_p"] = out["bound_p"]  # the Chernoff bound alone
             extra["bound_method"] = "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=" + str(b.get("below_theta"))
         except CallTimeout:
             extra["bound_method"] = "bound also stopped at 60 s"
@@ -557,11 +584,11 @@ def do_mwu(r, x, y):
     out = dict(k=len(x), n=int(sum(x) + sum(y)), statistic_name="Mann-Whitney U1", statistic_recomputed=float(s.statistic),
                approx_p=float(s.pvalue), approx_method="scipy.stats.mannwhitneyu(method='asymptotic'), tie-corrected normal with continuity correction",
                exact_p=fl(pe), exact_status=est, exact_stat_used="U (two-sided, 2 x smaller tail, as scipy)",
-               exact_method="exactcounts.mann_whitney_test: exact permutation law of U given the ties (chain and two groups, or two groups for 3 and 5 levels)", time_ours_s=t)
+               exact_method="exactcounts.mann_whitney_test: exact permutation law of U given the ties (two groups of levels for at most 6 levels, dynamic programming for more)", time_ours_s=t)
     extra = {"time_ours_protocol": how, "U2": float(sum(x) * sum(y) - s.statistic)}
     if ARGS.existing:
-        ex = r_wilcox(x, y)
-        out.update(existing_exact_tool="R wilcox.test(exact=TRUE)", existing_exact_p=ex["p"], existing_exact_status=ex["status"],
+        tool, ex = r_rank_test(x, y)
+        out.update(existing_exact_tool=tool, existing_exact_p=ex["p"], existing_exact_status=ex["status"],
                    time_existing_exact_s=ex["t"], existing_exact_setting=ex["setting"])
     return out, extra
 
@@ -645,8 +672,9 @@ def do_ks(r, counts, null, stat):
                    time_existing_exact_s=ex["t"], existing_exact_setting=ex["setting"])
     elif x is None:
         out.update(existing_exact_tool=tool, existing_exact_status="not run (needs the counts)")
-    else:
+    elif n > 100000:
         out.update(existing_exact_tool=tool, existing_exact_status="not run (n > 100000: data vector too large)")
+    # else: --no-existing, the stored results of the existing tool are kept
     return out, extra
 
 
@@ -1040,6 +1068,16 @@ def compute_row(r):
     except Exception as e:  # keep the row, record the failure
         out, extra = {}, {"compute_error": f"{type(e).__name__}: {e}"}
     res = dict(r); res.update(out)
+    # --no-existing: keep the stored results of the existing tools (input unchanged)
+    for c, v in (r.get("_old_existing") or {}).items():
+        if res.get(c) is None:
+            res[c] = v
+    # the same for the approximation of R's dgof (Cramer-von Mises, Watson), not run either
+    old_extra = r.get("_old_extra") or {}
+    if extra.get("dgof_status") == "not run" and old_extra.get("dgof_status") not in (None, "not run"):
+        extra.update(old_extra)
+    res.pop("_old_existing", None)
+    res.pop("_old_extra", None)
     shape_cols(res)
     finish(res, extra)
     res["extra"] = json.dumps(extra, sort_keys=True)
@@ -1318,6 +1356,13 @@ def main():
             if not is_size_row(d):
                 finish(d, ex); d["extra"] = json.dumps(ex, sort_keys=True)
         else:
+            if not ARGS.existing and o and o.get("input_hash") == input_hash(r):
+                r = dict(r, _old_existing={c: o.get(c) for c in ("existing_exact_tool", "existing_exact_p",
+                                                                    "existing_exact_status", "time_existing_exact_s",
+                                                                    "existing_exact_setting", "approx_p")},
+                         _old_extra={k: (o.get("extra") if isinstance(o.get("extra"), dict)
+                                         else json.loads(o.get("extra") or "{}") or {}).get(k)
+                                     for k in ("dgof_status", "time_dgof_s")})
             todo.append(r)
     print(f"{len(rows)} rows, {len(todo)} to compute, {len(removed)} duplicates removed", flush=True)
     for res in run_rows(todo):

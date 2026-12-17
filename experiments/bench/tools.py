@@ -13,7 +13,9 @@ Protocol
   the time is the median of 3 such means. R tools are timed inside R
   (proc.time), so the R start-up time is not counted, but the R call overhead
   is.
-* "Existing tool": the exact tool that an analyst uses today for the test.
+* "Existing tool": the exact tool that an analyst uses today for the test. For
+  the Mann-Whitney test there are two, wilcox.test and coin::wilcox_test
+  (algorithm "shift"): both are timed, and the faster one is kept.
 """
 from __future__ import annotations
 
@@ -36,7 +38,7 @@ FAMILIES = {
     "gof": ("multinomial goodness of fit, Pearson X^2", "ExactMultinom"),
     "t2k": ("2 x k table, Fisher-Freeman-Halton", "fisher.test"),
     "rxc": ("r x c table, Fisher-Freeman-Halton", "fisher.test"),
-    "ranks": ("Mann-Whitney with ties", "wilcox.test exact"),
+    "ranks": ("Mann-Whitney with ties", "wilcox.test exact or coin::wilcox_test, the faster one"),
     "ks1": ("Kolmogorov-Smirnov, one sample", "KSgeneral"),
     "ks2": ("Kolmogorov-Smirnov, two samples", "ks.test exact"),
     "barnard": ("Barnard 2 x 2", "scipy barnard_exact"),
@@ -190,6 +192,12 @@ def _rvec(v):
 def r_expr(family, case):
     """(setup, expression) of the existing R tool for a case."""
     lib = f'.libPaths(c("{RLIB}", .libPaths()))\n'
+    if family == "ranks-coin":  # p = twice the smaller tail, as wilcox.test
+        k = len(case["x"])
+        return (lib + f"suppressMessages(library(coin)); u <- rep(1:{k}, {_rvec(case['x'])}); v <- rep(1:{k}, {_rvec(case['y'])})",
+                "{ w <- wilcox_test(c(u, v) ~ factor(rep(1:2, c(length(u), length(v)))), "
+                "distribution = exact(algorithm = 'shift')); s <- statistic(w); lo <- pperm(w, s); "
+                "min(1, 2 * min(lo, 1 - lo + dperm(w, s))) }")
     if family == "gof":
         return (lib + f"suppressMessages(library(ExactMultinom)); x <- {_rvec(case['x'])}; p <- {_rvec(case['p'])}",
                 f'multinom.test(x, p, stat = "Chisq", method = "exact", theta = 0, timelimit = {CALL_LIMIT:.0f})$pvals_ex[2]')  # (Prob, Chisq, LLR)
@@ -250,4 +258,8 @@ def run_tool(family, tool, case, limit=CALL_LIMIT):
         return run_python(_ours, (family, case), limit)
     if family == "barnard":
         return run_python(_scipy_barnard, (case,), limit)
+    if family == "ranks":
+        a, b = (dict(run_r(*r_expr(f, case), limit=limit), name=n) for f, n in (("ranks", "wilcox.test"), ("ranks-coin", "coin")))
+        ok = [r for r in (a, b) if r["status"] == "ok"]
+        return min(ok, key=lambda r: r["t"]) if ok else b
     return run_r(*r_expr(family, case), limit=limit)
