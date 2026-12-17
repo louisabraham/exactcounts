@@ -1,11 +1,11 @@
 // multinomial.hpp: exact p-values, distribution, critical values and power
 // of separable convex test statistics of the multinomial distribution
-// (Pearson X^2, log-likelihood ratio G, Cressie-Read, probability), by
-// binomial row sums ("rows") and meet in the middle ("mitm"), and certified
-// bounds for large n by a chain over the cells ("chain"). Both exact methods
-// sum the tail P(T >= t) directly, in one pass. Part of the
-// header-only library exactcounts (Python package `exactcounts`, R package
-// `ExactCounts`).
+// (Pearson X^2, log-likelihood ratio G, Cressie-Read, probability), by the
+// last-level bypass ("bypass": binomial row sums) and meet in the middle
+// ("mitm"), and certified bounds for large n by dynamic programming over the
+// cells ("dp": exact lists, then binning). Both exact methods sum the tail
+// P(T >= t) directly, in one pass. Part of the header-only library
+// exactcounts (Python package `exactcounts`, R package `ExactCounts`).
 //
 // Method: the paper in paper/ of this repository.
 //
@@ -27,6 +27,8 @@
 #include <utility>
 #include <vector>
 
+#include "control.hpp"
+#include "lpmf.hpp"
 #include "ordered.hpp"
 #include "rxc.hpp"
 #include "tail_update.hpp"
@@ -34,58 +36,23 @@
 namespace exactcounts {
 namespace multinomial {
 
-// ─── Cached log tables ───────────────────────────────────────────
+// ─── Log-probabilities ───────────────────────────────────────────
 
 // Probabilities are computed in the form of Loader (2000), as in R's
 // dbinom: with m_i = n p_i,
 //   log P(X = x) = h(n) - sum_i h(x_i) - sum_i bd0(x_i, m_i),
 // h(s) = log(s!) - s log s + s = log(2 pi s)/2 + stirlerr(s) (h(0) = 0),
-// bd0(x, m) = x log(x/m) + m - x. All terms are small, so the result has
-// an absolute error of a few ulp; the difference of log-factorials of size
-// n log n had an error of about ulp(log n!) (2.5e-12 at n = 3200). The form
-// also normalizes p: it gives Mult(n, p / sum p) exactly.
-static inline double stirlerr(int s) {
-  static const double table[16] = {
-      0.0, 0.08106146679532726, 0.0413406959554093, 0.02767792568499834,
-      0.020790672103765093, 0.016644691189821193, 0.013876128823070748,
-      0.01189670994589177, 0.010411265261972096, 0.009255462182712733,
-      0.00833056343336287, 0.007573675487951841, 0.00694284010720953,
-      0.006408994188004207, 0.0059513701127588475, 0.005554733551962801};
-  if (s <= 15)
-    return table[s];
-  const double S0 = 1.0 / 12, S1 = 1.0 / 360, S2 = 1.0 / 1260,
-               S3 = 1.0 / 1680, S4 = 1.0 / 1188;
-  const double x = s, xx = x * x;
-  if (s > 500)
-    return (S0 - S1 / xx) / x;
-  if (s > 80)
-    return (S0 - (S1 - S2 / xx) / xx) / x;
-  if (s > 35)
-    return (S0 - (S1 - (S2 - S3 / xx) / xx) / xx) / x;
-  return (S0 - (S1 - (S2 - (S3 - S4 / xx) / xx) / xx) / xx) / x;
-}
-
-// x log(x/m) + m - x, without cancellation when x is close to m.
-static inline double bd0(double x, double m) {
-  if (x == 0.0)
-    return m;
-  const double d = x - m;
-  if (std::abs(d) < 0.1 * (x + m)) {
-    double v = d / (x + m);
-    double s = d * v;
-    double ej = 2.0 * x * v;
-    v *= v;
-    for (int j = 1; j < 1000; ++j) {
-      ej *= v;
-      const double s1 = s + ej / (2 * j + 1);
-      if (s1 == s)
-        return s1;
-      s = s1;
-    }
-    return s;
-  }
-  return x * std::log(x / m) + m - x;
-}
+// bd0(x, m) = x log(x/m) + m - x (lpmf.hpp). All terms are small, so the
+// result has an absolute error of a few ulp; the difference of
+// log-factorials of size n log n had an error of about ulp(log n!) (2.5e-12
+// at n = 3200). The form also normalizes p: it gives Mult(n, p / sum p)
+// exactly. Each value of h, log s! and log s costs O(1) and is computed when
+// it is needed: there is no table of size n, so a call reads only the values
+// in the windows of the counts (O(sqrt n) values for k = 3).
+using detail_lpmf::bd0;
+using detail_lpmf::hstir;
+using detail_lpmf::log_factorial;
+using detail_lpmf::stirlerr;
 
 // The binomial law Y_m ~ Bin(m, w), w = a / (a + b), for TailTracker
 // (tail_update.hpp). w and v = 1 - w are computed from a and b, so both have
@@ -93,8 +60,7 @@ static inline double bd0(double x, double m) {
 struct BinomLaw {
   detail_tails::DD w{0.5, 0.0}, v{0.5, 0.0};
   detail_tails::DD vi{2.0, 0.0}, odds{1.0, 0.0}, oddsi{1.0, 0.0};  // 1 / v, w / v, v / w
-  const double *hs = nullptr;  // h(s) of LogTables
-  void init(double a, double b, const double *hs_) {
+  void init(double a, double b) {
     using namespace detail_tails;
     const DD s = two_sum(a, b);
     w = div(DD{a, 0.0}, s);
@@ -102,7 +68,6 @@ struct BinomLaw {
     vi = div(s, b);
     odds = div(DD{a, 0.0}, b);
     oddsi = div(DD{b, 0.0}, a);
-    hs = hs_;
   }
   int lo(int) const { return 0; }
   int hi(int m) const { return m; }
@@ -113,7 +78,7 @@ struct BinomLaw {
   detail_tails::Ratio rm(int m, int y) const { return {detail_tails::mul(v, m + 1.0), m + 1.0 - y}; }
   detail_tails::Ratio rmi(int m, int y) const { return {detail_tails::mul(vi, m + 1.0 - y), m + 1.0}; }
   double lpmf(int m, int y) const {
-    return hs[m] - hs[y] - hs[m - y] - bd0(y, m * w.hi) - bd0(m - y, m * v.hi);
+    return hstir(m) - hstir(y) - hstir(m - y) - bd0(y, m * w.hi) - bd0(m - y, m * v.hi);
   }
 };
 
@@ -152,64 +117,14 @@ static double binom_upper(const BinomLaw &law, int m, int e) {
   return acc;
 }
 
-struct LogTables {
-  int n = -1;
-  std::vector<double> log_fact;
-  std::vector<double> log_int;
-  std::vector<double> h;  // h(s) = log(2 pi s)/2 + stirlerr(s), h(0) = 0
+// ─── Time limits and memory budgets ────────────────────────────────
+//
+// Deadline, Interrupted, TimeLimit, MemoryLimit: control.hpp.
+using Deadline = exactcounts::Deadline;
 
-  void ensure(int nn) {
-    if (nn == n)
-      return;
-    n = nn;
-    log_fact.resize(nn + 1);
-    log_fact[0] = 0.0;
-    // lgamma for each entry: a running sum of logs adds a rounding error
-    // per step (about 1e-11 relative on the probabilities at n = 3000).
-    for (int i = 1; i <= nn; ++i)
-      log_fact[i] = std::lgamma(i + 1.0);
-    log_int.resize(nn + 1);
-    log_int[0] = 0.0;
-    for (int i = 1; i <= nn; ++i)
-      log_int[i] = std::log(static_cast<double>(i));
-    h.resize(nn + 1);
-    h[0] = 0.0;
-    for (int i = 1; i <= nn; ++i)
-      h[i] = 0.5 * std::log(6.283185307179586 * i) + stirlerr(i);
-  }
-};
-
-static LogTables &cached_tables() {
-  static LogTables tables;
-  return tables;
-}
-
-// ─── Time limits ────────────────────────────────────────────────────
-
-struct ExactStop {};  // the exact search reached its deadline
-struct ChainStop {};  // a run of the chain reached its deadline or memory limit
-
-struct Deadline {
-  bool active = false;
-  std::chrono::steady_clock::time_point end;
-  void set(double seconds) {
-    active = seconds > 0.0;
-    if (active)
-      end = std::chrono::steady_clock::now() +
-            std::chrono::duration_cast<std::chrono::steady_clock::duration>(
-                std::chrono::duration<double>(seconds));
-  }
-  bool passed() const {
-    return active && std::chrono::steady_clock::now() > end;
-  }
-  double left() const {
-    if (!active)
-      return std::numeric_limits<double>::infinity();
-    return std::chrono::duration<double>(end -
-                                         std::chrono::steady_clock::now())
-        .count();
-  }
-};
+struct ExactStop {};    // the exact search reached its deadline
+struct ExactMemory {};  // the exact search reached its memory budget
+struct ChainStop {};    // a run of the chain reached its deadline or memory limit
 
 // ─── Statistics ─────────────────────────────────────────────────────
 //
@@ -226,8 +141,9 @@ struct PValueResult {
   // p_lower <= p <= p_upper and pvalue = p_upper.
   bool exact = true;
   double p_lower = 0.0, p_upper = 0.0;
-  std::string method;   // method used: rows, mitm, chain, chernoff
-  int grid = 0;         // chain: bins of the last run
+  std::string method;   // method used: bypass, mitm, dp, chernoff
+  std::string note;     // why the result is not exact, or empty
+  int grid = 0;         // dp: bins of the last run (0: exact lists)
 };
 
 inline PValueResult make_pvalue(double pv, int64_t outcomes,
@@ -245,21 +161,16 @@ struct StatTerms {
   enum Kind { PROB, CHISQ, LLR, CR } kind = CHISQ;
   std::vector<double> coef;  // log p_i, n p_i, log(n p_i) or (n p_i)^-lam
   double cr_c = 0.0, cr_e = 0.0, offset = 0.0;
-  const double *lf = nullptr, *li = nullptr;
 
   void init(const std::string &stat, const double *p, int d, int n,
             double lam) {
-    auto &tables = cached_tables();
-    tables.ensure(n);
-    lf = tables.log_fact.data();
-    li = tables.log_int.data();
     coef.resize(d);
     const bool cr = stat == "cressie_read";
     if (stat == "prob") {
       kind = PROB;
       for (int i = 0; i < d; ++i)
         coef[i] = std::log(p[i]);
-      offset = -lf[n];
+      offset = -log_factorial(n);
     } else if (stat == "chisq" || (cr && lam == 1.0)) {
       kind = CHISQ;
       for (int i = 0; i < d; ++i)
@@ -271,8 +182,8 @@ struct StatTerms {
         coef[i] = std::log(n * p[i]);
       offset = 0.0;
     } else if (cr) {
-      if (lam <= -1.0)
-        throw std::runtime_error("cressie_read needs lam > -1");
+      if (!(lam > -1.0))
+        throw std::invalid_argument("cressie_read needs lambda > -1");
       kind = CR;
       cr_c = 2.0 / (lam * (lam + 1.0));
       cr_e = lam + 1.0;
@@ -280,19 +191,19 @@ struct StatTerms {
         coef[i] = std::pow(n * p[i], -lam);
       offset = -cr_c * n;
     } else {
-      throw std::runtime_error(
-          "stat must be one of prob, chisq, llr, cressie_read");
+      throw std::invalid_argument(
+          "stat must be one of 'chisq', 'llr', 'cressie_read', 'prob'");
     }
   }
 
   double operator()(int i, int t) const {
     switch (kind) {
     case PROB:
-      return lf[t] - t * coef[i];
+      return log_factorial(t) - t * coef[i];
     case CHISQ:
       return static_cast<double>(t) * t / coef[i];
     case LLR:
-      return t > 0 ? 2.0 * t * (li[t] - coef[i]) : 0.0;
+      return t > 0 ? 2.0 * t * (std::log(static_cast<double>(t)) - coef[i]) : 0.0;
     default:
       return cr_c * std::pow(static_cast<double>(t), cr_e) * coef[i];
     }
@@ -347,9 +258,9 @@ struct Level {
   int64_t work = 0;
 
   // w = q_c / (q_c + q_before), q_before: sum of q over the group before c
-  void init(double q_c, double q_before, const double *hs) {
-    below.law.init(q_c, q_before, hs);
-    above.law.init(q_c, q_before, hs);
+  void init(double q_c, double q_before) {
+    below.law.init(q_c, q_before);
+    above.law.init(q_c, q_before);
     above.upper = true;
     restart();
   }
@@ -497,7 +408,6 @@ struct SublevelScan {
   bool empty = false;           // S has no point
   GroupAlloc wa, wb;            // buffers of the walks of prepare()
   std::vector<double> mq; // n q_c (means of the counts)
-  const double *hs = nullptr;  // h(s) of LogTables
   std::vector<double> pr; // q_c: the probabilities are those of Mult(n, q),
                           // q = p by default (q != p: power of the test)
   std::vector<double> PRc;  // q_0 + ... + q_c
@@ -508,6 +418,13 @@ struct SublevelScan {
   int64_t outcomes = 0, evaluated = 0;
   const Deadline *deadline = nullptr;  // throws ExactStop when passed
   int64_t tick = 0;
+  void check_time() {
+    if ((++tick & 1023) == 0) {
+      check_interrupt();
+      if (deadline && deadline->passed())
+        throw ExactStop();
+    }
+  }
   // Listing (high_mass): when out_x is set, row() appends each outcome
   // of the set (original category order) and its probability.
   std::vector<int> cur;            // counts of the sorted categories
@@ -520,10 +437,10 @@ struct SublevelScan {
   double f(int c, int m) const { return FT[c * len + m]; }
   // log-probability term of x_c = t (Loader's form, see LogTables): the
   // sum of h(n) and these terms over the cells is log P(X = x).
-  double lg_eval(int c, int t) const { return -bd0(t, mq[c]) - hs[t]; }
+  double lg_eval(int c, int t) const { return -bd0(t, mq[c]) - hstir(t); }
   double lg(int c, int t) const { return LGT[c * len + t]; }
   // the same term for the merged cell x_0 + ... + x_c = M
-  double merged_term(int c, int M) const { return -bd0(M, n * PRc[c]) - hs[M]; }
+  double merged_term(int c, int M) const { return -bd0(M, n * PRc[c]) - hstir(M); }
 
   // x* from floor(n p_c): add the missing units, then move one unit while
   // the largest decrement is more than the smallest increment (a best
@@ -639,8 +556,7 @@ struct SublevelScan {
   // The row with x_0 + x_1 = M: partT and partLP are the sums of the terms
   // and of the log-probability terms of x_2, ..., x_{d-1}.
   void row(int M, double partT, double partLP) {
-    if (deadline && (++tick & 1023) == 0 && deadline->passed())
-      throw ExactStop();
+    check_time();
     auto psi = [&](int y) {
       ++evaluated;
       return g(1, y) + g(0, M - y);
@@ -660,7 +576,7 @@ struct SublevelScan {
   }
   void list_row(int M, int a, int b, double partLP) {
     if (static_cast<int64_t>(out_p->size()) + (b - a + 1) > max_out)
-      throw std::runtime_error("high_mass: more outcomes than max_outcomes");
+      throw MemoryLimit("more outcomes than max_outcomes; increase max_outcomes or eps");
     for (int y = a; y <= b; ++y) {
       cur[1] = y;
       cur[0] = M - y;
@@ -711,7 +627,7 @@ struct SublevelScan {
       l.restart();
     if (empty)
       return 1.0;
-    rec(d - 1, n, 0.0, hs[n]);
+    rec(d - 1, n, 0.0, hstir(n));
     return std::min(1.0, tail.val());
   }
 };
@@ -731,12 +647,8 @@ static void scan_setup(SublevelScan &s, std::vector<int> &order,
   std::stable_sort(order.begin(), order.end(),
                    [&](int a, int b) { return p_in[a] > p_in[b]; });
 
-  auto &tables = cached_tables();
-  tables.ensure(n);
-
   s.d = d;
   s.n = n;
-  s.hs = tables.h.data();
   s.p.resize(d);
   s.P.resize(d);
   s.pr.resize(d);
@@ -751,7 +663,7 @@ static void scan_setup(SublevelScan &s, std::vector<int> &order,
     s.PRc[c] = (c > 0 ? s.PRc[c - 1] : 0.0) + s.pr[c];
     s.mq[c] = n * s.pr[c];
     if (c > 0)
-      s.lev[c].init(s.pr[c], s.PRc[c - 1], s.hs);
+      s.lev[c].init(s.pr[c], s.PRc[c - 1]);
   }
   s.terms.init(stat, s.p.data(), d, n, lam);
   s.offset = s.terms.offset;
@@ -901,13 +813,22 @@ static LevelResult critical_level(SublevelScan &s, double eps, double scale,
 // times the time of the rows; for k = 4, 1.0 to 1.2 times.
 constexpr int kMitmMinK = 5;
 
+// Memory budget of meet in the middle: the points of B listed for one value
+// of S_A (48 bytes each with the index: 800 MB). Above it, the search throws
+// ExactMemory.
+constexpr size_t kMitmMaxPoints = size_t(1) << 24;
+
 struct MitmSum {
   int d = 0, n = 0, a = 0, len = 0;
   const Deadline *deadline = nullptr;  // throws ExactStop when passed
+  size_t max_points = kMitmMaxPoints;  // throws ExactMemory above
   int64_t tick = 0;
   void check_time() {
-    if (deadline && (++tick & 4095) == 0 && deadline->passed())
-      throw ExactStop();
+    if ((++tick & 4095) == 0) {
+      check_interrupt();
+      if (deadline && deadline->passed())
+        throw ExactStop();
+    }
   }
   StatTerms terms;
   double offset = 0.0, t_min = 0.0;
@@ -915,7 +836,6 @@ struct MitmSum {
   std::vector<double> F;     // F[c * len + r]: smallest sum of the terms of
                              // the categories from the start of c's group to c
   std::vector<double> share; // p_c / (sum of p over the group up to c)
-  const double *hs = nullptr;
   // Conditional probabilities given the total of the group: mu[c] =
   // q_c / Q_group, and mu[d + c] is the sum of mu over the group up to c (the
   // merged cell of these categories).
@@ -930,7 +850,7 @@ struct MitmSum {
     const size_t i = static_cast<size_t>(c) * len + s;
     if (stamp[i] != R) {
       stamp[i] = R;
-      ewv[i] = std::exp(-bd0(s, R * mu[c]) - hs[s]);
+      ewv[i] = std::exp(-bd0(s, R * mu[c]) - hstir(s));
     }
     return ewv[i];
   }
@@ -950,6 +870,9 @@ struct MitmSum {
     n = n_;
     len = n + 1;
     a = (d + 1) / 2;
+    // the tables GT, F, ewv and stamp: 40 bytes per category and count
+    if (40.0 * d * len > 2e9)
+      throw ExactMemory();
     std::vector<int> order(d);
     for (int i = 0; i < d; ++i)
       order[i] = i;
@@ -960,9 +883,6 @@ struct MitmSum {
       p[c] = p_in[order[c]];
       q[c] = q_in ? (*q_in)[order[c]] : p[c];
     }
-    auto &tables = cached_tables();
-    tables.ensure(n);
-    hs = tables.h.data();
     terms.init(stat, p.data(), d, n, lam);
     offset = terms.offset;
     GT.resize(static_cast<size_t>(d) * len);
@@ -1001,7 +921,7 @@ struct MitmSum {
       QB += q[c];
     QAn = QA / (QA + QB);
     QBn = QB / (QA + QB);
-    top.init(QA, QB, hs);
+    top.init(QA, QB);
     ewv.resize(static_cast<size_t>(2 * d) * len);
     stamp.assign(static_cast<size_t>(2 * d) * len, -1);
     mu.resize(2 * d);
@@ -1019,7 +939,7 @@ struct MitmSum {
       mu[d + c] = (qs + q[c]) / Q;
       share[c] = p[c] / (ps + p[c]);
       if (c > start)
-        lev[c].init(q[c], qs, hs);
+        lev[c].init(q[c], qs);
     }
     auto fb = [&](int r) { return f_both(r); };
     t_min = offset + fb(detail_rxc::argmin(fb, 0, n, static_cast<int>(n * QAn)));
@@ -1139,16 +1059,20 @@ struct MitmSum {
       const double fa = f(a - 1, MA), fb = f(d - 1, MB);
       double qA = 0.0, qB = 0.0, sA = 0.0;
       PB.clear();
-      auto pushB = [&](double T, double w) { PB.push_back({T, w}); };
-      list(a, d - 1, MB, MB, 0.0, std::exp(hs[MB]), lim - fa, qB, pushB);
+      auto pushB = [&](double T, double w) {
+        if (PB.size() >= max_points)
+          throw ExactMemory();
+        PB.push_back({T, w});
+      };
+      list(a, d - 1, MB, MB, 0.0, std::exp(hstir(MB)), lim - fa, qB, pushB);
       index_B(fb, lim - fa);
       size += static_cast<int64_t>(PB.size());
       auto visitA = [&](double T, double w) {
         ++size;
         sA += w * (qB + query_B(lim - T));
       };
-      list(0, a - 1, MA, MA, 0.0, std::exp(hs[MA]), lim - fb, qA, visitA);
-      total.add(std::exp(hs[n] - hs[MA] - hs[MB] - bd0(MA, n * QAn) -
+      list(0, a - 1, MA, MA, 0.0, std::exp(hstir(MA)), lim - fb, qA, visitA);
+      total.add(std::exp(hstir(n) - hstir(MA) - hstir(MB) - bd0(MA, n * QAn) -
                          bd0(MB, n * QBn)) *
                 (qA + sA));
     }
@@ -1156,14 +1080,16 @@ struct MitmSum {
   }
 };
 
+// The exact method: "bypass" (the old name "rows" also works), "mitm", or
+// "auto" (bypass for k < 5, meet in the middle from k = 5).
 static bool use_mitm(const std::string &method, int d) {
   if (method == "mitm")
     return true;
   if (method == "auto")
     return d >= kMitmMinK;
-  if (method == "rows")
+  if (method == "bypass" || method == "rows")
     return false;
-  throw std::runtime_error("method must be 'auto', 'rows' or 'mitm'");
+  throw std::invalid_argument("method must be 'auto', 'bypass' or 'mitm'");
 }
 
 // P(T(X) >= t) for X ~ Mult(n, q), T computed with p (p and q normalized;
@@ -1204,26 +1130,29 @@ static TailResult exact_tail(const std::vector<double> &p,
 // For each s, the best u makes the tilted mean of sum Y equal to n
 // (Newton steps; the log of the bound is convex in (s, u)); s is found by a
 // logarithmic grid and golden section. Cost O(k n) per evaluation. Returns
-// the log of the bound (at most 0).
+// the log of the bound (at most 0). The tables need 16 k (n + 1) bytes: above
+// 2 GB, no bound is computed (returns 0).
 inline double log_tail_bound(const std::vector<double> &p, int n, double t,
                              const std::string &stat, double lam) {
   const int d = static_cast<int>(p.size());
   StatTerms terms;
   terms.init(stat, p.data(), d, n, lam);
-  const double *lf = cached_tables().log_fact.data();
   const size_t L = static_cast<size_t>(n) + 1;
+  if (16.0 * d * L > 2e9)
+    return 0.0;
   std::vector<double> lpo(d * L), gv(d * L);
   for (int i = 0; i < d; ++i) {
     const double m = n * p[i], lm = std::log(m);
     for (int y = 0; y <= n; ++y) {
-      lpo[i * L + y] = y * lm - m - lf[y];
+      lpo[i * L + y] = y * lm - m - log_factorial(y);
       gv[i * L + y] = terms(i, y);
     }
   }
-  const double lpn = n * std::log(static_cast<double>(n)) - n - lf[n];
+  const double lpn = n * std::log(static_cast<double>(n)) - n - log_factorial(n);
   const double tk = t - terms.offset;
   // log of the bound at (s, u), and the tilted mean and variance of sum Y
   auto eval = [&](double sv, double u, double &mean, double &var) {
+    check_interrupt();
     double tot = -sv * tk - u * n - lpn;
     mean = var = 0.0;
     for (int i = 0; i < d; ++i) {
@@ -1353,7 +1282,7 @@ inline double log_tail_bound(const std::vector<double> &p, int n, double t,
 // of one sum (1.1e-16 of its size) for each of the k + 4 sums that make t'
 // and the partial sums of the chain (which stay below t'_+). The
 // floors use a margin of 1e-6 bins. The two bounds are widened by a
-// relative 1e-10 for the rounding of the sums of probabilities.
+// computed bound of the rounding of the probabilities (see run()).
 
 class GofChain {
  public:
@@ -1361,11 +1290,19 @@ class GofChain {
   static constexpr double kCellCut = 1e-30;  // cells below: uncertain
   static constexpr double kStateCut = 1e-22; // states below: uncertain
 
+  // Memory limit of the dynamic programming, about 1.5 GB in all: the lower
+  // bounds of the rest (rest_bytes(n), at most 60%: n <= 3.7e7), the cells
+  // of the new states of a run (3 arrays of max_cells doubles, at most 600
+  // MB), the FFT array of run_fft (fft_cells complex values, 512 MB) and the
+  // lists of run_lists (max_cells / 2 values, and max_cells values of the
+  // transition rows).
+  static constexpr double kMaxBytes = 1.5e9;
   int k = 0, n = 0;
   double tprime = 0.0, margin = 0.0;
   size_t max_cells = 25000000;  // memory limit of a run: cells of the new
                                 // states (3 arrays of this size, 600 MB)
   size_t fft_cells = size_t(1) << 25;  // run_fft: complex cells of the FFT array (512 MB)
+  double last_lost = 0.0;       // run, run_fft: the mass cut by the last run
   // Largest fraction of max_cells used by the last run (run or run_fft). The
   // cells grow about as G, so chain_bounds uses it to choose a next grid that fits.
   double mem_use = 0.0;
@@ -1383,6 +1320,10 @@ class GofChain {
     k = static_cast<int>(p.size());
     for (int v : x)
       n += v;
+    if (rest_bytes(n) > 0.6 * kMaxBytes)
+      throw MemoryLimit("method 'dp' needs n <= 3.7e7 (memory limit of about 1.5 GB); "
+                        "for larger n, the chi-square approximation is accurate");
+    max_cells = std::min(max_cells, static_cast<size_t>((kMaxBytes - rest_bytes(n)) / 24.0));
     terms.init(stat, p.data(), k, n, lam);
     switch (terms.kind) {
     case StatTerms::PROB:
@@ -1459,7 +1400,20 @@ class GofChain {
 
   // Bounds (p_lower, p_upper) with G bins. Throws ChainStop at the deadline
   // or above the memory limit.
+  //
+  // Each step has two passes over the sources. The first one finds the
+  // range of bins of each destination (and the mass that is cut or surely in
+  // the tail); the second one adds the sources to the destinations. So the
+  // memory of a step is the cells of the new states (at most max_cells), and
+  // not the pairs (source, destination), whose number grows as n.
+  //
+  // Rounding of the probabilities: a new cell is a sum of at most `fanin`
+  // products (weight x cell), all >= 0, so its relative error is at most
+  // that of its inputs plus row_rel(n) (the weight) plus gam(fanin + 1)
+  // (Higham 2002, eq. 3.4). The sums ext, unc and lost are compensated. The
+  // bounds are widened by the sum of these relative errors over the steps.
   std::pair<double, double> run(int G, int64_t &work, const Deadline &dl) {
+    namespace d = detail_ordered;
     const double thi = tprime + margin, tlo = tprime - margin;
     mem_use = 0.0;
     if (!(thi > 0.0))
@@ -1471,11 +1425,12 @@ class GofChain {
         return G;
       return std::max(0, static_cast<int>(std::floor(u - 1e-6)));
     };
-    double ext = 0.0, lost = 0.0, unc = 0.0, E = 0.0;
+    detail_rxc::Neu ext, lost, unc;
+    double E = 0.0, rel = 0.0;
     std::vector<State> cur{{0, 0, 0, 0, 1.0}}, nxt;
     std::vector<double> V{1.0}, SUF{1.0}, nV;
-    std::vector<int> gm, qarr;
-    std::vector<std::vector<Pair>> pairs;
+    std::vector<int> gm, qarr, dlo, dhi, cnt;
+    std::vector<size_t> doff;
     Row R;
     for (int c = 0; c + 1 < k; ++c) {
       const int lo = blo[c], hi = bhi[c], W = hi - lo + 1;
@@ -1498,73 +1453,96 @@ class GofChain {
         emax = std::max(emax, eh - el);
       }
       E += emax;
-      pairs.resize(W);
-      for (auto &v : pairs)
-        v.clear();
+      // pass 1: the bins of each destination [dlo, dhi], its number of sources
+      dlo.assign(W, INT_MAX);
+      dhi.assign(W, -1);
+      cnt.assign(W, 0);
+      int widest = 0;
       for (size_t i = 0; i < cur.size(); ++i) {
-        const State &st = cur[i];
-        lost += st.mass * row(c, st.s, R);
-        for (int x = R.lo; x <= R.hi; ++x) {
-          const double w = R.f[x - R.lo], wm = w * st.mass;
-          if (wm < kCellCut) {
-            lost += wm;
-            continue;
-          }
-          const int j = st.s + x, q = qarr[x - xa0];
-          if (st.glo + q > gm[j - lo]) {
-            ext += wm;
-            continue;
-          }
-          pairs[j - lo].push_back({static_cast<int>(i), q, w});
-        }
-      }
-      nxt.clear();
-      nV.clear();
-      for (int j = lo; j <= hi; ++j) {
-        const auto &pl = pairs[j - lo];
-        if (pl.empty())
-          continue;
         if (dl.passed())
           throw ChainStop();
-        const int Gm = gm[j - lo];
-        int dlo = INT_MAX, dhi = -1;
-        for (const Pair &e : pl) {
-          dlo = std::min(dlo, cur[e.i].glo + e.q);
-          dhi = std::max(dhi, cur[e.i].ghi + e.q);
+        const State &st = cur[i];
+        lost.add(st.mass * row(c, st.s, R));
+        widest = std::max(widest, R.hi - R.lo + 1);
+        for (int x = R.lo; x <= R.hi; ++x) {
+          const double wm = R.f[x - R.lo] * st.mass;
+          if (wm < kCellCut) {
+            lost.add(wm);
+            continue;
+          }
+          const int t = st.s + x - lo, q = qarr[x - xa0];
+          if (st.glo + q > gm[t]) {
+            ext.add(wm);
+            continue;
+          }
+          dlo[t] = std::min(dlo[t], st.glo + q);
+          dhi[t] = std::max(dhi[t], st.ghi + q);
+          ++cnt[t];
         }
-        dhi = std::min(dhi, Gm);
-        const size_t base = nV.size(), len = dhi - dlo + 1;
-        mem_use = std::max(mem_use, static_cast<double>(base + len) / static_cast<double>(max_cells));
-        if (base + len > max_cells)
+      }
+      doff.assign(W, 0);
+      size_t total = 0;
+      int fanin = 1;
+      for (int t = 0; t < W; ++t) {
+        if (cnt[t] == 0)
+          continue;
+        dhi[t] = std::min(dhi[t], gm[t]);
+        doff[t] = total;
+        total += static_cast<size_t>(dhi[t] - dlo[t] + 1);
+        fanin = std::max(fanin, cnt[t]);
+      }
+      mem_use = std::max(mem_use, static_cast<double>(total) / static_cast<double>(max_cells));
+      if (total > max_cells)
+        throw ChainStop();
+      rel += d::row_rel(widest) + d::gam_n(fanin + 1.0);
+      nV.assign(total, 0.0);
+      // pass 2: the sums, source by source
+      for (size_t i = 0; i < cur.size(); ++i) {
+        if (dl.passed())
           throw ChainStop();
-        nV.resize(base + len, 0.0);
-        double *out = nV.data() + base;
-        for (const Pair &e : pl) {
-          const State &st = cur[e.i];
-          const int gend = std::min(st.ghi, Gm - e.q);
-          const double *src = V.data() + st.off;
-          double *dst = out + (st.glo + e.q - dlo);
-          const int cnt = gend - st.glo + 1;
-          axpy(dst, src, e.w, cnt);
-          work += cnt;
+        const State &st = cur[i];
+        row(c, st.s, R);
+        for (int x = R.lo; x <= R.hi; ++x) {
+          const double w = R.f[x - R.lo];
+          if (w * st.mass < kCellCut)
+            continue;
+          const int t = st.s + x - lo, q = qarr[x - xa0];
+          if (st.glo + q > gm[t])
+            continue;
+          const int gend = std::min(st.ghi, gm[t] - q);
+          const int cn = gend - st.glo + 1;
+          axpy(nV.data() + doff[t] + (st.glo + q - dlo[t]), V.data() + st.off, w, cn);
+          work += cn;
           if (gend < st.ghi)
-            ext += e.w * SUF[st.off + (gend + 1 - st.glo)];
+            ext.add(w * SUF[st.off + (gend + 1 - st.glo)]);
         }
-        int first = 0, last = static_cast<int>(len) - 1;
+      }
+      // the new states: the cells below kCellCut at both ends are cut, and the
+      // rows are moved to the start of nV, one after the other
+      nxt.clear();
+      size_t o = 0;
+      for (int t = 0; t < W; ++t) {
+        if (cnt[t] == 0)
+          continue;
+        const double *out = nV.data() + doff[t];
+        int first = 0, last = dhi[t] - dlo[t];
         while (first <= last && out[first] < kCellCut)
-          lost += out[first++];
+          lost.add(out[first++]);
         while (last >= first && out[last] < kCellCut)
-          lost += out[last--];
+          lost.add(out[last--]);
         double ms = 0.0;
         for (int g = first; g <= last; ++g)
           ms += out[g];
         if (first > last || ms < kStateCut) {
-          lost += ms;
-          nV.resize(base);
+          lost.add(ms);
           continue;
         }
-        nxt.push_back({j, dlo + first, dlo + last, base + first, ms});
+        const size_t len = static_cast<size_t>(last - first + 1);
+        std::memmove(nV.data() + o, out + first, len * sizeof(double));
+        nxt.push_back({lo + t, dlo[t] + first, dlo[t] + last, o, ms});
+        o += len;
       }
+      nV.resize(o);
       // suffix sums of the new rows
       SUF.resize(nV.size());
       for (const State &st : nxt) {
@@ -1589,13 +1567,14 @@ class GofChain {
       const int Bhi = static_cast<int>(std::min<double>(st.ghi + 1, std::max<double>(st.glo, bh)));
       const int Blo = static_cast<int>(std::min<double>(Bhi, std::max<double>(st.glo, bl)));
       if (Bhi <= st.ghi)
-        ext += SUF[st.off + (Bhi - st.glo)];
+        ext.add(SUF[st.off + (Bhi - st.glo)]);
       for (int g = Blo; g < Bhi; ++g)
-        unc += V[st.off + (g - st.glo)];
+        unc.add(V[st.off + (g - st.glo)]);
     }
-    const double plo = std::min(1.0, ext * (1.0 - 1e-10));
-    const double phi = std::min(1.0, (ext + unc + lost) * (1.0 + 1e-10));
-    return {plo, phi};
+    rel += d::gam_n(G + 2.0);  // the suffix sums
+    last_lost = lost.val();
+    const double e = ext.val(), all = e + unc.val() + lost.val();
+    return {std::min(1.0, e * (1.0 - rel)), std::min(1.0, all * (1.0 + rel))};
   }
 
   // ─── The same bins, with one FFT per step ───
@@ -1685,7 +1664,8 @@ class GofChain {
     auto wgt = [&](int c, int s) {  // w_c(s)
       return s > n ? 0.0 : d::dpois_raw(n - s, Mr[c]) / pnn;
     };
-    double ext = 0.0, lost = 0.0, unc = 0.0, E = 0.0, err = 0.0;
+    detail_rxc::Neu ext, lost, unc;
+    double E = 0.0, err = 0.0, rel = 0.0;
     // state: rows s0 .. s0 + S - 1, b in [0, gw), Poisson law
     int s0 = 0, S = 1, gw = 1;
     std::vector<double> A{1.0}, An, wj, qrow;
@@ -1737,8 +1717,8 @@ class GofChain {
                           d::binom_between(mm, rc, std::max(xl_q, jr + 1 - s), std::min(xr_q, hi - s));
         const double pcut = d::binom_between(mm, rc, xl_q, std::min(xr_q, lo - 1 - s)) +
                             d::binom_between(mm, rc, std::max(xl_q, hi + 1 - s), xr_q);
-        ext += Ms * (pa + pb);
-        lost += Ms * pcut;
+        ext.add(Ms * (pa + pb));
+        lost.add(Ms * pcut);
       }
       // the window of destinations and the x that reach it
       const int smin = s0, smax = s0 + S - 1;
@@ -1762,6 +1742,7 @@ class GofChain {
         px[x - xl] = d::dpois_raw(x, m);
       }
       E += emax;
+      rel += d::row_rel(X) + d::gam_n(X + 1.0);  // the weights and the sums of a cell
       const int Wd = jb - ja + 1, Gout = gw + qmax;
       // new state: rows ja .. jb, b in [0, gn)
       int gn = 1;
@@ -1787,7 +1768,7 @@ class GofChain {
         double tail = 0.0;
         for (int g = std::max(keep + 1, 0); g < Gout; ++g)
           tail += v[g];
-        ext += w * tail * scale;
+        ext.add(w * tail * scale);
       };
       // sizes and costs of the two ways
       const double direct_cost = static_cast<double>(S) * X * gw * kDenseCost;
@@ -1969,11 +1950,11 @@ class GofChain {
       };
       double mf = 0.0, ml = 0.0;
       while (first <= last && (mf = rowmass(first)) < kStateCut) {
-        lost += mf;
+        lost.add(mf);
         ++first;
       }
       while (last > first && (ml = rowmass(last)) < kStateCut) {
-        lost += ml;
+        lost.add(ml);
         --last;
       }
       if (first > last) {
@@ -2005,13 +1986,16 @@ class GofChain {
         se += row[g];
       for (int g = Blo; g < Bhi; ++g)
         su += row[g];
-      ext += w * se;
-      unc += w * su;
+      ext.add(w * se);
+      unc.add(w * su);
     }
     if (ferr)
       *ferr = err;
-    const double plo = std::min(1.0, std::max(0.0, ext - err) * (1.0 - 1e-10));
-    const double phi = std::min(1.0, (ext + unc + lost + err) * (1.0 + 1e-10));
+    rel += d::gam_n(gw + 2.0);  // the sums of the last rows
+    last_lost = lost.val();
+    const double e = ext.val(), all = e + unc.val() + lost.val();
+    const double plo = std::min(1.0, std::max(0.0, e - err) * (1.0 - rel));
+    const double phi = std::min(1.0, (all + err) * (1.0 + rel));
     return {plo, phi};
   }
 
@@ -2075,6 +2059,7 @@ class GofChain {
     o.widths = true;
     o.max_work = max_work;
     o.max_items = max_cells / 2;
+    o.max_row_cells = max_cells;
     struct Stop {};
     try {
       res = d::exact_lists(
@@ -2104,6 +2089,8 @@ class GofChain {
     } catch (const Stop &) {
       res.stopped = true;
     }
+    // the rounding of the probabilities (exact_lists widens lo and hi by
+    // its own bound; the rows of the chain are binomial rows of n trials)
     return res;
   }
 
@@ -2112,10 +2099,6 @@ class GofChain {
     int s, glo, ghi;
     size_t off;
     double mass;
-  };
-  struct Pair {
-    int i, q;
-    double w;
   };
   using Row = detail_ordered::Row;
 
@@ -2156,10 +2139,11 @@ class GofChain {
     f = g + bx;
     switch (terms.kind) {
     case StatTerms::PROB:
-      mag = terms.lf[x] + x * std::abs(terms.coef[i]) + std::abs(bx);
+      mag = log_factorial(x) + x * std::abs(terms.coef[i]) + std::abs(bx);
       break;
     case StatTerms::LLR:
-      mag = 2.0 * x * (terms.li[x] + std::abs(terms.coef[i])) + std::abs(bx);
+      mag = 2.0 * x * (std::log(x > 0 ? static_cast<double>(x) : 1.0) + std::abs(terms.coef[i])) +
+            std::abs(bx);
       break;
     default:
       mag = std::abs(g) + std::abs(bx);
@@ -2179,6 +2163,8 @@ class GofChain {
   // sum of the r smallest increments of all the cells after c. Lower
   // bounds of the increments, made nondecreasing by a running maximum (still
   // lower bounds of a nondecreasing sequence), are merged cell by cell.
+  // Memory: 3 arrays of R <= n doubles (rest_bytes()).
+  static double rest_bytes(int n) { return 24.0 * (n + 1.0); }
   void rest_bounds() {
     L.assign(k, {});
     if (k < 2)
@@ -2186,22 +2172,30 @@ class GofChain {
     int R = 0;  // largest r used
     for (int c = 0; c + 1 < k; ++c)
       R = std::max(R, n - blo[c]);
-    std::vector<double> D, D2, inc(R), el(R + 1), eh(R + 1);
+    std::vector<double> D, D2, inc(R);
     double base = 0.0, base_abs = 0.0;
     for (int c = k - 2; c >= 0; --c) {
       const int i = c + 1;
-      for (int x = 0; x <= R; ++x)
-        term(i, x, el[x], eh[x]);
-      double run = -std::numeric_limits<double>::infinity();
+      double run = -std::numeric_limits<double>::infinity(), el0, eh0;
+      term(i, 0, el0, eh0);
+      double ehx = eh0;
       for (int x = 0; x < R; ++x) {
-        run = std::max(run, el[x + 1] - eh[x]);
+        double el1, eh1;
+        term(i, x + 1, el1, eh1);
+        run = std::max(run, el1 - ehx);
         inc[x] = run;
+        ehx = eh1;
       }
-      base += el[0];
-      base_abs += std::abs(el[0]);
-      D2.resize(D.size() + R);
-      std::merge(D.begin(), D.end(), inc.begin(), inc.end(), D2.begin());
-      D2.resize(R);  // the R smallest
+      check_interrupt();
+      base += el0;
+      base_abs += std::abs(el0);
+      // the R smallest of D and inc, merged
+      D2.resize(R);
+      {
+        size_t a = 0, b = 0;
+        for (int t = 0; t < R; ++t)
+          D2[t] = (a < D.size() && (b >= inc.size() || D[a] <= inc[b])) ? D[a++] : inc[b++];
+      }
       std::swap(D, D2);
       const int lo = blo[c], hi = bhi[c];
       L[c].assign(hi - lo + 1, 0.0);
@@ -2227,6 +2221,7 @@ struct ChainResult {
   bool exact = false;  // from the lists, with no merge and no uncertain mass
   bool fft = false;    // the last complete run used the FFT (run_fft)
   double fft_err = 0;  // its bound of the rounding error of the FFT (in the bounds)
+  std::string note;    // why the width is above tol: time limit, memory limit, cut
 };
 
 constexpr int kChainLists = 8192;         // values of a state in the lists
@@ -2282,10 +2277,13 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
         ch.run_lists(kChainLists, res.work, sub, dl.active ? 0 : kChainListWork);
     if (!r.stopped) {
       // complete: no value was merged, so the width is the mass of the sums at
-      // the threshold (ties) and of the cuts, and the bins cannot reduce it
+      // the threshold (ties) and of the cuts, and the bins cannot reduce it.
+      // r.lo and r.hi include the bound of the rounding of the probabilities.
       res.exact = r.exact;
-      res.lower = r.exact ? r.hi : std::min(1.0, r.lo * (1.0 - 1e-10));
-      res.upper = r.exact ? r.hi : std::min(1.0, r.hi * (1.0 + 1e-10));
+      res.lower = r.exact ? r.hi : r.lo;
+      res.upper = r.hi;
+      if (!r.exact)
+        res.note = "ties or cuts";
       return res;
     }
   }
@@ -2309,6 +2307,10 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
   };
   auto done = [&] { return res.upper - res.lower <= tol * res.upper; };
+  // The cuts remove mass that goes to the upper bound only (very small
+  // p-values): when the mass cut by a run is above tol * p_lower, larger grids
+  // cannot reach the tolerance, and the refinement stops.
+  auto cut_too_large = [&] { return ch.last_lost > tol * res.lower; };
   for (;;) {
     const auto t1 = std::chrono::steady_clock::now();
     std::pair<double, double> b;
@@ -2317,8 +2319,14 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
                   : ch.run(G, res.work, dl);
     } catch (const ChainStop &) {
       // deadline, a fixed grid, or no complete run yet: stop
-      if (dl.passed() || grid > 0 || res.grid == 0)
+      if (dl.passed()) {
+        res.note = "time limit";
         break;
+      }
+      if (grid > 0 || res.grid == 0) {
+        res.note = "memory limit";
+        break;
+      }
       // memory limit: this method fits at most about 0.7 G
       note_mem(use_fft, G, 0.9 / 0.7);
       if (use_fft) {
@@ -2326,8 +2334,10 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
         rate = rate_direct;
       }
       const int Gn = static_cast<int>(std::min(0.7 * G, fits(false)));
-      if (Gn < 1.25 * res.grid)
+      if (Gn < 1.25 * res.grid) {
+        res.note = "memory limit";
         break;
+      }
       G = Gn;
       continue;
     }
@@ -2342,6 +2352,10 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     res.fft_err = use_fft ? ferr : 0.0;
     if (grid > 0 || done() || G >= (1 << 24))
       break;
+    if (cut_too_large()) {
+      res.note = "cut";
+      break;
+    }
     if (!tried) {
       // the FFT with the same grid: its work and its error choose the method
       tried = true;
@@ -2361,8 +2375,10 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
           rate = rf;
         }
       } catch (const ChainStop &) {
-        if (dl.passed())
+        if (dl.passed()) {
+          res.note = "time limit";
           break;
+        }
       }
     }
     // next grid: the width is about proportional to 1 / G, the cost to G.
@@ -2376,8 +2392,10 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     }
     if (dl.active)
       f = std::min(f, 0.8 * dl.left() / std::max(rate * G, 1e-6));
-    if (f < 1.5)
+    if (f < 1.5) {
+      res.note = "time limit";
       break;
+    }
     int Gn = static_cast<int>(std::min<double>(G * f, 1 << 24));
     if (use_fft) {  // a power of 2, at least 2 G, that fits in memory
       const double cap = std::min<double>(Gn, fits(true));
@@ -2393,24 +2411,29 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     }
     if (!use_fft)
       Gn = static_cast<int>(std::min<double>(Gn, fits(false)));
-    if (Gn < 1.25 * G)
-      break;  // the memory limit allows no real refinement
+    if (Gn < 1.25 * G) {
+      res.note = "memory limit";  // the memory limit allows no real refinement
+      break;
+    }
     G = Gn;
   }
+  if (done())
+    res.note.clear();
   return res;
 }
 
 // ─── Public API ─────────────────────────────────────────────────────
 
+// p, checked and normalized: at least 2 categories, finite, > 0.
 inline std::vector<double> checked_probs(const std::vector<double> &p_raw,
                                          const char *name) {
   if (p_raw.size() < 2)
-    throw std::runtime_error(std::string(name) +
-                             " must have at least 2 categories");
+    throw std::invalid_argument(std::string(name) +
+                                " must have at least 2 categories");
   for (double v : p_raw)
     if (!(v > 0.0) || !std::isfinite(v))
-      throw std::runtime_error(std::string("all entries of ") + name +
-                               " must be positive");
+      throw std::invalid_argument(std::string("all entries of ") + name +
+                                  " must be positive and finite");
   return stabilize_probs(p_raw);
 }
 
@@ -2475,54 +2498,100 @@ inline PValueResult chain_pvalue(const std::vector<double> &p,
   r.exact = c.exact;
   r.p_lower = c.lower;
   r.p_upper = c.upper;
-  r.method = "chain";
+  r.method = "dp";
+  r.note = c.note;
   r.grid = c.grid;
   return r;
+}
+
+// Joins two reasons: "a; b", or the one that is not empty.
+inline std::string join_notes(const std::string &a, const std::string &b) {
+  return a.empty() ? b : b.empty() ? a : a + "; " + b;
 }
 
 // P-value P(T(X) >= T(x) - tau) for X ~ Mult(n, p), n = sum(x),
 // tau = rtol * max(|T(x)|, 1).
 //
-// method: "rows", "mitm" (meet in the middle): exact. "chain": certified bounds
-// p_lower <= p <= p_upper (exact = false, pvalue = p_upper), refined until
-// p_upper - p_lower <= tol * p_upper or until max_seconds (if > 0).
-// "auto": rows for k < 5, meet in the middle from k = 5; with
-// max_seconds > 0, the rule is:
+// method: "bypass" (last-level bypass), "mitm" (meet in the middle): exact.
+// "dp": exact lists, then certified bounds p_lower <= p <= p_upper (exact =
+// false, pvalue = p_upper), refined until p_upper - p_lower <= tol * p_upper
+// or until max_seconds. The old names "rows" (bypass) and "chain" (dp) also
+// work. "auto": bypass for k < 5, meet in the middle from k = 5, and:
 //   1. if the predicted time of the exact method (predicted_exact_seconds,
-//      k >= 5) is above max_seconds, the chain has all the time;
-//   2. else the exact method has max_seconds / 2; if it does not end (or
-//      it needs too much memory), the chain has the time that is left.
-// With max_seconds = 0 (the default), "auto" is exact, with no time limit.
+//      k >= 5) is above max_seconds, dp has all the time;
+//   2. else the exact method has max_seconds / 2; if it does not end, or if
+//      it reaches its memory budget (kMitmMaxPoints), dp has the time that
+//      is left.
+// max_seconds <= 0 or infinite: no time limit ("auto" is then exact, unless
+// the exact method reaches its memory budget). With an explicit exact method,
+// the time limit or the memory budget gives an error (TimeLimit,
+// MemoryLimit).
+//
+// Categories with p_i = 0: if x_i = 0 they are removed; if x_i > 0 the
+// p-value is 0 (an outcome that is impossible under the null).
 //
 // With theta > 0, a Chernoff bound is computed first. If it is below theta,
 // it is returned (below_theta, exact = false). If not, the p-value is computed
 // as usual.
-inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
-                           const std::vector<int> &x,
+inline PValueResult pvalue_impl(const std::vector<double> &p_in,
+                           const std::vector<int> &x_in,
                            const std::string &stat = "chisq",
                            double lam = 2.0 / 3.0,
                            const std::string &method = "auto",
                            double theta = 0.0, double rtol = 1e-8,
                            double max_seconds = 0.0, double tol = 1e-3) {
-  const std::vector<double> p = checked_probs(p_raw, "p");
-  if (x.size() != p.size())
-    throw std::runtime_error("x and p must have the same length");
+  if (p_in.size() < 2)
+    throw std::invalid_argument("p must have at least 2 categories");
+  if (x_in.size() != p_in.size())
+    throw std::invalid_argument("x and p must have the same length");
+  const bool is_dp = method == "dp" || method == "chain";
+  const bool is_bypass = method == "bypass" || method == "rows";
+  if (method != "auto" && method != "mitm" && !is_dp && !is_bypass)
+    throw std::invalid_argument("method must be 'auto', 'bypass', 'mitm' or 'dp'");
+  check_max_seconds(max_seconds);
+  if (!(tol > 0.0))
+    throw std::invalid_argument("tol must be > 0");
+  if (!(theta >= 0.0))
+    throw std::invalid_argument("theta must be >= 0");
+  if (!(rtol >= 0.0))
+    throw std::invalid_argument("rtol must be >= 0");
+  if (stat != "chisq" && stat != "llr" && stat != "cressie_read" && stat != "prob")
+    throw std::invalid_argument("stat must be one of 'chisq', 'llr', 'cressie_read', 'prob'");
+  if (stat == "cressie_read" && !(lam > -1.0))
+    throw std::invalid_argument("cressie_read needs lambda > -1");
   long long n = 0;
-  for (int v : x) {
-    if (v < 0)
-      throw std::runtime_error("counts must be nonnegative");
-    n += v;
+  for (size_t i = 0; i < x_in.size(); ++i) {
+    if (x_in[i] < 0)
+      throw std::invalid_argument("counts must be >= 0");
+    if (!(p_in[i] >= 0.0) || !std::isfinite(p_in[i]))
+      throw std::invalid_argument("all entries of p must be >= 0 and finite");
+    n += x_in[i];
   }
   if (n <= 0)
-    throw std::runtime_error("the counts must sum to a positive n");
+    throw std::invalid_argument("the counts must sum to a positive n");
   if (n > 100000000LL)
-    throw std::runtime_error("n must be at most 1e8");
-  if (!(max_seconds >= 0.0) || !(tol > 0.0))
-    throw std::runtime_error("need max_seconds >= 0 and tol > 0");
-  if (method != "auto" && method != "rows" && method != "mitm" &&
-      method != "chain")
-    throw std::runtime_error(
-        "method must be 'auto', 'rows', 'mitm' or 'chain'");
+    throw std::invalid_argument("the total count n must be at most 1e8");
+  // categories with p_i = 0
+  std::vector<double> p_raw;
+  std::vector<int> x;
+  for (size_t i = 0; i < x_in.size(); ++i) {
+    if (p_in[i] > 0.0) {
+      p_raw.push_back(p_in[i]);
+      x.push_back(x_in[i]);
+    } else if (x_in[i] > 0) {
+      PValueResult r = make_pvalue(0.0, 0, 0);
+      r.method = "trivial";
+      r.note = "a category with p = 0 has a positive count";
+      return r;
+    }
+  }
+  if (p_raw.size() < 2) {  // one category left: one outcome
+    PValueResult r = make_pvalue(1.0, 1, 0);
+    r.method = "trivial";
+    r.note = "one category with p > 0";
+    return r;
+  }
+  const std::vector<double> p = checked_probs(p_raw, "p");
   const int ni = static_cast<int>(n);
   const double t = observed_threshold(p, x, ni, stat, lam, rtol);
   if (theta > 0.0) {  // a certified bound below theta is enough
@@ -2533,32 +2602,52 @@ inline PValueResult pvalue_impl(const std::vector<double> &p_raw,
       r.exact = false;
       r.p_lower = 0.0;
       r.method = "chernoff";
+      r.note = "below theta";
       return r;
     }
   }
-  if (method == "chain")
+  if (is_dp)
     return chain_pvalue(p, x, stat, lam, rtol, max_seconds, tol);
+  const bool mitm = use_mitm(is_bypass ? "bypass" : method, static_cast<int>(p.size()));
   auto exact = [&](const Deadline *dl) {
-    const bool mitm = use_mitm(method, static_cast<int>(p.size()));
     const TailResult v = exact_tail(p, nullptr, ni, t, stat, lam, mitm, dl);
     PValueResult r = make_pvalue(v.tail, v.outcomes, v.evaluations);
-    r.method = mitm ? "mitm" : "rows";
+    r.method = mitm ? "mitm" : "bypass";
     return r;
   };
-  if (method != "auto" || max_seconds <= 0.0)
-    return exact(nullptr);
-  Deadline all, half;
-  all.set(max_seconds);
-  if (predicted_exact_seconds(p, x, ni) <= max_seconds) {
-    half.set(0.5 * max_seconds);
+  Deadline all(max_seconds);
+  if (method != "auto") {
     try {
-      return exact(&half);
+      return exact(all.active ? &all : nullptr);
     } catch (const ExactStop &) {
-    } catch (const std::bad_alloc &) {
-    } catch (const std::length_error &) {
+      throw TimeLimit(std::string("method '") + (mitm ? "mitm" : "bypass") +
+                      "' did not end within max_seconds; increase max_seconds, or use "
+                      "method = 'auto' or 'dp' for certified bounds");
+    } catch (const ExactMemory &) {
+      throw MemoryLimit("method 'mitm' needs more memory than its budget; use method = "
+                        "'auto' or 'dp' for certified bounds, or theta > 0");
     }
   }
-  return chain_pvalue(p, x, stat, lam, rtol, std::max(all.left(), 1e-3), tol);
+  std::string why;
+  if (!all.active || predicted_exact_seconds(p, x, ni) <= max_seconds) {
+    Deadline half(all.active ? 0.5 * max_seconds : 0.0);
+    try {
+      return exact(half.active ? &half : nullptr);
+    } catch (const ExactStop &) {
+      why = "time limit of the exact method";
+    } catch (const ExactMemory &) {
+      why = "memory limit of the exact method";
+    } catch (const std::bad_alloc &) {
+      why = "memory limit of the exact method";
+    }
+  } else {
+    why = "predicted time of the exact method above max_seconds";
+  }
+  PValueResult r = chain_pvalue(p, x, stat, lam, rtol,
+                                all.active ? std::max(all.left(), 1e-3) : 0.0, tol);
+  if (!r.exact)
+    r.note = join_notes(why, r.note);
+  return r;
 }
 
 inline PValueResult pvalue(const std::vector<double> &p_raw,
@@ -2574,10 +2663,22 @@ inline PValueResult pvalue(const std::vector<double> &p_raw,
   } catch (const std::bad_alloc &) {
   } catch (const std::length_error &) {
   }
-  throw std::runtime_error(
+  throw MemoryLimit(
       "the computation needs too much memory (too many outcomes for this k, "
-      "n and threshold); pass max_seconds > 0 (or method = 'chain') to get "
-      "certified bounds, or theta > 0 to get only p < theta");
+      "n and threshold); use method = 'auto' or 'dp' for certified bounds, or "
+      "theta > 0 to get only p < theta");
+}
+
+// Runs an exact computation with no time limit; the memory budget of meet
+// in the middle gives a MemoryLimit error.
+template <class F>
+inline double exact_or_error(F f) {
+  try {
+    return f();
+  } catch (const ExactMemory &) {
+    throw MemoryLimit("meet in the middle needs more memory than its budget for this k, n "
+                      "and threshold; use method = 'bypass', or a smaller n");
+  }
 }
 
 // P(T(X) < t) for X ~ Mult(n, p): 1 - P(T(X) >= t).
@@ -2586,9 +2687,9 @@ inline double cdf(const std::vector<double> &p_raw, int n, double t,
                   const std::string &method = "auto") {
   const std::vector<double> p = checked_probs(p_raw, "p");
   if (n <= 0)
-    throw std::runtime_error("n must be positive");
+    throw std::invalid_argument("n must be positive");
   const bool mitm = use_mitm(method, static_cast<int>(p.size()));
-  return 1.0 - exact_tail(p, nullptr, n, t, stat, lam, mitm).tail;
+  return 1.0 - exact_or_error([&] { return exact_tail(p, nullptr, n, t, stat, lam, mitm).tail; });
 }
 
 // Smallest t with P(T(X) >= t) <= alpha, for X ~ Mult(n, p).
@@ -2598,9 +2699,9 @@ inline double critical_value(const std::vector<double> &p_raw, int n,
                              const std::string &method = "auto") {
   const std::vector<double> p = checked_probs(p_raw, "p");
   if (n <= 0)
-    throw std::runtime_error("n must be positive");
+    throw std::invalid_argument("n must be positive");
   if (!(alpha > 0.0 && alpha < 1.0))
-    throw std::runtime_error("alpha must be in (0, 1)");
+    throw std::invalid_argument("alpha must be in (0, 1)");
   const double scale = stat == "prob" ? 1.0 : 2.0;
   const int d = static_cast<int>(p.size());
   if (!use_mitm(method, d)) {
@@ -2610,11 +2711,13 @@ inline double critical_value(const std::vector<double> &p_raw, int n,
     const double t = critical_level(s, alpha, scale, 200).t;
     return t + 1e-9 * (1.0 + std::abs(t));  // away from the value of T below
   }
-  MitmSum m;
-  m.setup(p, nullptr, n, stat, lam);
-  auto tail_at = [&](double t, int64_t &size) { return m.tail_at(t, size); };
-  const double t = level_search(tail_at, d, m.t_min, alpha, scale, 200).t;
-  return t + 1e-9 * (1.0 + std::abs(t));  // away from the value of T below
+  return exact_or_error([&] {
+    MitmSum m;
+    m.setup(p, nullptr, n, stat, lam);
+    auto tail_at = [&](double t, int64_t &size) { return m.tail_at(t, size); };
+    const double t = level_search(tail_at, d, m.t_min, alpha, scale, 200).t;
+    return t + 1e-9 * (1.0 + std::abs(t));  // away from the value of T below
+  });
 }
 
 // P_q(T_p(X) >= t) for X ~ Mult(n, q), T computed with p: the power at q of
@@ -2627,11 +2730,11 @@ inline double power(const std::vector<double> &p_raw,
   const std::vector<double> p = checked_probs(p_raw, "p");
   const std::vector<double> q = checked_probs(q_raw, "q");
   if (q.size() != p.size())
-    throw std::runtime_error("q must have the same length as p");
+    throw std::invalid_argument("q must have the same length as p");
   if (n <= 0)
-    throw std::runtime_error("n must be positive");
+    throw std::invalid_argument("n must be positive");
   const bool mitm = use_mitm(method, static_cast<int>(p.size()));
-  return exact_tail(p, &q, n, t, stat, lam, mitm).tail;
+  return exact_or_error([&] { return exact_tail(p, &q, n, t, stat, lam, mitm).tail; });
 }
 
 // The most probable outcomes: a set {-log P(X = y) < t} with mass in
@@ -2649,9 +2752,9 @@ inline HighMassResult high_mass(const std::vector<double> &p_raw, int n,
                                 double eps, int64_t max_outcomes = 10000000) {
   const std::vector<double> p = checked_probs(p_raw, "p");
   if (n <= 0)
-    throw std::runtime_error("n must be positive");
+    throw std::invalid_argument("n must be positive");
   if (!(eps > 0.0 && eps < 1.0))
-    throw std::runtime_error("eps must be in (0, 1)");
+    throw std::invalid_argument("eps must be in (0, 1)");
   // Size estimate, before any pass: the outcomes with X^2 <= r^2, r^2 the
   // (1 - eps) quantile of chi2(k-1), are about V_{k-1} r^(k-1)
   // sqrt(prod_i m_i / n) (lattice points of an ellipsoid).
@@ -2667,8 +2770,8 @@ inline HighMassResult high_mass(const std::vector<double> &p_raw, int n,
     for (double pi : p)
       lest += 0.5 * std::log(n * pi);
     if (lest > std::log(10.0 * static_cast<double>(max_outcomes)))
-      throw std::runtime_error(
-          "high_mass: more outcomes than max_outcomes (estimate " +
+      throw MemoryLimit(
+          "more outcomes than max_outcomes (estimate " +
           std::to_string(static_cast<long long>(std::exp(std::min(lest, 60.0)))) +
           ")");
   }
@@ -2677,7 +2780,7 @@ inline HighMassResult high_mass(const std::vector<double> &p_raw, int n,
   scan_setup(s, order, p, n, "prob", 0.0);
   LevelResult lv = critical_level(s, eps, 1.0, 200, 0.5 * eps);
   if (lv.size > max_outcomes)
-    throw std::runtime_error("high_mass: more outcomes than max_outcomes");
+    throw MemoryLimit("more outcomes than max_outcomes; increase max_outcomes or eps");
   HighMassResult r;
   r.x.reserve(static_cast<size_t>(lv.size) * d);
   r.prob.reserve(static_cast<size_t>(lv.size));

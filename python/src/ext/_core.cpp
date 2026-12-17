@@ -1,4 +1,9 @@
 // Python bindings (nanobind) of the C++ core in src/core/exactcounts/.
+//
+// Each function releases the GIL during the computation, and checks for
+// Ctrl-C about every 0.1 s (PyErr_CheckSignals, with the GIL). The public API
+// is in the Python package (exactcounts/*.py); the hooks for the tests and the
+// benchmarks are in the module _testing.
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/string.h>
 #include <nanobind/stl/vector.h>
@@ -13,6 +18,29 @@ using IVec = std::vector<int>;
 using DVec = std::vector<double>;
 using ITable = std::vector<std::vector<int>>;
 
+// Called by the core about every 0.1 s, without the GIL.
+static bool py_interrupted() {
+  nb::gil_scoped_acquire g;
+  return PyErr_CheckSignals() != 0;
+}
+
+// Runs f() without the GIL; Ctrl-C raises KeyboardInterrupt.
+template <class F>
+static auto run(F f) -> decltype(f()) {
+  {
+    nb::gil_scoped_release r;
+    ec::InterruptScope scope(&py_interrupted);
+    try {
+      return f();
+    } catch (const ec::Interrupted &) {
+    }
+  }
+  // the error that PyErr_CheckSignals set (KeyboardInterrupt)
+  if (PyErr_Occurred())
+    throw nb::python_error();
+  throw std::runtime_error("computation interrupted by the user");
+}
+
 static nb::dict to_dict(const ec::TestResult &r) {
   nb::dict d;
   d["statistic"] = r.statistic;
@@ -22,110 +50,94 @@ static nb::dict to_dict(const ec::TestResult &r) {
   d["exact"] = r.exact;
   d["work"] = r.work;
   d["method"] = r.method;
+  d["note"] = r.note;
   return d;
 }
 
 NB_MODULE(_core, m) {
-  // ---- goodness of fit (multinomial)
+  // ---- multinomial tests and the multinomial law
   m.def(
-      "pvalue",
+      "multinomial_test",
       [](const DVec &p, const IVec &x, const std::string &stat, double lam,
          const std::string &method, double theta, double rtol,
          double max_seconds, double tol) {
-        mn::PValueResult r = mn::pvalue(p, x, stat, lam, method, theta,
-                                        rtol, max_seconds, tol);
+        const mn::PValueResult r = run([&] {
+          return mn::pvalue(p, x, stat, lam, method, theta, rtol, max_seconds, tol);
+        });
         nb::dict d;
         d["pvalue"] = r.pvalue;
+        d["p_lower"] = r.p_lower;
+        d["p_upper"] = r.p_upper;
+        d["exact"] = r.exact;
+        d["method"] = r.method;
+        d["note"] = r.note;
+        d["grid"] = r.grid;
         d["below_theta"] = r.below_theta;
         d["outcomes"] = r.outcomes;
         d["evaluations"] = r.evaluations;
-        d["exact"] = r.exact;
-        d["p_lower"] = r.p_lower;
-        d["p_upper"] = r.p_upper;
-        d["method"] = r.method;
-        d["grid"] = r.grid;
         return d;
       },
       nb::arg("p"), nb::arg("x"), nb::arg("stat"), nb::arg("lam"),
       nb::arg("method"), nb::arg("theta"), nb::arg("rtol"),
-      nb::arg("max_seconds") = 0.0, nb::arg("tol") = 1e-3);
-  m.def("cdf", &mn::cdf, nb::arg("p"), nb::arg("n"), nb::arg("t"),
-        nb::arg("stat"), nb::arg("lam"), nb::arg("method") = "auto");
-  m.def("critical_value", &mn::critical_value, nb::arg("p"), nb::arg("n"),
-        nb::arg("alpha"), nb::arg("stat"), nb::arg("lam"),
-        nb::arg("method") = "auto");
-  m.def("power", &mn::power, nb::arg("p"), nb::arg("q"), nb::arg("n"),
-        nb::arg("t"), nb::arg("stat"), nb::arg("lam"),
-        nb::arg("method") = "auto");
-  m.def(
-      "high_mass",
-      [](const DVec &p, int n, double eps, int64_t max_outcomes) {
-        mn::HighMassResult r = mn::high_mass(p, n, eps, max_outcomes);
-        nb::dict d;
-        d["x"] = r.x;
-        d["prob"] = r.prob;
-        d["mass"] = r.mass;
-        d["level"] = r.level;
-        d["passes"] = r.passes;
-        return d;
-      },
-      nb::arg("p"), nb::arg("n"), nb::arg("eps"), nb::arg("max_outcomes"));
+      nb::arg("max_seconds"), nb::arg("tol"));
+  m.def("cdf", [](const DVec &p, int n, double t, const std::string &stat, double lam,
+                  const std::string &method) {
+    return run([&] { return mn::cdf(p, n, t, stat, lam, method); });
+  });
+  m.def("critical_value", [](const DVec &p, int n, double alpha, const std::string &stat,
+                             double lam, const std::string &method) {
+    return run([&] { return mn::critical_value(p, n, alpha, stat, lam, method); });
+  });
+  m.def("power", [](const DVec &p, const DVec &q, int n, double t, const std::string &stat,
+                    double lam, const std::string &method) {
+    return run([&] { return mn::power(p, q, n, t, stat, lam, method); });
+  });
+  m.def("high_mass", [](const DVec &p, int n, double eps, int64_t max_outcomes) {
+    const mn::HighMassResult r = run([&] { return mn::high_mass(p, n, eps, max_outcomes); });
+    nb::dict d;
+    d["x"] = r.x;
+    d["prob"] = r.prob;
+    d["mass"] = r.mass;
+    d["level"] = r.level;
+    d["passes"] = r.passes;
+    return d;
+  });
 
   // ---- tables and ranks
-  m.def("table_2xk", [](const IVec &x, const IVec &y, const std::string &stat, double max_seconds) {
-    ec::TestResult r;
-    {
-      nb::gil_scoped_release g;
-      r = ec::table_2xk(x, y, stat, max_seconds);
-    }
-    return to_dict(r);
-  }, nb::arg("x"), nb::arg("y"), nb::arg("stat"), nb::arg("max_seconds") = 0.0);
-  m.def("table_rxc", [](const ITable &t, const std::string &stat, int threads,
-                        double max_seconds) {
-    ec::TestResult r;
-    {
-      nb::gil_scoped_release g;
-      r = ec::table_rxc(t, stat, threads, max_seconds);
-    }
-    return to_dict(r);
+  m.def("table_2xk", [](const IVec &x, const IVec &y, const std::string &stat, double max_seconds,
+                        const std::string &alternative) {
+    return to_dict(run([&] { return ec::table_2xk(x, y, stat, max_seconds, alternative); }));
   });
-  m.def("rank_sum_ties", [](const IVec &x, const IVec &y, const std::string &alt) {
-    return to_dict(ec::rank_sum_ties(x, y, alt));
+  m.def("table_rxc", [](const ITable &t, const std::string &stat, int threads, double max_seconds) {
+    return to_dict(run([&] { return ec::table_rxc(t, stat, threads, max_seconds); }));
   });
-  m.def("barnard", [](const ITable &t, const std::string &alt, bool pooled, int n) {
-    return to_dict(ec::barnard(t, alt, pooled, n));
+  m.def("rank_sum_ties", [](const IVec &x, const IVec &y, const std::string &alt, double max_seconds) {
+    return to_dict(run([&] { return ec::rank_sum_ties(x, y, alt, max_seconds); }));
   });
-  m.def("boschloo", [](const ITable &t, const std::string &alt, int n) {
-    return to_dict(ec::boschloo(t, alt, n));
+  m.def("barnard", [](const ITable &t, const std::string &alt, bool pooled, int n, double max_seconds) {
+    return to_dict(run([&] { return ec::barnard(t, alt, pooled, n, max_seconds); }));
+  });
+  m.def("boschloo", [](const ITable &t, const std::string &alt, int n, double max_seconds) {
+    return to_dict(run([&] { return ec::boschloo(t, alt, n, max_seconds); }));
   });
 
   // ---- ordered categories
-  m.def("ks_1sample", [](const IVec &x, const DVec &p) { return to_dict(ec::ks_1sample(x, p)); });
-  m.def("ks_2sample", [](const IVec &x, const IVec &y) { return to_dict(ec::ks_2sample(x, y)); });
-  m.def("cvm_1sample", [](const IVec &x, const DVec &p, const std::string &stat,
-                          const std::string &w, int grid, const std::string &method) {
-    return to_dict(ec::cvm_1sample(x, p, stat, w, grid, method));
-  }, nb::arg("x"), nb::arg("p"), nb::arg("stat"), nb::arg("weights"), nb::arg("grid"),
-     nb::arg("method") = "auto");
-  m.def("cvm_2sample", [](const IVec &x, const IVec &y, int grid, const std::string &method) {
-    return to_dict(ec::cvm_2sample(x, y, grid, method));
-  }, nb::arg("x"), nb::arg("y"), nb::arg("grid"), nb::arg("method") = "auto");
-  m.def("watson_1sample", [](const IVec &x, const DVec &p, double cells, const std::string &method,
-                             const std::string &variant) {
-    return to_dict(ec::watson_1sample(x, p, cells, method, variant));
-  }, nb::arg("x"), nb::arg("p"), nb::arg("cells"), nb::arg("method") = "auto",
-     nb::arg("variant") = "choulakian");
-  m.def("maxz_1sample", [](const IVec &x, const DVec &p, bool cc) {
-    return to_dict(ec::maxz_1sample(x, p, cc));
+  m.def("ks_counts", [](const IVec &x, const DVec &p, double max_seconds) {
+    return to_dict(run([&] { return ec::ks_counts(x, p, max_seconds); }));
   });
-  // Internal: method of the tail sums ("auto", "direct" or "update"), for the
-  // tests and benchmarks (see tail_update.hpp).
-  m.def("_set_tail_method", [](const std::string &s) {
-    if (s == "auto") ec::tail_method_option = ec::TailMethod::Auto;
-    else if (s == "direct") ec::tail_method_option = ec::TailMethod::Direct;
-    else if (s == "update") ec::tail_method_option = ec::TailMethod::Update;
-    else throw std::invalid_argument("tail method must be auto, direct or update");
+  m.def("ks_table", [](const IVec &x, const IVec &y, double max_seconds) {
+    return to_dict(run([&] { return ec::ks_table(x, y, max_seconds); }));
   });
-  m.def("box_multinomial", &ec::box_multinomial);
-  m.def("box_hypergeometric", &ec::box_hypergeometric);
+  m.def("cvm_counts", [](const IVec &x, const DVec &p, const std::string &stat, const std::string &w,
+                         int grid, const std::string &method, double max_seconds) {
+    return to_dict(run([&] { return ec::cvm_counts(x, p, stat, w, grid, method, max_seconds); }));
+  });
+  m.def("cvm_table", [](const IVec &x, const IVec &y, int grid, const std::string &method,
+                        double max_seconds) {
+    return to_dict(run([&] { return ec::cvm_table(x, y, grid, method, max_seconds); }));
+  });
+  m.def("watson_counts", [](const IVec &x, const DVec &p, double cells, const std::string &method,
+                            const std::string &variant, double max_seconds) {
+    return to_dict(run([&] { return ec::watson_counts(x, p, cells, method, variant, max_seconds); }));
+  });
 }

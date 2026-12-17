@@ -1,17 +1,22 @@
 // Tests for ordered categories (header-only, C++17).
 //
-// One sample, X ~ Mult(n, p):  discrete Kolmogorov-Smirnov (exact), Cramer-von Mises and
-// Anderson-Darling (exact or certified bounds), Watson U^2 (exact for small cases, else
-// certified bounds), largest |z| (exact).  Two samples, conditional on the pooled counts:
+// Multinomial counts, X ~ Mult(n, p): discrete Kolmogorov-Smirnov (exact), Cramer-von Mises
+// and Anderson-Darling (exact or certified bounds), Watson U^2 (exact for small cases, else
+// certified bounds), largest |z| (exact).  2 x k tables, conditional on the column totals:
 // KS (exact), CvM (exact or certified bounds).
 // Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
 //
 // Method (paper, Section "Ordered categories"): the cumulative counts S_c form a Markov
-// chain; given S_{c-1} = s, X_c ~ Bin(n - s, p_c / (1 - P_{c-1})) (one sample) or a
-// hypergeometric law (two samples).  Boxes use Levin's (1981) representation and a
-// truncated convolution.  Port of prototypes/ordered/dp.py and maxz.py.
+// chain; given S_{c-1} = s, X_c ~ Bin(n - s, p_c / (1 - P_{c-1})) (multinomial counts) or a
+// hypergeometric law (2 x k tables).  Boxes use Levin's (1981) representation and a
+// truncated convolution.  The result names the method "dp" (dynamic programming), as the
+// paper does.
 //
 // Ties: an outcome with T >= t_obs (1 - 1e-9) counts as at least as extreme.
+//
+// Time limits: each public function has max_seconds (0 or infinite: no limit). The exact
+// lists of CvM, AD and Watson have half of the time, and binning the rest; KS and binning
+// have no certified fallback, and throw TimeLimit at the time limit.
 #pragma once
 
 #include <algorithm>
@@ -27,7 +32,9 @@
 #include <utility>
 #include <vector>
 
+#include "control.hpp"
 #include "fft.hpp"
+#include "lpmf.hpp"
 #include "result.hpp"
 
 // No implicit fused multiply-add in this header: the statistics and the grid indices are
@@ -53,44 +60,45 @@ constexpr double k2Pi = 6.283185307179586476925286766559;
 
 // ---------------------------------------------------------------- accurate pmfs (Loader 2000)
 
-// stirlerr(n) = log(n!) - log(sqrt(2 pi n) (n/e)^n), for integer n >= 0.
-inline double stirlerr(double n) {
-  static const double table[15] = {
-      0.08106146679532726,  0.0413406959554093,   0.02767792568499834,
-      0.020790672103765093, 0.016644691189821193, 0.013876128823070748,
-      0.01189670994589177,  0.010411265261972096, 0.009255462182712733,
-      0.00833056343336287,  0.007573675487951841, 0.00694284010720953,
-      0.006408994188004207, 0.0059513701127588475, 0.005554733551962801};
-  const double S0 = 1.0 / 12, S1 = 1.0 / 360, S2 = 1.0 / 1260, S3 = 1.0 / 1680,
-               S4 = 1.0 / 1188;
-  if (n <= 15.0) {
-    int i = static_cast<int>(n);
-    return i <= 0 ? 0.0 : table[i - 1];
+using detail_lpmf::bd0;       // lpmf.hpp
+using detail_lpmf::stirlerr;
+
+// ---------------------------------------------------------------- rounding of the probabilities
+
+// gam_n(m) = m u / (1 - m u), u = 2^-53: the relative error of a sum of m products of
+// numbers >= 0 (Higham 2002, eq. 3.4).
+inline double gam_n(double m) { return detail_fft::gam(m); }
+
+// Relative rounding bound of one value of a transition row of `width` values (binom_row,
+// hyper_row, pois_row): Loader's form (|log value| <= 100 for the values above kPmfCut:
+// about 400 u), 31 steps of the ratio recurrence (186 u), and the rounding of the
+// parameter r of the row, which moves log P(x) by about |x - m r| u / (1 - r) <= 2 width u
+// (r <= 1/2; |x - m r| <= width).
+inline double row_rel(double width) { return detail_fft::kU * (1000.0 + 2.0 * width); }
+
+// Memory budget of the transition rows of one step of the chain (all the sources): 400 MB.
+constexpr double kMaxRowCells = 5e7;
+
+// The time limit of a test with no certified bounds: throws TimeLimit after the deadline,
+// and Interrupted after Ctrl-C (dl == nullptr: no time limit).
+inline void check_time(const Deadline *dl, const char *test) {
+  if (dl == nullptr) {
+    check_interrupt();
+    return;
   }
-  double nn = n * n;
-  if (n > 500) return (S0 - S1 / nn) / n;
-  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
-  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
-  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
+  if (dl->passed()) throw TimeLimit(time_limit_message(test));
 }
 
-// bd0(x, np) = x log(x / np) + np - x, computed without cancellation.
-inline double bd0(double x, double np) {
-  if (std::fabs(x - np) < 0.1 * (x + np)) {
-    double v = (x - np) / (x + np);
-    double s = (x - np) * v;
-    double ej = 2 * x * v;
-    v = v * v;
-    for (int j = 1; j < 1000; ++j) {
-      ej *= v;
-      double s1 = s + ej / (2 * j + 1);
-      if (s1 == s) return s1;
-      s = s1;
-    }
-    return s;
+// Compensated sum (Neumaier): the error is about u |sum|, for any number of terms.
+struct CSum {
+  double s = 0, c = 0;
+  void add(double v) {
+    const double t = s + v;
+    c += std::fabs(s) >= std::fabs(v) ? (s - t) + v : (v - t) + s;
+    s = t;
   }
-  return x * std::log(x / np) + np - x;
-}
+  double val() const { return s + c; }
+};
 
 // P(Bin(n, p) = x), q = 1 - p.
 inline double dbinom_raw(double x, double n, double p, double q) {
@@ -482,7 +490,7 @@ inline std::vector<double> cls_weights(const std::vector<double> &p0, const std:
   for (std::size_t c = 0; c + 1 < k; ++c) {
     double d = P[c] * (1 - P[c]);
     if (!(d > 0))
-      throw std::invalid_argument("cvm_1sample: Anderson-Darling needs 0 < P_c < 1 for c < k-1");
+      throw std::invalid_argument("cvm_test: Anderson-Darling needs 0 < P_c < 1 for c < k-1");
     a[c] = t[c] / d;
   }
   return a;
@@ -541,7 +549,8 @@ inline double zstat(int j, double p, double n, bool cc) {
 // ---------------------------------------------------------------- exact KS
 
 // P(D >= d), X ~ Mult(n, p) (dp.ks1_pvalue).
-inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int64_t &work) {
+inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int64_t &work,
+                         const Deadline *dl = nullptr) {
   const std::size_t k = p.size();
   std::vector<double> P = cumsum(p), r = chain_ratios(p);
   const double lim = d * n * (1 - kRtol);
@@ -555,6 +564,7 @@ inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int
     long long hi = std::min<long long>(static_cast<long long>(std::ceil(n * P[c] + lim)) - 1, n);
     std::fill(nv.begin(), nv.end(), 0.0);
     for (int s = 0; s <= n; ++s) {
+      if ((s & 255) == 0) check_time(dl, "ks_test");
       if (!(v[s] > 0)) continue;
       const double vs = v[s];
       // mass that leaves the band at this step: summed directly (small p-values)
@@ -573,7 +583,7 @@ inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int
 
 // P(D >= d_obs | pooled counts) (dp.ks2_pvalue).
 inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
-                         std::int64_t &work) {
+                         std::int64_t &work, const Deadline *dl = nullptr) {
   const std::size_t k = x.size();
   int n1 = 0, n2 = 0;
   for (int v : x) n1 += v;
@@ -598,6 +608,7 @@ inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
       }
     std::fill(nv.begin(), nv.end(), 0.0);
     for (int s = 0; s <= n1; ++s) {
+      if ((s & 255) == 0) check_time(dl, "ks_test");
       if (!(v[s] > 0)) continue;
       const double vs = v[s];
       add(vs * hyper_outside(cc, left, n1 - s, glo - s, ghi - s));
@@ -690,6 +701,7 @@ inline void block_kernel(const double *V, std::size_t stride, const std::vector<
 struct ChainStart {
   int c = 0;                    // next step
   double h = 1, ext = 0, lost = 0;
+  double rel = 0;               // relative rounding bound of the masses (grid_bounds)
   std::vector<int> src;         // state i: value lo[e] with mass m[e], off[i] <= e < off[i + 1]
   std::vector<std::size_t> off;
   std::vector<double> lo, m, mass;
@@ -704,24 +716,33 @@ struct ChainStart {
 // these cells at the end is the uncertain part.  (A second run with the terms rounded up
 // gives the same upper bound with steps in place of steps - 1.)  With `start`, the run
 // starts from these states.
+//
+// Rounding of the probabilities: each step adds row_rel (the weights) and gam_n(fan-in + 1)
+// (the sums of a cell) to the relative error of the masses; ext, lost and unc are
+// compensated sums. The bounds are widened by this relative error.
+// dl: the time limit (TimeLimit with the name `test`); the rows of a step have at most
+// kMaxRowCells values (else MemoryLimit).
 template <class RowFn, class QFn>
 inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, RowFn rowfn,
                                              QFn qfn, std::int64_t &work,
-                                             const ChainStart *start = nullptr) {
+                                             const ChainStart *start = nullptr,
+                                             const Deadline *dl = nullptr,
+                                             const char *test = "cvm_test") {
   const std::size_t Gp = pad8(static_cast<std::size_t>(G));  // row stride (zero padding)
   {
     std::vector<int> src{0}, glo{0}, ghi{0};
     std::vector<double> mass{1.0}, V(Gp, 0.0);
     V[0] = 1.0;
-    double ext = 0, lost = 0;
+    CSum ext, lost;
+    double rel = start ? start->rel : 0.0;
     int c0 = 0, rounded = steps - 1;  // sums rounded down: one cell each
     if (start) {
       // the states before step start->c with the exact values of their partial sums: each
       // value goes to its cell (one rounding, in place of those of the steps before)
       c0 = start->c;
       rounded = steps - c0;
-      ext = start->ext;
-      lost = start->lost;
+      ext.add(start->ext);
+      lost.add(start->lost);
       src = start->src;
       mass = start->mass;
       const std::size_t ns = src.size();
@@ -744,17 +765,25 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
     for (int c = c0; c < steps && !src.empty(); ++c) {
       const std::size_t nr = src.size();
       rows.resize(nr);
-      int jlo = INT_MAX, jhi = INT_MIN;
+      int jlo = INT_MAX, jhi = INT_MIN, widest = 0;
+      double cells = 0;
       for (std::size_t i = 0; i < nr; ++i) {
         rowfn(c, src[i], rows[i]);
-        lost += cutmass * mass[i];
+        lost.add(cutmass * mass[i]);
         if (rows[i].lo <= rows[i].hi) {
           jlo = std::min(jlo, rows[i].lo);
           jhi = std::max(jhi, rows[i].hi);
+          widest = std::max(widest, rows[i].hi - rows[i].lo + 1);
+          cells += rows[i].hi - rows[i].lo + 1;
         }
+        if (cells > kMaxRowCells)
+          throw MemoryLimit(std::string(test) + ": the transition rows of a step need more than "
+                            "400 MB (n too large for the memory limit)");
       }
+      std::size_t fanin = 1;
       nsrc.clear(); nglo.clear(); nghi.clear(); nmass.clear(); nV.clear();
       for (int jb = jlo; jb <= jhi; jb += kJB) {
+        check_time(dl, test);
         // sources of the destinations jb .. jb + kJB - 1
         int tlo[kJB], thi[kJB];
         for (int t = 0; t < kJB; ++t) {
@@ -774,7 +803,7 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
             const double w = R.f[j - R.lo];
             const double wm = w * mass[i];
             if (wm < kSkip) {
-              lost += wm;
+              lost.add(wm);
               continue;
             }
             e.w[t] = w;
@@ -788,6 +817,7 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
           bhi = std::max(bhi, ghi[i]);
         }
         if (bhi < 0) continue;
+        fanin = std::max(fanin, cs.size());
         const int g0 = blo & ~7, g1 = static_cast<int>(pad8(static_cast<std::size_t>(bhi) + 1));
         block_kernel(V.data(), Gp, cs, g0, g1, acc.data(), Gp);
         work += static_cast<std::int64_t>(cs.size()) * (g1 - g0);
@@ -798,7 +828,7 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
           double qd = qfn(c, j);
           qd = std::floor(qd);
           if (!(qd < G)) {
-            ext += sum_range(a + alo, ahi - alo + 1);
+            ext.add(sum_range(a + alo, ahi - alo + 1));
             continue;
           }
           const int q = std::max(0, static_cast<int>(qd));
@@ -808,12 +838,12 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
           const int last = std::min(ahi, G - 1 - q);
           if (q > 0 && ahi >= G - q) {
             int h0 = std::max(alo, G - q);
-            ext += sum_range(a + h0, ahi - h0 + 1);
+            ext.add(sum_range(a + h0, ahi - h0 + 1));
           }
           // cells below kSkip at both ends are removed (mass -> upper bound)
           int first = alo, fin = last;
-          while (first <= fin && a[first] < kSkip) lost += a[first++];
-          while (fin >= first && a[fin] < kSkip) lost += a[fin--];
+          while (first <= fin && a[first] < kSkip) lost.add(a[first++]);
+          while (fin >= first && a[fin] < kSkip) lost.add(a[fin--]);
           double m = 0;
           for (int g = first; g <= fin; ++g) {
             out[g + q] = a[g];
@@ -825,19 +855,22 @@ inline std::pair<double, double> grid_bounds(int steps, int G, double cutmass, R
             nghi.push_back(fin + q);
             nmass.push_back(m);
           } else {
-            lost += m;
+            lost.add(m);
             nV.resize(base);
           }
         }
       }
+      rel += row_rel(widest) + gam_n(static_cast<double>(fanin) + 1.0);
       std::swap(src, nsrc); std::swap(glo, nglo); std::swap(ghi, nghi);
       std::swap(mass, nmass); std::swap(V, nV);
       if (src.empty()) break;
     }
-    double unc = 0;
+    CSum unc;
     for (std::size_t i = 0; i < src.size(); ++i)
-      for (int g = std::max(glo[i], G - rounded); g <= ghi[i]; ++g) unc += V[i * Gp + g];
-    return {std::min(1.0, ext), std::min(1.0, ext + unc + lost)};
+      for (int g = std::max(glo[i], G - rounded); g <= ghi[i]; ++g) unc.add(V[i * Gp + g]);
+    rel += gam_n(G + 2.0);  // sum_range of a row of cells
+    const double e = ext.val(), all = e + unc.val() + lost.val();
+    return {std::min(1.0, e * (1.0 - rel)), std::min(1.0, all * (1.0 + rel))};
   }
 }
 
@@ -884,10 +917,12 @@ constexpr double kFftDense = 0.8;
 
 template <class QFn>
 inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std::int64_t &work,
-                               const ChainStart *start, double max_cells, int mode = 0) {
+                               const ChainStart *start, double max_cells, int mode = 0,
+                               const Deadline *dl = nullptr, const char *test = "cvm_test") {
   namespace f = detail_fft;
   FftGrid res;
-  double ext = 0, lost = 0, unc = 0, err = 0;
+  CSum ext, lost, unc;
+  double err = 0, rel = start ? start->rel : 0.0;
   int c0 = 0, rounded = steps - 1;
   int s0 = 0, S = 1, gw = 1;
   std::vector<double> A{1.0}, An, wj, v, kap;
@@ -895,16 +930,16 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
   if (start) {
     c0 = start->c;
     rounded = steps - c0;
-    ext = start->ext;
-    lost = start->lost;
+    ext.add(start->ext);
+    lost.add(start->lost);
     int smin = INT_MAX, smax = INT_MIN;
     for (int s : start->src) {
       smin = std::min(smin, s);
       smax = std::max(smax, s);
     }
     if (smin > smax) {
-      res.lo = std::min(1.0, ext);
-      res.hi = std::min(1.0, ext + lost);
+      res.lo = std::min(1.0, ext.val() * (1 - rel));
+      res.hi = std::min(1.0, (ext.val() + lost.val()) * (1 + rel));
       return res;
     }
     s0 = smin;
@@ -917,7 +952,7 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
       const double w = law.weight(c0 - 1, s);
       for (std::size_t e = start->off[i]; e < start->off[i + 1]; ++e) {
         if (!(w > 0) || !std::isfinite(start->m[e] / w)) {
-          lost += start->m[e];
+          lost.add(start->m[e]);
           continue;
         }
         const int g = std::min(G - 1, std::max(0, static_cast<int>(std::floor(start->lo[e] / start->h))));
@@ -928,6 +963,7 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
   f::FFT1 fs;
   std::vector<f::cplx> D, kh;
   for (int c = c0; c < steps && S > 0; ++c) {
+    check_time(dl, test);
     const int smin = s0, smax = s0 + S - 1;
     auto qof = [&](int j) {
       const double qd = std::floor(qfn(c, j));
@@ -946,13 +982,14 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
     for (int i = 0; i < S; ++i) {
       const int s = s0 + i;
       const double M = law.weight(c - 1, s) * sum_range(A.data() + static_cast<std::size_t>(i) * gw, gw);
-      if (M > 0) ext += M * (ja <= jb ? law.outside(c, s, ja - s, jb - s) : 1.0);
+      if (M > 0) ext.add(M * (ja <= jb ? law.outside(c, s, ja - s, jb - s) : 1.0));
     }
     if (ja > jb) {
       S = 0;
       break;
     }
     const int xl = std::max(0, ja - smax), xr = jb - smin, X = xr - xl + 1, Wd = jb - ja + 1;
+    rel += row_rel(X) + gam_n(X + 1.0);  // the weights and the sums of a cell
     kap.resize(X);
     double k1 = 0, k2 = 0;
     for (int x = xl; x <= xr; ++x) {
@@ -982,7 +1019,7 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
       }
       double tail = 0;
       for (int g = std::max(keep, 0); g < gw; ++g) tail += row[g];
-      ext += wj[j - ja] * tail * scale;
+      ext.add(wj[j - ja] * tail * scale);
     };
     // FFT sizes: N_s >= (one strip) or memory limit; two cells g in one complex column
     const int Gc = (gw + 1) / 2;
@@ -1076,11 +1113,11 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
     auto rowmass = [&](int i) { return wj[i] * sum_range(An.data() + static_cast<std::size_t>(i) * gn, gn); };
     double m;
     while (first <= last && (m = rowmass(first)) <= kDrop) {
-      lost += m;
+      lost.add(m);
       ++first;
     }
     while (last > first && (m = rowmass(last)) <= kDrop) {
-      lost += m;
+      lost.add(m);
       --last;
     }
     if (first > last) {
@@ -1097,11 +1134,13 @@ inline FftGrid grid_bounds_fft(int steps, int G, const FftLaw &law, QFn qfn, std
     const double *row = A.data() + static_cast<std::size_t>(i) * gw;
     double t = 0;
     for (int g = std::max(0, G - rounded); g < gw; ++g) t += row[g];
-    unc += w * t;
+    unc.add(w * t);
   }
   res.err = err;
-  res.lo = std::min(1.0, std::max(0.0, ext - err));
-  res.hi = std::min(1.0, ext + unc + lost + err);
+  rel += gam_n(G + 2.0);
+  const double e = ext.val(), all = e + unc.val() + lost.val();
+  res.lo = std::min(1.0, std::max(0.0, e - err) * (1 - rel));
+  res.hi = std::min(1.0, (all + err) * (1 + rel));
   return res;
 }
 
@@ -1125,13 +1164,16 @@ struct ListOpts {
   bool widths = false;       // the terms have rounding bounds (lo < hi), or tlo < thi
   std::int64_t max_work = 0; // stop above this work (0: no limit)
   std::size_t max_items = 0; // stop above this number of values of a step (0: no limit)
+  double max_row_cells = kMaxRowCells;  // stop above this number of values of the rows of a step
+  const Deadline *deadline = nullptr;   // stop at this time (time_limit = true)
   ChainStart *start = nullptr;  // gets the states at the stop
 };
 
 struct ListOut {
   double lo = 0, hi = 1;
-  bool exact = false;    // the uncertain part is below 1e-12 of the lower bound
-  bool stopped = false;  // the run stopped (lo, hi not set)
+  bool exact = false;       // the uncertain part is below 1e-12 of the lower bound
+  bool stopped = false;     // the run stopped (lo, hi not set)
+  bool time_limit = false;  // it stopped at o.deadline
 };
 
 // The same chain as grid_bounds, with no grid.  Each state keeps the law of its partial sum:
@@ -1151,6 +1193,10 @@ struct ListOut {
 // rowfn(c, s, row): transition row of the state s at step c (absolute destinations);
 // returns the part of the mass of s that the row leaves out (-> upper bound).
 // shift(c, s, j, dlo, dhi): the term.  tick(): called once per destination (may throw).
+//
+// Rounding of the probabilities: as in grid_bounds, each step adds row_rel and gam_n(T + 1)
+// (T: the values united into one destination) to the relative error of the masses; lo and
+// hi are widened by it (exact results are not).
 template <class RowFn, class ShiftFn, class RestFn, class Tick>
 inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn shift,
                                RestFn rest, Tick tick, std::int64_t &work) {
@@ -1163,7 +1209,8 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
   std::vector<std::size_t> off{0, 1}, noff;
   std::vector<double> LO{0.0}, HI{0.0}, MS{1.0}, mass{1.0}, nLO, nHI, nMS, nmass;
   std::vector<double> SUF{1.0};  // SUF[e]: mass of the intervals e, e + 1, ... of the state
-  double ext = 0, unc = 0, lost = 0;
+  CSum ext, unc, lost;
+  double rel = 0;
   struct In {  // a source of a destination: state, weight, term, end of its intervals
     std::size_t i;
     double w, dlo, dhi;
@@ -1199,12 +1246,13 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
   };
   for (int c = 0; c + 1 < steps && !src.empty(); ++c) {
     const std::size_t nr = src.size();
-    const double ext0 = ext, lost0 = lost;
+    const double ext0 = ext.val(), lost0 = lost.val(), rel0 = rel;
     const auto stop_here = [&]() {
       if (o.start) {
         o.start->c = c;
         o.start->ext = ext0;
         o.start->lost = lost0;
+        o.start->rel = rel0;
         o.start->src.swap(src);
         o.start->off.swap(off);
         o.start->lo.swap(LO);
@@ -1215,16 +1263,28 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
       return out;
     };
     rows.resize(nr);
-    int jlo = INT_MAX, jhi = INT_MIN;
+    int jlo = INT_MAX, jhi = INT_MIN, widest = 0;
+    double cells = 0;
+    std::size_t Tmax = 1;
     for (std::size_t i = 0; i < nr; ++i) {
-      lost += mass[i] * rowfn(c, src[i], rows[i]);
+      lost.add(mass[i] * rowfn(c, src[i], rows[i]));
       if (rows[i].lo <= rows[i].hi) {
         jlo = std::min(jlo, rows[i].lo);
         jhi = std::max(jhi, rows[i].hi);
+        widest = std::max(widest, rows[i].hi - rows[i].lo + 1);
+        cells += rows[i].hi - rows[i].lo + 1;
+      }
+      if (cells > o.max_row_cells) {  // before the next rows are made
+        std::vector<Row>().swap(rows);
+        return stop_here();
       }
     }
     nsrc.clear(); noff.assign(1, 0); nLO.clear(); nHI.clear(); nMS.clear(); nmass.clear();
     for (int j = jlo; j <= jhi; ++j) {
+      if (o.deadline && o.deadline->passed()) {
+        out.time_limit = true;
+        return stop_here();
+      }
       in.clear();
       std::size_t T = 0;
       double vmin = inf, vmax = -inf;
@@ -1234,7 +1294,7 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
         if (j < R.lo || j > R.hi) continue;
         const double w = R.f[j - R.lo], wm = w * mass[i];
         if (wm < kSkip) {
-          lost += wm;
+          lost.add(wm);
           continue;
         }
         In s{i, w, 0.0, 0.0, 0};
@@ -1242,7 +1302,7 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
         // the intervals with lo + term >= thr are surely in the tail: final
         const double *l0 = LO.data() + off[i], *l1 = LO.data() + off[i + 1];
         s.e1 = off[i] + static_cast<std::size_t>(std::lower_bound(l0, l1, thr - s.dlo) - l0);
-        if (s.e1 < off[i + 1]) ext += w * SUF[s.e1];
+        if (s.e1 < off[i + 1]) ext.add(w * SUF[s.e1]);
         if (s.e1 == off[i]) continue;
         in.push_back(s);
         T += s.e1 - off[i];
@@ -1251,6 +1311,7 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
       }
       if (in.empty()) continue;
       tick();
+      Tmax = std::max(Tmax, T);
       work += static_cast<std::int64_t>(T);
       if ((o.max_work > 0 && work - work0 > o.max_work) || (o.max_items > 0 && nLO.size() > o.max_items))
         return stop_here();
@@ -1331,7 +1392,7 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
       double m = 0;
       for (const Interval &it : cand) {
         if (it.m < kSkip) {
-          lost += it.m;
+          lost.add(it.m);
           continue;
         }
         nLO.push_back(it.lo);
@@ -1344,12 +1405,13 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
         noff.push_back(nLO.size());
         nmass.push_back(m);
       } else {
-        lost += m;
+        lost.add(m);
         nLO.resize(base);
         nHI.resize(base);
         nMS.resize(base);
       }
     }
+    rel += row_rel(widest) + gam_n(static_cast<double>(Tmax) + 1.0);
     src.swap(nsrc); off.swap(noff); LO.swap(nLO); HI.swap(nHI); MS.swap(nMS); mass.swap(nmass);
     SUF.resize(MS.size());
     for (std::size_t i = 0; i < src.size(); ++i) {
@@ -1358,6 +1420,8 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
     }
   }
   // last step
+  int last_width = 1;
+  std::size_t Lmax = 1;
   {
     const int c = steps - 1;
     const bool two = o.widths;
@@ -1365,8 +1429,10 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
     std::vector<double> slo, shi, his;
     std::vector<std::size_t> ord;
     for (std::size_t i = 0; i < src.size(); ++i) {
-      lost += mass[i] * rowfn(c, src[i], R);
+      lost.add(mass[i] * rowfn(c, src[i], R));
+      last_width = std::max(last_width, R.hi - R.lo + 1);
       const std::size_t e0 = off[i], L = off[i + 1] - off[i];
+      Lmax = std::max(Lmax, L);
       const double *lo = &LO[e0], *hi = &HI[e0], *ms = &MS[e0];
       // slo[e]: mass of the intervals e, e + 1, ... in the order of lo; shi: in the order of hi
       slo.assign(L + 1, 0.0);
@@ -1385,18 +1451,21 @@ inline ListOut exact_lists(int steps, const ListOpts &o, RowFn rowfn, ShiftFn sh
         double dlo = 0, dhi = 0;
         shift(c, src[i], j, dlo, dhi);
         const std::size_t a = std::lower_bound(lo, lo + L, o.thi - dlo) - lo;
-        ext += w * slo[a];
+        ext.add(w * slo[a]);
         if (two) {
           const std::size_t b = std::lower_bound(his.begin(), his.end(), o.tlo - dhi) - his.begin();
-          unc += w * std::max(shi[b] - slo[a], 0.0);
+          unc.add(w * std::max(shi[b] - slo[a], 0.0));
         }
       }
       work += static_cast<std::int64_t>(L) + (R.hi - R.lo + 1);
     }
   }
-  out.lo = std::min(1.0, ext);
-  out.hi = std::min(1.0, ext + unc + lost);
-  out.exact = unc + lost <= 1e-12 * ext;
+  // the suffix sums of the lists, and the weights of the last step
+  rel += gam_n(static_cast<double>(Lmax) + 2.0) + row_rel(last_width);
+  const double e = ext.val(), u = unc.val(), l = lost.val();
+  out.exact = u + l <= 1e-12 * e;
+  out.lo = std::min(1.0, out.exact ? e : e * (1.0 - rel));
+  out.hi = std::min(1.0, out.exact ? e + u + l : (e + u + l) * (1.0 + rel));
   return out;
 }
 
@@ -1405,40 +1474,57 @@ struct SumBounds {
   bool exact = true;
   bool fft = false;     // the grid used the FFT (grid_bounds_fft)
   double fft_err = 0;   // its bound of the rounding error of the FFT (in lo and hi)
-  const char *method = "markov-chain-list-dp";
+  std::string note;     // why the result is not exact
 };
 
-// The method argument of the tests that have lists and a grid (CvM, AD, Watson).
-inline void check_chain_method(const std::string &method, const char *fn) {
-  if (method != "auto" && method != "grid")
-    throw std::invalid_argument(std::string(fn) + ": method must be \"auto\" or \"grid\"");
+// The method argument of the tests that have lists and a grid (CvM, AD, Watson): "auto" or
+// "dp" (exact lists, then binning), "binning" (binning from the start; the old name "grid"
+// also works). Returns true for binning from the start.
+inline bool binning_only(const std::string &method, const char *fn) {
+  if (method == "auto" || method == "dp") return false;
+  if (method == "binning" || method == "grid") return true;
+  throw std::invalid_argument(std::string(fn) + ": method must be 'auto', 'dp' or 'binning'");
 }
 
-// P(sum of the terms >= wt) along the chain.  "auto": exact lists with at most `grid` values
-// per state; when a state has more values, the grid with `grid` steps continues from the
-// exact states.  "grid": the grid from the start.
+// The note of a result of binning.
+inline std::string binning_note(int grid, bool time_limit) {
+  return std::string(time_limit ? "time limit of the exact lists; " : "") + "binning with " +
+         std::to_string(grid) + " steps";
+}
+
+// P(sum of the terms >= wt) along the chain.  "auto" and "dp": exact lists with at most
+// `grid` values per state; when a state has more values, the grid with `grid` steps continues
+// from the exact states.  "binning": the grid from the start.
 //
 // The grid: direct sums (grid_bounds) or one FFT per step (grid_bounds_fft, with the law in
 // product form `law`). fft = 0: direct sums; 1: FFT; -1 (automatic): for grid >= 1024, both
 // with grid / 16 bins first (about 1/8 of the time); the FFT is used if its work was smaller
 // (kFftButterfly), and if its error bound, which grows about as sqrt(grid), stays below 5% of
 // the width expected with `grid` bins.
+//
+// max_seconds (0: no limit): the lists stop at half of it, and binning continues from their
+// states; binning that does not end in time throws TimeLimit.
 constexpr double kFftMaxCells = 33554432;  // grid_bounds_fft: doubles of one array (256 MB)
 
 template <class RowFn, class TFn>
 inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowFn rowfn, TFn tfn,
                             const std::string &method, std::int64_t &work,
-                            const FftLaw *law = nullptr, int fft = -1) {
+                            const FftLaw *law = nullptr, int fft = -1, double max_seconds = 0,
+                            const char *test = "cvm_test") {
   SumBounds res;
   if (!(wt > 0)) return res;
+  const Deadline dl(max_seconds), half(0.5 * max_seconds);
+  const Deadline *pdl = dl.active ? &dl : nullptr;
+  bool lists_time = false;
   ChainStart start;
-  const bool lists = method != "grid";
+  const bool lists = !binning_only(method, test);
   if (lists) {
     ListOpts o;
     o.B = grid;
     o.thi = o.tlo = wt;
     o.tol = 1e-12 * wt;  // rounding of the sums; the tolerance of ties is 1e-9
     o.start = &start;
+    o.deadline = half.active ? &half : nullptr;
     const ListOut r = exact_lists(
         steps, o,
         [&](int c, int s, Row &R) {
@@ -1446,13 +1532,15 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
           return cutmass;
         },
         [&](int c, int, int j, double &dlo, double &dhi) { dlo = dhi = tfn(c, j); },
-        [](int, int) { return 0.0; }, [] {}, work);
+        [](int, int) { return 0.0; }, [] { check_interrupt(); }, work);
     if (!r.stopped) {
       res.lo = r.exact ? r.hi : r.lo;
       res.hi = r.hi;
       res.exact = r.exact;
+      if (!r.exact) res.note = "cuts";
       return res;
     }
+    lists_time = r.time_limit;
   }
   const ChainStart *st = lists ? &start : nullptr;
   bool use_fft = law != nullptr && fft == 1;
@@ -1463,10 +1551,10 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     start.h = h0;
     auto q0 = [&](int c, int j) { return tfn(c, j) / h0; };
     std::int64_t wd = 0, wf = 0;
-    grid_bounds(steps, g0, cutmass, rowfn, q0, wd, st);
+    grid_bounds(steps, g0, cutmass, rowfn, q0, wd, st, pdl, test);
     if (wd > 10000000) {  // more than about 2 ms
       try {
-        const FftGrid r0 = grid_bounds_fft(steps, g0, *law, q0, wf, st, kFftMaxCells);
+        const FftGrid r0 = grid_bounds_fft(steps, g0, *law, q0, wf, st, kFftMaxCells, 0, pdl, test);
         const double width = std::max(0.0, r0.hi - r0.lo - 2 * r0.err) / 16;
         use_fft = wf < wd && r0.err * 4 <= 0.05 * width;
       } catch (const std::length_error &) {
@@ -1479,10 +1567,11 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
   start.h = h;
   auto qfn = [&](int c, int j) { return tfn(c, j) / h; };
   res.exact = false;
-  res.method = "markov-chain-grid-dp";
+  res.note = binning_note(grid, lists_time);
   if (use_fft) {
     try {
-      const FftGrid r = grid_bounds_fft(steps, grid, *law, qfn, work, st, kFftMaxCells, fft == 1 ? 1 : 0);
+      const FftGrid r = grid_bounds_fft(steps, grid, *law, qfn, work, st, kFftMaxCells,
+                                        fft == 1 ? 1 : 0, pdl, test);
       res.lo = r.lo;
       res.hi = r.hi;
       res.fft = r.fft;
@@ -1492,7 +1581,7 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     } catch (const std::bad_alloc &) {
     }
   }
-  const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work, st);
+  const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work, st, pdl, test);
   res.lo = b.first;
   res.hi = b.second;
   return res;
@@ -1501,7 +1590,8 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
 // P(sum_{c<k-1} a_c Z_c^2 / n >= w), X ~ Mult(n, p) (grid: dp.cvm1_bounds).
 inline SumBounds cvm1_bounds(double w, const std::vector<double> &p,
                              const std::vector<double> &wgt, int n, int grid,
-                             const std::string &method, std::int64_t &work, int fft = -1) {
+                             const std::string &method, std::int64_t &work, int fft = -1,
+                             double max_seconds = 0) {
   const double wt = w * (1 - kRtol);
   std::vector<double> P = cumsum(p), r = chain_ratios(p);
   const double cutmass = kPmfCut * (n + 1.0);
@@ -1526,13 +1616,13 @@ inline SumBounds cvm1_bounds(double w, const std::vector<double> &p,
   law.kernel = [&](int c, int x) { return dpois_raw(x, n * p[c]); };
   law.weight = [&](int c, int j) { return j > n ? 0.0 : dpois_raw(n - j, M[c + 1]) / pnn; };
   law.outside = [&](int c, int s, int a, int b) { return binom_outside(n - s, r[c], a, b); };
-  return sum_bounds(k - 1, wt, grid, cutmass, rowfn, tfn, method, work, &law, fft);
+  return sum_bounds(k - 1, wt, grid, cutmass, rowfn, tfn, method, work, &law, fft, max_seconds);
 }
 
-// Two-sample CvM with ties (grid: dp.cvm2_bounds).  Sets the statistic w.
+// CvM of a 2 x k table, with ties (grid: dp.cvm2_bounds).  Sets the statistic w.
 inline SumBounds cvm2_bounds(const std::vector<int> &x, const std::vector<int> &y, int grid,
                              const std::string &method, double &w, std::int64_t &work,
-                             int fft = -1) {
+                             int fft = -1, double max_seconds = 0) {
   const std::size_t k = x.size();
   std::vector<int> cnt(k);
   long long n1 = 0, n2 = 0;
@@ -1588,7 +1678,8 @@ inline SumBounds cvm2_bounds(const std::vector<int> &x, const std::vector<int> &
     return dbinom_raw(dn1 - j, R, th, tq) / pn1;
   };
   law.outside = [&](int c, int s, int a, int b) { return hyper_outside(cnt[c], leftc[c], in1 - s, a, b); };
-  return sum_bounds(static_cast<int>(k) - 1, wt, grid, cutmass, rowfn, tfn, method, work, &law, fft);
+  return sum_bounds(static_cast<int>(k) - 1, wt, grid, cutmass, rowfn, tfn, method, work, &law, fft,
+                    max_seconds);
 }
 
 // ---------------------------------------------------------------- Watson U^2
@@ -1610,8 +1701,12 @@ inline int lattice_scale(const std::vector<double> &t, int maxlam = 2000) {
 }
 
 // Certified bounds for P(U^2 >= u), X ~ Mult(n, p) (dp.watson1_bounds).
+//
+// Rounding: each step adds row_rel and gam_n(fan-in + 1) to the relative error of the masses
+// (as grid_bounds); lost is a compensated sum. dl: time limit (TimeLimit).
 inline std::pair<double, double> watson1_bounds(double u, const std::vector<double> &p, int n,
-                                                double cells, std::int64_t &work) {
+                                                double cells, std::int64_t &work,
+                                                const Deadline *dl = nullptr) {
   const double nsd = 6.0;
   const int k = static_cast<int>(p.size());
   std::vector<double> P = cumsum(p), r = chain_ratios(p), t(k);
@@ -1661,7 +1756,8 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
   std::vector<double> mass{1.0}, V(per, 0.0), arsum(GA, 0.0);
   V[static_cast<std::size_t>(-base) * W] = 1.0;
   arsum[-base] = 1.0;
-  double lost = 0.0;
+  CSum lost;
+  double rel = 0.0;
   int m = 0;
   std::vector<Row> rows;
   std::vector<double> acc(kJB * W, 0.0);
@@ -1670,18 +1766,26 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
   std::vector<long long> pos;
   const double cutmass = kPmfCut * (n + 1.0);
   for (int c = 0; c + 1 < k; ++c) {
+    check_time(dl, "watson_test");
     const std::size_t nr = src.size();
     rows.resize(nr);
-    int jlo = INT_MAX, jhi = INT_MIN;
+    int jlo = INT_MAX, jhi = INT_MIN, widest = 0;
+    double rcells = 0;
+    std::size_t fanin = 1;
     for (std::size_t i = 0; i < nr; ++i) {
       binom_row(rows[i], n - src[i], r[c], 0, n - src[i], kPmfCut);
       rows[i].lo += src[i];
       rows[i].hi += src[i];
-      lost += cutmass * mass[i];
+      lost.add(cutmass * mass[i]);
       if (rows[i].lo <= rows[i].hi) {
         jlo = std::min(jlo, rows[i].lo);
         jhi = std::max(jhi, rows[i].hi);
+        widest = std::max(widest, rows[i].hi - rows[i].lo + 1);
+        rcells += rows[i].hi - rows[i].lo + 1;
       }
+      if (rcells > kMaxRowCells)
+        throw MemoryLimit("watson_test: the transition rows of a step need more than 400 MB "
+                          "(n too large for the memory limit)");
     }
     // shifts of A and B for each destination
     int base_new = base;
@@ -1706,20 +1810,21 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
         double w = R.f[j - R.lo];
         double wm = w * mass[i];
         if (wm < kSkip) {
-          lost += wm;
+          lost.add(wm);
           continue;
         }
         D.in.emplace_back(i, w);
         incoming += wm;
       }
       if (D.in.empty()) continue;
+      fanin = std::max(fanin, D.in.size());
       const double Z = j - n * P[c];
       double qa = exactA ? std::nearbyint((lam * t[c]) * j) - (base_new - base)
                          : std::nearbyint(t[c] * Z / hA);
       double qb = std::nearbyint(t[c] * (Z * Z) / hB);
       // whole row out of the A range, or below `drop` (the new row would be removed)
       if (!(std::fabs(qa) < GA) || !(incoming > kDrop)) {
-        lost += incoming;
+        lost.add(incoming);
         continue;
       }
       D.qa = static_cast<long long>(qa);
@@ -1729,6 +1834,7 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
     off = off_new;
     base = base_new;
     ++m;
+    rel += row_rel(widest) + gam_n(static_cast<double>(fanin) + 1.0);
     const std::size_t nd = dests.size();
     std::vector<double> nV(nd * per, 0.0);
     // sources of the destinations db .. db + kJB - 1, with one weight per destination
@@ -1763,7 +1869,7 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
         for (int tt = 0; tt < T; ++tt) {
           const long long dar = ar + dests[db + tt].qa;
           if (dar < 0 || dar >= GA) {  // A out of range: mass lost
-            for (const Contrib &e : cur) lost += e.w[tt] * arsum[e.row * GA + ar];
+            for (const Contrib &e : cur) lost.add(e.w[tt] * arsum[e.row * GA + ar]);
           } else {
             live[tt] = true;
           }
@@ -1832,7 +1938,7 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
         nmass.push_back(tot);
         narsum.insert(narsum.end(), rs.begin(), rs.end());
       } else {
-        lost += tot;
+        lost.add(tot);
       }
     }
     nV.resize(kept * per);
@@ -1852,7 +1958,7 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
   std::vector<double> Wt(per, 0.0);
   for (std::size_t i = 0; i < src.size(); ++i)
     for (std::size_t e = 0; e < per; ++e) Wt[e] += V[i * per + e];
-  double lo = 0, unc = 0;
+  CSum lo, unc;
   for (int g = 0; g < GA; ++g) {
     const double Ag = (g + base) * hA + off;
     const double Alo = Ag - eA, Ahi = Ag + eA;
@@ -1864,13 +1970,15 @@ inline std::pair<double, double> watson1_bounds(double u, const std::vector<doub
       const double Bg = b * hB;
       const bool sure = (Bg - eB - A2max) >= v;
       const bool never = (Bg + eB - A2min) < v;
-      if (sure) lo += x[b];
-      else if (!never) unc += x[b];
+      if (sure) lo.add(x[b]);
+      else if (!never) unc.add(x[b]);
     }
-    if ((Bc - eB - A2max) >= v) lo += x[GB];
-    else unc += x[GB];
+    if ((Bc - eB - A2max) >= v) lo.add(x[GB]);
+    else unc.add(x[GB]);
   }
-  return {std::min(1.0, lo), std::min(1.0, lo + unc + lost)};
+  rel += gam_n(static_cast<double>(src.size()) + 1.0);  // the sum Wt over the states
+  const double e = lo.val(), all = e + unc.val() + lost.val();
+  return {std::min(1.0, e * (1 - rel)), std::min(1.0, all * (1 + rel))};
 }
 
 // ---------------------------------------------------------------- Watson U^2: lists of points
@@ -1901,7 +2009,8 @@ inline std::int64_t point_key(double x, int &edge) {
 // B - A^2 >= n (u - C0).
 inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::size_t max_points,
                           std::int64_t max_work, double &lo, double &hi, std::int64_t &work,
-                          bool brown = false) {
+                          bool brown = false, const Deadline *dl = nullptr,
+                          double *rel_out = nullptr) {
   const int k = static_cast<int>(p.size());
   std::vector<double> P = cumsum(p), r = chain_ratios(p), t(k);
   for (int i = 0; i < k; ++i) t[i] = (p[i] + p[(i + 1) % k]) / 2;
@@ -1918,7 +2027,8 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
   std::vector<std::uint32_t> table;     // open addressing: index + 1 of a point, 0 = empty
   std::vector<Row> rows;
   std::vector<std::pair<std::size_t, double>> in;
-  double tail = 0, lost = 0;
+  CSum tail, lost;
+  double rel = 0;
   const double cutmass = kPmfCut * (n + 1.0);
   const std::int64_t work0 = work;
   const int steps = k - 1;
@@ -1926,19 +2036,25 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
     const std::size_t nr = src.size();
     const bool last = c + 1 == steps;
     rows.resize(nr);
-    int jlo = INT_MAX, jhi = INT_MIN;
+    int jlo = INT_MAX, jhi = INT_MIN, widest = 0;
+    double rcells = 0;
+    std::size_t fanin = 1;
     for (std::size_t i = 0; i < nr; ++i) {
       binom_row(rows[i], n - src[i], r[c], 0, n - src[i], kPmfCut);
       rows[i].lo += src[i];
       rows[i].hi += src[i];
-      lost += cutmass * mass[i];
+      lost.add(cutmass * mass[i]);
       if (rows[i].lo <= rows[i].hi) {
         jlo = std::min(jlo, rows[i].lo);
         jhi = std::max(jhi, rows[i].hi);
+        widest = std::max(widest, rows[i].hi - rows[i].lo + 1);
+        rcells += rows[i].hi - rows[i].lo + 1;
       }
+      if (rcells > kMaxRowCells) return false;
     }
     nsrc.clear(); noff.assign(1, 0); nPA.clear(); nPB.clear(); nPM.clear(); nmass.clear();
     for (int j = jlo; j <= jhi; ++j) {
+      if (dl && dl->passed()) return false;
       in.clear();
       std::size_t T = 0;
       for (std::size_t i = 0; i < nr; ++i) {
@@ -1946,13 +2062,14 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
         if (j < R.lo || j > R.hi) continue;
         const double w = R.f[j - R.lo], wm = w * mass[i];
         if (wm < kSkip) {
-          lost += wm;
+          lost.add(wm);
           continue;
         }
         in.emplace_back(i, w);
         T += off[i + 1] - off[i];
       }
       if (in.empty()) continue;
+      fanin = std::max(fanin, in.size());
       work += static_cast<std::int64_t>(T);
       if (work - work0 > max_work) return false;
       const double Z = j - n * P[c], da = t[c] * Z, db = t[c] * (Z * Z);
@@ -1972,7 +2089,7 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
           const double dbs = dbi(iw.first);
           for (std::size_t e = off[iw.first]; e < off[iw.first + 1]; ++e) {
             const double a = PA[e] + da, b = PB[e] + dbs;
-            if (b - a * a >= v) tail += iw.second * PM[e];
+            if (b - a * a >= v) tail.add(iw.second * PM[e]);
           }
         }
         continue;
@@ -2027,7 +2144,7 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
       double m = 0;
       for (std::size_t e = base; e < nPA.size(); ++e) {
         if (nPM[e] < kSkip) {
-          lost += nPM[e];
+          lost.add(nPM[e]);
           continue;
         }
         nPA[o] = nPA[e];
@@ -2037,7 +2154,7 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
         ++o;
       }
       if (!(m > kDrop)) {
-        lost += m;
+        lost.add(m);
         o = base;
       }
       nPA.resize(o);
@@ -2050,12 +2167,14 @@ inline bool watson1_lists(double u, const std::vector<double> &p, int n, std::si
       }
       if (o > max_points) return false;
     }
+    rel += row_rel(widest) + gam_n(static_cast<double>(fanin) + 1.0);
     if (last) break;
     src.swap(nsrc); off.swap(noff); PA.swap(nPA); PB.swap(nPB); PM.swap(nPM); mass.swap(nmass);
   }
-  if (steps == 0) tail = brown && v <= 0 ? 1.0 : 0.0;  // k = 1: U^2 = 0
-  lo = std::min(1.0, tail);
-  hi = std::min(1.0, tail + lost);
+  if (steps == 0) tail.add(brown && v <= 0 ? 1.0 : 0.0);  // k = 1: U^2 = 0
+  if (rel_out) *rel_out = rel;
+  lo = std::min(1.0, tail.val());
+  hi = std::min(1.0, tail.val() + lost.val());
   return true;
 }
 
@@ -2117,115 +2236,149 @@ inline double trunc_conv(const std::vector<Poly> &fs, int n, std::int64_t &work)
 }  // namespace detail_ordered
 
 // ============================================================================ public API
+//
+// All return the method "dp". max_seconds: 0 or infinite for no limit.
+// A category with p = 0 and a positive count: the outcome is impossible under the null,
+// and the p-value is 0 (as for the multinomial tests).
 
-// One-sample discrete Kolmogorov-Smirnov, exact P(D >= d_obs), X ~ Mult(n, p).
-inline TestResult ks_1sample(const std::vector<int> &x, const std::vector<double> &p) {
+namespace detail_ordered {
+inline bool impossible(const std::vector<int> &x, const std::vector<double> &q) {
+  for (std::size_t i = 0; i < x.size(); ++i)
+    if (q[i] == 0 && x[i] > 0) return true;
+  return false;
+}
+constexpr const char *kImpossible = "a category with p = 0 has a positive count";
+}  // namespace detail_ordered
+
+// Discrete Kolmogorov-Smirnov of multinomial counts, exact P(D >= d_obs), X ~ Mult(n, p).
+inline TestResult ks_counts(const std::vector<int> &x, const std::vector<double> &p,
+                            double max_seconds = 0) {
   namespace d = detail_ordered;
-  const int n = d::total(x, "ks_1sample");
-  const std::vector<double> q = d::normalized(p, x.size(), "ks_1sample");
+  check_max_seconds(max_seconds);
+  const int n = d::total(x, "ks_test");
+  const std::vector<double> q = d::normalized(p, x.size(), "ks_test");
   const double D = d::ks_stat(x, q);
+  if (d::impossible(x, q)) return exact_result(D, 0.0, 0, "trivial", d::kImpossible);
   std::int64_t work = 0;
-  const double pv = d::ks1_pvalue(D, q, n, work);
-  return exact_result(D, pv, work, "markov-chain-dp");
+  const Deadline dl(max_seconds);
+  const double pv = d::ks1_pvalue(D, q, n, work, dl.active ? &dl : nullptr);
+  return exact_result(D, pv, work, "dp");
 }
 
-// Two-sample discrete KS, exact, conditional on the pooled counts x + y.
-inline TestResult ks_2sample(const std::vector<int> &x, const std::vector<int> &y) {
+// Discrete KS of a 2 x k table (rows x and y), exact, conditional on the column totals.
+inline TestResult ks_table(const std::vector<int> &x, const std::vector<int> &y,
+                           double max_seconds = 0) {
   namespace d = detail_ordered;
-  if (x.size() != y.size()) throw std::invalid_argument("ks_2sample: x and y differ in length");
-  const int n1 = d::total(x, "ks_2sample"), n2 = d::total(y, "ks_2sample");
+  check_max_seconds(max_seconds);
+  if (x.size() != y.size()) throw std::invalid_argument("ks_test: x and y differ in length");
+  const int n1 = d::total(x, "ks_test"), n2 = d::total(y, "ks_test");
   if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
-    throw std::invalid_argument("ks_2sample: total count too large");
+    throw std::invalid_argument("ks_test: total count too large");
   std::int64_t work = 0;
-  const double pv = d::ks2_pvalue(x, y, work);
-  return exact_result(d::ks2_stat(x, y), pv, work, "markov-chain-dp");
+  const Deadline dl(max_seconds);
+  const double pv = d::ks2_pvalue(x, y, work, dl.active ? &dl : nullptr);
+  return exact_result(d::ks2_stat(x, y), pv, work, "dp");
 }
 
-// One-sample Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of Choulakian,
-// Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t") or p_c
-// ("p").  method "auto": each state of the chain keeps the list of the values of its partial
-// sum; the p-value is exact when no state has more than `grid` values.  Else the partial
-// sums are rounded down to `grid` steps from there on: certified bounds.  "grid": rounded
-// from the start.  The width of the bounds decreases as 1 / grid.
-inline TestResult cvm_1sample(const std::vector<int> &x, const std::vector<double> &p,
-                              const std::string &stat = "cvm", const std::string &weights = "t",
-                              int grid = 2000, const std::string &method = "auto") {
+// Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of multinomial counts, of
+// Choulakian, Lockhart and Stephens (1994), with the weights t_c = (p_c + p_{c+1}) / 2 ("t")
+// or p_c ("p").  method "auto" or "dp": each state of the chain keeps the list of the values
+// of its partial sum; the p-value is exact when no state has more than `grid` values.  Else
+// the partial sums are rounded down to `grid` steps from there on: certified bounds.
+// "binning" ("grid": the old name): rounded from the start.  The width of the bounds
+// decreases as 1 / grid.
+inline TestResult cvm_counts(const std::vector<int> &x, const std::vector<double> &p,
+                             const std::string &stat = "cvm", const std::string &weights = "t",
+                             int grid = 2000, const std::string &method = "auto",
+                             double max_seconds = 0) {
   namespace d = detail_ordered;
   if (stat != "cvm" && stat != "ad")
-    throw std::invalid_argument("cvm_1sample: stat must be \"cvm\" or \"ad\"");
+    throw std::invalid_argument("cvm_test: stat must be 'cvm' or 'ad'");
   if (weights != "t" && weights != "p")
-    throw std::invalid_argument("cvm_1sample: weights must be \"t\" or \"p\"");
-  if (grid < 1) throw std::invalid_argument("cvm_1sample: grid must be >= 1");
-  d::check_chain_method(method, "cvm_1sample");
-  const int n = d::total(x, "cvm_1sample");
-  const std::vector<double> q = d::normalized(p, x.size(), "cvm_1sample");
+    throw std::invalid_argument("cvm_test: weights must be 't' or 'p'");
+  if (grid < 1) throw std::invalid_argument("cvm_test: grid must be >= 1");
+  d::binning_only(method, "cvm_test");
+  check_max_seconds(max_seconds);
+  const int n = d::total(x, "cvm_test");
+  const std::vector<double> q = d::normalized(p, x.size(), "cvm_test");
+  if (d::impossible(x, q)) return exact_result(HUGE_VAL, 0.0, 0, "trivial", d::kImpossible);
   const std::vector<double> a = d::cls_weights(q, stat, weights);
   const double w = d::quad_stat(x, q, a);
   std::int64_t work = 0;
-  const d::SumBounds b = d::cvm1_bounds(w, q, a, n, grid, method, work);
-  return b.exact ? exact_result(w, b.hi, work, b.method)
-                 : bounds_result(w, b.lo, b.hi, work, b.method);
+  const d::SumBounds b = d::cvm1_bounds(w, q, a, n, grid, method, work, -1, max_seconds);
+  return b.exact ? exact_result(w, b.hi, work, "dp")
+                 : bounds_result(w, b.lo, b.hi, work, "dp", b.note);
 }
 
-// Two-sample Cramer-von Mises with ties, conditional on the pooled counts.  Exact or
-// certified bounds, as cvm_1sample.
-inline TestResult cvm_2sample(const std::vector<int> &x, const std::vector<int> &y,
-                              int grid = 2000, const std::string &method = "auto") {
+// Cramer-von Mises of a 2 x k table, with ties, conditional on the column totals.  Exact or
+// certified bounds, as cvm_counts.
+inline TestResult cvm_table(const std::vector<int> &x, const std::vector<int> &y,
+                            int grid = 2000, const std::string &method = "auto",
+                            double max_seconds = 0) {
   namespace d = detail_ordered;
-  if (x.size() != y.size()) throw std::invalid_argument("cvm_2sample: x and y differ in length");
-  if (grid < 1) throw std::invalid_argument("cvm_2sample: grid must be >= 1");
-  d::check_chain_method(method, "cvm_2sample");
-  const int n1 = d::total(x, "cvm_2sample"), n2 = d::total(y, "cvm_2sample");
+  if (x.size() != y.size()) throw std::invalid_argument("cvm_test: x and y differ in length");
+  if (grid < 1) throw std::invalid_argument("cvm_test: grid must be >= 1");
+  d::binning_only(method, "cvm_test");
+  check_max_seconds(max_seconds);
+  const int n1 = d::total(x, "cvm_test"), n2 = d::total(y, "cvm_test");
   if (static_cast<long long>(n1) + n2 > INT_MAX / 4)
-    throw std::invalid_argument("cvm_2sample: total count too large");
+    throw std::invalid_argument("cvm_test: total count too large");
   double w = 0;
   std::int64_t work = 0;
-  const d::SumBounds b = d::cvm2_bounds(x, y, grid, method, w, work);
-  return b.exact ? exact_result(w, b.hi, work, b.method)
-                 : bounds_result(w, b.lo, b.hi, work, b.method);
+  const d::SumBounds b = d::cvm2_bounds(x, y, grid, method, w, work, -1, max_seconds);
+  return b.exact ? exact_result(w, b.hi, work, "dp")
+                 : bounds_result(w, b.lo, b.hi, work, "dp", b.note);
 }
 
-// Watson U^2 of Choulakian et al. (1994), one sample.  method "auto": each state keeps
-// the pairs (A, B) of its paths (watson1_lists); the p-value is exact, at about the cost
-// of a list of the outcomes (less when many paths have the same pair: uniform p).  Above
-// cells / 16 pairs in one step or 2 * cells operations, the grid is used: certified bounds;
-// `cells` is the number of grid cells of the state (memory: about 8 bytes x cells x 2).
-// "grid": the grid from the start.
+// Watson U^2 of Choulakian et al. (1994), multinomial counts.  method "auto" or "dp": each
+// state keeps the pairs (A, B) of its paths (watson1_lists); the p-value is exact, at about
+// the cost of a list of the outcomes (less when many paths have the same pair: uniform p).
+// Above cells / 1.6 pairs in one step (about 60 bytes each), 20 * cells operations or half of
+// max_seconds, the grid is used: certified bounds.  `cells` is the number of grid cells of
+// the states (memory: about 55 bytes x cells, measured: 0.55 GB for the default 1e7).
+// "binning": the grid from the start.
 // variant "brown": Brown's (1994) U_d^2 for grouped data (brown_stat). The lists give
 // the exact p-value; the grid gives only an upper bound: U_d^2 = U^2 - sum p_j D_j^2 /
 // (6 n) + C0 <= U^2 + C0, so P(U_d^2 >= u) <= P(U^2 >= u - C0) (p_lower = 0).
-inline TestResult watson_1sample(const std::vector<int> &x, const std::vector<double> &p,
-                                 double cells = 1e8, const std::string &method = "auto",
-                                 const std::string &variant = "choulakian") {
+inline TestResult watson_counts(const std::vector<int> &x, const std::vector<double> &p,
+                                double cells = 1e7, const std::string &method = "auto",
+                                const std::string &variant = "choulakian",
+                                double max_seconds = 0) {
   namespace d = detail_ordered;
   if (!(cells >= 1e3) || !std::isfinite(cells))
-    throw std::invalid_argument("watson_1sample: cells must be >= 1000");
-  d::check_chain_method(method, "watson_1sample");
+    throw std::invalid_argument("watson_test: cells must be >= 1000");
+  const bool grid_only = d::binning_only(method, "watson_test");
   if (variant != "choulakian" && variant != "brown")
-    throw std::invalid_argument("watson_1sample: variant must be \"choulakian\" or \"brown\"");
+    throw std::invalid_argument("watson_test: variant must be 'choulakian' or 'brown'");
+  check_max_seconds(max_seconds);
   const bool brown = variant == "brown";
-  const int n = d::total(x, "watson_1sample");
-  const std::vector<double> q = d::normalized(p, x.size(), "watson_1sample");
+  const int n = d::total(x, "watson_test");
+  const std::vector<double> q = d::normalized(p, x.size(), "watson_test");
   const double u = brown ? d::brown_stat(x, q) : d::watson_stat(x, q);
-  const std::string tag = brown ? "brown-" : "";
+  if (d::impossible(x, q)) return exact_result(u, 0.0, 0, "trivial", d::kImpossible);
   std::int64_t work = 0;
-  if (method != "grid") {
-    double lo = 0, hi = 1;
-    const double pts = std::min(cells / 16, 4e9), ops = std::min(2 * cells, 4e18);
+  const Deadline dl(max_seconds), half(0.5 * max_seconds);
+  const Deadline *pdl = dl.active ? &dl : nullptr;
+  const std::string grid_note = "binning with " + std::to_string(static_cast<long long>(cells)) + " cells";
+  if (!grid_only) {
+    double lo = 0, hi = 1, rel = 0;
+    const double pts = std::min(cells / 1.6, 4e9), ops = std::min(20 * cells, 4e18);
     if (d::watson1_lists(u, q, n, static_cast<std::size_t>(pts), static_cast<std::int64_t>(ops),
-                         lo, hi, work, brown))
-      return hi - lo <= 1e-12 * lo ? exact_result(u, hi, work, tag + "markov-chain-list-dp")
-                                   : bounds_result(u, lo, hi, work, tag + "markov-chain-list-dp");
+                         lo, hi, work, brown, half.active ? &half : nullptr, &rel)) {
+      if (hi - lo <= 1e-12 * lo) return exact_result(u, hi, work, "dp");
+      return bounds_result(u, std::min(1.0, lo * (1 - rel)), std::min(1.0, hi * (1 + rel)), work,
+                           "dp", "cuts");
+    }
   }
   if (brown) {
     // P(U_d^2 >= u) <= P(U^2 >= u - C0); the ties of U^2 at u - C0 are in the tail
     const double u2 = u * (1 - d::kRtol) - d::brown_c0(q);
-    if (!(u2 > 0)) return bounds_result(u, 0.0, 1.0, work, "brown-watson-bound");
-    auto b = d::watson1_bounds(u2 * (1 - 2 * d::kRtol), q, n, cells, work);
-    return bounds_result(u, 0.0, b.second, work, "brown-watson-bound");
+    if (!(u2 > 0)) return bounds_result(u, 0.0, 1.0, work, "dp", "upper bound from U^2");
+    auto b = d::watson1_bounds(u2 * (1 - 2 * d::kRtol), q, n, cells, work, pdl);
+    return bounds_result(u, 0.0, b.second, work, "dp", "upper bound from U^2; " + grid_note);
   }
-  auto b = d::watson1_bounds(u, q, n, cells, work);
-  return bounds_result(u, b.first, b.second, work, "markov-chain-grid-dp");
+  auto b = d::watson1_bounds(u, q, n, cells, work, pdl);
+  return bounds_result(u, b.first, b.second, work, "dp", grid_note);
 }
 
 // P(X_i <= b_i for all i), X ~ Mult(n, p) (Levin 1981).
@@ -2275,13 +2428,13 @@ inline double box_hypergeometric(const std::vector<int> &b, const std::vector<in
 // Exact family-wise p-value of the largest z_i = |X_i / n - p_i| / sqrt(p_i (1 - p_i) / n)
 // (with the continuity correction 1 / (2n) when it is smaller than |X_i / n - p_i|):
 // P(max_i z_i >= z_obs) = 1 - P(z_i < z_obs for all i), by Levin's convolution.
-inline TestResult maxz_1sample(const std::vector<int> &x, const std::vector<double> &p,
+inline TestResult maxz_counts(const std::vector<int> &x, const std::vector<double> &p,
                                bool continuity = true) {
   namespace d = detail_ordered;
-  const int n = d::total(x, "maxz_1sample");
-  const std::vector<double> q = d::normalized(p, x.size(), "maxz_1sample");
+  const int n = d::total(x, "maxz_counts");
+  const std::vector<double> q = d::normalized(p, x.size(), "maxz_counts");
   for (double v : q)
-    if (!(v > 0 && v < 1)) throw std::invalid_argument("maxz_1sample: need 0 < p_i < 1");
+    if (!(v > 0 && v < 1)) throw std::invalid_argument("maxz_counts: need 0 < p_i < 1");
   const double nn = n;
   double tmax = 0;
   for (std::size_t i = 0; i < x.size(); ++i)
@@ -2298,7 +2451,7 @@ inline TestResult maxz_1sample(const std::vector<int> &x, const std::vector<doub
   std::int64_t work = 0;
   const double box = d::trunc_conv(fs, n, work) / d::dpois_raw(n, n);
   const double pv = std::min(1.0, std::max(0.0, 1.0 - box));
-  return exact_result(tmax, pv, work, "levin-convolution");
+  return exact_result(tmax, pv, work, "levin");
 }
 
 }  // namespace exactcounts

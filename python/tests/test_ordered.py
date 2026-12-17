@@ -89,12 +89,12 @@ def test_cvm_bounds_contain_exact(kind, k, n):
     for _ in range(4):
         x, p = random_case(rng, k, n)
         a = cls(p, kind)
-        r = cvm_test(x.tolist(), p.tolist(), stat=kind, method="grid")
+        r = cvm_test(x.tolist(), p.tolist(), stat=kind, method="binning")
         assert r.statistic == pytest.approx(quad(x, p, a), rel=1e-10, abs=1e-12)
         e = enum_p(lambda y: quad(y, p, a), k, n, p, r.statistic)
         assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
         assert r.p_upper - r.p_lower < 0.1   # small n: atoms of the statistic near w
-        assert not r.exact and r.method == "markov-chain-grid-dp"
+        assert not r.exact and r.method == "dp"
         # exact when the values fit in the lists, else bounds
         r = cvm_test(x.tolist(), p.tolist(), stat=kind)
         assert r.exact and r.p_lower == r.p_upper == r.pvalue
@@ -109,14 +109,14 @@ def test_watson_bounds_contain_exact():
     p = np.full(k, 1 / k)
     for x in ([8, 2, 4, 6], [5, 5, 5, 5], [0, 3, 9, 8]):
         x = np.array(x)
-        r = watson_test(x.tolist(), p.tolist(), cells=2e6, method="grid")
+        r = watson_test(x.tolist(), p.tolist(), cells=2e6, method="binning")
         assert r.statistic == pytest.approx(watson(x, p), rel=1e-10, abs=1e-12)
         e = enum_p(lambda y: watson(y, p), k, n, p, r.statistic)
         assert r.p_lower - 1e-12 <= e <= r.p_upper + 1e-12
-        assert not r.exact and r.method == "markov-chain-grid-dp"
+        assert not r.exact and r.method == "dp"
         # lists of pairs: exact
         r = watson_test(x.tolist(), p.tolist())
-        assert r.exact and r.method == "markov-chain-list-dp"
+        assert r.exact and r.method == "dp"
         assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
     # too many pairs for the lists
     x, p = [12, 9, 25, 30, 14, 10], [0.1, 0.15, 0.2, 0.25, 0.2, 0.1]
@@ -124,7 +124,7 @@ def test_watson_bounds_contain_exact():
     with pytest.raises(ValueError):
         cvm_test(x, p, method="lists")
     g = watson_test(x, p, cells=1e6)
-    assert not g.exact and g.method == "markov-chain-grid-dp"
+    assert not g.exact and g.method == "dp"
     e = watson_test(x, p)
     assert e.exact and g.p_lower <= e.pvalue <= g.p_upper
 
@@ -148,9 +148,9 @@ def test_brown_lists_exact_grid_upper():
             r = watson_test(x.tolist(), p.tolist(), variant="brown")
             assert r.statistic == pytest.approx(brown(x, p), rel=1e-10, abs=1e-12)
             e = enum_p(lambda y: brown(y, p), k, n, p, r.statistic)
-            assert r.exact and r.method == "brown-markov-chain-list-dp"
+            assert r.exact and r.method == "dp"
             assert r.pvalue == pytest.approx(e, rel=1e-11, abs=1e-13)
-            g = watson_test(x.tolist(), p.tolist(), cells=2e6, method="grid", variant="brown")
+            g = watson_test(x.tolist(), p.tolist(), cells=2e6, method="binning", variant="brown")
             assert not g.exact and g.p_lower == 0 and e <= g.p_upper + 1e-12
     with pytest.raises(ValueError):
         watson_test([1, 2, 3], [0.2, 0.3, 0.5], variant="watson")
@@ -207,9 +207,9 @@ def test_cvm_large_n_grid_with_fft():
     x[1] += 35
     x[8] -= 35
     x[9] -= 70
-    big = cvm_test(x, p, grid=2048, method="grid")
-    small = cvm_test(x, p, grid=256, method="grid")
-    assert not big.exact and big.method == "markov-chain-grid-dp"
+    big = cvm_test(x, p, grid=2048, method="binning")
+    small = cvm_test(x, p, grid=256, method="binning")
+    assert not big.exact and big.method == "dp"
     assert big.p_lower <= small.p_upper and small.p_lower <= big.p_upper
     assert 0 < big.p_upper - big.p_lower < small.p_upper - small.p_lower
     assert 1e-4 < big.pvalue < 0.5

@@ -1,5 +1,21 @@
 # exactcounts
 
-Exact p-values for tests on counts: multinomial tests, contingency tables,
-tests on ordered categories, Mann-Whitney with ties, Barnard and Boschloo. See
-https://github.com/louisabraham/exactcounts.
+Exact p-values for tests on counts: multinomial tests, contingency tables
+(Fisher-Freeman-Halton, X², G, one-sided Fisher), tests on ordered categories
+(Kolmogorov-Smirnov, Cramér-von Mises, Anderson-Darling, Watson), Mann-Whitney
+with ties, Barnard and Boschloo. The same functions are in the R package
+`ExactCounts`. See https://github.com/louisabraham/exactcounts.
+
+```
+pip install "git+https://github.com/louisabraham/exactcounts#subdirectory=python"
+```
+
+```python
+from exactcounts import multinomial_test, table_test
+multinomial_test([3, 9, 8], [0.2, 0.3, 0.5]).pvalue    # counts per category, not observations
+table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]]).pvalue
+```
+
+Every test has `max_seconds` (default 60 s): the p-value is exact if the
+computation ends in time; else the result has certified bounds
+`p_lower <= p <= p_upper`, or the call stops with a clear error.

@@ -9,15 +9,15 @@ from fractions import Fraction
 
 import pytest
 
-from exactcounts import multinomial_pvalue, multinomial_statistic, table_test
-from exactcounts import _core
+from exactcounts import multinomial_statistic, multinomial_test, table_test
+from exactcounts import _testing
 
 
 @pytest.fixture(params=["direct", "update", "auto"])
 def tail_method(request):
-    _core._set_tail_method(request.param)
+    _testing.set_tail_method(request.param)
     yield request.param
-    _core._set_tail_method("auto")
+    _testing.set_tail_method("auto")
 
 
 def outcomes(k, n):
@@ -58,7 +58,7 @@ def exact_gof_tail(x, p_int, stat):
 def test_gof_small_pvalues(tail_method, x, p_int, stat):
     ref = exact_gof_tail(x, p_int, stat)
     p = [v / sum(p_int) for v in p_int]
-    assert multinomial_pvalue(x, p, stat, method="bypass") == pytest.approx(ref, rel=1e-12)
+    assert multinomial_test(x, p, stat, method="bypass", max_seconds=None).pvalue == pytest.approx(ref, rel=1e-12)
 
 
 def two_row_tables(c, n1):
