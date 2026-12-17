@@ -1,0 +1,20 @@
+{
+  "name": "exactcounts-web",
+  "version": "0.3.0",
+  "private": true,
+  "description": "exactcounts in the browser: the C++ core in WebAssembly, with a page to enter data and get exact p-values",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "./build.sh",
+    "test": "node --test --test-reporter=spec \"tests/*.test.js\"",
+    "serve": "python3 -m http.server -d dist 8000",
+    "browser": "node tests/browser.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}

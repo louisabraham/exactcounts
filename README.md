@@ -5,7 +5,8 @@ Exact p-values for tests on counts, in Python and R, and two papers:
 **"Approximate p-values in published tests on counts: a review"**
 (`paper/review.pdf`).
 
-Each test has one function, with the same name in Python and in R.
+Each test has one function, with the same name in Python and in R. A web page
+(`web/`) runs the same tests in the browser, with no installation.
 
 ## Install
 
@@ -103,6 +104,7 @@ groups of categories are independent given their totals. This gives three techni
 | `core/exactcounts/` | the C++17 library, header-only, one header per family of tests; `core/tests/` |
 | `python/` | Python package `exactcounts` (nanobind) and its tests |
 | `R/ExactCounts/` | R package `ExactCounts` (`.Call`) and its tests |
+| `web/` | the same tests in the browser: the core in WebAssembly, and a page to enter data and get every exact p-value next to its approximation (`web/README.md`) |
 | `experiments/bench/` | one benchmark protocol for all tests: correctness against enumeration, time against n, largest n in 1 s and in 10 s |
 | `data/published_tests/` | 10 121 published tests from 1 015 papers (9 396 with their counts), recomputed (CC BY 4.0): a random sample of open-access papers, field audits and targeted searches, with the protocol and the script |
 | `paper/` | the paper; `paper/scripts/make_all.py` writes every figure, table and number |
