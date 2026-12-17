@@ -211,7 +211,21 @@ The exact tools matter for the difficult tests. The existing exact tool stops (a
 \label{fig:times}
 \end{figure}
 
-\paragraph{The tests that no exact tool solves} are large: $n$ is in the thousands or more for multinomial tests with many categories, and $r \times c$ tables have many cells with large counts. Our implementation stops (at $60$~s or with an error) for \RvUStop{} tests, with a median size of $n = \RvUStopMedianN$; our certified bounds \citep{abraham2026methods} decide all of them. In all, our implementation gives the decision at the level $\alpha$ of the paper for \RvDecided{} of the \RvDecidedTotal{} published tests with counts (\RvDecidedPct\%).
+\paragraph{The tests that no exact tool solves} are large: $n$ is in the thousands or more for multinomial tests with many categories, and $r \times c$ tables have many cells with large counts. Our implementation stops (at $60$~s or with an error) for \RvUStop{} tests, with a median size of $n = \RvUStopMedianN$; our certified bounds \citep{abraham2026methods} decide all of them. These bounds are Chernoff bounds (with Young's inequality for tables) when $p$ is far below $\alpha$, a Fourier method for tables when $p$ is near $\alpha$, and binning for multinomial tests and ordered categories. Table~\ref{tab:bounds} gives the smallest upper bound for each of these tests.
+\begin{itemize}[nosep]
+  \item \emph{Most of them have a p-value below $\alpha$, and often far below}: \RvBndAllSig{} of the \RvBndAllTests{} tests. Then one upper bound is enough. For \RvBndYoungTests{} tables, the Chernoff bound with Young's inequality gives it, in less than $1$~s; the largest table where it is the smallest bound has $N = \RvBndYoungNmax$, and there it takes less than $0.1$~s. For multinomial tests, binning gives the smallest bound for \RvBndMultBinning{} of the \RvBndMultTests{} tests, and the Chernoff bound for the other \RvBndChernoffTests; the Chernoff bound alone, which is much cheaper, decides \RvBndMultChernoffAlone{} of the \RvBndMultTests.
+  \item \emph{For \RvBndAllNs{} tests, the p-value is not below $\alpha$}, and for some others it is just below. Here the Chernoff bounds cannot decide. The Fourier method decides \RvBndFourierTests{} tables; for \RvBndFourierTight{} of them, its two bounds are within a factor of $2$ of each other. For example, $p$ is in $[0.00596, 0.00611]$ for a $4 \times 4$ table with $N = 1\,449$ (approximate p-value $0.0059$), and in $[0.109, 0.165]$ for a $4 \times 4$ table with $N = 34\,104$ (approximate p-value $0.135$). Binning decides the Watson and Cram\'er--von Mises tests.
+\end{itemize}
+One KS test, with $n = 71\,092\,149$, is decided by the inequality of \citet{dvoretzky1956}. In all, our implementation gives the decision at the level $\alpha$ of the paper for \RvDecided{} of the \RvDecidedTotal{} published tests with counts (\RvDecidedPct\%).
+
+\begin{table}[!htbp]
+\centering
+\caption{The \RvBndAllTests{} published tests with counts for which our implementation gives no exact p-value in $60$~s, by the smallest of the upper bounds that we compute (several bounds can decide the same test). $p_+$ and $p_-$: range of the certified upper bounds (for the tests with $p < \alpha$) and lower bounds (for the tests with $p \ge \alpha$). Two-sided: $p_- > 0$; tight: $p_+ \le 2p_-$.}
+\label{tab:bounds}
+\footnotesize
+\input{generated/table_bounds.tex}
+\end{table}
+
 For these sizes, the limit laws are accurate. For fixed $k$, the absolute error of the $\chi^2$ p-value of $X^2$ goes to $0$ as $n$ grows, at a rate between $n^{-1/2}$ (for $k = 2$) and $n^{-1}$ (for $k \ge 6$) \citep{yarnold1972}. Figure~\ref{fig:errsize} shows the same on the published tests: the median absolute error of $p_a$ (for $p_e \ge 10^{-3}$) is \RvUErrSmall{} for $n < 30$, \RvUErrMid{} for $100 \le n < 1000$, and \RvUErrLarge{} for $n \ge 1000$. The exception is the KS test on ordered categories, whose limit law for discrete data is not the Kolmogorov law at any $n$ \citep{schmid1958}; for this test, our dynamic programming is exact up to $n$ in the millions \citep{abraham2026methods}.
 
 \subsection{Does the approximation change published decisions?}\label{sec:review-decisions}

@@ -295,7 +295,7 @@ def ranks():
             body.append([*key[:3], "yes" if key[3] else "no", f"{lo}-{w[-1]['N']}", fmt(e["work"]), fmt(e["states"]), fmt(e["t"])])
     table(["k", "levels", "n1 / N", "drop", "N", "multiply-adds", "states", "time"], body)
     MD.append("### Choice of the method: listing for at most K levels, dynamic programming above\n")
-    data = rows("ranks_choice")
+    data = [d for d in rows("ranks_choice") if d["tag"] == "random"]
     for d in data:
         if "t_list" in d:
             assert abs(d["p"] - d["p_list"]) <= 1e-11 * d["p"] + 1e-24, d
@@ -310,8 +310,7 @@ def ranks():
                        worst_k=ok[w]["k"], worst_N=ok[w]["N"], worst_t=t[w]))
         body.append([K, len(ok), fmt(CH[-1]["mean"]), fmt(q[w], 1), f"k = {ok[w]['k']}, N = {ok[w]['N']}, {t[w]:.2g} s", fmt(sum(t))])
     table(["K", "tables", "time / time of the better method (geometric mean)", "worst ratio", "worst case", "total time (s)"], body)
-    OUT["ranks"] = dict(exponents=EX, gain=gain, choice=CH, sizes=[min(d["N"] for d in data), max(d["N"] for d in data)],
-                        published=sum(d["tag"] == "published" for d in data))
+    OUT["ranks"] = dict(exponents=EX, gain=gain, choice=CH, sizes=[min(d["N"] for d in data), max(d["N"] for d in data)])
 
 
 if __name__ == "__main__":

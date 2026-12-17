@@ -57,13 +57,9 @@ def ranks_jobs():
 
 
 def choice_tables():
-    """Input of "ranks choice": the published tables with ties, then random tables."""
+    """Input of "ranks choice": random tables only (the methods paper does not use the
+    dataset of published tests)."""
     lines = []
-    for r in json.loads((HERE.parents[2] / "data/published_tests/published_tests.json").read_text())["rows"]:
-        c = r.get("counts")
-        c = json.loads(c) if isinstance(c, str) and c else c
-        if r["test_family"] == "rank_ties" and c and len(c) == 2:
-            lines.append("published | " + " | ".join(" ".join(map(str, v)) for v in c))
     rng = random.Random(2)
     for k in range(3, 13):
         for n in (20, 40, 80, 150, 300, 600, 1200, 2400):

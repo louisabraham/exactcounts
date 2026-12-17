@@ -70,7 +70,6 @@ assert min(ch.values(), key=lambda d: d["mean"])["K"] == 6, "another limit of th
 header = (REPO / "core" / "exactcounts" / "ranks.hpp").read_text()
 assert "kMaxListLevels = 6;" in header, "the limit of the number of levels has changed"
 put("ChoiceTables", ch[6]["tables"], "Mann-Whitney: tables used to choose the number of levels")
-put("ChoicePublished", R["published"], "of them, published tests")
 put("ChoiceMeanSix", f"{ch[6]['mean']:.2f}", "limit of 6 levels: time / time of the better method, geometric mean")
 put("ChoiceWorstSix", f"{ch[6]['worst']:.1f}", "the same, largest")
 put("ChoiceWorstSixUs", f"{1e6 * ch[6]['worst_t']:.0f}", "time of this case, microseconds")
