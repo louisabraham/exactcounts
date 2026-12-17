@@ -1229,7 +1229,7 @@
     "duplicate_of": "ranks_h-psoter-1"
    }
   ],
-  "generated": "2026-12-17T02:42:12",
+  "generated": "2026-12-17T13:43:58",
   "licence": "CC BY 4.0"
  },
  "rows": [
@@ -377712,15 +377712,15 @@
    "extra": {
     "bound_method": "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=True; exactcounts.multinomial_test(stat='chisq', method='dp', max_seconds=60): certified bounds (chain over the cells, binned statistic)",
     "bounds": [
-     0.0,
-     5.9686840872933195e-21
+     3.0347174690988706e-68,
+     5.96866850401413e-21
     ],
     "chernoff_p": 1.0152665155507858e-22,
     "decision_exact_from": "bound_p < alpha (certified)",
     "time_ours_protocol": "stopped at 60 s"
    },
    "input_hash": "4cbd0c8ab920f3dd",
-   "computed_at": "2026-12-17T02:08:30"
+   "computed_at": "2026-12-17T13:43:03"
   },
   {
    "id": "random_pmc-678-10",
@@ -655491,7 +655491,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.multinomial_pvalue(stat='chisq', method='auto', theta=0): exact sum over the multinomial null (last-level bypass / meet in the middle)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.8394676148408148e-05,
+   "bound_p": 1.8389711699614216e-05,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R ExactMultinom::multinom.test 0.1.3",
@@ -655514,14 +655514,14 @@
    "extra": {
     "bound_method": "bound also stopped at 60 s; exactcounts.multinomial_test(stat='chisq', method='dp', max_seconds=60): certified bounds (chain over the cells, binned statistic)",
     "bounds": [
-     1.8355424971394144e-05,
-     1.8394676148408148e-05
+     1.8361041759036156e-05,
+     1.8389711699614216e-05
     ],
     "decision_exact_from": "bound_p < alpha (certified)",
     "time_ours_protocol": "stopped at 60 s"
    },
    "input_hash": "774cc86ab17056ed",
-   "computed_at": "2026-12-17T02:17:42"
+   "computed_at": "2026-12-17T13:43:57"
   },
   {
    "id": "econ-15-n10",
@@ -813312,7 +813312,7 @@
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.multinomial_pvalue(stat='chisq', method='auto', theta=0): exact sum over the multinomial null (last-level bypass / meet in the middle)",
    "exact_status": "timeout > 60 s",
-   "bound_p": 1.1405430514320437e-16,
+   "bound_p": 1.1393804842510622e-16,
    "exact_over_approx": null,
    "time_ours_s": 60.0,
    "existing_exact_tool": "R ExactMultinom::multinom.test 0.1.3",
@@ -813335,15 +813335,15 @@
    "extra": {
     "bound_method": "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=True; exactcounts.multinomial_test(stat='chisq', method='dp', max_seconds=60): certified bounds (chain over the cells, binned statistic)",
     "bounds": [
-     1.1356509622164063e-16,
-     1.1405430514320437e-16
+     1.136675327390539e-16,
+     1.1393804842510622e-16
     ],
     "chernoff_p": 0.002048087378504092,
     "decision_exact_from": "bound_p < alpha (certified)",
     "time_ours_protocol": "stopped at 60 s"
    },
    "input_hash": "a57e42e4a2960604",
-   "computed_at": "2026-12-17T02:25:26"
+   "computed_at": "2026-12-17T13:42:52"
   },
   {
    "id": "infeasible-15",
@@ -814055,10 +814055,10 @@
    "exact_p": null,
    "exact_stat_used": "chisq",
    "exact_method": "exactcounts.multinomial_pvalue(stat='chisq', method='auto', theta=0): exact sum over the multinomial null (last-level bypass / meet in the middle)",
-   "exact_status": "failed: RuntimeError: the computation needs too much memory (too many outcomes for this k, n and threshold); pass max_seconds > 0 (or method = 'chain') to get",
+   "exact_status": "timeout > 60 s",
    "bound_p": 7.811887981172395e-102,
    "exact_over_approx": null,
-   "time_ours_s": null,
+   "time_ours_s": 60.0,
    "existing_exact_tool": "R ExactMultinom::multinom.test 0.1.3",
    "existing_exact_p": null,
    "existing_exact_status": "timeout > 60 s",
@@ -814079,15 +814079,15 @@
    "extra": {
     "bound_method": "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=True; exactcounts.multinomial_test(stat='chisq', method='dp', max_seconds=60): certified bounds (chain over the cells, binned statistic)",
     "bounds": [
-     0.0,
-     2.2149758267573783e-21
+     3.977960371188502e-187,
+     2.2149730486049904e-21
     ],
     "chernoff_p": 7.811887981172395e-102,
     "decision_exact_from": "bound_p < alpha (certified)",
-    "time_ours_protocol": ""
+    "time_ours_protocol": "stopped at 60 s"
    },
    "input_hash": "aa78134e35e65c49",
-   "computed_at": "2026-12-17T02:27:01"
+   "computed_at": "2026-12-17T13:42:54"
   },
   {
    "id": "ext_large-01",
@@ -815808,7 +815808,7 @@
     "time_ours_protocol": "stopped at 60 s"
    },
    "input_hash": "78828a8f57f36523",
-   "computed_at": "2026-12-17T02:30:17"
+   "computed_at": "2026-12-17T13:42:59"
   },
   {
    "id": "ext_large-20",
