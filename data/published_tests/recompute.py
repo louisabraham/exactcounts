@@ -427,7 +427,7 @@ def bin_val(cmd, pi=0):
 
 def table_p(T, stat):
     """Exact p of exactcounts.table_test; a certified bound only (memory limit) is a failure."""
-    res = ec.table_test(T, stat)
+    res = ec.table_test(T, stat, max_seconds=math.inf)
     if not res.exact:
         raise RuntimeError(f"no exact p (memory limit); certified bound [{res.p_lower:.3g}, {res.p_upper:.3g}]")
     return res.pvalue
@@ -448,13 +448,13 @@ def table_bounds(T, stat, out, extra):
     else:
         extra["bound_method"] = (f"exactcounts.table_test(stat='{stat}', max_seconds={LIMIT:.0f}): certified bounds "
                                  "(a Chernoff bound with Young's inequality, the exact search, then the Fourier method)")
-        extra["bound_detail"] = res.method
+        extra["bound_detail"] = f"{res.method} ({res.note})"
         extra["bounds"] = [float(res.p_lower), float(res.p_upper)]
     out["bound_p"] = extra["bounds"][1]
 
 
 def do_gof(r, x, p, stat):
-    pvalue = ec.multinomial_pvalue
+    pvalue = lambda *a, **k: ec.multinomial_test(*a, max_seconds=math.inf, **k).pvalue
     x = ints(x); p = list(np.array(p, float) / sum(p)); n = sum(x)
     e = np.array(p) * n
     if stat == "llr":
@@ -473,10 +473,10 @@ def do_gof(r, x, p, stat):
             if s2 != stat: extra[f"exact_p_{s2}"] = lim_val(lambda: pvalue(x, p, stat=s2))
     if est != "ok":
         try:
-            b = limited(lambda: pvalue(x, p, stat=stat, theta=1.0, full=True))[0]
-            out["bound_p"] = float(b["pvalue"])
+            b = limited(lambda: ec.multinomial_test(x, p, stat=stat, theta=1.0, max_seconds=math.inf))[0]
+            out["bound_p"] = float(b.pvalue)
             extra["chernoff_p"] = out["bound_p"]  # the Chernoff bound alone
-            extra["bound_method"] = "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=" + str(b.get("below_theta"))
+            extra["bound_method"] = "exactcounts.multinomial_pvalue(theta=1.0, full=True): certified upper bound (Chernoff), below_theta=" + str(b.below_theta)
         except CallTimeout:
             extra["bound_method"] = "bound also stopped at 60 s"
         except RuntimeError as e:
@@ -580,7 +580,7 @@ def do_mwu(r, x, y):
     x = ints(x); y = ints(y)
     a = np.repeat(np.arange(len(x)), x); b = np.repeat(np.arange(len(y)), y)
     s = stats.mannwhitneyu(a, b, method="asymptotic", alternative="two-sided")
-    pe, t, how, est = ours_py(lambda: ec.mann_whitney_test(x, y, "two-sided").pvalue)
+    pe, t, how, est = ours_py(lambda: ec.mann_whitney_test(x, y, "two-sided", max_seconds=math.inf).pvalue)
     out = dict(k=len(x), n=int(sum(x) + sum(y)), statistic_name="Mann-Whitney U1", statistic_recomputed=float(s.statistic),
                approx_p=float(s.pvalue), approx_method="scipy.stats.mannwhitneyu(method='asymptotic'), tie-corrected normal with continuity correction",
                exact_p=fl(pe), exact_status=est, exact_stat_used="U (two-sided, 2 x smaller tail, as scipy)",
@@ -607,8 +607,8 @@ def do_ks(r, counts, null, stat):
         x = ints(x); y = ints(y); n1, n2 = sum(x), sum(y)
         a = np.repeat(np.arange(len(x)), x); b = np.repeat(np.arange(len(y)), y)
         s = stats.ks_2samp(a, b, method="asymp")
-        d = float(ec.ks_test(x, y=y).statistic)
-        pe, t, how, est = ours_py(lambda: ec.ks_test(x, y=y).pvalue)
+        d = float(ec.ks_test(x, y=y, max_seconds=math.inf).statistic)
+        pe, t, how, est = ours_py(lambda: ec.ks_test(x, y=y, max_seconds=math.inf).pvalue)
         out = dict(k=len(x), n=n1 + n2, statistic_name="two-sample KS D", statistic_recomputed=d,
                    approx_p=float(s.pvalue), approx_method="scipy.stats.ks_2samp(method='asymp') (continuous theory)",
                    exact_p=fl(pe), exact_status=est, exact_stat_used="D (two-sided)",
@@ -650,7 +650,7 @@ def do_ks(r, counts, null, stat):
         ap = float(stats.kstwobign.sf(math.sqrt(n) * d0))
         am = "Kolmogorov limit, P(K > sqrt(n) D) (continuous theory; critical value 1.36/sqrt(n) at 0.05)"
     if x is not None:
-        pe, t, how, est = ours_py(lambda: ec.ks_test(x, list(p)).pvalue)
+        pe, t, how, est = ours_py(lambda: ec.ks_test(x, list(p), max_seconds=math.inf).pvalue)
         kmeth = "exactcounts.ks_test: chain over the cumulative counts (exact, discrete null)"
     else:
         pe, t, how, est = ours_py(lambda: dp.ks1_pvalue(d0, p, n))
@@ -700,9 +700,9 @@ def do_quad1(r, counts, null, stat):
     wk = tp.get("weights", "t")
     x = ints(counts); n = sum(x); p = np.array(null, float) / sum(null)
     kind = "cvm" if stat == "cvm1" else "ad"
-    w = float(ec.cvm_test(x, list(p), stat=kind, weights=wk).statistic)
+    w = float(ec.cvm_test(x, list(p), stat=kind, weights=wk, max_seconds=math.inf).statistic)
     def f():
-        q = ec.cvm_test(x, list(p), stat=kind, weights=wk, grid=2000)
+        q = ec.cvm_test(x, list(p), stat=kind, weights=wk, grid=2000, max_seconds=math.inf)
         return (q.p_lower, q.p_upper)
     b, t, how, est = ours_py(f)
     pe = None if b is None else 0.5 * (b[0] + b[1])
@@ -727,9 +727,9 @@ def do_watson1(r, counts, null):
     within 10 %, else exact_status = 'bound only' with the bounds in extra."""
     import dp
     x = ints(counts); n = sum(x); p = np.array(null, float) / sum(null)
-    u = float(ec.watson_test(x, list(p), cells=1e4).statistic)
+    u = float(ec.watson_test(x, list(p), cells=1e4, max_seconds=math.inf).statistic)
     def f(cells=1e8):
-        q = ec.watson_test(x, list(p), cells=cells)
+        q = ec.watson_test(x, list(p), cells=cells, max_seconds=math.inf)
         return (q.p_lower, q.p_upper)
     b, t, how, est = ours_py(f)
     alpha = fnum(r.get("alpha")) or 0.05
@@ -786,8 +786,8 @@ def do_brown1(r, counts, null):
     x = ints(counts); n = sum(x); p = np.array(null, float) / sum(null)
     u = brown_ud2(x, p)
     def f():
-        q = ec.watson_test(x, list(p), cells=1e8, variant="brown")
-        return (q.p_lower, q.p_upper, q.exact, q.statistic, q.method)
+        q = ec.watson_test(x, list(p), cells=1e8, variant="brown", max_seconds=math.inf)
+        return (q.p_lower, q.p_upper, q.exact, q.statistic, q.method + " " + ("lists" if q.note in ("", "cuts") else q.note))
     b, t, how, est = ours_py(f)
     out = dict(k=len(p), n=n, statistic_name="one-sample discrete Brown U_d2 (grouped Watson U2)", statistic_recomputed=u,
                approx_p=watson_limit_sf(u), approx_method="limit law of the continuous Watson U^2 at U_d^2: 2 sum (-1)^(m-1) exp(-2 m^2 pi^2 u)",
@@ -808,7 +808,7 @@ def do_cvm2(r, counts):
     x, y = (counts if isinstance(counts, list) else list(counts.values()))
     x, y = ints(x), ints(y)
     def f():
-        q = ec.cvm_test(x, y=y, grid=2000)
+        q = ec.cvm_test(x, y=y, grid=2000, max_seconds=math.inf)
         return (q.statistic, q.p_lower, q.p_upper)
     res, t, how, est = ours_py(f)
     a = np.repeat(np.arange(len(x)), x); b_ = np.repeat(np.arange(len(y)), y)
@@ -841,7 +841,8 @@ def do_maxz(r, counts, null):
         name = "max |Pearson residual|"
     else:
         # the C++ function; it is not in the public interface
-        mz = lambda: ec._core.maxz_1sample(x.tolist(), list(p), True)
+        from exactcounts import _testing
+        mz = lambda: _testing.maxz_counts(x.tolist(), list(p), True)
         zmax = float(mz()["statistic"])
         f = lambda: mz()["pvalue"]
         name = "max Nigrini z (continuity corrected)"
@@ -868,7 +869,7 @@ def do_unconditional(r, counts):
         ap = float(stats.norm.sf(math.sqrt(c[0]))) if (sgn > 0) == (alt == "greater") else float(stats.norm.cdf(math.sqrt(c[0])))
     fisher = float(stats.fisher_exact(T, alternative=alt).pvalue)
     TL = T.tolist()
-    fn = (lambda: ec.barnard_test(TL, alt).pvalue) if test == "barnard" else (lambda: ec.boschloo_test(TL, alt).pvalue)
+    fn = (lambda: ec.barnard_test(TL, alt, max_seconds=math.inf).pvalue) if test == "barnard" else (lambda: ec.boschloo_test(TL, alt, max_seconds=math.inf).pvalue)
     pe, t, how, est = ours_py(fn)
     out = dict(k=2, n=int(T.sum()), statistic_name="Pearson X2", statistic_recomputed=float(c[0]), approx_p=ap,
                approx_method="Pearson chi-square (normal tail for one-sided)", exact_p=fl(pe), exact_status=est,

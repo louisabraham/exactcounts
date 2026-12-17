@@ -46,7 +46,6 @@ struct Multi {
   double run(const std::vector<int>& x, TailMethod m, double& t_setup, double& t_pass) {
     int n = 0;
     for (int v : x) n += v;
-    mn::cached_tables().ensure(n);  // log factorials: not timed
     tail_method_option = m;
     const double t0 = now();
     mn::scan_setup(s, order, p, n, stat, 2.0 / 3.0);
