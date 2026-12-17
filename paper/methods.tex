@@ -28,7 +28,7 @@ Tests on counts are among the most frequent tests in applied research.
 A geneticist compares genotype counts with Hardy--Weinberg proportions; a clinician compares the outcomes of two groups in a $2 \times k$ table; a psychologist compares two groups on a five-level scale; an auditor compares the first digits of reported numbers with Benford's law.
 For each of these tests, the usual software gives an approximate p-value: a limit law, or a Monte Carlo estimate.
 The approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the limit law is continuous.
-Exact p-values have none of these errors, but they are thought to be slow, so they are rarely used for tests larger than a $2 \times 3$ table \citep{abraham2026review}.
+Exact p-values have none of these errors, but they are thought to be slow. Full enumeration of the tables with the observed totals is feasible only for small data sets \citep{mehta1986}, and even with efficient search algorithms, the exact test of an $r \times c$ table is still described as very computationally intensive \citep{shan2017}.
 
 \subsection{Exact p-values, Monte Carlo p-values, and their costs}\label{sec:exact-intro}
 
