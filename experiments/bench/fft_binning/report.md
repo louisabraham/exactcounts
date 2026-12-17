@@ -264,5 +264,6 @@ Rows that use the chain, and how their bounds can change when they are recompute
 - No mixed radix (3, 5) and no multithreading.
 - A limit that was there before: when the next grid needs more than the memory limit, the
   refinement stops (for example Benford, n = 10^5, tol 1e−3: it stops at G = 4096 with a
-  relative width of 1%). A smaller next grid would help; not changed.
+  relative width of 1%). Fixed after this report: the next grid is now at most what fits
+  in memory (n = 10^5: 0.16%; n = 3 × 10^5: 0.28%; see `CHANGELOG.md`).
 - The constants of the automatic choice are measured on one machine (Apple M4 Max).

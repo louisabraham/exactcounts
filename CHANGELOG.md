@@ -2,6 +2,16 @@
 
 ## 0.2.0 (unreleased)
 
+- Binning of multinomial tests: the refinement no longer stops at the first
+  grid that does not fit in memory. Each run records the fraction of the
+  memory limit that it used (the cells grow about as the number of bins), and
+  the next grid is at most what fits; if a run still stops at the limit, the
+  grid is made 30% smaller and the run starts again. Example (Benford's law,
+  k = 9, X², p near 0.05, tolerance 1e-3): at n = 1e5 the relative width goes
+  from 1% (stop at 4096 bins) to 0.16% (26 856 bins, 13 s); at n = 3e5, from
+  1% to 0.28%. `chain_bounds` (C++) has a new last argument, `max_cells`, for
+  tests.
+
 - Binning with the FFT. Binning (the certified bounds of `method = "dp"` for
   multinomial tests, and the grid of `cvm_test`) can do each step with one
   FFT in place of a loop over the next count. The law is written as a

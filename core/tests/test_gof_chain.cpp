@@ -259,6 +259,44 @@ int main() {
         check(c.fft && (c.grid & (c.grid - 1)) == 0, std::string(what) + " fft runs, grid 2^m");
     }
   }
+  // Refinement at the memory limit: with a small limit, the grids stop at what
+  // fits (not at the first grid that does not fit), and the bounds still hold
+  {
+    int n_mem = 0;
+    for (int it = 0; it < 8; ++it) {
+      const int k = 5 + it % 2, n = 300 + 100 * (it % 3);
+      Vec p(k);
+      for (int i = 0; i < k; ++i) p[i] = 1.0 + 0.3 * i + 0.1 * (it % 3);
+      double s = 0;
+      for (double v : p) s += v;
+      for (double &v : p) v /= s;
+      IVec x(k, 0);
+      int tot = 0;
+      for (int i = 0; i < k; ++i) tot += (x[i] = static_cast<int>(n * p[i]));
+      x[k - 1] += n - tot;
+      const int d = static_cast<int>(std::lround((1 + it % 3) * 0.8 * std::sqrt(n * p[0])));
+      x[0] += d;
+      x[k - 1] -= d;
+      const std::string stat = it % 2 ? "prob" : "chisq";
+      const double ref = pvalue(p, x, stat, 2.0 / 3.0, "mitm").pvalue;
+      const ChainResult full =
+          chain_bounds(stabilize_probs(p), x, stat, 2.0 / 3.0, 1e-8, 0.0, 1e-5, 0, 12.0, 0);
+      const ChainResult lim = chain_bounds(stabilize_probs(p), x, stat, 2.0 / 3.0, 1e-8, 0.0,
+                                           1e-5, 0, 12.0, 0, 60000);
+      char what[160];
+      std::snprintf(what, sizeof what,
+                    "memory limit k=%d n=%d %s ref=%.3g: grid %d (no limit %d), [%.10g, %.10g]", k, n,
+                    stat.c_str(), ref, lim.grid, full.grid, lim.lower, lim.upper);
+      check(contains(lim.lower, lim.upper, ref), std::string(what) + " contains");
+      if (lim.grid > 0 && lim.grid < full.grid) {
+        ++n_mem;
+        // the last grid used most of the memory: the next one (1.25 times) would not fit
+        check(lim.grid > 2 * 256, std::string(what) + " refined past the first grids");
+      }
+    }
+    check(n_mem >= 4, "memory limit: the limit was reached in at least 4 cases");
+    std::printf("memory limit: %d of 8 cases stopped by the limit\n", n_mem);
+  }
   // FFT with several strips (a small memory limit): the same bounds as with one strip
   {
     Vec p(9);

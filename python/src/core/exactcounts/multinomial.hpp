@@ -1366,6 +1366,9 @@ class GofChain {
   size_t max_cells = 25000000;  // memory limit of a run: cells of the new
                                 // states (3 arrays of this size, 600 MB)
   size_t fft_cells = size_t(1) << 25;  // run_fft: complex cells of the FFT array (512 MB)
+  // Largest fraction of max_cells used by the last run (run or run_fft). The
+  // cells grow about as G, so chain_bounds uses it to choose a next grid that fits.
+  double mem_use = 0.0;
   // Work of run_fft, in multiply-adds of run (0.22 ns on an Apple M4 Max):
   // one butterfly of the FFT is about 3.8 of them, one multiply-add of the dense
   // direct sums of run_fft about 0.8. The work counts choose the method of a
@@ -1458,6 +1461,7 @@ class GofChain {
   // or above the memory limit.
   std::pair<double, double> run(int G, int64_t &work, const Deadline &dl) {
     const double thi = tprime + margin, tlo = tprime - margin;
+    mem_use = 0.0;
     if (!(thi > 0.0))
       return {1.0, 1.0};
     const double h = thi / G;
@@ -1530,6 +1534,7 @@ class GofChain {
         }
         dhi = std::min(dhi, Gm);
         const size_t base = nV.size(), len = dhi - dlo + 1;
+        mem_use = std::max(mem_use, static_cast<double>(base + len) / static_cast<double>(max_cells));
         if (base + len > max_cells)
           throw ChainStop();
         nV.resize(base + len, 0.0);
@@ -1654,6 +1659,7 @@ class GofChain {
     namespace f = detail_fft;
     namespace d = detail_ordered;
     const double thi = tprime + margin, tlo = tprime - margin;
+    mem_use = 0.0;
     if (ferr)
       *ferr = 0.0;
     if (!(thi > 0.0))
@@ -1764,6 +1770,7 @@ class GofChain {
       wj.resize(Wd);
       for (int j = ja; j <= jb; ++j)
         wj[j - ja] = wgt(c, j);
+      mem_use = std::max(mem_use, static_cast<double>(Wd) * gn / static_cast<double>(max_cells));
       if (static_cast<double>(Wd) * gn > static_cast<double>(max_cells))
         throw ChainStop();
       An.assign(static_cast<size_t>(Wd) * gn, 0.0);
@@ -2245,14 +2252,25 @@ constexpr int64_t kChainListWork = 200000000;  // work of the lists with no time
 // kButterflyCost) and if its error bound, which grows about as sqrt(G),
 // stays below 5% of the tolerance (tol p_upper); else the direct sums. With
 // the FFT, the grids are powers of 2 (no padding of the FFT).
+//
+// Memory. The cells of a run grow about as G. So each next grid is at most
+// what fits in 90% of the memory limit (max_cells), from the cells of the last
+// complete run of the same method, and the FFT gives way to the direct sums
+// when its next grid (a power of 2) does not fit. If a run still stops at the
+// memory limit, the grid is made 30% smaller and the run starts again. The
+// refinement stops when the next grid would be less than 1.25 times the last
+// complete one.
 inline ChainResult chain_bounds(const std::vector<double> &p,
                                 const std::vector<int> &x,
                                 const std::string &stat, double lam,
                                 double rtol, double max_seconds, double tol,
-                                int grid, double z = 12.0, int fft = -1) {
+                                int grid, double z = 12.0, int fft = -1,
+                                size_t max_cells = 0) {
   Deadline dl;
   dl.set(max_seconds);
   GofChain ch(p, x, stat, lam, rtol, z);
+  if (max_cells > 0)
+    ch.max_cells = max_cells;  // a smaller memory limit (tests)
   ChainResult res;
   if (grid == 0) {
     // lists first: exact when each state has at most kChainLists values of the
@@ -2276,6 +2294,17 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
   bool use_fft = fft == 1, tried = fft != -1;
   double rate = 0.0, rate_direct = 0.0;  // seconds per bin of a run
   double ferr = 0.0;
+  // memory: grid and fraction of max_cells of the last complete run of each
+  // method; the largest grid that fits is about 0.9 G / use
+  int mem_g[2] = {0, 0};
+  double mem_u[2] = {0.0, 0.0};
+  auto note_mem = [&](bool f, int g, double u) {
+    mem_g[f] = g;
+    mem_u[f] = u;
+  };
+  auto fits = [&](bool f) -> double {
+    return mem_u[f] > 0.0 ? 0.9 * mem_g[f] / mem_u[f] : 1e300;
+  };
   auto seconds = [](std::chrono::steady_clock::time_point t) {
     return std::chrono::duration<double>(std::chrono::steady_clock::now() - t).count();
   };
@@ -2287,8 +2316,22 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
       b = use_fft ? ch.run_fft(G, res.work, dl, grid > 0 ? 1 : 0, &ferr)
                   : ch.run(G, res.work, dl);
     } catch (const ChainStop &) {
-      break;
+      // deadline, a fixed grid, or no complete run yet: stop
+      if (dl.passed() || grid > 0 || res.grid == 0)
+        break;
+      // memory limit: this method fits at most about 0.7 G
+      note_mem(use_fft, G, 0.9 / 0.7);
+      if (use_fft) {
+        use_fft = false;
+        rate = rate_direct;
+      }
+      const int Gn = static_cast<int>(std::min(0.7 * G, fits(false)));
+      if (Gn < 1.25 * res.grid)
+        break;
+      G = Gn;
+      continue;
     }
+    note_mem(use_fft, G, ch.mem_use);
     rate = seconds(t1) / G;
     if (!use_fft)
       rate_direct = rate;
@@ -2306,6 +2349,7 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
       try {
         int64_t wf = 0;
         const auto bf = ch.run_fft(G, wf, dl, 0, &ferr);
+        note_mem(true, G, ch.mem_use);
         const double rf = seconds(t2) / G;
         res.work += wf;
         res.lower = std::max(res.lower, bf.first);
@@ -2335,12 +2379,22 @@ inline ChainResult chain_bounds(const std::vector<double> &p,
     if (f < 1.5)
       break;
     int Gn = static_cast<int>(std::min<double>(G * f, 1 << 24));
-    if (use_fft) {  // a power of 2, at least 2 G
+    if (use_fft) {  // a power of 2, at least 2 G, that fits in memory
+      const double cap = std::min<double>(Gn, fits(true));
       int g2 = 1;
-      while (2 * g2 <= Gn)
+      while (2.0 * g2 <= cap)
         g2 *= 2;
-      Gn = std::max(g2, 2 * G);
+      if (g2 >= 2 * G) {
+        Gn = g2;
+      } else {
+        use_fft = false;  // the next grid of the FFT does not fit
+        rate = rate_direct;
+      }
     }
+    if (!use_fft)
+      Gn = static_cast<int>(std::min<double>(Gn, fits(false)));
+    if (Gn < 1.25 * G)
+      break;  // the memory limit allows no real refinement
     G = Gn;
   }
   return res;
