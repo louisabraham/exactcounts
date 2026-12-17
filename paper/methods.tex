@@ -1,9 +1,7 @@
 \documentclass[11pt,a4paper]{article}
 \usepackage[T1,OT1]{fontenc} % T1 only for the letter a with an ogonek
-\usepackage{xr-hyper} % references to the companion paper (build it first)
 
 \input{preamble}
-\externaldocument[R-]{review}
 
 \title{Fast exact p-values for tests on counts}
 % TODO: confirm the author list.
@@ -21,7 +19,7 @@ For a multinomial test with $n$ observations in $k$ categories, the best existin
 For an $r \times c$ contingency table with $N$ observations and $r \le c$, our cost is at most $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for Pearson's $X^2$; no bound is known for the existing tools.
 For the Kolmogorov--Smirnov test on ordered categories, we improve the cost from $O(n^2\log n)$ to $O(kn)$; for the Mann--Whitney test with ties, we improve it from $O(N^4)$ to $O(N^3)$.
 When the exact p-value is too slow, we replace it by certified bounds: an interval that contains the p-value with certainty. Such bounds existed for multinomial tests; we found no earlier ones for tables larger than $2 \times 2$ or for ordered categories. For the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, we give the first exact p-values, or certified bounds.
-Our implementation, \texttt{exactcounts} for Python and R, is faster than the existing exact tool for every test and shape of our benchmark. On a dataset of \RvTotalRows{} published tests on counts \citep{abraham2026review}, it gives the exact p-value or a certified decision for \RvDecidedPct\% of the published tests with counts, with a limit of $60$~s per test.
+Our implementation, \texttt{exactcounts} for Python and R, is faster than the existing exact tool for every test and shape of our benchmark. In a companion paper, we apply it to \RvTotalRows{} published tests on counts: it gives the exact p-value or a certified decision for \RvDecidedPct\% of the published tests with counts, with a limit of $60$~s per test.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -30,7 +28,7 @@ Tests on counts are among the most frequent tests in applied research.
 A geneticist compares genotype counts with Hardy--Weinberg proportions; a clinician compares the outcomes of two groups in a $2 \times k$ table; a psychologist compares two groups on a five-level scale; an auditor compares the first digits of reported numbers with Benford's law.
 For each of these tests, the usual software gives an approximate p-value: a limit law, or a Monte Carlo estimate.
 The approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the limit law is continuous.
-Exact p-values have none of these errors, but they are thought to be slow, so they are almost never used for tests larger than a $2 \times 3$ table: in a random sample of papers, the authors name an exact method for \RvRsExactLargePct\% of these tests \citep{abraham2026review}.
+Exact p-values have none of these errors, but they are thought to be slow, so they are almost never used for tests larger than a $2 \times 3$ table: in a random sample of papers that we study in a companion paper \citep{abraham2026review}, the authors name an exact method for \RvRsExactLargePct\% of these tests.
 
 \subsection{Exact p-values, Monte Carlo p-values, and their costs}\label{sec:exact-intro}
 
@@ -145,7 +143,7 @@ Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
     \item faster unconditional tests of a $2 \times 2$ table, with a better search of the maximum over~$\theta$.
   \end{enumerate}
   \item \emph{An implementation}, \texttt{exactcounts}, for Python and R. It is faster than the existing exact tool for every test and shape of our benchmark (Section~\ref{sec:fastest}).
-  \item \emph{An application to published tests.} A companion paper \citep{abraham2026review} uses \texttt{exactcounts} on a dataset of \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers. With a limit of $60$~s per test, our tools give the exact p-value or a certified decision for \RvDecidedPct\% of the published tests with counts.
+  \item \emph{An application to published tests.} In a companion paper \citep{abraham2026review}, we use \texttt{exactcounts} on a dataset of \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers. With a limit of $60$~s per test, our tools give the exact p-value or a certified decision for \RvDecidedPct\% of the published tests with counts.
 \end{enumerate}
 
 \begin{table}[!htbp]
@@ -179,12 +177,12 @@ Any event, to within $\varepsilon$ (multinomial law) & linear in the number of l
 
 A scientist who knows that the exact p-value takes less than $10$~s for almost every test of a published size has no reason to use an approximation.
 So faster algorithms help also where the existing tools are fast enough: they remove the doubt that the exact test will finish.
-Figure~\ref{fig:hero} places the published tests with respect to the largest size that each exact tool solves in $10$~s for a typical observation. On the observations themselves, for the published tests with printed counts, the shares are almost the same: \RvObsExistingPct\% with the existing tools and \RvObsOursPct\% with ours (Section~\ref{R-sec:review-sizes} of \citealp{abraham2026review}).
+Figure~\ref{fig:hero} places the published tests with respect to the largest size that each exact tool solves in $10$~s for a typical observation. On the observations themselves, for the published tests with printed counts, the shares are almost the same: \RvObsExistingPct\% with the existing tools and \RvObsOursPct\% with ours \citep{abraham2026review}.
 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_hero.pdf}
-\caption{Sizes of the published tests on counts, for the six kinds of tests of our benchmark, without the $2 \times 2$ and $2 \times 3$ tables (Section~\ref{R-sec:review-data} of \citealp{abraham2026review}; one mark per test; filled: counts printed in the paper, open: size only) and the largest size that each exact tool solves in $10$~s (lines; Section~\ref{sec:frontier}), for a typical observation ($p$ near $0.5$). Tests below both lines take less than $10$~s with any exact tool; between the lines, only with ours. Shapes larger than the largest benchmarked shape count as above both lines.}
+\caption{Sizes of the published tests on counts, for the six kinds of tests of our benchmark, without the $2 \times 2$ and $2 \times 3$ tables (dataset of \citealp{abraham2026review}; one mark per test; filled: counts printed in the paper, open: size only) and the largest size that each exact tool solves in $10$~s (lines; Section~\ref{sec:frontier}), for a typical observation ($p$ near $0.5$). Tests below both lines take less than $10$~s with any exact tool; between the lines, only with ours. Shapes larger than the largest benchmarked shape count as above both lines.}
 \label{fig:hero}
 \end{figure}
 
@@ -737,7 +735,7 @@ Section~\ref{sec:sum} gives one exact p-value of ordinary size, for a test that 
 
 \subsection{Small p-values with full relative precision}\label{sec:smallp}
 
-Recall that $\Omega_t = \{x : T(x) < t\}$ is the set of the outcomes that are less extreme than the observation, so that $p = 1 - P(\Omega_t)$. A method that sums the probabilities of $\Omega_t$ computes $p$ as a difference of two numbers near $1$, with an absolute error of a few $10^{-16}$: the relative error of $p$ is about $10^{-6}$ for $p = 10^{-10}$, and no digit is correct below $p = 10^{-16}$. \texttt{ExactMultinom} has this problem (Section~\ref{R-sec:review-errors} of \citealp{abraham2026review}). Small p-values matter after a correction for multiple tests.
+Recall that $\Omega_t = \{x : T(x) < t\}$ is the set of the outcomes that are less extreme than the observation, so that $p = 1 - P(\Omega_t)$. A method that sums the probabilities of $\Omega_t$ computes $p$ as a difference of two numbers near $1$, with an absolute error of a few $10^{-16}$: the relative error of $p$ is about $10^{-6}$ for $p = 10^{-10}$, and no digit is correct below $p = 10^{-16}$. \texttt{ExactMultinom} has this problem, and we found it in published tests \citep{abraham2026review}. Small p-values matter after a correction for multiple tests.
 
 Our algorithms sum the probabilities of the tail $\{x : T(x) \ge t\}$ directly, as sums of positive terms, so their relative error is small at any $p$: the binomial tails of Algorithm~\ref{alg:rows}, the terms of~\eqref{eq:mitm} for meet in the middle, the sums~\eqref{eq:t23} and~\eqref{eq:t33} for $2 \times 3$ and $3 \times 3$ tables, the join~\eqref{eq:join} for the larger tables, and the probability that leaves the band for KS. For the Mann--Whitney test, the absolute error is at most $10^{-25}$ (Propositions~\ref{prop:ranklist} and~\ref{prop:rankdp}), so the relative precision holds down to about $p = 10^{-11}$.
 
@@ -755,7 +753,7 @@ In the tests of our implementation, against full enumeration with $32$ digits ($
 \]
 where $T_\pi$ is the statistic for the null $\pi$, and $t_\alpha$ its critical value under $\pi$: the same set as for the p-value, with the probabilities of the alternative $q$. Published power calculations use instead the noncentral chi-square law (for example with G*Power): $\beta(q) \approx \Pr(\chi^2_{k-1}(\lambda) \ge \chi^2_{k-1, 1-\alpha})$, with $\lambda = nw^2$ and the effect size $w^2 = \sum_i(q_i - \pi_i)^2/\pi_i$. This approximation is good when $n$ is large and $q$ is near $\pi$; it uses the $\chi^2$ critical value in place of $t_\alpha$, and the noncentral law in place of the law of $T$ under $q$.
 
-The exact power is not a new quantity: any exact method gives it, as the same sum with the law of the alternative. The last-level bypass applies without change: the intervals of Lemma~\ref{lem:interval} depend only on $T_\pi$, and~\eqref{eq:row} uses $\Bin(M, q_2/(q_1 + q_2))$. So the exact power costs one p-value, for any $q$. Section~\ref{R-sec:review-errors} of \citet{abraham2026review} compares the two powers for published calculations.
+The exact power is not a new quantity: any exact method gives it, as the same sum with the law of the alternative. The last-level bypass applies without change: the intervals of Lemma~\ref{lem:interval} depend only on $T_\pi$, and~\eqref{eq:row} uses $\Bin(M, q_2/(q_1 + q_2))$. So the exact power costs one p-value, for any $q$. In the companion paper \citep{abraham2026review}, we compare the two powers for published power calculations.
 
 \subsection{Any event, to within \texorpdfstring{$\varepsilon$}{epsilon}}\label{sec:eps}
 

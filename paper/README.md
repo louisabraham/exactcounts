@@ -8,12 +8,12 @@ generated numbers:
 - `review.tex`: "Approximate p-values in published tests on counts: a review of
   the published tests" (the dataset and what it shows).
 
-Each paper cites the other one, and refers to its sections with `xr-hyper`
-(labels `M-...` and `R-...`), so build each one after the other:
+Each paper cites the other one as a whole, with no reference to its sections,
+so each one builds on its own:
 
 ```
 python3 scripts/make_all.py   # figures/*.pdf and generated/* (about 15 s)
-latexmk -pdf methods.tex && latexmk -pdf review.tex && latexmk -pdf methods.tex
+latexmk -pdf methods.tex && latexmk -pdf review.tex
 ```
 
 Until 2026-12-17 the two were one paper, `main.tex` (in the git history, last

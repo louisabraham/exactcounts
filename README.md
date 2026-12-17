@@ -80,7 +80,7 @@ groups of categories are independent given their totals. This gives three techni
 ```
 pip install -e python matplotlib scipy
 python3 paper/scripts/make_all.py                  # from the stored results, about 15 s
-cd paper && latexmk -pdf methods.tex && latexmk -pdf review.tex && latexmk -pdf methods.tex
+cd paper && latexmk -pdf methods.tex && latexmk -pdf review.tex
 ```
 
 To run the experiments again: `python3 experiments/bench/correctness.py`
