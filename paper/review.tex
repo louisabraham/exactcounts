@@ -3,7 +3,7 @@
 
 \input{preamble}
 
-\title{Do published tests agree with their own counts?\\An exact recomputation of \RvTotalRows{} tests on counts}
+\title{Do approximate p-values hurt published results?\\A review of \RvTotalRows{} tests on counts against their exact p-values}
 % TODO: confirm the author list.
 \author{Louis Abraham}
 \date{Draft, \today}
@@ -216,7 +216,7 @@ Table~\ref{tab:classes} grades the errors. Most errors are small: for \RvClsStat
 
 \paragraph{Two classical misuses.} Of the \RvMisChiTests{} chi-square tests of the random sample named as asymptotic, \RvMisChiLow{} (\RvMisChiLowPct\%) have a smallest expected count below $5$, the usual rule \citep{cochran1954,kroonenberg2018}; for \RvMisChiLowOne{} it is below $1$. \RvMisPairedPapers{} of the \RvRsTestPapers{} papers (\RvMisPairedPct\%, $95\%$ interval \RvMisPairedLo--\RvMisPairedHi\%) test paired data (the same units counted twice) as independent groups.
 
-\paragraph{Other causes of a different printed decision.} For \RvOthTests{} tests of the random sample (\RvOthPapers{} papers), the printed decision is not the one of $p_e$, without a reporting error and not because of the approximation. For \RvOthVariant{} of them, the printed p-value agrees with another reading of the test (\RvOthVariantYates{} with Yates' correction, \RvOthVariantOnesided{} one-sided, \RvOthVariantLbl{} with the $N - 1$ or trend statistic). For \RvOthWeighted{}, the counts are survey-weighted and the test is not checked; for \RvOthRebuilt{}, the counts are rebuilt; for \RvOthNoprint{}, the paper prints only a decision (stars or ``n.s.''), so the test is not checked. For the last \RvOthCandidate, the printed p-value, as rounded, is at the level (for example ``$p = 0.05$'' for $p_e = 0.0497$), so its decision is not clear.
+\paragraph{Other causes of a different printed decision.} For \RvOthTests{} tests of the random sample (\RvOthPapers{} papers), the printed decision is not the one of $p_e$, without a reporting error and not because of the approximation. For \RvOthVariant{} of them, the printed p-value agrees with another reading of the test (\RvOthVariantYates{} with Yates' correction, \RvOthVariantOnesided{} one-sided, \RvOthVariantNminus{} with the $N - 1$ statistic, \RvOthVariantTrend{} with the trend statistic). For \RvOthWeighted{}, the counts are survey-weighted and the test is not checked; for \RvOthRebuilt{}, the counts are rebuilt; for \RvOthNoprint{}, the paper prints only a decision (stars or ``n.s.''), so the test is not checked. For the last \RvOthCandidate, the printed p-value, as rounded, is at the level (for example ``$p = 0.05$'' for $p_e = 0.0497$), so its decision is not clear. The trend statistic is a correct value, but not the one of the $\chi^2$ test that these papers name. In all, \RvTrendTests{} tests of the random sample (\RvTrendPapers{} papers) print it under the name of the $\chi^2$ test, and for \RvTrendDiff{} of them Pearson's $\chi^2$ test gives another decision. We do not count them as reporting errors.
 
 \paragraph{Tests of Hardy--Weinberg equilibrium.} The dataset holds \RvHweRows{} HWE tests with counts, mostly from the field audits of genetics. With the correct references ($\chi^2$ on $1$ degree of freedom, and the exact test given the allele counts), \RvHweErrors{} of them have a reporting error, and for \RvHweChanges{} the two p-values give different decisions.
 

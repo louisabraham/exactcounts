@@ -52,3 +52,19 @@ Flagged tests: 718 in 210 papers before, 578 in 189 papers after. The 140 flags 
 variant 28, the SPSS Fisher-Freeman-Halton statistic 27, the two survey-weighted papers 25, extraction errors
 corrected 23, typos rebuilt 20, the `counts_rebuilt` column 7, not checkable 5, HWE 4, the thousands comma 1. No flag
 was added.
+
+## 4. Flagged rows that came back after the change to the duplicate rule
+
+The new duplicate rule of `recompute.py` (`dedupe`) brought back 231 rows: other variables with the same counts as
+another row. 9 of them are flagged rows of the random sample: 291-6, 31-6, 456-7, 519-12, 555-2, 688-7, 806-13,
+b124-24, b31-32. `recheck_fulltext.py --out recheck_returned.csv ID...` checked only these rows (`recheck.csv` is not
+changed): 8 pass, 1 fails. In each of the 8 papers, the paper prints the same counts for the two variables (in paper
+456, in two tables), so these rows are not copies made by the readers. The failing row, b124-24, has the word
+"other" in its table; it comes from an editing note ("the other section headings"), not from a category. Second
+reading (`readers/verdict_7.csv`): confirmed. Its counts match Table 7 (Question 12 by region). The paper prints the
+same counts for Question 4 in Table 6 (row b124-10), with χ² = 22.374 and p = 0.010, which fit them. The printed
+χ² = 25.406 fits no variant (Pearson 26.20, G 25.98, SPSS Fisher-Freeman-Halton 22.37). The paper probably repeats
+the counts of Question 4; the true counts are not printed. `build_second_reading.py` with verdict_1 to verdict_7 ->
+`second_reading.csv` (272 rows). `apply_second_reading.py --only readers/verdict_7.csv` changed no input row (a
+confirmed row gets no note). After `recompute.py --reuse --jobs 4`, `compare.py` finds no changed field in any row.
+The random sample now has 587 flagged tests in 189 papers (578 and the 9 rows that came back).

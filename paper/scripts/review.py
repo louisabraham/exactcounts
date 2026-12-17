@@ -1389,7 +1389,17 @@ def other_causes():
     v = Counter((r.get("extra") or {}).get("p_variant") for r in R if why(r) == "variant")
     M["oth_variant_yates"] = v["yates"]
     M["oth_variant_onesided"] = v["fisher_one_sided"] + v["chisq_one_sided"]
-    M["oth_variant_lbl"] = v["lbl"]
+    M["oth_variant_lbl"] = v["n_minus_1"] + v["trend"]
+    M["oth_variant_nminus"] = v["n_minus_1"]
+    M["oth_variant_trend"] = v["trend"]
+    # every test of the random sample whose printed value is the trend statistic of SPSS, named as a chi-square test
+    T = [r for r in WITH if r["audit"] == "random_pmc"
+         and "trend" in ((r.get("extra") or {}).get("stat_variant"), (r.get("extra") or {}).get("p_variant"))]
+    M["trend_tests"], M["trend_papers"] = len(T), len({r["doi"] for r in T})
+    def dec(p, a):
+        return None if p is None else p < a
+    M["trend_diff"] = sum(1 for r in T if dec((r.get("extra") or {}).get("variant_p_lbl"), r.get("alpha") or 0.05)
+                          != dec(r.get("approx_p"), r.get("alpha") or 0.05))
     M["oth_variant_g"] = v["g"]
     # the printed p agrees with the exact p of the other ordering, or with p_a or p_e at the edge of alpha
     M["oth_candidate_ids"] = [r["id"] for r in R if why(r) == "candidate"]

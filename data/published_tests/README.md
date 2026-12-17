@@ -83,7 +83,10 @@ Use it to study:
    (`statistic_check`, `p_check`). Their counts were checked against the text by the audits themselves, not
    again for this dataset.
 3. **Duplicates.** Two rows are duplicates when they have the same DOI, test family, exact statistic,
-   alternative and the same table (columns in any order, rows in any order). `recompute.py` keeps the first
+   alternative and the same table (columns in any order, rows in any order), and either come from two audits
+   (the same test, read twice) or have the same description in one audit. Two rows of one audit with different
+   descriptions are two tests (for example two variables or two doses with the same counts), and both stay.
+   `recompute.py` keeps the first
    (audit order: genetics, ecology, medicine, economics, genetics_h, medicine_h, ecology_h, psych_h, econ_h, vetagri_h, dentsport_h, infeasible, ext_large, ext_smallp, ext_ordinal, other_algorithms) and
    lists the others in `meta.duplicates_removed`. Two different tests on the same table (for example Fisher
    and Pearson in the same paper) are two rows.
@@ -278,8 +281,9 @@ To rebuild every targeted audit from its source CSV: `for f in converters/conver
 - **Rebuilt counts.** Some tables are rebuilt from percentages, rounded rates or a statistic
   (`counts_rebuilt = true`). For these rows a mismatch with the reported values is not counted as
   a reporting error (`reporting_error` empty).
-- **Duplicates.** Two rows of one paper with the same table and test are removed as duplicates, also when they are
-  two different variables with the same counts; `meta.duplicates_removed` lists them.
+- **Duplicates.** Two rows of one paper with the same table and test are removed as duplicates only when they are
+  the same test read twice (two audits, or the same description). Two different variables with the same counts
+  are two tests. Until 2026-12-17 they were removed too (231 rows, 191 of the random sample); they are back.
 - **Ordering of the exact test.** An exact p depends on the ordering statistic. Tests reported as Pearson use
   the X2 ordering, Fisher tests the probability ordering; the other orderings are in `extra`.
 - **Reported decision.** `decision_reported` is derived from the printed p-value (or `reported_significant`); papers that give only stars

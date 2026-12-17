@@ -2,7 +2,7 @@
 
 Exact p-values for tests on counts, in Python and R, and two papers:
 **"Fast exact p-values for tests on counts"** (`paper/methods.pdf`), and
-**"Approximate p-values in published tests on counts: a review"**
+**"Do approximate p-values hurt published results? A review of tests on counts against their exact p-values"**
 (`paper/review.pdf`).
 
 Each test has one function, with the same name in Python and in R.

@@ -1302,6 +1302,7 @@ def finish(res, extra):
     res["decision_reported"] = dr
     # consistency of reported statistic and p with the counts
     sname = res.get("statistic_name") or ""
+    extra.pop("stat_variant", None); extra.pop("p_variant", None)   # set again below
     want = "X2" if sname.startswith("Pearson X2") else "G" if sname.startswith("G ") else "U" if sname.startswith("Mann") \
         else "D" if "KS D" in sname else "Z" if sname.startswith("max") else "A2" if "Anderson" in sname \
         else "W2" if "CvM W2" in sname else None
@@ -1316,13 +1317,19 @@ def finish(res, extra):
             for name in ("yates", "g", "ffh", "lbl"):
                 if stat_consistent(rs_, extra.get(f"variant_stat_{name}")):
                     sc = True; extra["stat_variant"] = name; break
+    # The linear-by-linear statistic of SPSS is the N - 1 chi-square test for a 2 x 2 table (a usual variant), and a
+    # trend test for a larger table: a correct value, but not the one of the chi-square test that the paper names.
+    # The two keep different names, so that the trend cases can be counted apart.
+    is22 = res.get("test_family") == "contingency_2xk" and str(res.get("k")) == "2"
+    if extra.get("stat_variant") == "lbl":
+        extra["stat_variant"] = "n_minus_1" if is22 else "trend"
     res["statistic_check"] = None if sc is None else ("consistent" if sc else "inconsistent")
     cands = [pa, pe] + [v for k_, v in extra.items() if k_.startswith(("exact_p_", "alt_p_")) and isinstance(v, float)]
     pc = p_consistent(rp, cands, res.get("method_reported")) if rp else None
     if pc is False:
         for name in ("yates", "g", "fisher_one_sided", "chisq_one_sided", "lbl"):
             if p_consistent(rp, [extra.get(f"variant_p_{name}")], res.get("method_reported")):
-                pc = True; extra["p_variant"] = name; break
+                pc = True; extra["p_variant"] = name if name != "lbl" else ("n_minus_1" if is22 else "trend"); break
     if pc is False and pe is None:
         pc = None   # the exact p is unknown: cannot tell
     res["p_check"] = None if pc is None else ("consistent" if pc else "inconsistent")
@@ -1447,14 +1454,19 @@ def canon_counts(r):
 
 
 def dedupe(rows):
+    """Remove a row when it is the same test as a row before it: the same paper, test, counts and parameters, and
+    either another audit (the same test, read twice) or the same description in the same audit. Two rows of one
+    audit with different descriptions are two tests (for example two variables or two doses with the same counts)."""
     seen = {}; keep = []; removed = []
     for r in rows:
         key = (r["doi"].lower().strip(), r["test_family"], r.get("exact_stat", ""), r.get("alternative", ""), canon_counts(r),
                r.get("null_probs", ""), r.get("power_params", ""), r.get("test_params", ""))
         if r["counts"] or r.get("power_params") or r.get("test_params"):
-            if key in seen:
-                removed.append({"id": r["id"], "audit": r["audit"], "duplicate_of": seen[key]}); continue
-            seen[key] = r["id"]
+            desc = " ".join((r.get("test_reported") or "").lower().split())
+            twin = next((i for a, d, i in seen.get(key, []) if a != r["audit"] or d == desc), None)
+            if twin is not None:
+                removed.append({"id": r["id"], "audit": r["audit"], "duplicate_of": twin}); continue
+            seen.setdefault(key, []).append((r["audit"], desc, r["id"]))
         keep.append(r)
     ids = [r["id"] for r in keep]
     dup = {i for i in ids if ids.count(i) > 1}

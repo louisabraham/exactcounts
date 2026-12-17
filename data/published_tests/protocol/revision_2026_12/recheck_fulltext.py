@@ -23,7 +23,11 @@ protocol/revision_2026_12/src/ from Europe PMC (fullTextXML), or from NCBI efetc
 
 usage (from data/published_tests): python3 protocol/revision_2026_12/recheck_fulltext.py
 writes protocol/revision_2026_12/recheck.csv
+       python3 protocol/revision_2026_12/recheck_fulltext.py --out recheck_returned.csv ID...
+checks only the rows ID... (for example the flagged rows that came back after a change to the duplicate rule) and
+writes protocol/revision_2026_12/recheck_returned.csv; recheck.csv is not changed.
 """
+import argparse
 import csv
 import glob
 import json
@@ -161,10 +165,19 @@ def check_row(r, whole, tables):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("ids", nargs="*", help="check only these flagged rows")
+    ap.add_argument("--out", default="recheck.csv", help="output file name, in this folder")
+    args = ap.parse_args()
     rows = [r for r in json.load(open(os.path.join(DATA, "published_tests.json")))["rows"] if r["audit"] == "random_pmc"]
     papers = {(p["stratum"], p["rank"]): p for p in csv.DictReader(open(os.path.join(DATA, "protocol", "random_pmc", "papers.csv")))}
     files = local_xml()
     flagged = [r for r in rows if r.get("reporting_error") is True]
+    if args.ids:
+        missing = set(args.ids) - {r["id"] for r in flagged}
+        if missing:
+            sys.exit(f"not flagged rows of the random sample: {sorted(missing)}")
+        flagged = [r for r in flagged if r["id"] in set(args.ids)]
     # copies: same printed statistic and p-value, different counts, in one paper
     pairs = {}
     for r in rows:
@@ -212,7 +225,7 @@ def main():
                    copy_of=" ".join(copies.get(r["id"], [])))
         out.append(rec)
     cols = ["id", "pmcid", "xml", "result", "reasons", "miss_counts", "totals_ok", "stat_found", "p_found", "extra_words", "copy_of"]
-    with open(os.path.join(HERE, "recheck.csv"), "w", newline="") as fh:
+    with open(os.path.join(HERE, os.path.basename(args.out)), "w", newline="") as fh:
         w = csv.DictWriter(fh, cols)
         w.writeheader()
         w.writerows(out)

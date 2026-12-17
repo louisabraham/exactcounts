@@ -3,6 +3,8 @@
 (recheck.csv). Six readers (Claude agents, one batch each, same instructions) read the full text of each paper and
 proposed a verdict per row; this script records the final verdict after a check of every proposal by the
 coordinator, and writes second_reading.csv (id, verdict, changes, evidence, note, decision).
+readers/verdict_7.csv: the flagged rows that came back after the change to the duplicate rule (recheck_returned.csv;
+1 of 9 fails), read by the coordinator with the same instructions.
 
 Verdicts: confirmed (the row matches the paper; the flag stands), fix (an extraction error, corrected),
 typo (a printed count disagrees with its own percentage and totals; as in the earlier rows 129-1, 294-5 and 317-1,
@@ -11,7 +13,7 @@ its value comes from a test that the row does not model), variant (the printed v
 now accepts), parser (the check misread the printed value; recompute.py is corrected), unreadable (table image
 not available).
 
-usage: python3 build_second_reading.py VERDICT_CSV...   (the readers' files)
+usage: python3 build_second_reading.py VERDICT_CSV...   (the readers' files: readers/verdict_1.csv ... verdict_7.csv)
 """
 import csv
 import json

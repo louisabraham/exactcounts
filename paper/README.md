@@ -5,8 +5,8 @@ generated numbers:
 
 - `methods.tex`: "Fast exact p-values for tests on counts" (the algorithms,
   their proofs and the benchmarks);
-- `review.tex`: "Approximate p-values in published tests on counts: a review of
-  the published tests" (the dataset and what it shows).
+- `review.tex`: "Do approximate p-values hurt published results? A review of
+  tests on counts against their exact p-values" (the dataset and what it shows).
 
 The methods paper stands alone: it uses no result of the dataset of published
 tests, and cites the review paper once, in its introduction. The review paper uses

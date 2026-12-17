@@ -6,7 +6,14 @@ with "rebuilt: a printed cell is a typo"; not_checkable: reporting_error_manual 
 gets "second check 2026-12-17: ..." in notes. The flagged rows of paper random_pmc-343 that passed the automatic
 check, and all the rows of paper random_pmc-197, get the same not_checkable mark as rows 343-13 and 343-21
 (survey-weighted, rounded counts). Run once, on the inputs before the second reading.
+
+usage: python3 apply_second_reading.py
+       python3 apply_second_reading.py --only readers/verdict_7.csv
+With --only, the script applies only the rows of second_reading.csv whose id is in the given verdict files, and
+skips the steps for other rows (rows 491-7 and 491-8, EXTRA, papers 197 and 343). This is for a later batch, such as
+the flagged rows that came back after the change to the duplicate rule.
 """
+import argparse
 import csv
 import json
 import os
@@ -38,11 +45,20 @@ def add_note(r, text):
 
 
 def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--only", nargs="+", metavar="VERDICT_CSV", help="apply only the rows of these verdict files")
+    args = ap.parse_args()
+    only = {r["id"] for v in args.only for r in csv.DictReader(open(v))} if args.only else None
     f = os.path.join(DATA, "inputs", "random_pmc.csv")
     rows = list(csv.DictReader(open(f, newline="")))
     cols = list(rows[0].keys())
     by = {r["id"]: r for r in rows}
     sr = list(csv.DictReader(open(os.path.join(HERE, "second_reading.csv"))))
+    if only is not None:
+        missing = only - {s["id"] for s in sr}
+        if missing:
+            raise SystemExit(f"not in second_reading.csv: {sorted(missing)}")
+        sr = [s for s in sr if s["id"] in only]
     done = 0
     for s in sr:
         r = by[s["id"]]
@@ -72,6 +88,9 @@ def main():
         else:
             continue
         done += 1
+    if only is not None:
+        rows_out(f, cols, rows, done)
+        return
     # two rows that an earlier reader flagged by hand as a typo of a printed count; they now follow the rule of the
     # other typos (rebuilt from the percentage, not checked)
     for i in ("random_pmc-491-7", "random_pmc-491-8"):
@@ -93,6 +112,10 @@ def main():
             add_note(r, "survey-weighted, rounded counts; the paper weights all its results, so its test can differ from a "
                         "chi-square test on these counts; not checked.")
             done += 1
+    rows_out(f, cols, rows, done)
+
+
+def rows_out(f, cols, rows, done):
     with open(f, "w", newline="") as fh:
         w = csv.DictWriter(fh, cols)
         w.writeheader()

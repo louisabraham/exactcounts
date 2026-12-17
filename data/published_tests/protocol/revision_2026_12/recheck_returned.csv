@@ -1,0 +1,10 @@
+id,pmcid,xml,result,reasons,miss_counts,totals_ok,stat_found,p_found,extra_words,copy_of
+random_pmc-291-6,PMC4075189,protocol/revision/old_random_c/src/291_PMC4075189.xml,pass,,,True,,True,,
+random_pmc-31-6,PMC4244953,protocol/revision/old_random_a/src/PMC4244953.xml,pass,,166,True,,True,,
+random_pmc-456-7,PMC7858555,protocol/revision/new_a1/src/PMC7858555.xml,pass,,,True,,True,,
+random_pmc-519-12,PMC7601621,protocol/revision/new_a2/src/519_PMC7601621.xml,pass,,882 1081,True,True,True,,
+random_pmc-555-2,PMC6745200,protocol/revision/new_a2/src/555_PMC6745200.xml,pass,,,True,,True,,
+random_pmc-688-7,PMC5581473,protocol/revision/new_a3/src/688_PMC5581473.xml,pass,,19,True,,True,,
+random_pmc-806-13,PMC10096554,protocol/revision/new_a4/src/PMC10096554.xml,pass,,,True,,True,,
+random_pmc-b124-24,PMC13445871,protocol/revision/new_b2/src/124_PMC13445871.xml,fail,table has the words: other,,True,True,True,other,
+random_pmc-b31-32,PMC13450778,protocol/revision/new_a5_b1/src/b31_PMC13450778.xml,pass,,,True,,True,,
