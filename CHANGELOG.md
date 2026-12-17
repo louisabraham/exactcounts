@@ -1,5 +1,118 @@
 # Changelog
 
+## 0.3.0 (unreleased)
+
+Changes after a review of the library.
+
+- Time limit for every test: each test has `max_seconds`, with the default
+  60 s and one meaning: the p-value is exact if the computation ends in time;
+  otherwise the result has certified bounds (`exact` is false, `pvalue` is
+  `p_upper`), or, for a test with no bounds, the call stops with an error
+  that names the option to change. No limit: `math.inf` or `None` (Python),
+  `Inf` (R). The old value 0 for no limit still works, with a deprecation
+  warning. The fallbacks: multinomial tests, dynamic programming ("dp");
+  r x c tables, the Fourier method and Young's bound; Mann-Whitney, the
+  states of the dynamic programming that are decided; Cramér-von Mises,
+  Anderson-Darling and Watson, binning after the exact lists (half of the
+  time each). KS, Barnard and Boschloo give an error.
+- Memory budgets: meet in the middle lists at most 2^24 points of one group
+  (about 0.8 GB); the exact search of r x c tables keeps at most 3e7
+  transitions, 0.5 GB of nodes and 3e7 list entries (about 2 GB); the dynamic
+  programming of Mann-Whitney keeps at most 2e8 states per step (about 3 GB);
+  `method = "dp"` of multinomial tests counts all its large arrays (about
+  1.5 GB; n <= 3.7e7; it used 74 GB at n = 1e8); the transition rows of a step
+  of the chain are at most 400 MB. A budget gives the same fallback as the
+  time limit.
+- `watson_test`: the default grid is `cells = 1e7` (about 0.6 GB; it was 1e8,
+  5.5 GB). The exact lists keep the budget of the old default.
+- Ctrl-C (Esc in R) stops every computation within about 0.1 s: the core
+  checks for an interrupt (`PyErr_CheckSignals`, `R_CheckUserInterrupt`)
+  through a callback. Every Python call releases the GIL.
+- One rule for the counts in both languages: each count must be an integer
+  >= 0 and <= 2^31 - 1 (3.0 is accepted; 2.7, NaN, NA, Inf, -1 are not). The
+  message says that x holds counts per category, and to tabulate
+  observations first. Python truncated and R rounded non-integer counts, and
+  R computed the statistic on other numbers than the p-value.
+- `p` must sum to 1 (within 1e-6). For `ks_test`, `cvm_test` and
+  `watson_test` another sum is an error: `ks_test(x, y)` with `y` by position
+  tested against the probabilities `y / sum(y)`. For the multinomial
+  functions, another sum gives a deprecation warning and is normalized, as
+  before.
+- A category with `p = 0`: with the count 0 it is removed; with a positive
+  count the p-value is 0. It was an error.
+- `multinomial_test` has the diagnostics of `multinomial_pvalue` as fields of
+  its result (`note`, `work`, `grid`, `below_theta`), and R
+  `multinomial_test` has `rtol`. `multinomial_pvalue` is deprecated: it still
+  works, with a deprecation warning.
+- The result names the method as the paper does, for every test: `"bypass"`,
+  `"mitm"`, `"dp"`, `"fourier"`, `"chernoff"`, `"trivial"`. The reason for a
+  stop and other details are in a new field `note`. In R, the result has
+  class `c("ectest", "htest")`, with `p.bounds` (always), `exact`,
+  `algorithm` and `note`; `print` shows the bounds when the p-value is not
+  exact, and the method text says "Exact" only when it is exact.
+- `cvm_test` and `watson_test`: `method = "binning"` (binning from the start)
+  replaces `"grid"`, which still works with a deprecation warning; `"dp"` is
+  the same as `"auto"`.
+- A warning (`WideIntervalWarning`; R: class `wideIntervalWarning`) when the
+  p-value is not exact and its interval is wider than 10% of `p_upper`, with
+  the bounds and the reason.
+- New: `table_test(..., alternative = "less" | "greater")`, the one-sided
+  test of Fisher for 2 x 2 tables (as `fisher.test` and
+  `scipy.stats.fisher_exact`).
+- New: `table_test(..., stat = "llr")`, the G-test, for all tables. G is a sum
+  of x log x over the cells (given the totals), so it uses the same
+  algorithms as X² and the probability statistic. The C++ tests check it
+  against full enumeration.
+- Certified bounds: the bound of the rounding of the probabilities is
+  computed (the error of the transition rows and gam(m) = m u / (1 - m u) for
+  the sums of m terms >= 0, Higham 2002), and the long sums are compensated.
+  It replaces the fixed relative margin 1e-10 of binning, and the bounds of
+  the grids of Cramér-von Mises, Anderson-Darling and Watson, which had no
+  margin.
+- `method = "dp"` for very small p-values: when the mass cut by a run is
+  above `tol * p_lower`, the refinement stops (larger grids cannot reach the
+  tolerance), and `note` is `"cut"`. The docs point to `theta` and to the
+  exact methods.
+- Multinomial tests with k = 3: the first call with a given n no longer fills
+  tables of log factorials of size n + 1. The values of log v! and of
+  Loader's h(v) are computed when they are needed, in the windows of the
+  counts, so the cost is O(sqrt n) as Theorem 1 of the paper states. Measured
+  (Apple M4 Max, n = 2^23, k = 3, X²): a cold call takes 0.8 ms (it took 86
+  ms); a warm call 0.71 ms (0.65 ms).
+- Input errors are `ValueError` in Python (`std::invalid_argument` in C++),
+  with the public names of the functions in the messages (`ks_test`, not
+  `ks_1sample`); a time limit or a memory budget is a `RuntimeError`.
+- Barnard and Boschloo: the totals are summed in 64 bits (an overflow gave
+  "ValueError: vector"), the total count must be at most 1e8, and `note`
+  says that the maximum over the nuisance parameter is not certified.
+- The hooks for the tests and the benchmarks are no longer in the public
+  bindings: Python has a private module `exactcounts._testing`
+  (`set_tail_method`, `maxz_counts`, `box_multinomial`,
+  `box_hypergeometric`); R compiles them only with `-DEXACTCOUNTS_TESTING`.
+  In C++, `ks_1sample`, `ks_2sample`, `cvm_1sample`, `cvm_2sample`,
+  `watson_1sample` and `maxz_1sample` are now `ks_counts`, `ks_table`,
+  `cvm_counts`, `cvm_table`, `watson_counts` and `maxz_counts`, and the
+  multinomial methods are `"bypass"` and `"dp"` (the old names `"rows"` and
+  `"chain"` still work).
+- `stirlerr` and `bd0` are in one header, `lpmf.hpp`, for all the tests (there
+  were 4 copies). Time limits and interrupts are in `control.hpp`.
+- R `table_test` of a table with one row or one column left gives p = 1, as
+  Python does. R `DESCRIPTION`: `Depends: R (>= 4.0.0)` (for `deparse1`), the
+  thread flags in `Makevars`, and no sentence on the branch and bound that
+  was removed. New: `NEWS.md` and `inst/CITATION` (R), `CITATION.cff`.
+- Python: `TestResult.__test__ = False` (no pytest warning in user test
+  files); the sdist excludes `.DS_Store` files.
+- Shared reference cases (`core/tests/reference_cases.json`, written by
+  `tools/make_reference_cases.py`): both test suites check that Python and R
+  give the same results.
+- CI: the C++ tests include `test_ranks` and `test_rxc`; a job with
+  AddressSanitizer and UndefinedBehaviorSanitizer; a test of the Python sdist;
+  wheels built with cibuildwheel (no upload).
+- Docs: an install and quick-start section in the README; `CONTRIBUTING.md`
+  is about exactcounts; the docstrings and help pages start with what each
+  test does and say that x holds counts, not observations; the stale text
+  (the title and URL of the paper, `prototypes/`, "one-sample") is fixed.
+
 ## 0.2.0 (unreleased)
 
 - Binning of multinomial tests: the refinement no longer stops at the first

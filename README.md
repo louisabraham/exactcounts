@@ -7,10 +7,59 @@ Exact p-values for tests on counts, in Python and R, and two papers:
 
 Each test has one function, with the same name in Python and in R.
 
+## Install
+
+The packages are not yet on PyPI or CRAN. Install them from GitHub (a C++17
+compiler is needed):
+
+```
+pip install "git+https://github.com/louisabraham/exactcounts#subdirectory=python"
+```
+
+```r
+remotes::install_github("louisabraham/exactcounts", subdir = "R/ExactCounts")
+```
+
+## Quick start
+
+Every test takes **counts**, not observations: `x[i]` is the number of
+observations in category `i`. Tabulate the observations first
+(`numpy.bincount`, `numpy.unique(..., return_counts=True)`, R `table()`).
+
+```python
+from exactcounts import multinomial_test, table_test, ks_test
+multinomial_test([3, 9, 8], [0.2, 0.3, 0.5]).pvalue    # Pearson X², 0.3512...
+table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]]).pvalue    # Fisher-Freeman-Halton, 0.1174...
+table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]], "llr")    # the G-test
+table_test([[7, 2], [3, 9]], alternative="greater")     # one-sided test of Fisher
+ks_test([12, 20, 25, 18, 5], [0.2] * 5).pvalue          # exact discrete KS, 0.0329...
+ks_test([5, 10, 12, 8, 3], y=[2, 6, 10, 12, 9])         # KS of a 2 x k table
+```
+
+```r
+library(ExactCounts)
+multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
+ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
+```
+
+Each test returns the statistic, the p-value, and the certified bounds
+`p_lower <= p <= p_upper` (R: `p.bounds`), with `exact`, `method` (the
+algorithm, with the names of the paper: `"bypass"`, `"mitm"`, `"dp"`,
+`"fourier"`, `"chernoff"`) and `note` (why the p-value is not exact).
+
+**Time limit.** Every test has `max_seconds` (default 60 s; `math.inf` or
+`None` in Python, `Inf` in R: no limit). The p-value is exact if the
+computation ends in time. Else the result has certified bounds (`exact` is
+false, and `pvalue` is the upper bound, a valid but conservative p-value),
+or, for a test with no bounds (KS, Barnard, Boschloo), the call stops with an
+error that names the option to change. A wide interval gives a warning.
+Ctrl-C stops a computation.
+
 | Test | Function |
 |---|---|
 | Multinomial tests: counts against known probabilities (X², G, Cressie-Read, probability) | `multinomial_test` |
-| 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X²) | `table_test` |
+| 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X², G; one-sided Fisher for 2 x 2) | `table_test` |
 | Ordered categories: Kolmogorov-Smirnov (multinomial counts or 2 x k table) | `ks_test` |
 | Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` |
 | Categories on a circle: Watson | `watson_test` |
@@ -19,31 +68,15 @@ Each test has one function, with the same name in Python and in R.
 
 | For the multinomial law | Function |
 |---|---|
-| p-value only; statistic | `multinomial_pvalue`, `multinomial_statistic` |
+| statistic | `multinomial_statistic` |
 | distribution function; critical value; power | `multinomial_cdf`, `multinomial_critical_value`, `multinomial_power` |
 | most probable outcomes; expectation of any bounded function, to within eps | `multinomial_outcomes`, `multinomial_expectation` |
 
-When an exact p-value is too slow, the functions give certified bounds: with a
-time limit (`max_seconds`) for multinomial tests and tables, and with the size
-of the grid for Cramér-von Mises, Anderson-Darling and Watson.
+`multinomial_pvalue` is deprecated: use `multinomial_test(...).pvalue`.
 
-Every test returns the statistic and the p-value; the tests with certified
-bounds also return `p_lower` and `p_upper` (R: `p.bounds`). In the benchmark,
-the package solves larger n than the exact tool in use today (ExactMultinom,
-`fisher.test`, `wilcox.test`, coin, KSgeneral) for every shape, in 1 s and in 10 s.
-
-```python
-from exactcounts import multinomial_test, table_test, ks_test
-multinomial_test([3, 9, 8], [0.2, 0.3, 0.5]).pvalue   # 0.3512...
-table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]]).pvalue   # Fisher-Freeman-Halton, 0.1174...
-ks_test([12, 20, 25, 18, 5], [0.2] * 5).pvalue         # exact discrete KS, 0.0329...
-```
-
-```r
-library(ExactCounts)
-table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
-ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
-```
+In the benchmark, the package solves larger n than the exact tool in use
+today (ExactMultinom, `fisher.test`, `wilcox.test`, coin, KSgeneral) for every
+shape, in 1 s and in 10 s.
 
 ## How it works
 
@@ -73,7 +106,7 @@ groups of categories are independent given their totals. This gives three techni
 | `experiments/bench/` | one benchmark protocol for all tests: correctness against enumeration, time against n, largest n in 1 s and in 10 s |
 | `data/published_tests/` | 10 121 published tests from 1 015 papers (9 396 with their counts), recomputed (CC BY 4.0): a random sample of open-access papers, field audits and targeted searches, with the protocol and the script |
 | `paper/` | the paper; `paper/scripts/make_all.py` writes every figure, table and number |
-| `tools/` | `sync_core.sh` copies `core/exactcounts/` into both packages |
+| `tools/` | `sync_core.sh` copies `core/exactcounts/` and the shared reference cases into both packages; `make_reference_cases.py` writes these cases |
 
 ## Reproduce the paper
 

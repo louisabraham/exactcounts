@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use exactcounts or ExactCounts, please cite the paper."
+title: "exactcounts: fast exact p-values for tests on counts"
+authors:
+  - family-names: Abraham
+    given-names: Louis
+    email: abraham.cie@gmail.com
+version: 0.3.0
+license: MIT
+repository-code: "https://github.com/louisabraham/exactcounts"
+preferred-citation:
+  type: article
+  title: "Fast exact p-values for tests on counts"
+  authors:
+    - family-names: Abraham
+      given-names: Louis
+  year: 2026
+  url: "https://github.com/louisabraham/exactcounts"
