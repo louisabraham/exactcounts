@@ -222,7 +222,7 @@ int main(int argc, char **argv) {
     std::vector<int> y(k, n2 / k);  // 2 x k table: second row at its expected counts
     y[k - 1] += n2 - (n2 / k) * k;
     auto test = [&](const std::vector<int> &x, int grid) {
-      return two ? cvm_2sample(x, y, grid, "auto") : cvm_1sample(x, p, "cvm", "t", grid, "auto");
+      return two ? cvm_table(x, y, grid, "auto") : cvm_counts(x, p, "cvm", "t", grid, "auto");
     };
     if (solving) {
       const double t = solve(
@@ -336,7 +336,7 @@ int main(int argc, char **argv) {
           [&](double tt) {
             const std::vector<int> x = counts(p, n, tt);
             if (*std::min_element(x.begin(), x.end()) < 0) return std::log(1e-300);
-            const TestResult r = watson_1sample(x, p, grid ? 1e7 : 1e8, grid ? "grid" : "auto");
+            const TestResult r = watson_counts(x, p, grid ? 1e7 : 1e8, grid ? "grid" : "auto");
             return std::log(std::max(1e-300, grid ? 0.5 * (r.p_lower + r.p_upper) : r.p_upper));
           },
           targ, 15.0);
@@ -349,7 +349,7 @@ int main(int argc, char **argv) {
     if (grid) {
       TestResult r;
       const double t0 = now();
-      r = watson_1sample(x, p, cells, "grid");
+      r = watson_counts(x, p, cells, "grid");
       const double sec = now() - t0;
       print_result("grid", r);
       std::printf(", \"cells\": %.6g, \"seconds\": %.6g, \"width\": %.6g}\n", cells, sec,
@@ -358,7 +358,7 @@ int main(int argc, char **argv) {
     }
     // the public call (method "auto", 1e8 cells: lists up to 6.25e6 points in a step)
     TestResult rdef;
-    const double tdef = timed([&] { rdef = watson_1sample(x, p); });
+    const double tdef = timed([&] { rdef = watson_counts(x, p, 1e8); });  // 1e8 cells: the old default
     // the lists alone, with no limit
     const std::vector<double> q = d::normalized(p, k, "s3");
     const double u = d::watson_stat(x, q);

@@ -1328,27 +1328,52 @@ inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const st
     plan = b::fourier_plan(bp, bd, opt, timed ? fourier_max : b::kInf);
   };
   P.t0 = start;
+  std::string stop;
+  long long probe_work = 0;
   if (timed) {
+    // A short exact search first: most tables end in less than 1 s, and then
+    // they need no bound. Only a search that does not end in time computes
+    // Young's bound and the plan of the Fourier method, and starts again.
+    P.maxsec = std::min(1.0, 0.1 * max_seconds);
+    try {
+      const double p = std::min(1.0, std::max(0.0, P.solve()));
+      return exact_result(statistic, p, P.work, method);
+    } catch (const std::runtime_error& e) {
+      stop = e.what();
+      if (stop != "time limit" && stop != "memory limit") throw;
+    } catch (const std::bad_alloc&) {
+      stop = "memory limit";
+    }
+    probe_work = P.work;
+    std::vector<d::Stage>().swap(P.S);
+    if (stop == "time limit") {  // a new search, with the time that is left
+      d::Net Q;
+      d::setup_net(table, kind, threads, total, Q, statistic);
+      P = std::move(Q);
+      P.t0 = start;
+      stop.clear();
+    }
     young();
     const double since = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
     P.maxsec = bd.hi < d::kFarBelow ? std::min(max_seconds, since + 1.0)
                                     : max_seconds - (plan.ok ? std::min(fourier_max, 1000 * plan.seconds) : 0.0);
   }
-  std::string stop;
-  try {
-    const double p = std::min(1.0, std::max(0.0, P.solve()));
-    return exact_result(statistic, p, P.work + bp.work, method);
-  } catch (const std::runtime_error& e) {
-    stop = e.what();
-    if (stop != "time limit" && stop != "memory limit") throw;
-  } catch (const std::bad_alloc&) {
-    stop = "memory limit";
+  if (stop.empty()) {  // no stop at the memory limit in the short search
+    try {
+      const double p = std::min(1.0, std::max(0.0, P.solve()));
+      return exact_result(statistic, p, probe_work + P.work + bp.work, method);
+    } catch (const std::runtime_error& e) {
+      stop = e.what();
+      if (stop != "time limit" && stop != "memory limit") throw;
+    } catch (const std::bad_alloc&) {
+      stop = "memory limit";
+    }
+    std::vector<d::Stage>().swap(P.S);  // the memory of the search
   }
-  std::vector<d::Stage>().swap(P.S);  // the memory of the search
   if (!timed) young();
   if (plan.ok) b::fourier_bounds(bp, plan, opt, bd);
   const std::string how = bd.how_hi == "fourier" || bd.how_lo == "fourier" ? "fourier" : "chernoff";
-  return bounds_result(statistic, std::min(bd.lo, bd.hi), bd.hi, P.work + bp.work, how,
+  return bounds_result(statistic, std::min(bd.lo, bd.hi), bd.hi, probe_work + P.work + bp.work, how,
                        stop + " of the exact search; " + bd.how() + (plan.too_large ? "; lattice too large" : ""));
 }
 

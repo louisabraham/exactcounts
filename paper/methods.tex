@@ -255,7 +255,7 @@ Let $t$ be the observed value of the statistic, up to a small margin for the rou
   \Omega_t = \{x : T(x) < t\}, \qquad t = T(x^{\mathrm{obs}}) - \tau, \qquad\text{and}\qquad p(x^{\mathrm{obs}}) = 1 - P(\Omega_t),
 \end{equation}
 where $P(E) = \Pr(X \in E)$ for a set $E$ of outcomes.
-The margin $\tau$ makes the outcomes whose statistic is equal to $T(x^{\mathrm{obs}})$ up to rounding errors count as extreme. We use $\tau = 10^{-8}\max(|T(x^{\mathrm{obs}})|, 1)$, except for the probability statistic of tables ($\tau = 10^{-7}$) and for the tests on ordered categories ($\tau = 10^{-9}\,T(x^{\mathrm{obs}})$). All the exact tools that we checked use such a margin, but not always the same one.\footnote{A relative $10^{-7}$ in R's \texttt{fisher.test} for $2 \times 2$ tables, and $3.5 \times 10^{-7}$ on the logarithm of the probability in its network algorithm; a relative $10^{-8}$ in \texttt{ExactMultinom}; $10^{-10}$ in \texttt{XNomial}; about $10^{-14}$ in SciPy's \texttt{fisher\_exact} and \texttt{permutation\_test}. SciPy's \texttt{barnard\_exact} uses none.}
+The margin $\tau$ makes the outcomes whose statistic is equal to $T(x^{\mathrm{obs}})$ up to rounding errors count as extreme. We use $\tau = 10^{-8}\max(|T(x^{\mathrm{obs}})|, 1)$, except for the probability statistic of tables ($\tau = 10^{-7}$), for $G$ on tables ($\tau = 10^{-8}\max(G(x^{\mathrm{obs}})/2, 1)$, plus $10^{-13}$ of the internal value of the statistic for the rounding of its sums), and for the tests on ordered categories ($\tau = 10^{-9}\,T(x^{\mathrm{obs}})$). All the exact tools that we checked use such a margin, but not always the same one.\footnote{A relative $10^{-7}$ in R's \texttt{fisher.test} for $2 \times 2$ tables, and $3.5 \times 10^{-7}$ on the logarithm of the probability in its network algorithm; a relative $10^{-8}$ in \texttt{ExactMultinom}; $10^{-10}$ in \texttt{XNomial}; about $10^{-14}$ in SciPy's \texttt{fisher\_exact} and \texttt{permutation\_test}. SciPy's \texttt{barnard\_exact} uses none.}
 
 \paragraph{Multinomial counts, or the first row of a $2 \times k$ table.} Here $x = (x_1, \dots, x_k)$ is a vector of $k$ counts. Each algorithm needs a property of the statistic. We define three properties; a statistic can have several of them.
 \begin{itemize}[nosep]
@@ -670,7 +670,7 @@ The interval also contains a bound of the rounding errors of the FFT (Appendix~\
 
 \paragraph{Watson.}
 For categories on a circle (months, directions), \citet{choulakian1994} use Watson's $U^2 = (B - A^2)/n$, with $A = \sum_c t_cZ_c$, $B = \sum_c t_cZ_c^2$ and $Z_c = S_c - n\Pi_c$. The weights are the $t_c = (\pi_c + \pi_{c+1})/2$ of Section~\ref{sec:tests}, with $\pi_{k+1} = \pi_1$ on a circle. $U^2$ is not a sum of one term per step, so the state holds both partial sums: $(S_c, A_c, B_c)$. The exact lists hold the pairs $(A_c, B_c)$. They are short for small tests (for example $k = 6$, $n = 100$ in \DpWatsonListSecLo{} to \DpWatsonListSecHi~s).
-When they are too long, $A$ and $B$ are rounded to a grid. At the end, a state is surely extreme, surely not extreme, or uncertain, given the largest errors of $A$ and $B$, and this gives certified bounds. With $10^8$ cells in all, the grid takes \DpWatsonGridSecLo{} to \DpWatsonGridSecLoHi~s for $n = \DpWatsonGridNLo$, and \DpWatsonGridSecHiLo{} to \DpWatsonGridSecHi~s for $n = \DpWatsonGridNHi$. For $n = \DpWatsonGridNLo$ and $p$ near $0.05$, the width is at most \DpWatsonWidthUnifSmallFive{} for a uniform null, and \DpWatsonWidthBenSmallFive{} for the Benford null ($\pi_d = \log_{10}(1 + 1/d)$). The width grows with $n$ (\DpWatsonWidthUnifLargeFive{} and \DpWatsonWidthBenLargeFive{} at $n = \DpWatsonGridNHi$), and with $p$ (up to \DpWatsonWidthUnifLargeHalf{} for $p$ near $0.5$).
+When they are too long, $A$ and $B$ are rounded to a grid. At the end, a state is surely extreme, surely not extreme, or uncertain, given the largest errors of $A$ and $B$, and this gives certified bounds. Our default is $10^7$ cells (about $0.6$~GB); $10^8$ cells give an interval about $10$ times narrower. With $10^8$ cells in all, the grid takes \DpWatsonGridSecLo{} to \DpWatsonGridSecLoHi~s for $n = \DpWatsonGridNLo$, and \DpWatsonGridSecHiLo{} to \DpWatsonGridSecHi~s for $n = \DpWatsonGridNHi$. For $n = \DpWatsonGridNLo$ and $p$ near $0.05$, the width is at most \DpWatsonWidthUnifSmallFive{} for a uniform null, and \DpWatsonWidthBenSmallFive{} for the Benford null ($\pi_d = \log_{10}(1 + 1/d)$). The width grows with $n$ (\DpWatsonWidthUnifLargeFive{} and \DpWatsonWidthBenLargeFive{} at $n = \DpWatsonGridNHi$), and with $p$ (up to \DpWatsonWidthUnifLargeHalf{} for $p$ near $0.5$).
 
 \subsubsection{The Mann--Whitney test with many levels}\label{sec:mw}
 
@@ -834,7 +834,7 @@ The width of the interval is about $P f(t)/(H + 1)$, where $f$ is the density of
 
 \subsubsection{The order of the bounds}\label{sec:boundsorder}
 
-For a table with a time limit, our implementation first computes the Chernoff bound with Young's inequality, in at most a tenth of the limit. If this bound is below $10^{-5}$, the exact search has all the time left. Otherwise, the exact search stops when the time left is what the Fourier method needs, and the Fourier method uses this time. The two bounds hold together, so the result is the largest $p_-$ and the smallest $p_+$. When the lattice of the Fourier method is too large for the memory (tables with many rows), only Young's bound is left.
+Every call has a time limit ($60$~s by default). For a table, our implementation first runs the exact search for at most $1$~s (or a tenth of the limit, if this is smaller): most tables end in this time, and need no bound. Otherwise, it computes the Chernoff bound with Young's inequality, in at most a tenth of the limit, and starts the exact search again. If this bound is below $10^{-10}$, the decision is certain at every usual level, and the new search has only $1$~s more. If it is below $10^{-5}$, the search has all the time left. Otherwise, the search stops when the time left is what the Fourier method needs, and the Fourier method uses this time. The two bounds hold together, so the result is the largest $p_-$ and the smallest $p_+$. When the lattice of the Fourier method is too large for the memory (tables with many rows), only Young's bound is left.
 
 \subsubsection{Evaluation on synthetic tables}\label{sec:boundseval}
 
@@ -978,9 +978,9 @@ The benchmark above has $p$ near $0.5$. Table~\ref{tab:smallp} compares the two 
 \section{Limits}\label{sec:limits}
 
 \begin{itemize}[nosep]
-  \item \emph{What is proved.} The costs of Section~\ref{sec:sum} are proved for exact arithmetic, except that of the exact lists (Section~\ref{sec:cvm}), which has no bound. In floating-point arithmetic, our implementation sums a tail again if the bound of its rounding error is too large. The proofs do not count these sums, which were \MrTailFourErrTermsPct\% of the terms for $k = 4$ in our measurements (Section~\ref{sec:smallp}). For the probability statistic of tables, the bound of Theorem~\ref{thm:dpmitm} has an additional term $\log N$. The width of the bounds of binning as a function of the size of the grid is measured, not proved. The interval of binning with the FFT includes a bound of the rounding error, so it holds in floating-point arithmetic. This bound is absolute, so the FFT is not used for small p-values.
+  \item \emph{What is proved.} The costs of Section~\ref{sec:sum} are proved for exact arithmetic, except that of the exact lists (Section~\ref{sec:cvm}), which has no bound. In floating-point arithmetic, our implementation sums a tail again if the bound of its rounding error is too large. The proofs do not count these sums, which were \MrTailFourErrTermsPct\% of the terms for $k = 4$ in our measurements (Section~\ref{sec:smallp}). For the probability statistic of tables, the bound of Theorem~\ref{thm:dpmitm} has an additional term $\log N$. The width of the bounds of binning as a function of the size of the grid is measured, not proved. The intervals of binning include a bound of the rounding error, with direct sums and with the FFT, so they hold in floating-point arithmetic. The bound of the FFT is absolute, so the FFT is not used for small p-values. Our implementation also gives the $G$-test for tables; Theorem~\ref{thm:dpmitm} does not cover it.
   \item \emph{Totals of the tables.} For $X^2$, the bounds of Theorem~\ref{thm:dpmitm} and Proposition~\ref{prop:t23} assume that each row and column total is at least $\gamma N$. Their constants grow when $\gamma$ becomes small. For the probability statistic, Theorem~\ref{thm:dpmitm} holds for any totals.
-  \item \emph{Memory.} Meet in the middle keeps the lists of one group in memory. For tables, our implementation keeps the transitions of all the stages ($24$ bytes each). It stops the search above $10^8$ transitions, and then returns certified bounds (Section~\ref{sec:bounds}). Tables are limited to $N \le 10^8$.
+  \item \emph{Memory.} Meet in the middle keeps the lists of one group in memory. For tables, our implementation keeps the transitions of all the stages ($24$ bytes each). It stops the search above $3 \times 10^7$ transitions, or above its memory budget for the nodes and the lists, and then returns certified bounds (Section~\ref{sec:bounds}). The other methods also have a memory budget. Tables are limited to $N \le 10^8$.
   \item \emph{The maximum over $\theta$} of Barnard's and Boschloo's tests is found on a grid and refined (Section~\ref{sec:unconditional}). As for SciPy, it is not certified.
   \item \emph{Certified bounds.} The bounds for tables need up to $1$~GB of memory for the lattice. Their interval can be wide when $p$ is very near $\alpha$, and then more time gives a smaller width. The grid of Watson's test has two dimensions, so its interval is wide. With $10^8$ cells and $p$ near $0.05$, the width is up to \DpWatsonWidthBenLargeFive{} at $n = \DpWatsonGridNHi$, and it is larger near $p = 0.5$ (Section~\ref{sec:cvm}).
 The listing of Section~\ref{sec:eps} is for the multinomial law only.
@@ -988,13 +988,13 @@ The listing of Section~\ref{sec:eps} is for the multinomial law only.
 
 \section{Software and data}\label{sec:software}
 
-Our implementation, \texttt{exactcounts} (Python, \texttt{pip install exactcounts}) and \texttt{ExactCounts} (R), has one header-only C++17 library for the two languages; every test of Table~\ref{tab:map} returns the statistic, the p-value and, for the tests with certified bounds, the two bounds.
+Our implementation, \texttt{exactcounts} (Python) and \texttt{ExactCounts} (R), has one header-only C++17 library for the two languages; both packages install from the repository below. Every test of Table~\ref{tab:map} returns the statistic and the p-value. Every test has a time limit, \texttt{max\_seconds} ($60$~s by default): the result is exact if the computation ends in time; otherwise it is a pair of certified bounds, or an error for the tests that have no bounds (KS, Barnard, Boschloo).
 The code, the benchmarks, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
 Table~\ref{tab:api} lists its public functions, and the section that explains the algorithm of each. Each test has one function, and the names are the same in Python and in R.
 
 \begin{table}[!htbp]
 \centering
-\caption{The public functions of \texttt{exactcounts}, the same in Python and in R, and the sections that explain their algorithms. The option \texttt{method} selects the algorithm; \texttt{"auto"} (the default) chooses it.}
+\caption{The public functions of \texttt{exactcounts}, the same in Python and in R, and the sections that explain their algorithms. Every test has \texttt{max\_seconds} ($60$~s by default): exact if it ends in time, else certified bounds or an error. The option \texttt{method} of \texttt{multinomial\_test}, \texttt{cvm\_test} and \texttt{watson\_test} selects the algorithm; \texttt{"auto"} (the default) chooses it.}
 \label{tab:api}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -1004,19 +1004,18 @@ Function & Result & Algorithm (section) \\
 \midrule
 \multicolumn{3}{l}{\emph{Multinomial tests} ($X^2$, $G$, $\mathrm{CR}_\lambda$, probability)} \\
 \texttt{multinomial\_test} & statistic, p-value, bounds & last-level bypass, \texttt{"bypass"} (Sec.~\ref{sec:rows}); meet in the middle, \texttt{"mitm"} (Sec.~\ref{sec:groups}); dynamic programming with exact lists, then a grid, \texttt{"dp"} (Sec.~\ref{sec:chain}); certified decision with \texttt{theta} (Sec.~\ref{sec:chernoff}) \\
-\texttt{multinomial\_pvalue} & p-value only & the same \\
 \texttt{multinomial\_statistic} & value of the statistic & Table~\ref{tab:stats} \\
 \texttt{multinomial\_cdf}, \texttt{multinomial\_critical\_value} & $P(T < t)$; critical value & same sums as the p-value (Sec.~\ref{sec:same}) \\
 \texttt{multinomial\_power} & exact power at an alternative & same sums, with the alternative law (Sec.~\ref{sec:same}) \\
 \texttt{multinomial\_outcomes}, \texttt{multinomial\_expectation} & most probable outcomes; $\mathrm{E}[f(X)]$ to within $\varepsilon$ & listing with a search on the threshold (Sec.~\ref{sec:eps}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{Contingency tables}} \\
-\texttt{table\_test} & test of an $r \times c$ table ($X^2$ or probability) & $2 \times 2$: Fisher's formula; $2 \times 3$ and $3 \times 3$: last-level bypass (Sec.~\ref{sec:rows}); other tables: meet in the middle (Sec.~\ref{sec:tables}); with a time limit, certified bounds (Sec.~\ref{sec:bounds}) \\
+\texttt{table\_test} & test of an $r \times c$ table (probability, $X^2$ or $G$; one-sided Fisher for $2 \times 2$) & $2 \times 2$: Fisher's formula (one-sided: a hypergeometric tail); $2 \times 3$ and $3 \times 3$: last-level bypass (Sec.~\ref{sec:rows}); other tables: meet in the middle (Sec.~\ref{sec:tables}); at the time limit or the memory budget, certified bounds (Sec.~\ref{sec:bounds}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{Ordered categories}} \\
 \texttt{ks\_test} & KS test, multinomial counts or $2 \times k$ table & dynamic programming on a band (Sec.~\ref{sec:chain}) \\
-\texttt{cvm\_test} & Cram\'er--von Mises or Anderson--Darling & dynamic programming with exact lists, then a grid (Sec.~\ref{sec:chain}) \\
-\texttt{watson\_test} & Watson's test for categories on a circle & dynamic programming on $(S_c, A_c, B_c)$ (Sec.~\ref{sec:chain}) \\
+\texttt{cvm\_test} & Cram\'er--von Mises or Anderson--Darling & dynamic programming with exact lists, then binning (\texttt{"binning"}: from the start) (Sec.~\ref{sec:cvm}) \\
+\texttt{watson\_test} & Watson's test for categories on a circle & dynamic programming on $(S_c, A_c, B_c)$: exact lists, then binning (\texttt{"binning"}: from the start) (Sec.~\ref{sec:cvm}) \\
 \addlinespace
 \multicolumn{3}{l}{\emph{$2 \times k$ tables with ordered columns}} \\
 \texttt{mann\_whitney\_test} & Mann--Whitney test with ties & meet in the middle for at most $6$ levels (Sec.~\ref{sec:tables}), dynamic programming for more (Sec.~\ref{sec:chain}) \\
@@ -1845,7 +1844,7 @@ Let our method run on an $r \times c$ table, $2 \le r \le c$, with any margins, 
 \end{enumerate}
 \end{proposition}
 
-\emph{Conditions.} Assume that the search is not stopped (no time limit, fewer than $10^8$ transitions), that each operation on a hash table costs $O(1)$, and that the margin $\delta$ of the bound tests is at most $1$ (in exact arithmetic, $\delta = 0$; in our implementation, $\delta \le 1$ for $N \le 10^8$, its limit).
+\emph{Conditions.} Assume that the search is not stopped (no time limit, and no memory budget), that each operation on a hash table costs $O(1)$, and that the margin $\delta$ of the bound tests is at most $1$ (in exact arithmetic, $\delta = 0$; in our implementation, $\delta \le 1$ for $N \le 10^8$, its limit).
 
 \paragraph{Tables.}
 

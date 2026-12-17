@@ -4,6 +4,13 @@
 
 Changes after a review of the library.
 
+- Tables with a time limit: the exact search runs first for at most 1 s (or
+  a tenth of the limit). Only a search that does not end in this time
+  computes Young's bound and the plan of the Fourier method, and starts
+  again. With the new default limit of 60 s, every call computed Young's
+  bound first, and small tables were up to 24 times slower (2 x 6 table,
+  N = 2048: 1.1 ms before, 27 ms with the bound, 1.1 ms now).
+
 - Time limit for every test: each test has `max_seconds`, with the default
   60 s and one meaning: the p-value is exact if the computation ends in time;
   otherwise the result has certified bounds (`exact` is false, `pvalue` is
