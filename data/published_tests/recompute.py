@@ -55,8 +55,10 @@ HASH_COLS = list(INPUT_COLS)
 # the words of the paper that state the method of the test, and where they are (not hashed: no effect on the
 # computed columns)
 QUOTE_COLS = ["method_quote", "method_quote_location"]
-# "true" when the paper tests paired data (the same units counted twice) as independent groups (not hashed)
-MARK_COLS = ["paired"]
+# "true" when the paper tests paired data (the same units counted twice) as independent groups; "true" when the
+# counts are not all printed as counts (counts_rebuilt: rebuilt from percentages, rates or a statistic): such rows are
+# not checked against the printed values (not hashed)
+MARK_COLS = ["paired", "counts_rebuilt"]
 INPUT_COLS = INPUT_COLS + SIZE_COLS + QUOTE_COLS + MARK_COLS
 COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "approx_p", "approx_method",
                  "exact_p", "exact_stat_used", "exact_method", "exact_status", "bound_p", "exact_over_approx", "time_ours_s",
@@ -64,17 +66,17 @@ COMPUTED_COLS = ["k", "r", "n", "statistic_name", "statistic_recomputed", "appro
                  "existing_exact_setting", "speedup_existing_over_ours", "decision_reported",
                  "decision_at_reported_alpha_approx", "decision_exact", "decision_change",
                  "reported_vs_exact_change", "decision_change_cause", "statistic_check", "p_check",
-                 "reporting_error", "extra", "input_hash", "computed_at"]
+                 "reporting_error", "reporting_error_class", "extra", "input_hash", "computed_at"]
 OUT_COLS = ["id", "audit", "field", "doi", "citation", "journal", "year", "test_family", "test_reported",
             "software_reported", "method_reported", "method_quote", "method_quote_location", "paired", "in_paper", "counts_public", "k", "r", "n", "n_tests_same_size",
             "why_not_exact", "data_availability", "counts", "null_probs", "power_params", "test_params",
             "alternative", "alpha", "reported_statistic", "reported_p", "reported_significant", "data_source", "reconstruction_note",
-            "statistic_name", "statistic_recomputed", "approx_p", "approx_method", "exact_p", "exact_stat_used",
+            "counts_rebuilt", "statistic_name", "statistic_recomputed", "approx_p", "approx_method", "exact_p", "exact_stat_used",
             "exact_method", "exact_status", "bound_p", "exact_over_approx", "time_ours_s", "existing_exact_tool", "existing_exact_p",
             "existing_exact_status", "time_existing_exact_s", "existing_exact_setting", "speedup_existing_over_ours",
             "decision_reported", "decision_at_reported_alpha_approx", "decision_exact", "decision_change",
             "reported_vs_exact_change", "decision_change_cause", "statistic_check", "p_check", "reporting_error",
-            "reporting_error_note", "notes", "extra", "input_hash", "computed_at"]
+            "reporting_error_class", "reporting_error_note", "notes", "extra", "input_hash", "computed_at"]
 ARGS = None
 
 # --------------------------------------------------------------- timing protocol
@@ -207,7 +209,8 @@ def fnum(v):
 def parse_reported_p(s):
     """('=', x) / ('<', x) / ('>', x) / None from a reported p text."""
     if not s: return None
-    t = s.replace("−", "-").replace("E", "e").replace(" ", "").replace("p", "")
+    t = s.replace("−", "-").replace("·", ".").replace("E", "e").replace(" ", "").replace("p", "").replace("P", "")
+    t = re.sub(r"(\d),(\d)", r"\1.\2", t)   # a decimal comma ("0,241"); p-values have no thousands separator
     t = re.sub(r"\(.*?\)", "", t)
     m = re.match(r"^(power)?([<>=≤≥]*)(\d*\.?\d+(?:e-?\d+)?)(%)?", t.lower().replace("power", ""))
     if not m: return None
@@ -255,9 +258,11 @@ def stat_label(rs):
 
 
 def stat_consistent(rs, val):
-    t = strip_parens(rs)
-    m = re.search(r"=\s*(-?\d+,\d+)(?![\d.])", t)   # decimal comma ("3,856"): read as 3.856 and as 3856
-    cands = [m.group(1).replace(",", "."), m.group(1).replace(",", "")] if m else []
+    t = strip_parens(rs).replace("·", ".")   # a middle dot as the decimal point
+    m = re.search(r"=\s*(-?\d{1,3}(?:,\d{3})+\.\d+)", t)   # thousands commas and a decimal point ("3,418.558")
+    cands = [m.group(1).replace(",", "")] if m else []
+    m = None if cands else re.search(r"=\s*(-?\d+,\d+)(?![\d.])", t)   # decimal comma ("3,856"): read as 3.856 and as 3856
+    cands = cands or ([m.group(1).replace(",", "."), m.group(1).replace(",", "")] if m else [])
     m = re.search(r"=\s*(-?\d*\.?\d+)", t)
     if not cands and m: cands = [m.group(1)]
     if not cands or val is None: return None
@@ -508,10 +513,83 @@ def do_gof(r, x, p, stat):
     return out, extra
 
 
+def do_hwe(r, counts, stat):
+    """Hardy-Weinberg equilibrium at one biallelic locus, counts [n_AA, n_AB, n_BB]. One parameter (the allele
+    frequency) is estimated: the approximation is Pearson X^2 on 1 df, and the exact test is conditional on the
+    allele counts (Haldane 1954), by the recurrence of Wigginton, Cutler and Abecasis (2005) (tools/hwe.py,
+    checked against full enumeration by tools/check_hwe.py). Ordering: X^2 (chisq) or the probability (prob,
+    the P_HWE of Wigginton et al.); the other ordering is in extra."""
+    import hwe
+    x = ints(counts)
+    if len(x) != 3:
+        raise ValueError("hwe: counts must be [n_AA, n_AB, n_BB]")
+    stat = "prob" if stat == "prob" else "chisq"
+    h, t, how, est = ours_py(lambda: hwe.hwe_test(x))
+    h = h or hwe.hwe_test(x)
+    pe = h["p_exact_prob"] if stat == "prob" else h["p_exact_chisq"]
+    other = "chisq" if stat == "prob" else "prob"
+    out = dict(k=3, n=sum(x), statistic_name="Pearson X2 (HWE, expected counts from the allele frequency of the sample)",
+               statistic_recomputed=h["x2"], approx_p=h["p_chisq_1df"],
+               approx_method="Pearson X2 with the expected counts N p^2, 2 N p q, N q^2 (p: allele frequency of the sample), chi-square df = 1",
+               exact_p=fl(pe), exact_stat_used=stat, exact_status=est,
+               exact_method=("tools/hwe.py: exact test of HWE given the allele counts (Haldane 1954), law of the number of "
+                             "heterozygotes by the recurrence of Wigginton et al. (2005); ordering by "
+                             + ("the probability (P_HWE)" if stat == "prob" else "X2")),
+               time_ours_s=t, existing_exact_tool="none run (the exact test is a sum of at most N/2 + 1 terms)",
+               existing_exact_status="not run (trivial)")
+    extra = {"time_ours_protocol": how, f"exact_p_{other}": h[f"p_exact_{other}"], "n_minor_allele": h["n_minor"],
+             "variant_p_yates": h["p_yates_1df"], "variant_stat_yates": h["yates"],
+             "variant_p_g": h["p_g_1df"], "variant_stat_g": h["g"],
+             # not variants (no reading of the HWE test gives them); kept to explain the printed values
+             "hwe_p_chisq_2df": h["p_chisq_2df"], "hwe_p_midp": h["p_midp_prob"],
+             "hwe_p_low": h["p_low"], "hwe_p_high": h["p_high"]}
+    return out, extra
+
+
 def drop_empty(x, y):
     keep = [i for i in range(len(x)) if x[i] + y[i] > 0]
     return [x[i] for i in keep], [y[i] for i in keep]
 
+
+
+def ffh_statistic(T):
+    """The statistic that SPSS (and StatXact) prints for the Fisher-Freeman-Halton test of an r x c table:
+    -2 log(gamma P), with P the hypergeometric probability of the table given its totals and
+    gamma = (2 pi)^((r-1)(c-1)/2) N^(-(rc-1)/2) prod_i n_i^((c-1)/2) prod_j c_j^((r-1)/2) (empty rows and columns
+    removed). Papers often label it chi-square. None for 2 x 2 tables (SPSS prints no statistic there)."""
+    from scipy.special import gammaln
+    T = np.asarray(T, float)
+    T = T[:, T.sum(0) > 0]
+    T = T[T.sum(1) > 0]
+    r, c = T.shape
+    if (r - 1) * (c - 1) < 2:
+        return None
+    N, ni, cj = T.sum(), T.sum(1), T.sum(0)
+    logp = gammaln(ni + 1).sum() + gammaln(cj + 1).sum() - gammaln(N + 1) - gammaln(T + 1).sum()
+    logg = ((r - 1) * (c - 1) / 2 * math.log(2 * math.pi) - (r * c - 1) / 2 * math.log(N)
+            + (c - 1) / 2 * np.log(ni).sum() + (r - 1) / 2 * np.log(cj).sum())
+    return float(-2 * (logg + logp))
+
+
+def linear_by_linear(T):
+    """The linear-by-linear association statistic that SPSS prints for every table, M^2 = (N - 1) r^2, with r the
+    correlation of the row and column numbers 1, 2, ... (chi-square on 1 df). For a 2 x 2 table it is the N - 1
+    chi-square test. Papers sometimes print it as the chi-square test of the table."""
+    T = np.asarray(T, float)
+    T = T[:, T.sum(0) > 0]
+    T = T[T.sum(1) > 0]
+    if min(T.shape) < 2:
+        return None
+    N = T.sum()
+    u, v = np.arange(T.shape[0], dtype=float), np.arange(T.shape[1], dtype=float)
+    pu, pv = T.sum(1) / N, T.sum(0) / N
+    mu, mv = (u * pu).sum(), (v * pv).sum()
+    su, sv = math.sqrt(((u - mu) ** 2 * pu).sum()), math.sqrt(((v - mv) ** 2 * pv).sum())
+    if su == 0 or sv == 0:
+        return None
+    r = (np.outer(u - mu, v - mv) * T).sum() / N / (su * sv)
+    m2 = float((N - 1) * r * r)
+    return m2, float(stats.chi2.sf(m2, 1))
 
 
 def table_variants(T):
@@ -519,6 +597,12 @@ def table_variants(T):
     one of them is not a reporting error, but a variant that the paper may not name (extra.p_variant)."""
     T = np.asarray(T)
     v = {}
+    f = ffh_statistic(T)
+    if f is not None:
+        v["variant_stat_ffh"] = f
+    lbl = linear_by_linear(T)
+    if lbl is not None:
+        v["variant_stat_lbl"], v["variant_p_lbl"] = lbl
     try:
         g = stats.chi2_contingency(T, correction=False, lambda_="log-likelihood")
         v["variant_p_g"], v["variant_stat_g"] = float(g[1]), float(g[0])
@@ -1049,6 +1133,8 @@ def compute_row(r):
     try:
         if fam == "gof_multinomial":
             out, extra = do_gof(r, counts, null or [1] * len(counts), stat or "chisq")
+        elif fam == "hwe":
+            out, extra = do_hwe(r, counts, stat or "chisq")
         elif fam == "contingency_2xk":
             out, extra = do_contingency(r, counts[0], counts[1], stat or "prob", r.get("alternative") or "two-sided")
         elif fam == "rank_ties":
@@ -1086,6 +1172,86 @@ def compute_row(r):
     return res
 
 
+def _counts_of(res):
+    c = res.get("counts")
+    if isinstance(c, str):
+        try:
+            c = json.loads(c) if c else None
+        except ValueError:
+            c = None
+    return c
+
+
+def add_check_variants(res, extra):
+    """Variants for the checks that the stored rows of earlier runs do not have (cheap, from the counts):
+    the Fisher-Freeman-Halton statistic of SPSS for tables, and Yates' correction for multinomial counts with k = 2."""
+    fam = res["test_family"]
+    c = _counts_of(res)
+    if not c:
+        return
+    try:
+        if fam in ("contingency_2xk", "contingency_rxc") and "variant_stat_ffh" not in extra:
+            f = ffh_statistic([[int(v) for v in row] for row in c])
+            if f is not None:
+                extra["variant_stat_ffh"] = f
+        if fam in ("contingency_2xk", "contingency_rxc") and "variant_stat_lbl" not in extra:
+            lbl = linear_by_linear([[int(v) for v in row] for row in c])
+            if lbl is not None:
+                extra["variant_stat_lbl"], extra["variant_p_lbl"] = lbl
+        if fam == "gof_multinomial" and len(c) == 2 and "variant_p_yates" not in extra:
+            null = res.get("null_probs")
+            null = json.loads(null) if isinstance(null, str) and null else null
+            p = np.array(null or [1, 1], float); p = p / p.sum()
+            x = np.array(c, float); e = p * x.sum()
+            if (e > 0).all():
+                y = float((np.maximum(np.abs(x - e) - 0.5, 0) ** 2 / e).sum())
+                extra["variant_stat_yates"], extra["variant_p_yates"] = y, float(stats.chi2.sf(y, 1))
+    except (ValueError, TypeError):
+        pass
+
+
+def p_factor(rp, cands):
+    """How far the printed p is from the nearest recomputed value, as a factor >= 1 (inf when not known).
+    A printed 0 (for example "0.000") means p < half a unit of the last digit."""
+    op, v, txt = rp
+    cands = [c for c in cands if isinstance(c, float) and not math.isnan(c)]
+    if not cands:
+        return math.inf
+    if op == "=" and v == 0:
+        d = decimals(txt)
+        op, v = "<", 0.5 * 10 ** (-(d or 0))
+    if op == "=":
+        return min((max(c / v, v / c) if c > 0 else math.inf) for c in cands)
+    if op == "<":
+        return min(c for c in cands) / v if v > 0 else math.inf
+    m = max(cands)
+    return v / m if m > 0 else math.inf
+
+
+ERROR_CLASSES = ("decision", "statistic only", "p within 15%", "p 15-50%", "p factor 1.5-10", "p factor > 10", "found by reading")
+
+
+def error_class(res, extra, rp, sc, pc, err, dr, da, de, cands):
+    """Class of a reporting error, the most serious first:
+    decision: the printed decision is neither the decision of the approximate nor of the exact p-value (and the
+    printed p agrees with no reading of the test);
+    statistic only: the printed p agrees (or none is printed), the printed statistic does not;
+    p within 15%, p 15-50%, p factor 1.5-10, p factor > 10: distance between the printed p and the nearest
+    recomputed value (any reading of the test), as a factor; found by reading: flagged by the audit, no check fails."""
+    if pc is not True and dr is not None and da is not None and de is not None and dr != da and dr != de:
+        return "decision"
+    if pc is not False:
+        return "statistic only" if sc is False else "found by reading"
+    vals = list(cands) + [v for k_, v in extra.items() if k_.startswith("variant_p_") and isinstance(v, float)]
+    f = p_factor(rp, vals)
+    extra["p_error_factor"] = None if math.isinf(f) else f
+    if f <= 1.15:
+        return "p within 15%"
+    if f <= 1.5:
+        return "p 15-50%"
+    return "p factor 1.5-10" if f <= 10 else "p factor > 10"
+
+
 def finish(res, extra):
     pa, pe = fnum(res.get("approx_p")), fnum(res.get("exact_p"))
     alpha = fnum(res.get("alpha")) or 0.05
@@ -1105,9 +1271,12 @@ def finish(res, extra):
             res["p_check"] = "consistent" if abs(rp[1] - (pa or 0)) <= 0.01 else "inconsistent"
         res["reporting_error"] = False if res.get("p_check") == "consistent" else None
         res["statistic_check"] = None
+        res["reporting_error_class"] = None
         return
     if pa is None:
+        res["reporting_error_class"] = None
         return
+    add_check_variants(res, extra)
     bp = fnum(res.get("bound_p"))
     da = pa < alpha
     if pe is not None:
@@ -1143,21 +1312,21 @@ def finish(res, extra):
         if sc is False and want == "U" and "U2" in extra:
             sc = stat_consistent(rs_, extra["U2"])
         if sc is False and want == "X2":
-            for name in ("yates", "g"):
+            for name in ("yates", "g", "ffh", "lbl"):
                 if stat_consistent(rs_, extra.get(f"variant_stat_{name}")):
                     sc = True; extra["stat_variant"] = name; break
     res["statistic_check"] = None if sc is None else ("consistent" if sc else "inconsistent")
     cands = [pa, pe] + [v for k_, v in extra.items() if k_.startswith(("exact_p_", "alt_p_")) and isinstance(v, float)]
     pc = p_consistent(rp, cands, res.get("method_reported")) if rp else None
     if pc is False:
-        for name in ("yates", "g", "fisher_one_sided", "chisq_one_sided"):
+        for name in ("yates", "g", "fisher_one_sided", "chisq_one_sided", "lbl"):
             if p_consistent(rp, [extra.get(f"variant_p_{name}")], res.get("method_reported")):
                 pc = True; extra["p_variant"] = name; break
     if pc is False and pe is None:
         pc = None   # the exact p is unknown: cannot tell
     res["p_check"] = None if pc is None else ("consistent" if pc else "inconsistent")
     manual = (res.get("reporting_error_manual") or "").strip().lower()
-    rebuilt = (res.get("data_source") or "").startswith("rebuilt")
+    rebuilt = str(res.get("counts_rebuilt") or "").strip().lower() == "true"
     if manual == "not_checkable":
         err = None   # second reading: the paper's value comes from a test that the row does not model, or cannot be checked
     elif manual and manual not in ("false", "no"):
@@ -1173,12 +1342,15 @@ def finish(res, extra):
             parts = []
             if sc is False: parts.append(f"reported {res['reported_statistic']} but counts give {res['statistic_recomputed']:.4g}")
             if pc is False: parts.append(f"reported p {res['reported_p']} but counts give approx {pa:.3g}, exact {pe:.3g}")
+            if pc is False and fam == "hwe" and rp and p_consistent(rp, [extra.get("hwe_p_chisq_2df")], None):
+                parts.append("the printed p agrees with chi-square on 2 df, which ignores the estimated allele frequency")
             res["reporting_error_note"] = "; ".join(parts)
     elif sc is None and pc is None:
         err = None
     else:
         err = False
     res["reporting_error"] = err
+    res["reporting_error_class"] = error_class(res, extra, rp, sc, pc, err, dr, da, de, cands) if err else None
     if dr is None or de is None:
         res["reported_vs_exact_change"] = None; res["decision_change_cause"] = None
     else:
@@ -1254,6 +1426,10 @@ def load_inputs():
             r["audit"] = r["audit"] or os.path.splitext(os.path.basename(f))[0]
             rows.append(r)
     rows.sort(key=lambda r: (AUDIT_ORDER.index(r["audit"]) if r["audit"] in AUDIT_ORDER else 99, r["id"]))
+    miss = [r["id"] for r in rows if r["counts_rebuilt"] == "" and not is_size_row(r) and (r["data_source"] or "").lower().startswith("rebuilt")]
+    if miss:
+        print(f"warning: {len(miss)} rows have data_source 'rebuilt...' but no counts_rebuilt (they are checked): {miss[:5]}",
+              flush=True)
     return rows
 
 
@@ -1296,7 +1472,7 @@ def typed(r):
         elif c in ("alpha", "bound_p", "statistic_recomputed", "approx_p", "exact_p", "exact_over_approx", "time_ours_s",
                    "existing_exact_p", "time_existing_exact_s", "speedup_existing_over_ours"):
             o[c] = fnum(v)
-        elif c in ("in_paper", "counts_public", "reported_significant", "decision_reported", "decision_at_reported_alpha_approx", "decision_exact", "decision_change",
+        elif c in ("in_paper", "counts_public", "counts_rebuilt", "reported_significant", "decision_reported", "decision_at_reported_alpha_approx", "decision_exact", "decision_change",
                    "reported_vs_exact_change", "reporting_error"):
             o[c] = None if v in (None, "") else (v if isinstance(v, bool) else str(v).lower() == "true")
         else:
@@ -1345,6 +1521,8 @@ def main():
         if o and o.get("input_hash") == input_hash(r) and (not only or r["id"] not in only):
             done[r["id"]] = {c: (json.dumps(o[c]) if c in ("counts", "null_probs", "power_params", "test_params", "extra") and o.get(c) is not None else o.get(c)) for c in OUT_COLS}
             for c in ["reporting_error_manual", "exact_stat"] + SIZE_COLS + QUOTE_COLS + MARK_COLS: done[r["id"]][c] = r[c]
+            # the note of the checks comes from the inputs; finish() adds the automatic note again when a check fails
+            done[r["id"]]["reporting_error_note"] = r["reporting_error_note"]
             # the checks against the reported values are cheap: redo them, so a change of the check rules applies to all rows
             d = done[r["id"]]
             ex = json.loads(d["extra"]) if d.get("extra") else {}

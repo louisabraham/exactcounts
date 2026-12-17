@@ -12,7 +12,11 @@ experiments/bench/results/frontier_max_n_10s.json; writes
   figures/fig_trend.pdf       rates of the random sample over time
   generated/table_twoway.tex  speed of the exact tools against the effect of the exact p-value
   generated/table_bounds.tex  the bound that decides each test without an exact p-value
+  generated/table_references.tex, table_sizes.tex  2 x 2 tables: two approximations, two references, exact sizes
+  generated/table_classes.tex, table_sources.tex   reporting errors by class; the three sources of tests
   generated/numbers_review.tex, generated/review_numbers.json
+Also reads generated/mc_times.json (review_mc_times.py, needs R) and generated/software_counts.json
+(review_software_counts.py, Europe PMC searches) when they exist.
 
 Order of the tests, everywhere: multinomial test, 2 x k table, r x c table, ordered categories,
 Mann-Whitney with ties, Barnard and Boschloo. The 2 x k tables are 86% of the tests with counts, so the
@@ -47,6 +51,7 @@ INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
 OURS, EXIST = "#2a78d6", "#eb6834"
 FAM = {  # dataset family -> (label, color, marker), in the order of the paper
     "gof_multinomial": ("multinomial test", "#2a78d6", "o"),
+    "hwe": ("Hardy-Weinberg", "#0e8fa3", "h"),
     "contingency_2xk": (r"$2 \times k$ table", "#1baf7a", "s"),
     "contingency_rxc": (r"$r \times c$ table", "#b844a8", "P"),
     "ks_discrete": ("ordered categories", "#e34948", "v"),
@@ -58,15 +63,15 @@ FIGW = 6.26  # inches: the text width of the paper, so that the font sizes below
 DENSITY = LinearSegmentedColormap.from_list("density", ["#d3f0e3", "#7fd3b1", "#1baf7a", "#0d6b49", "#04301f"])
 # panels of the scatter figures: the 2 x k tables alone (density), then the other tests (one mark per test)
 GROUPS = [(r"$2 \times k$ tables", ("contingency_2xk",)),
-          (r"multinomial, $r \times c$ tables", ("gof_multinomial", "contingency_rxc")),
+          (r"multinomial, HWE, $r \times c$ tables", ("gof_multinomial", "hwe", "contingency_rxc")),
           ("the other tests", ("ks_discrete", "rank_ties", "unconditional_2x2", "maxz_box"))]
 FIELD = {"genetics", "ecology", "medicine", "economics", "genetics_h", "medicine_h", "ecology_h",
          "psych_h", "econ_h", "vetagri_h", "dentsport_h"}
 
-plt.rcParams.update({"font.family": "serif", "font.size": 8, "axes.edgecolor": "#c3c2b7",
+plt.rcParams.update({"font.family": "serif", "font.size": 8.5, "axes.edgecolor": "#c3c2b7",
                      "axes.linewidth": 0.6, "xtick.color": INK2, "ytick.color": INK2,
-                     "axes.labelcolor": INK, "legend.fontsize": 7, "xtick.labelsize": 7,
-                     "ytick.labelsize": 7, "axes.spines.top": False, "axes.spines.right": False,
+                     "axes.labelcolor": INK, "legend.fontsize": 7.5, "xtick.labelsize": 7.5,
+                     "ytick.labelsize": 7.5, "axes.spines.top": False, "axes.spines.right": False,
                      "pdf.fonttype": 42})
 
 def save(fig, name):
@@ -93,13 +98,19 @@ def small_table(r):
     return shape in ((2, 2), (2, 3))
 
 
+def trivial(r):
+    """Left out of the timing results: 2 x 2 and 2 x 3 tables, and tests of Hardy-Weinberg equilibrium (HWE), whose
+    exact p-value is a sum of at most N/2 + 1 terms."""
+    return small_table(r) or r["test_family"] == "hwe"
+
+
 ROWS = ALL_ROWS
 SMALL = [r for r in ALL_ROWS if small_table(r)]
 WITH = [r for r in ROWS if r.get("counts_public") is not False and r["test_family"] != "power"
         and r.get("in_paper") is not False]
 SIZE = [r for r in ROWS if r.get("counts_public") is False]
-WITH_T = [r for r in WITH if not small_table(r)]  # timing results: without the trivial tables
-SIZE_T = [r for r in SIZE if not small_table(r)]
+WITH_T = [r for r in WITH if not trivial(r)]  # timing results: without the trivial tests
+SIZE_T = [r for r in SIZE if not trivial(r)]
 M = {}
 
 
@@ -288,7 +299,7 @@ def fig_pvalues():
     rows = [r for r in WITH if p_exact(r) is not None and r.get("approx_p") is not None]
     pe = lambda r: max(p_exact(r), 1e-300)
     pa = lambda r: max(r["approx_p"], 1e-300)
-    diff = lambda r: (pa(r) < 0.05) != (pe(r) < 0.05)
+    diff = lambda r: (pa(r) < r["alpha"]) != (pe(r) < r["alpha"])
     ratio = lambda r: min(max(pa(r) / pe(r), 1e-12), 1e12)
     fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.5), sharey="row")
     for j, (title, fams) in enumerate(GROUPS):
@@ -316,7 +327,7 @@ def fig_pvalues():
     axes[0, 0].set_ylabel("approximate p-value $p_a$"); axes[1, 0].set_ylabel("$p_a / p_e$")
     letters(axes)
     fig.tight_layout(rect=(0, 0.11, 1, 1), w_pad=0.6, h_pad=1.0)
-    foot(fig, hb, fam_handles({r["test_family"] for r in rows}, "filled: different decision at 0.05"), 3)
+    foot(fig, hb, fam_handles({r["test_family"] for r in rows}, r"filled: different decision at $\alpha$"), 3)
     save(fig, "fig_pvalues.pdf")
     plt.close(fig)
 
@@ -381,7 +392,7 @@ def fig_errsize():
 # ------------------------------------------------------------ X2 ordering against probability ordering
 def ordering_pair(r):
     """(exact p of X2, exact p of the probability ordering) for tables and the multinomial test, or None."""
-    if r["test_family"] not in ("contingency_2xk", "contingency_rxc", "gof_multinomial"):
+    if r["test_family"] not in ("contingency_2xk", "contingency_rxc", "gof_multinomial", "hwe"):
         return None
     e = r.get("extra") or {}
     st = r.get("exact_stat_used") or ""
@@ -400,16 +411,16 @@ def fig_ordering():
     pairs = [(r, p) for r, p in pairs if p and p[0] > 0 and p[1] > 0]
     P = {id(r): p for r, p in pairs}
     pc, pp = (lambda r: P[id(r)][0]), (lambda r: P[id(r)][1])
-    diff = lambda r: (pc(r) < 0.05) != (pp(r) < 0.05)
+    diff = lambda r: (pc(r) < r["alpha"]) != (pp(r) < r["alpha"])
     edge = lambda f: (lambda r: max(f(r), 1.05e-3))
     ratio = lambda r: min(max(pc(r) / pp(r), 1e-6), 1e6)
-    fig, axes = plt.subplots(2, 3, figsize=(FIGW, 4.5), sharey="row")
-    for j, (title, fam) in enumerate((("multinomial test", "gof_multinomial"), (r"$2 \times k$ tables", "contingency_2xk"),
-                                      (r"$r \times c$ tables", "contingency_rxc"))):
-        G = [r for r, _ in pairs if r["test_family"] == fam]
+    # the panels of the other figures: the 2 x k tables (density), then multinomial, HWE and r x c (one mark per test)
+    fig, axes = plt.subplots(2, 2, figsize=(0.72 * FIGW, 4.5), sharey="row")
+    for j, (title, fams) in enumerate(GROUPS[:2]):
+        G = [r for r, _ in pairs if r["test_family"] in fams]
         big = [r for r in G if max(P[id(r)]) >= 1e-3]
         a1, a2 = axes[:, j]
-        if fam == "contingency_2xk":
+        if j == 0:
             hb = density(a1, [edge(pp)(r) for r in big], [edge(pc)(r) for r in big], (-3, 0.18, -3, 0.18))
             dots(a1, [r for r in big if diff(r)], pp, pc)
             density(a2, [r["n"] for r in G], [ratio(r) for r in G], (0.5, 8.2, -2.7, 6.2))
@@ -419,7 +430,7 @@ def fig_ordering():
         for ax in (a1, a2):
             ax.set_xscale("log"); ax.set_yscale("log")
         decision_areas(a1)
-        a1.set_title(title, fontsize=8, pad=3)
+        a1.set_title(title, fontsize=8.5, pad=3)
         a1.set_xlabel("exact p, probability ordering", labelpad=1)
         a2.axhline(1, color=MUTED, lw=0.6, zorder=2.5)
         a2.set_xlim(3, 2e8); a2.set_ylim(2e-3, 3e6)
@@ -427,19 +438,30 @@ def fig_ordering():
         a2.set_xlabel("size of the test $n$", labelpad=1)
     axes[0, 0].set_ylabel(r"exact p, $X^2$ ordering"); axes[1, 0].set_ylabel(r"$p_{X^2} / p_{\mathrm{prob}}$")
     letters(axes)
-    fig.tight_layout(rect=(0, 0.11, 1, 1), w_pad=0.6, h_pad=1.0)
-    foot(fig, hb, fam_handles({"gof_multinomial", "contingency_rxc"}, "filled: different decision at 0.05"), 3, y=0.0)
+    fig.tight_layout(rect=(0, 0.13, 1, 1), w_pad=0.6, h_pad=1.0)
+    foot(fig, hb, fam_handles({r["test_family"] for r, _ in pairs}, r"filled: different decision at $\alpha$"), 2, y=0.0,
+         left=0.12)
     save(fig, "fig_ordering.pdf")
     plt.close(fig)
     M["ord_tests"] = len(pairs)
     M["ord_papers"] = len({r["doi"] for r, _ in pairs})
-    M["ord_diff"] = sum((pc < 0.05) != (pp < 0.05) for _, (pc, pp) in pairs)
-    M["ord_diff_papers"] = len({r["doi"] for r, (pc, pp) in pairs if (pc < 0.05) != (pp < 0.05)})
+    M["ord_diff"] = sum(diff(r) for r, _ in pairs)
+    M["ord_diff_papers"] = len({r["doi"] for r, _ in pairs if diff(r)})
     M["ord_factor_two"] = sum(not (0.5 <= pc / pp <= 2) for _, (pc, pp) in pairs)
     M["ord_factor_two_pct"] = 100 * M["ord_factor_two"] / max(len(pairs), 1)
     big = [(r, p) for r, p in pairs if max(p) >= 1e-3]
     M["ord_big"] = len(big)
     M["ord_big_median_ratio_dev"] = statistics.median(abs(math.log10(pc / pp)) for _, (pc, pp) in big) if big else None
+    # the random sample: the rate of a different decision per test, and the largest factor for p below 1e-3
+    rs = [(r, p) for r, p in pairs if r["audit"] == "random_pmc"]
+    M["ord_rs_tests"] = len(rs)
+    M["ord_rs_diff"] = sum(diff(r) for r, _ in rs)
+    M["ord_rs_diff_pct"] = 100 * M["ord_rs_diff"] / max(len(rs), 1)
+    M["ord_rs_factor_two"] = sum(not (0.5 <= pc / pp <= 2) for _, (pc, pp) in rs)
+    M["ord_rs_factor_two_pct"] = 100 * M["ord_rs_factor_two"] / max(len(rs), 1)
+    small = [(pc, pp) for _, (pc, pp) in pairs if min(pc, pp) < 1e-3]
+    M["ord_small_tests"] = len(small)
+    M["ord_small_factor_ten"] = sum(not (0.1 <= pc / pp <= 10) for pc, pp in small)
 
 
 # ------------------------------------------------------------ all sources together (Section 5.3)
@@ -507,8 +529,9 @@ def montecarlo():
         errs.append((pmc, pe, float(r["B_used"])))
         r["_ps"] = float(r["mc_scipy_p"])
     ok = [r for r in rows if r.get("_ps") is not None]
-    M["mc_paper_change"] = sum((float(r["mc_paper_p"]) <= 0.05) != (float(r["exact_p"]) <= 0.05) for r in ok)
-    M["mc_scipy_change"] = sum((r["_ps"] <= 0.05) != (float(r["exact_p"]) <= 0.05) for r in ok)
+    alpha = {r["id"]: r["alpha"] for r in WITH}
+    M["mc_paper_change"] = sum((float(r["mc_paper_p"]) < alpha[r["id"]]) != (float(r["exact_p"]) < alpha[r["id"]]) for r in ok)
+    M["mc_scipy_change"] = sum((r["_ps"] < alpha[r["id"]]) != (float(r["exact_p"]) < alpha[r["id"]]) for r in ok)
     M["mc_max_se"] = max((float(r["mc_paper_se"]) for r in ok), default=None)
     t_ours = {r["id"]: r.get("time_ours_s") for r in WITH}
     timed = [r for r in ok if t_ours.get(r["id"])]
@@ -542,7 +565,7 @@ def tool_class(r):
     existing tool was not run, and 2 x 1 tables (an empty column: p = 1, and fisher.test stops with an error)."""
     if r.get("exact_status") != "ok":
         return "bound"
-    if (r.get("existing_exact_status") or "").startswith("not run (needs") or one_column(r):
+    if (r.get("existing_exact_status") or "").startswith(("not run (needs", "not run (trivial")) or one_column(r):
         return "nocomp"
     return "existing" if existing_ok(r) and r["time_existing_exact_s"] < BUDGET else "exact"
 
@@ -615,6 +638,7 @@ def fig_times():
 
 OUT_TESTS = [  # (key, label, predicate), in the order of the paper
     ("gof", "Multinomial test", lambda r: r["test_family"] == "gof_multinomial"),
+    ("hwe", "Hardy-Weinberg", lambda r: r["test_family"] == "hwe"),
     ("small", r"$2 \times 2$, $2 \times 3$ tables", lambda r: r["test_family"] != "unconditional_2x2" and (small_table(r) or one_column(r))),
     ("t2k", r"$2 \times k$ table, $k \geq 4$", lambda r: r["test_family"] == "contingency_2xk" and not (small_table(r) or one_column(r))),
     ("rxc", r"$r \times c$ table, $r \geq 3$", lambda r: r["test_family"] == "contingency_rxc" and not small_table(r)),
@@ -1083,9 +1107,477 @@ def trend():
     plt.close(fig)
 
 
+# ------------------------------------------------------------ revision of 2026-12-17: new analyses
+def by_paper(R):
+    by = defaultdict(list)
+    for r in R:
+        by[r["doi"]].append(r)
+    return by
+
+
+def cluster_ci(by, num, den, B=2000, seed=1):
+    """Per-test rate sum(num) / sum(den) with a 95% percentile interval from a bootstrap of the papers (clusters)."""
+    import numpy as np
+    papers = list(by.values())
+    a = np.array([sum(num(r) for r in v) for v in papers], float)
+    b = np.array([sum(den(r) for r in v) for v in papers], float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(papers), size=(B, len(papers)))
+    boot = a[idx].sum(1) / b[idx].sum(1)
+    lo, hi = np.percentile(boot, [2.5, 97.5])
+    return 100 * a.sum() / b.sum(), 100 * lo, 100 * hi
+
+
+def sizes_2x2():
+    """Exact size of each test at the margins of each published two-sided 2 x 2 table of the random sample: the
+    probability, under the hypergeometric law of the table given its totals, that the p-value of the test is below
+    the level alpha of the paper. Tests: chi-square law without and with Yates' correction, the N - 1 chi-square
+    test (Campbell 2007), the exact conditional test and its mid-p value (with the ordering of the row)."""
+    import numpy as np
+    from scipy.stats import chi2, hypergeom
+    # the tables of Table references: two-sided 2 x 2 tables as printed, with an exact p-value
+    R = [r for r in WITH if r["audit"] == "random_pmc" and r["test_family"].startswith("contingency") and r.get("counts")
+         and len(r["counts"]) == 2 and len(r["counts"][0]) == 2 and r.get("alternative") == "two-sided"
+         and r.get("exact_status") == "ok"]
+    out = defaultdict(list)
+    diff = defaultdict(list)
+    for r in R:
+        (a, b), (c, d) = r["counts"]
+        n1, n2, k, N = a + b, c + d, a + c, a + b + c + d
+        if not n1 * n2 * k * (N - k):  # an empty row or column: one possible table, p = 1, every size is 0
+            for t in ("chi", "yates", "nm1", "exact", "mid"):
+                out[t].append((0.0, r["alpha"]))
+            continue
+        al = r["alpha"]
+        xs = np.arange(max(0, k - n2), min(k, n1) + 1)
+        pr = hypergeom.pmf(xs, N, n1, k)
+        dev = np.abs(xs * N - n1 * k).astype(float)  # |ad - bc| = |a N - n1 k| for each outcome a
+        den = float(n1) * n2 * k * (N - k)
+        x2 = N * dev ** 2 / den
+        yat = N * np.maximum(dev - N / 2, 0) ** 2 / den
+        p = {"chi": chi2.sf(x2, 1), "yates": chi2.sf(yat, 1), "nm1": chi2.sf(x2 * (N - 1) / N, 1)}
+        if r["exact_stat_used"] == "prob":
+            key, tol = pr, 1e-7
+            order = np.sort(pr); cum = np.cumsum(order)
+            le = np.searchsorted(order, pr * (1 + tol), side="right")
+            lt = np.searchsorted(order, pr * (1 - tol), side="left")
+            pe = cum[le - 1]
+            below = np.where(lt > 0, cum[np.maximum(lt - 1, 0)], 0.0)
+        else:  # X^2 ordering: dev is exact (integers)
+            order = np.argsort(-dev, kind="stable")
+            ds = dev[order]; cum = np.cumsum(pr[order])
+            le = np.searchsorted(-ds, -dev, side="right")
+            lt = np.searchsorted(-ds, -dev, side="left")
+            pe = cum[le - 1]
+            below = np.where(lt > 0, cum[np.maximum(lt - 1, 0)], 0.0)
+        p["exact"] = np.minimum(pe, 1.0)
+        p["mid"] = below + (pe - below) / 2
+        i0 = a - xs[0]
+        assert abs(p["exact"][i0] - r["exact_p"]) <= 1e-6 * max(r["exact_p"], 1e-300) + 1e-9, (r["id"], p["exact"][i0], r["exact_p"])
+        assert abs(p["chi"][i0] - r["approx_p"]) <= 1e-6 * max(r["approx_p"], 1e-300) + 1e-12, (r["id"], p["chi"][i0], r["approx_p"])
+        d = bool(r.get("decision_change"))
+        for t, v in p.items():
+            size = float(pr[v < al].sum())
+            out[t].append((size, al))
+            if d:
+                diff[t].append((size, al))
+    names = [("chi", r"$\chi^2$ law, no correction"), ("yates", r"$\chi^2$ law, Yates' correction"),
+             ("nm1", r"$N - 1$ $\chi^2$ test"), ("exact", "exact conditional test"), ("mid", "mid-p value")]
+    lines = []
+    for t, lab in names:
+        v = out[t]; w = diff[t]
+        med = statistics.median(x for x, _ in v)
+        above = 100 * sum(x > al for x, al in v) / len(v)
+        above12 = 100 * sum(x > 1.2 * al for x, al in v) / len(v)
+        medd = statistics.median(x for x, _ in w) if w else float("nan")
+        M[f"sz_{t}_median"], M[f"sz_{t}_above_pct"], M[f"sz_{t}_above_twelve_pct"], M[f"sz_{t}_diff_median"] = \
+            f"{med:.3f}", above, above12, f"{medd:.3f}"
+        lines.append(f"{lab} & {med:.3f} & {above:.0f}\\% & {above12:.0f}\\% & {medd:.3f} \\\\")
+    M["sz_tables"] = len(out["chi"])
+    M["sz_diff_tables"] = len(diff["chi"])
+    (GEN / "table_sizes.tex").write_text(
+        "\\begin{tabular}{lrrrr}\n\\toprule\n & \\multicolumn{3}{c}{All tables (" + str(len(out["chi"])) + ")} & Different decisions ("
+        + str(len(diff["chi"])) + ") \\\\\n\\cmidrule(lr){2-4}\\cmidrule(lr){5-5}\n"
+        "Test & median size & size $> \\alpha$ & size $> 1.2\\alpha$ & median size \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+SERIOUS = ["decision", "p factor > 10", "p factor 1.5-10", "p 15-50%", "p within 15%", "statistic only", "found by reading"]
+CLASS_LABEL = {"decision": "decision-changing", "p factor > 10": r"$p$ off by a factor $> 10$",
+               "p factor 1.5-10": r"$p$ off by a factor $1.5$--$10$", "p 15-50%": r"$p$ off by $15$--$50\%$",
+               "p within 15%": r"$p$ within $15\%$", "statistic only": r"statistic only ($p$ agrees)",
+               "found by reading": "found by reading"}
+
+
+def error_classes():
+    """Reporting errors by class, the most serious first. A paper counts in the class of its most serious error."""
+    lines = []
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+    by = by_paper(R)
+    worst = Counter()
+    for v in by.values():
+        cl = [r.get("reporting_error_class") for r in v if r.get("reporting_error") is True]
+        if cl:
+            worst[min(cl, key=SERIOUS.index)] += 1
+    nerr = sum(r.get("reporting_error") is True for r in R)
+    npap = sum(worst.values())
+    for c in SERIOUS:
+        t = sum(r.get("reporting_error_class") == c for r in R if r.get("reporting_error") is True)
+        f = sum(r.get("reporting_error_class") == c for r in WITH if group(r) == "field" and r.get("reporting_error") is True)
+        g = sum(r.get("reporting_error_class") == c for r in WITH if group(r) == "targeted" and r.get("reporting_error") is True)
+        key = c.replace("%", "").replace(".", "").replace(">", "gt").replace("-", " ").replace("  ", " ").strip().replace(" ", "_")
+        M[f"cls_{key}_tests"], M[f"cls_{key}_papers"] = t, worst[c]
+        M[f"cls_{key}_pct"] = 100 * t / max(nerr, 1)
+        M[f"cls_{key}_paper_pct"] = 100 * worst[c] / len(by)
+        if t or f or g:
+            lines.append(f"{CLASS_LABEL[c]} & {t} & {100 * t / max(nerr, 1):.0f}\\% & {worst[c]} & {f} & {g} \\\\")
+    lines.append("\\midrule")
+    nf = sum(r.get("reporting_error") is True for r in WITH if group(r) == "field")
+    ng = sum(r.get("reporting_error") is True for r in WITH if group(r) == "targeted")
+    lines.append(f"All & {nerr} & 100\\% & {npap} & {nf} & {ng} \\\\")
+    (GEN / "table_classes.tex").write_text(
+        "\\begin{tabular}{lrrrrr}\n\\toprule\n & \\multicolumn{3}{c}{Random sample} & Field & Targeted \\\\\n"
+        "\\cmidrule(lr){2-4}\nClass of the error & tests & share & papers & tests & tests \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def sources_table():
+    """One row per source of tests: random sample, field audits, targeted searches. Only the first gives rates."""
+    lines = []
+    lab = {"random": "Random sample", "field": "Field audits", "targeted": "Targeted searches"}
+    for g in ("random", "field", "targeted"):
+        R = [r for r in WITH if group(r) == g]
+        P = {r["doi"] for r in R}
+        ch = [r for r in R if r.get("decision_change")]
+        er = [r for r in R if r.get("reporting_error") is True]
+        T = [r for r in R if not trivial(r) and (r.get("exact_status") or "") != "out of scope"]
+        ex = sum((r.get("existing_exact_status") or "").startswith("ok") and (r.get("time_existing_exact_s") or 1e9) < BUDGET for r in T)
+        ou = sum(r.get("exact_status") == "ok" and (r.get("time_ours_s") or 1e9) < BUDGET for r in T)
+        appr = sum(r.get("method_reported") in ("asymptotic", "monte_carlo") for r in R)
+        M[f"src_{g}_papers"], M[f"src_{g}_tests"] = len(P), len(R)
+        M[f"src_{g}_approx_named_pct"] = 100 * appr / len(R)
+        M[f"src_{g}_nontrivial"] = len(T)
+        M[f"src_{g}_existing_pct"], M[f"src_{g}_ours_pct"] = 100 * ex / max(len(T), 1), 100 * ou / max(len(T), 1)
+        M[f"src_{g}_change_tests"], M[f"src_{g}_change_papers"] = len(ch), len({r["doi"] for r in ch})
+        M[f"src_{g}_error_tests"], M[f"src_{g}_error_papers"] = len(er), len({r["doi"] for r in er})
+        num = lambda v: f"{v:,}".replace(",", "\\,")
+        lines.append(f"{lab[g]} & {num(len(P))} & {num(len(R))} & {100 * appr / len(R):.0f}\\% & {num(len(ch))} ({len({r['doi'] for r in ch})}) & "
+                     f"{num(len(er))} ({len({r['doi'] for r in er})}) & {num(len(T))} & {100 * ex / max(len(T), 1):.0f}\\% & {100 * ou / max(len(T), 1):.0f}\\% \\\\")
+    (GEN / "table_sources.tex").write_text(
+        "\\setlength{\\tabcolsep}{3pt}%\n\\begin{tabular}{@{}lrrrrrrrr@{}}\n\\toprule\n"
+        " & & & Approximation & $p_a$, $p_e$: different & Reporting & \\multicolumn{3}{c}{Exact p-value in $< 10$~s} \\\\\n"
+        "\\cmidrule(lr){7-9}\n"
+        "Source & Papers & Tests & named & decisions (papers) & errors (papers) & tests & existing & ours \\\\\n\\midrule\n"
+        + "\n".join(lines) + "\n\\bottomrule\n\\end{tabular}\n")
+
+
+def per_test_rates():
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+    by = by_paper(R)
+    v = cluster_ci(by, lambda r: r.get("reporting_error") is True, lambda r: r.get("reporting_error") is not None)
+    M["rs_error_test_pct"], M["rs_error_test_lo"], M["rs_error_test_hi"] = v
+    v = cluster_ci(by, lambda r: bool(r.get("decision_change")), lambda r: r.get("decision_change") is not None)
+    M["rs_approx_test_pct"], M["rs_approx_test_lo"], M["rs_approx_test_hi"] = v
+    v = cluster_ci(by, lambda r: r.get("decision_change_cause") == "approximation", lambda r: r.get("decision_change_cause") is not None)
+    M["rs_revapprox_test_pct"], M["rs_revapprox_test_lo"], M["rs_revapprox_test_hi"] = v
+    v = cluster_ci(by, lambda r: r.get("reporting_error_class") == "decision" and r.get("reporting_error") is True,
+                   lambda r: r.get("reporting_error") is not None)
+    M["rs_gross_test_pct"], M["rs_gross_test_lo"], M["rs_gross_test_hi"] = v
+    for k in [k for k in M if k.startswith("rs_") and k.endswith(("_test_pct", "_test_lo", "_test_hi"))]:
+        M[k] = f"{M[k]:.1f}"  # one decimal for the rates per test (a few percent)
+    M["rs_tests_median_per_paper"] = statistics.median(len(v) for v in by.values())
+    M["rs_tests_max_per_paper"] = max(len(v) for v in by.values())
+    M["rs_decided_tests"] = sum(r.get("decision_change") is not None for r in R)
+    M["rs_cause_tests"] = sum(r.get("decision_change_cause") is not None for r in R)
+
+
+def montecarlo_probabilities():
+    """For each table that a paper tested by Monte Carlo: the probability that a Monte Carlo p-value with the B of the
+    paper, (1 + K) / (B + 1) with K ~ Binomial(B, p_e), gives another decision than the exact p-value at the level
+    of the paper. And the time of R's Monte Carlo p-value on the same tables (review_mc_times.py)."""
+    import csv
+    from scipy.stats import binom
+    pm = REPO / "data" / "published_tests" / "paper_method.csv"
+    rows = list(csv.DictReader(open(pm)))
+    byid = {r["id"]: r for r in WITH}
+    probs = []
+    for q in rows:
+        r = byid.get(q["id"])
+        if r is None:
+            continue
+        pe, B, al = float(q["exact_p"]), int(float(q["B_used"])), r["alpha"]
+        kmax = math.ceil(al * (B + 1) - 1) - 1  # (1 + K) / (B + 1) < al  <=>  K <= kmax
+        p_sig = float(binom.cdf(kmax, B, pe)) if kmax >= 0 else 0.0
+        probs.append(p_sig if pe >= al else 1 - p_sig)
+    M["mc_prob_tables"] = len(probs)
+    M["mc_prob_expected"] = f"{sum(probs):.2f}"
+    M["mc_prob_max"] = f"{max(probs):.2f}"
+    M["mc_prob_over_tenth"] = sum(p > 0.1 for p in probs)
+    none = 1.0
+    for p in probs:
+        none *= 1 - p
+    M["mc_prob_any_pct"] = 100 * (1 - none)
+    f = GEN / "mc_times.json"
+    if f.exists() and json.load(open(f))["seconds_per_call"]:
+        t = json.load(open(f))["seconds_per_call"]
+        ours = [byid[i]["time_ours_s"] for i in t if i in byid and byid[i].get("time_ours_s")]
+        mc = [t[i] for i in t if i in byid and byid[i].get("time_ours_s")]
+        M["mc_r_timed"] = len(mc)
+        M["mc_r_median_ms"] = f"{1000 * statistics.median(mc):.1f}"
+        M["mc_r_max_ms"] = f"{1000 * max(mc):.0f}"
+        M["mc_ours_median_ms"] = f"{1000 * statistics.median(ours):.2f}"
+        ratio = [t[i] / byid[i]["time_ours_s"] for i in t if i in byid and byid[i].get("time_ours_s")]
+        M["mc_r_over_ours_median"] = f"{statistics.median(ratio):.0f}"
+        M["mc_r_slower"] = sum(x > 1 for x in ratio)
+
+
+def misuse():
+    """Two classical measures of misuse, in the random sample: chi-square tests named as asymptotic whose smallest
+    expected count is below 5, and papers that test paired data as independent groups."""
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+
+    def min_exp(r):
+        e = r.get("extra") or {}
+        if r["test_family"] in ("contingency_2xk", "contingency_rxc"):
+            return e.get("min_expected")
+        c = r.get("counts")
+        if r["test_family"] == "gof_multinomial":
+            p = r.get("null_probs") or [1] * len(c)
+            return sum(c) * min(p) / sum(p)
+        if r["test_family"] == "hwe":
+            n = sum(c); q = (2 * c[0] + c[1]) / (2 * n)
+            return n * min(q * q, 2 * q * (1 - q), (1 - q) ** 2)
+        return None
+    chi = [r for r in R if r.get("method_reported") == "asymptotic" and r["test_family"] in
+           ("contingency_2xk", "contingency_rxc", "gof_multinomial", "hwe") and min_exp(r) is not None]
+    low = [r for r in chi if min_exp(r) < 5]
+    M["mis_chi_tests"], M["mis_chi_low"] = len(chi), len(low)
+    M["mis_chi_low_pct"] = 100 * len(low) / len(chi)
+    M["mis_chi_low_papers"] = len({r["doi"] for r in low})
+    M["mis_chi_low_one"] = sum(min_exp(r) < 1 for r in chi)
+    M["mis_chi_low_change"] = sum(bool(r.get("decision_change")) for r in low)
+    papers = {r["doi"] for r in R}
+    paired = {r["doi"] for r in R if str(r.get("paired") or "").lower() == "true"}
+    M["mis_paired_papers"], M["mis_paired_tests"] = len(paired), sum(str(r.get("paired") or "").lower() == "true" for r in R)
+    M["mis_paired_pct"] = 100 * len(paired) / len(papers)
+    M["mis_paired_lo"], M["mis_paired_hi"] = wilson(len(paired), len(papers))
+
+
+def other_causes():
+    """The tests whose printed decision differs from the exact one, with no reporting error and not because of the
+    approximation (decision_change_cause = other), by reason."""
+    R = [r for r in WITH if r["audit"] == "random_pmc" and r.get("decision_change_cause") == "other"]
+
+    def why(r):
+        e = r.get("extra") or {}
+        if r.get("reporting_error") is None:
+            if r.get("counts_rebuilt") is True:
+                return "rebuilt"
+            if "second check" in (r.get("notes") or "") and "not checked" in (r.get("notes") or "") or \
+                    r.get("p_check") is None and r.get("statistic_check") is None and "weighted" in (r.get("notes") or ""):
+                return "weighted"
+            return "noprint"
+        if e.get("p_variant"):
+            return "variant"
+        if r.get("method_reported") == "monte_carlo":
+            return "montecarlo"
+        return "candidate"
+    c = Counter(why(r) for r in R)
+    M["oth_tests"], M["oth_papers"] = len(R), len({r["doi"] for r in R})
+    for k in ("variant", "rebuilt", "weighted", "noprint", "montecarlo", "candidate"):
+        M[f"oth_{k}"] = c[k]
+    v = Counter((r.get("extra") or {}).get("p_variant") for r in R if why(r) == "variant")
+    M["oth_variant_yates"] = v["yates"]
+    M["oth_variant_onesided"] = v["fisher_one_sided"] + v["chisq_one_sided"]
+    M["oth_variant_lbl"] = v["lbl"]
+    M["oth_variant_g"] = v["g"]
+    # the printed p agrees with the exact p of the other ordering, or with p_a or p_e at the edge of alpha
+    M["oth_candidate_ids"] = [r["id"] for r in R if why(r) == "candidate"]
+
+
+def frame():
+    """Sizes of the two strata of the random sample, estimated from the draws (draws.json, draws_b.json)."""
+    out = {}
+    for name, f in (("a", "draws.json"), ("b", "draws_b.json")):
+        d = json.load(open(REPO / "data" / "published_tests" / "protocol" / "random_pmc" / f))
+        drawn = sum(x["n_drawn"] for x in d["draws"]); hits = sum(x["n_hits"] for x in d["draws"])
+        size = hits / drawn * (d["hi"] - d["lo"] + 1)
+        out[name] = (size, d["lo"], d["hi"], d["seed"])
+    import csv
+    P = list(csv.DictReader(open(PAPERS)))
+    for name, st in (("a", "A"), ("b", "B")):
+        n = sum(p["stratum"] == st for p in P)
+        size, lo, hi, seed = out[name]
+        M[f"frame_{name}_n"] = n
+        M[f"frame_{name}_size"] = f"{size / 1e6:.2f}"
+        M[f"frame_{name}_fraction"] = f"{1e4 * n / size:.2f}"
+        M[f"frame_{name}_lo"] = f"{lo:,}".replace(",", "\\,")
+        M[f"frame_{name}_hi"] = f"{hi:,}".replace(",", "\\,")
+        M[f"frame_{name}_seed"] = seed
+    M["frame_size"] = f"{(out['a'][0] + out['b'][0]) / 1e6:.2f}"
+
+
+def weighted_rows():
+    """Rows of the random sample with survey-weighted, rounded counts (not checked)."""
+    R = [r for r in WITH if r["audit"] == "random_pmc" and "survey-weighted, rounded counts" in (r.get("notes") or "")]
+    M["sc_weighted_tests"], M["sc_weighted_papers"] = len(R), len({r["doi"] for r in R})
+
+
+def second_check():
+    """The automatic check of the flagged tests of the random sample against the full texts, and the second reading
+    of the rows that fail it (data/published_tests/protocol/revision_2026_12/)."""
+    import csv
+    d = REPO / "data" / "published_tests" / "protocol" / "revision_2026_12"
+    if not (d / "recheck.csv").exists():
+        return
+    rc = list(csv.DictReader(open(d / "recheck.csv")))
+    M["sc_flagged"] = len(rc)
+    M["sc_flagged_papers"] = len({r["pmcid"] for r in rc})
+    M["sc_fail"] = sum(r["result"] == "fail" for r in rc)
+    M["sc_pass"] = len(rc) - M["sc_fail"]
+    M["sc_fail_papers"] = len({r["pmcid"] for r in rc if r["result"] == "fail"})
+    if (d / "second_reading.csv").exists():
+        sr = list(csv.DictReader(open(d / "second_reading.csv")))
+        c = Counter(r["verdict"] for r in sr)
+        for k in ("confirmed", "fix", "typo", "not_checkable", "unreadable", "remove"):
+            M[f"sc_{k}"] = c[k]
+        M["sc_read"] = len(sr)
+        M["sc_other"] = c["variant"] + c["parser"] + c["unreadable"]
+        M["sc_fix_papers"] = len({r["id"].rsplit("-", 1)[0] for r in sr if r["verdict"] in ("fix", "typo")})
+
+
+def examples():
+    """The numbers of the examples in the text, read from the rows."""
+    byid = {r["id"]: r for r in ALL_ROWS}
+
+    def first(pred):
+        return [r for r in ALL_ROWS if pred(r)]
+    def tex_num(v, d=2):
+        """1.2e-16 -> 1.2 \\times 10^{-16}; 0.0062 -> 0.0062."""
+        if v >= 1e-3:
+            return f"{v:.{d}g}"
+        a, b = f"{v:.{d - 1}e}".split("e")
+        return f"{a} \\times 10^{{{int(b)}}}"
+    # certified bounds of two r x c tables decided by the Fourier method (the examples of the supplement)
+    for name, i in (("tight", "medicine_h-akhtar-noparking"), ("wide", "random_pmc-232-16")):
+        r = byid[i]
+        lo, hi = r["extra"]["bounds"]
+        M[f"ex_fourier_{name}_lo"], M[f"ex_fourier_{name}_hi"] = f"{lo:.3g}", f"{hi:.3g}"
+        M[f"ex_fourier_{name}_n"] = f"{r['n']:,}".replace(",", "\\,")
+        M[f"ex_fourier_{name}_shape"] = f"{r['extra'].get('rows', 2)} \\times {r['k']}"
+        M[f"ex_fourier_{name}_pa"] = f"{r['approx_p']:.2g}"
+    ks = [r for r in WITH if r["test_family"] == "ks_discrete" and "DKW" in ((r.get("extra") or {}).get("bound_method") or "")]
+    if ks:
+        M["ex_dkw_n"] = f"{max(r['n'] for r in ks):,}".replace(",", "\\,")
+    r = byid["ext_smallp-hh_copper"]
+    e = r.get("extra") or {}
+    M["ex_nurm_n"] = f"{r['n']:,}".replace(",", "\\,")
+    M["ex_nurm_shape"] = f"2 \\times {r['k']}"
+    M["ex_nurm_pe"] = tex_num(r["exact_p"])
+    M["ex_nurm_prob"] = tex_num(e["exact_p_prob"])
+    M["ex_nurm_threshold"] = tex_num(float(re.search(r"threshold: ([0-9.e-]+)", r["notes"]).group(1)), 3)
+    M["ex_nurm_reported"] = tex_num(float(r["reported_p"]), 3)
+    far = first(lambda r: (r.get("citation") or "").lower().startswith("farhadi") and r.get("decision_change"))
+    M["ex_farhadi_changes"] = len(far)
+    ws = first(lambda r: (r.get("citation") or "").lower().startswith("wilson sayres") and r.get("counts_public") is not False)
+    M["ex_wilsonsayres_tests"], M["ex_wilsonsayres_changes"] = len(ws), sum(bool(r.get("decision_change")) for r in ws)
+    sg = first(lambda r: (r.get("citation") or "").lower().startswith("siregar") and r.get("decision_change"))
+    if sg:
+        M["ex_siregar_pa"], M["ex_siregar_pe"] = f"{sg[0]['approx_p']:.3f}", f"{sg[0]['exact_p']:.3f}"
+    gu = first(lambda r: (r.get("citation") or "").lower().startswith("gumussuyu") and r.get("counts_public") is not False
+               and r["test_family"] == "contingency_2xk")
+    if gu:
+        r = gu[0]; e = r.get("extra") or {}
+        pc = r["exact_p"] if r["exact_stat_used"] == "chisq" else e.get("exact_p_chisq")
+        pp = r["exact_p"] if r["exact_stat_used"] == "prob" else e.get("exact_p_prob")
+        M["ex_gumussuyu_n"] = f"{r['n']:,}".replace(",", "\\,")
+        M["ex_gumussuyu_k"] = r["k"]
+        M["ex_gumussuyu_chisq"], M["ex_gumussuyu_prob"] = f"{pc:.3f}", f"{pp:.3f}"
+        M["ex_gumussuyu_reported"] = r["reported_p"]
+    ya = first(lambda r: (r.get("citation") or "").lower().startswith("yamada") and r.get("counts_public") is not False)
+    if ya:
+        b = ya[0]["extra"]["bounds"]
+        M["ex_yamada_lo"], M["ex_yamada_hi"] = f"{b[0]:.3f}", f"{b[1]:.3f}"
+    r = byid["ext_smallp-wheat_T2_2019r1"]
+    M["ex_bagwell_pe"] = tex_num(r["exact_p"])
+    M["ex_bagwell_existing"] = tex_num(r["existing_exact_p"])
+    M["ex_bagwell_stat"] = r["reported_statistic"].replace("X2=", "X^2 = ")
+    ho = first(lambda r: (r.get("citation") or "").lower().startswith("hortrakul") and r.get("time_existing_exact_s"))
+    if ho:
+        r = max(ho, key=lambda r: r["n"])
+        M["ex_hortrakul_n"] = r["n"]
+        M["ex_hortrakul_existing_s"] = f"{r['time_existing_exact_s']:.1f}"
+        M["ex_hortrakul_tool"] = "coin" if "coin" in (r.get("existing_exact_tool") or "") else "wilcox.test"
+        M["ex_hortrakul_ours_us"] = f"{1e6 * r['time_ours_s']:.0f}"
+    ex = byid.get("random_pmc-290-14")
+    if ex:
+        M["ex_err_reported"], M["ex_err_pa"] = ex["reported_p"], f"{ex['approx_p']:.2f}"
+        M["ex_err_counts"] = ", ".join(f"{a}/{a + b}" for a, b in zip(*ex["counts"])) if len(ex["counts"]) == 2 else ""
+    sw = REPO / "paper" / "generated" / "software_counts.json"
+    if sw.exists():
+        d = json.load(open(sw))
+        for k, v in d["hits"].items():
+            M["sw_" + {"ks.test": "rkstest"}.get(k, k.replace(".", "").replace("_", ""))] = v
+        M["sw_date"] = d["date"]
+    M["power_rows"] = sum(r["test_family"] == "power" for r in ALL_ROWS)
+    # tests decided: without the trivial tests, and the tests that needed a second call of 60 s
+    nt = [r for r in WITH if not trivial(r)]
+    M["decided_nontrivial"] = sum(r.get("decision_exact") is not None for r in nt)
+    M["decided_nontrivial_total"] = len(nt)
+    M["decided_nontrivial_pct"] = "100" if M["decided_nontrivial"] == len(nt) else f"{100 * M['decided_nontrivial'] / len(nt):.1f}"
+    M["second_call"] = sum(bool((r.get("extra") or {}).get("grid_refined")) for r in WITH)
+    # the random sample: HWE rows, and the multinomial tests with an estimated parameter
+    M["hwe_rows"] = sum(r["test_family"] == "hwe" and r.get("counts_public") is not False for r in ALL_ROWS)
+    M["hwe_errors"] = sum(r["test_family"] == "hwe" and r.get("reporting_error") is True for r in ALL_ROWS)
+    M["hwe_changes"] = sum(r["test_family"] == "hwe" and bool(r.get("decision_change")) for r in ALL_ROWS)
+    M["smallp_excluded_zero"] = sum(1 for r in WITH if p_exact(r) is not None and 0 < p_exact(r) < 1e-6
+                                    and r["test_family"] not in ("ks_discrete", "maxz_box") and not r.get("approx_p"))
+
+
+def trend_adjusted():
+    """Logistic regression of 'at least one error' (or one decision change) per paper on the year and on the log of the
+    number of tests of the paper: odds ratio per 10 years with its 95% Wald interval."""
+    import numpy as np
+    from scipy.stats import norm
+    R = [r for r in WITH if r["audit"] == "random_pmc"]
+    by = by_paper(R)
+    P = [(int(v[0]["year"]), math.log(len(v)), any(r.get("reporting_error") is True for r in v),
+          any(r.get("decision_change") for r in v)) for v in by.values() if v[0].get("year")]
+    for name, ix in (("error", 2), ("approx", 3)):
+        X = np.column_stack([np.ones(len(P)), [p[0] - 2020 for p in P], [p[1] for p in P]])
+        y = np.array([p[ix] for p in P], float)
+        b = np.zeros(3)
+        for _ in range(100):
+            mu = 1 / (1 + np.exp(-X @ b)); H = X.T @ (X * (mu * (1 - mu))[:, None])
+            st = np.linalg.solve(H, X.T @ (y - mu)); b += st
+            if abs(st).max() < 1e-10:
+                break
+        cov = np.linalg.inv(H)
+        se = math.sqrt(cov[1, 1])
+        M[f"trendadj_{name}_or"] = f"{math.exp(10 * b[1]):.2f}"
+        M[f"trendadj_{name}_lo"] = f"{math.exp(10 * (b[1] - 1.96 * se)):.2f}"
+        M[f"trendadj_{name}_hi"] = f"{math.exp(10 * (b[1] + 1.96 * se)):.2f}"
+        M[f"trendadj_{name}_p"] = f"{2 * norm.sf(abs(b[1] / se)):.2g}"
+        M[f"trendadj_{name}_logn_or"] = f"{math.exp(math.log(2) * b[2]):.2f}"  # per doubling of the number of tests
+        se2 = math.sqrt(cov[2, 2])
+        M[f"trendadj_{name}_logn_lo"] = f"{math.exp(math.log(2) * (b[2] - 1.96 * se2)):.2f}"
+        M[f"trendadj_{name}_logn_hi"] = f"{math.exp(math.log(2) * (b[2] + 1.96 * se2)):.2f}"
+
+
 if __name__ == "__main__":
     random_sample()
     trend()
+    trend_adjusted()
+    sizes_2x2()
+    error_classes()
+    sources_table()
+    per_test_rates()
+    montecarlo_probabilities()
+    misuse()
+    other_causes()
+    frame()
+    weighted_rows()
+    second_check()
     fig_hero()
     fig_pvalues()
     fig_times()
@@ -1096,5 +1588,6 @@ if __name__ == "__main__":
     fig_outcomes()
     table_twoway()
     table_bounds()
+    examples()
     numbers()
     print(json.dumps({k: v for k, v in M.items()}, default=str)[:3000])

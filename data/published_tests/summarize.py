@@ -43,7 +43,7 @@ L += [f"- Rows: **{len(R)}** tests from **{len({r['doi'] for r in R})}** papers;
       f"- Rows without public counts (counts_public = false; size, method and tool times on a synthetic table of "
       f"that size): **{len(SIZE)}** tests from **{len({r['doi'] for r in SIZE})}** papers. "
       "All other numbers below use only the rows with counts.",
-      f"- Rows with counts rebuilt (not transcribed): {sum(1 for r in R if (r['data_source'] or '').startswith('rebuilt'))}.",
+      f"- Rows with counts rebuilt (not all transcribed, column counts_rebuilt; not checked): {sum(1 for r in R if r.get('counts_rebuilt') is True)}.",
       f"- Rows where the computation did not finish or failed: "
       f"{sum(1 for r in R if (r['extra'] or {}).get('compute_error'))}.", ""]
 
