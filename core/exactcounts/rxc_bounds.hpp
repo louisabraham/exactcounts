@@ -2,7 +2,7 @@
 // Header-only, C++17. Used by table_rxc (rxc.hpp) when the exact search
 // stops; experiments/bounds/README.md has the proofs.
 //
-// The statistic is T = sum_ij g_ij(x_ij) (Pearson X^2 or sum log x_ij!) and
+// The statistic is T = sum_ij g_ij(x_ij) (Pearson X^2, sum log x_ij! or sum x_ij log x_ij) and
 // p = P(T >= lim | totals). There are two bounds: Young's bound (cheap, good
 // when p is far below the level) and the Fourier method (good when p is near
 // the level or above it). Both use the same two facts:
@@ -49,6 +49,7 @@
 #include <utility>
 #include <vector>
 
+#include "control.hpp"
 #include "fft.hpp"
 #ifdef RXCB_TRACE
 #include <cstdio>
@@ -92,6 +93,7 @@ struct Prob {
   Clock::time_point deadline;
   mutable long long work = 0;
   void tick() const {
+    check_interrupt();
     if (has_deadline && Clock::now() > deadline) throw Stop();
   }
   double G(int i, int j, int x) const { return (*g)[i][j][x]; }

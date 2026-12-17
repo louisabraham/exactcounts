@@ -1,5 +1,5 @@
 // Barnard and Boschloo unconditional exact tests for 2 x 2 tables
-// (header-only, C++17). Port of prototypes/unconditional/fast_unconditional.py.
+// (header-only, C++17).
 //
 // Table layout as scipy.stats.barnard_exact / boschloo_exact: the two
 // columns are the two samples (sizes n1 = t[0][0] + t[1][0],
@@ -10,7 +10,11 @@
 // Thus P(pi) = sum_x1 b(x1; n1, pi) [F2(a) + S2(b)] costs O(n1 + n2) per pi.
 // The p-value is max over pi in [0, 1] of P(pi): grid (uniform + Chebyshev
 // points, ends included, symmetric) then golden-section refinement of the
-// best local maxima to 1e-10 in pi.
+// best local maxima to 1e-10 in pi. As for SciPy, the maximum over pi is not
+// certified. The result names the method "unconditional".
+//
+// max_seconds (0: no limit): each evaluation of P(pi) checks the time limit;
+// at the limit the call throws TimeLimit. The total count must be at most 1e8.
 #pragma once
 
 #include <algorithm>
@@ -22,6 +26,8 @@
 #include <utility>
 #include <vector>
 
+#include "control.hpp"
+#include "lpmf.hpp"
 #include "result.hpp"
 
 namespace exactcounts {
@@ -97,45 +103,8 @@ inline int first_true(Pred pred, int n) {
 
 // ---- Loader's saddle-point binomial / hypergeometric densities (log) ----
 
-// stirlerr(n) = log(n!) - log(sqrt(2 pi n) (n/e)^n), n integer >= 1.
-inline double stirlerr(double n) {
-  static constexpr double tab[16] = {
-      0.0,
-      0.08106146679532725821967, 0.04134069595540929409382,
-      0.02767792568499833914878, 0.02079067210376509311152,
-      0.01664469118982119216319, 0.01387612882307074799874,
-      0.01189670994589177009505, 0.01041126526197209649747,
-      0.00925546218271273291772, 0.00833056343336287125646,
-      0.00757367548795184079497, 0.00694284010720952986566,
-      0.00640899418800420706843, 0.00595137011275884773562,
-      0.00555473355196280137103};
-  const double S0 = 1.0 / 12, S1 = 1.0 / 360, S2 = 1.0 / 1260,
-               S3 = 1.0 / 1680, S4 = 1.0 / 1188;
-  if (n <= 15.0) return tab[int(n)];
-  const double nn = n * n;
-  if (n > 500) return (S0 - S1 / nn) / n;
-  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
-  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
-  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
-}
-
-// bd0(x, np) = x log(x / np) + np - x, computed without cancellation.
-inline double bd0(double x, double np) {
-  if (std::fabs(x - np) < 0.1 * (x + np)) {
-    double v = (x - np) / (x + np);
-    double s = (x - np) * v;
-    if (std::fabs(s) < std::numeric_limits<double>::min()) return s;
-    double ej = 2 * x * v;
-    v = v * v;
-    for (int j = 1; j < 1000; ++j) {
-      ej *= v;
-      double s1 = s + ej / (2 * j + 1);
-      if (s1 == s) return s1;
-      s = s1;
-    }
-  }
-  return x * std::log(x / np) + np - x;
-}
+using detail_lpmf::bd0;       // lpmf.hpp
+using detail_lpmf::stirlerr;
 
 // log of the binomial pmf at x for (n, p), q = 1 - p.
 inline double log_dbinom_raw(double x, double n, double p, double q) {
@@ -269,10 +238,13 @@ class Evaluator {
         w1_(R.n1 + 1), f2_(R.n2 + 1), F_(R.n2 + 2), S_(R.n2 + 2) {}
 
   std::int64_t evaluations() const { return count_; }
+  const Deadline* dl = nullptr;  // TimeLimit when passed
 
   // log P(pi) = log sum over the rejection set of b(x1; n1, pi) b(x2; n2, pi).
   double operator()(double pi) {
     ++count_;
+    if (dl ? dl->passed() : (check_interrupt(), false))
+      throw TimeLimit(time_limit_message("barnard_test and boschloo_test"));
     const int n1 = R_.n1, n2 = R_.n2;
     if (pi <= 0) return R_.contains(0, 0) ? 0.0 : kNegInf;
     if (pi >= 1) return R_.contains(n1, n2) ? 0.0 : kNegInf;
@@ -414,9 +386,13 @@ inline void check_table(const std::vector<std::vector<int>>& t, int n) {
   if (n <= 0) throw std::invalid_argument("n must be strictly positive");
   if (t.size() != 2 || t[0].size() != 2 || t[1].size() != 2)
     throw std::invalid_argument("table must be 2 x 2");
+  long long total = 0;
   for (const auto& r : t)
-    for (int v : r)
-      if (v < 0) throw std::invalid_argument("table values must be >= 0");
+    for (int v : r) {
+      if (v < 0) throw std::invalid_argument("counts must be >= 0");
+      total += v;
+    }
+  if (total > 100000000LL) throw std::invalid_argument("the total count must be at most 1e8");
 }
 
 inline void check_alternative(const std::string& alt) {
@@ -426,8 +402,9 @@ inline void check_alternative(const std::string& alt) {
 }
 
 inline TestResult maximize_set(const RejectionSet& R, double stat, int n,
-                               const std::string& method) {
+                               const std::string& method, const Deadline* dl = nullptr) {
   Evaluator f(R);
+  f.dl = dl;
   const double lp = maximize_log_p(f, R.n1, R.n2, n);
   const double p = std::min(1.0, std::max(0.0, std::exp(lp)));
   return exact_result(stat, p, f.evaluations(), method);
@@ -435,22 +412,29 @@ inline TestResult maximize_set(const RejectionSet& R, double stat, int n,
 
 }  // namespace detail_unconditional
 
+// The note of the results: the maximum over pi is not certified.
+constexpr const char* kUncondNote = "maximum over the nuisance parameter found on a grid, not certified";
+
 // Barnard's unconditional exact test (Wald statistic, pooled or unpooled
-// variance), as scipy.stats.barnard_exact. Columns are the two samples.
+// variance), as scipy.stats.barnard_exact. Columns are the two binomial samples
+// of the 2 x 2 table. max_seconds: 0 or infinite for no limit.
 inline TestResult barnard(const std::vector<std::vector<int>>& table,
                           const std::string& alternative = "two-sided",
-                          bool pooled = true, int n = 32) {
+                          bool pooled = true, int n = 32, double max_seconds = 0) {
   namespace d = detail_unconditional;
   d::check_table(table, n);
   d::check_alternative(alternative);
+  check_max_seconds(max_seconds);
   const int n1 = table[0][0] + table[1][0], n2 = table[0][1] + table[1][1];
   if (n1 == 0 || n2 == 0)
-    return exact_result(std::numeric_limits<double>::quiet_NaN(), 1.0, 0,
-                        "barnard");
+    return exact_result(std::numeric_limits<double>::quiet_NaN(), 1.0, 0, "trivial");
   double stat = 0;
   const d::RejectionSet R = d::barnard_set(n1, n2, table[0][0], table[0][1],
                                            alternative, pooled, &stat);
-  return d::maximize_set(R, stat, n, "barnard");
+  const Deadline dl(max_seconds);
+  TestResult r = d::maximize_set(R, stat, n, "bypass", dl.active ? &dl : nullptr);
+  r.note = kUncondNote;
+  return r;
 }
 
 // Boschloo's unconditional exact test (Fisher one-sided p-value as the
@@ -458,26 +442,31 @@ inline TestResult barnard(const std::vector<std::vector<int>>& table,
 // one-sided p-value (statistic of that side).
 inline TestResult boschloo(const std::vector<std::vector<int>>& table,
                            const std::string& alternative = "two-sided",
-                           int n = 32) {
+                           int n = 32, double max_seconds = 0) {
   namespace d = detail_unconditional;
   d::check_table(table, n);
   d::check_alternative(alternative);
+  check_max_seconds(max_seconds);
   const int n1 = table[0][0] + table[1][0], n2 = table[0][1] + table[1][1];
   if (n1 == 0 || n2 == 0) {
     const double nan = std::numeric_limits<double>::quiet_NaN();
-    return exact_result(nan, nan, 0, "boschloo");
+    return exact_result(nan, nan, 0, "trivial");
   }
   if (alternative == "two-sided") {
-    TestResult rl = boschloo(table, "less", n);
-    TestResult rg = boschloo(table, "greater", n);
+    const Deadline dl(max_seconds);
+    TestResult rl = boschloo(table, "less", n, max_seconds);
+    TestResult rg = boschloo(table, "greater", n, dl.active ? std::max(dl.left(), 1e-9) : 0.0);
     TestResult r = rl.pvalue < rg.pvalue ? rl : rg;
-    return exact_result(r.statistic, std::min(1.0, 2 * r.pvalue),
-                        rl.work + rg.work, "boschloo");
+    return exact_result(r.statistic, std::min(1.0, 2 * r.pvalue), rl.work + rg.work, "bypass",
+                        kUncondNote);
   }
   double lstat = 0;
   const d::RejectionSet R = d::boschloo_set(
       n1, n2, table[0][0], table[0][1], alternative == "less", &lstat);
-  return d::maximize_set(R, std::exp(lstat), n, "boschloo");
+  const Deadline dl(max_seconds);
+  TestResult r = d::maximize_set(R, std::exp(lstat), n, "bypass", dl.active ? &dl : nullptr);
+  r.note = kUncondNote;
+  return r;
 }
 
 }  // namespace exactcounts

@@ -71,12 +71,10 @@ static void test_tracker(std::mt19937 &rng) {
     const int n = 50 + static_cast<int>(std::pow(10.0, 1.0 + 3.0 * U(rng)));
     const double w = 0.02 + 0.96 * U(rng);
     const int c0 = 10 + static_cast<int>(U(rng) * n), c1 = 10 + static_cast<int>(U(rng) * n);
-    const auto &tab = multinomial::cached_tables();
-    const_cast<multinomial::LogTables &>(tab).ensure(std::max(n, c0 + c1));
     detail_tails::TailTracker<multinomial::BinomLaw> tb[2];
     detail_tails::TailTracker<detail_table2k::HypLaw> th[2];
     for (int u = 0; u < 2; ++u) {
-      tb[u].law.init(w, 1.0 - w, tab.h.data());
+      tb[u].law.init(w, 1.0 - w);
       tb[u].upper = u == 1;
       th[u].law.c0 = c0;
       th[u].law.c1 = c1;
@@ -157,7 +155,7 @@ static double enum_pvalue(const Vec &p, const IVec &x, const std::string &stat, 
 
 static double mn_pvalue(TailMethod m, const Vec &p, const IVec &x, const std::string &stat) {
   tail_method_option = m;
-  const double v = multinomial::pvalue(p, x, stat, 2.0 / 3.0, "rows").pvalue;
+  const double v = multinomial::pvalue(p, x, stat, 2.0 / 3.0, "bypass").pvalue;
   tail_method_option = TailMethod::Auto;
   return v;
 }
@@ -329,7 +327,7 @@ static void test_enumeration(std::mt19937 &rng) {
         char what[200];
         std::snprintf(what, sizeof what, "k=%d n=%d %s lam=%.2g p=%.3g", k, n, st.name, st.lam,
                       E.tail[f].hi);
-        for (const char *m : {"rows", "mitm"})
+        for (const char *m : {"bypass", "mitm"})
           for (TailMethod tm : {TailMethod::Direct, TailMethod::Update}) {
             tail_method_option = tm;
             const multinomial::PValueResult r = multinomial::pvalue(p, x, st.name, st.lam, m);
@@ -345,7 +343,7 @@ static void test_enumeration(std::mt19937 &rng) {
         const double t = 0.5 * (E.items[g].T + E.items[g > 0 ? g - 1 : 0].T);
         if (g > 0 && E.items[g].T - E.items[g - 1].T < 1e-9 * (1.0 + std::abs(t))) continue;
         const size_t h = E.first(t);
-        for (const char *m : {"rows", "mitm"}) {
+        for (const char *m : {"bypass", "mitm"}) {
           check_dd(multinomial::power(p, q, n, t, st.name, st.lam, m), E.tail_q[h],
                    std::string("power, ") + m, what);
           check_rel(multinomial::cdf(p, n, t, st.name, st.lam, m) + E.tail[h].hi, 1.0, 1e-12,
@@ -355,7 +353,7 @@ static void test_enumeration(std::mt19937 &rng) {
       // critical values: the smallest t with P(T >= t) <= alpha
       for (double alpha : {0.3, 0.05, 1e-4, 1e-12}) {
         if (alpha < 0.01 && k == 8) continue;  // time
-        for (const char *m : {"rows", "mitm"}) {
+        for (const char *m : {"bypass", "mitm"}) {
           const double t = multinomial::critical_value(p, n, alpha, st.name, st.lam, m);
           const size_t i = E.first(t);
           ++checks;
@@ -428,14 +426,18 @@ static void test_enumeration(std::mt19937 &rng) {
   auto throws = [](const Vec &p, const IVec &x, const char *m) {
     try {
       multinomial::pvalue(p, x, "chisq", 1.0, m);
-    } catch (const std::runtime_error &) {
+    } catch (const std::invalid_argument &) {
       return true;
     }
     return false;
   };
-  checks += 3;
-  if (!throws({0.5, 0.5}, {3, 4}, "bb") || !throws({0.5, 0.5, 0.0}, {3, 4, 0}, "auto") ||
-      throws({0.5, 0.5}, {3, 4}, "rows")) {
+  checks += 4;
+  // p_i = 0 with x_i = 0: the category is removed; with x_i > 0: p = 0
+  const auto z0 = multinomial::pvalue({0.5, 0.5, 0.0}, {3, 4, 0}, "chisq", 1.0, "auto");
+  const auto z1 = multinomial::pvalue({0.5, 0.5, 0.0}, {3, 4, 1}, "chisq", 1.0, "auto");
+  const auto z2 = multinomial::pvalue({0.5, 0.5}, {3, 4}, "chisq", 1.0, "auto");
+  if (!throws({0.5, 0.5}, {3, 4}, "bb") || !throws({0.5, 0.5, -0.1}, {3, 4, 0}, "auto") ||
+      throws({0.5, 0.5}, {3, 4}, "bypass") || !(z0.pvalue == z2.pvalue && z1.pvalue == 0.0)) {
     ++failures;
     std::printf("FAIL checks of the arguments\n");
   }

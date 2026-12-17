@@ -29,7 +29,7 @@ static void check(bool ok, const std::string &what) {
   }
 }
 
-// A result of cvm_1sample / cvm_2sample against the enumeration `ex`.
+// A result of cvm_counts / cvm_table against the enumeration `ex`.
 static int n_cvm = 0, n_cvm_exact = 0, n_cvm_fft = 0;
 static double max_err_cvm = 0, max_err_watson = 0;
 
@@ -43,7 +43,7 @@ static void check_sum(const TestResult &c, double ex, const std::string &m, cons
     max_err_cvm = std::max(max_err_cvm, std::fabs(c.pvalue - ex));
     check(c.p_lower == c.p_upper && std::fabs(c.pvalue - ex) <= 1e-13, tag + " exact" + val);
   }
-  check(m != "grid" || c.method == "markov-chain-grid-dp", tag + " method");
+  check(m != "binning" || !c.exact, tag + " method");
 }
 
 // ---------------------------------------------------------------- enumeration
@@ -278,24 +278,24 @@ int main() {
         const std::string tag = "k=" + std::to_string(k) + " n=" + std::to_string(n) +
                                 " x=" + desc(x);
         // KS
-        TestResult r = ks_1sample(x, p);
+        TestResult r = ks_counts(x, p);
         double e = tail(p, n, r.statistic, [&](const IVec &z) { return st_ks(z, p); });
         max_err_ks = std::max(max_err_ks, std::fabs(e - r.pvalue));
-        check(std::fabs(e - r.pvalue) <= tolx, "ks_1sample " + tag);
+        check(std::fabs(e - r.pvalue) <= tolx, "ks_counts " + tag);
         // CvM / AD with both weights
         for (std::string st : {"cvm", "ad"})
           for (std::string w : {"t", "p"}) {
             Vec a = weights(p, st, w);
-            TestResult b = cvm_1sample(x, p, st, w, 500);
+            TestResult b = cvm_counts(x, p, st, w, 500);
             double ex = tail(p, n, b.statistic, [&](const IVec &z) { return st_quad(z, p, a); });
             check(b.p_lower <= ex + tolb && ex <= b.p_upper + tolb && b.p_lower <= b.p_upper,
-                  "cvm_1sample " + st + "/" + w + " " + tag + " lo=" + std::to_string(b.p_lower) +
+                  "cvm_counts " + st + "/" + w + " " + tag + " lo=" + std::to_string(b.p_lower) +
                       " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
             // each method and several sizes: bounds; exact results are equal to the enumeration
-            for (std::string m : {"grid", "auto"})
+            for (std::string m : {"binning", "auto"})
               for (int g : {2, 7, 40, 5000}) {
-                TestResult c = cvm_1sample(x, p, st, w, g, m);
-                check_sum(c, ex, m, "cvm_1sample " + st + "/" + w + " " + m + " grid=" +
+                TestResult c = cvm_counts(x, p, st, w, g, m);
+                check_sum(c, ex, m, "cvm_counts " + st + "/" + w + " " + m + " grid=" +
                                         std::to_string(g) + " " + tag);
                 if (m == "auto" && g == 5000) {
                   ++n_cvm;
@@ -308,7 +308,7 @@ int main() {
                     detail_ordered::cvm1_bounds(b.statistic, q, detail_ordered::cls_weights(q, st, w),
                                                 n, g, m, wk, 1);
                 check(f.lo <= ex + tolb && ex <= f.hi + tolb && f.lo <= f.hi,
-                      "cvm_1sample fft " + st + "/" + w + " " + m + " grid=" + std::to_string(g) +
+                      "cvm_counts fft " + st + "/" + w + " " + m + " grid=" + std::to_string(g) +
                           " " + tag + " lo=" + std::to_string(f.lo) + " ex=" + std::to_string(ex) +
                           " hi=" + std::to_string(f.hi));
                 n_cvm_fft += f.fft;
@@ -316,46 +316,46 @@ int main() {
           }
         // Watson
         {
-          TestResult b = watson_1sample(x, p, 2e6, "grid");
+          TestResult b = watson_counts(x, p, 2e6, "binning");
           double ex = tail(p, n, b.statistic, [&](const IVec &z) { return st_watson(z, p); });
           check(b.p_lower <= ex + tolb && ex <= b.p_upper + tolb && !b.exact &&
-                    b.method == "markov-chain-grid-dp",
-                "watson_1sample " + tag + " lo=" + std::to_string(b.p_lower) +
+                    !b.exact,
+                "watson_counts " + tag + " lo=" + std::to_string(b.p_lower) +
                     " ex=" + std::to_string(ex) + " hi=" + std::to_string(b.p_upper));
           // lists of points: exact
           {
             const std::string m = "auto";
-            TestResult l = watson_1sample(x, p, 2e6, m);
+            TestResult l = watson_counts(x, p, 2e6, m);
             max_err_watson = std::max(max_err_watson, std::fabs(l.pvalue - ex));
-            check(l.exact && l.method == "markov-chain-list-dp" && l.p_lower == l.p_upper &&
+            check(l.exact && l.method == "dp" && l.p_lower == l.p_upper &&
                       std::fabs(l.pvalue - ex) <= tolx,
-                  "watson_1sample " + m + " " + tag + " p=" + std::to_string(l.pvalue) +
+                  "watson_counts " + m + " " + tag + " p=" + std::to_string(l.pvalue) +
                       " ex=" + std::to_string(ex));
           }
           // too many pairs for the lists: "auto" gives the bounds of the grid
           if (k >= 5 && n >= 15) {
-            TestResult a = watson_1sample(x, p, 1000, "auto");
-            check(a.method == "markov-chain-grid-dp" && a.p_lower <= ex + tolb && ex <= a.p_upper + tolb,
-                  "watson_1sample auto, small cells " + tag);
+            TestResult a = watson_counts(x, p, 1000, "auto");
+            check(!a.exact && a.p_lower <= ex + tolb && ex <= a.p_upper + tolb,
+                  "watson_counts auto, small cells " + tag);
           }
         }
         // Brown's U_d^2: lists exact, grid an upper bound (from Watson's U^2)
         {
-          TestResult l = watson_1sample(x, p, 2e6, "auto", "brown");
+          TestResult l = watson_counts(x, p, 2e6, "auto", "brown");
           const double ex = tail(p, n, l.statistic, [&](const IVec &z) { return st_brown(z, p); });
           check(std::fabs(l.statistic - st_brown(x, p)) <= 1e-12 * (1 + l.statistic), "brown statistic " + tag);
           check(l.exact && std::fabs(l.pvalue - ex) <= tolx,
-                "watson_1sample brown lists " + tag + " p=" + std::to_string(l.pvalue) + " ex=" + std::to_string(ex));
-          TestResult g = watson_1sample(x, p, 2e6, "grid", "brown");
+                "watson_counts brown lists " + tag + " p=" + std::to_string(l.pvalue) + " ex=" + std::to_string(ex));
+          TestResult g = watson_counts(x, p, 2e6, "binning", "brown");
           check(!g.exact && g.p_lower == 0 && ex <= g.p_upper + tolb,
-                "watson_1sample brown grid " + tag + " hi=" + std::to_string(g.p_upper) + " ex=" + std::to_string(ex));
+                "watson_counts brown grid " + tag + " hi=" + std::to_string(g.p_upper) + " ex=" + std::to_string(ex));
         }
         // max z, with and without the continuity correction
         for (bool cc : {true, false}) {
-          TestResult m = maxz_1sample(x, p, cc);
+          TestResult m = maxz_counts(x, p, cc);
           double ex = tail(p, n, m.statistic, [&](const IVec &z) { return st_maxz(z, p, cc); });
           max_err_maxz = std::max(max_err_maxz, std::fabs(ex - m.pvalue));
-          check(std::fabs(ex - m.pvalue) <= tolx, "maxz_1sample " + tag);
+          check(std::fabs(ex - m.pvalue) <= tolx, "maxz_counts " + tag);
         }
         // box (multinomial)
         {
@@ -385,7 +385,7 @@ int main() {
       IVec cnt(k);
       for (int i = 0; i < k; ++i) cnt[i] = x[i] + y[i];
       const std::string tag = "x=" + desc(x) + " y=" + desc(y);
-      TestResult r = ks_2sample(x, y);
+      TestResult r = ks_table(x, y);
       double ex = 0;
       enum_hyper(cnt, n1, [&](const IVec &z, double pr) {
         IVec w(k);
@@ -393,9 +393,9 @@ int main() {
         if (st_ks2(z, w) >= r.statistic * (1 - 1e-9)) ex += pr;
       });
       max_err_ks2 = std::max(max_err_ks2, std::fabs(ex - r.pvalue));
-      check(std::fabs(ex - r.pvalue) <= tolx, "ks_2sample " + tag);
+      check(std::fabs(ex - r.pvalue) <= tolx, "ks_table " + tag);
 
-      TestResult c = cvm_2sample(x, y, 500);
+      TestResult c = cvm_table(x, y, 500);
       double exc = 0;
       enum_hyper(cnt, n1, [&](const IVec &z, double pr) {
         IVec w(k);
@@ -403,12 +403,12 @@ int main() {
         if (st_cvm2(z, w) >= c.statistic * (1 - 1e-9)) exc += pr;
       });
       check(c.p_lower <= exc + tolb && exc <= c.p_upper + tolb,
-            "cvm_2sample " + tag + " lo=" + std::to_string(c.p_lower) +
+            "cvm_table " + tag + " lo=" + std::to_string(c.p_lower) +
                 " ex=" + std::to_string(exc) + " hi=" + std::to_string(c.p_upper));
-      for (std::string m : {"grid", "auto"})
+      for (std::string m : {"binning", "auto"})
         for (int g : {2, 7, 40, 5000}) {
-          TestResult c2 = cvm_2sample(x, y, g, m);
-          check_sum(c2, exc, m, "cvm_2sample " + m + " grid=" + std::to_string(g) + " " + tag);
+          TestResult c2 = cvm_table(x, y, g, m);
+          check_sum(c2, exc, m, "cvm_table " + m + " grid=" + std::to_string(g) + " " + tag);
           if (m == "auto" && g == 5000) {
             ++n_cvm;
             n_cvm_exact += c2.exact;
@@ -418,7 +418,7 @@ int main() {
           std::int64_t wk = 0;
           const detail_ordered::SumBounds f = detail_ordered::cvm2_bounds(x, y, g, m, wst, wk, 1);
           check(f.lo <= exc + tolb && exc <= f.hi + tolb && f.lo <= f.hi,
-                "cvm_2sample fft " + m + " grid=" + std::to_string(g) + " " + tag +
+                "cvm_table fft " + m + " grid=" + std::to_string(g) + " " + tag +
                     " lo=" + std::to_string(f.lo) + " ex=" + std::to_string(exc) +
                     " hi=" + std::to_string(f.hi));
           n_cvm_fft += f.fft;
@@ -450,49 +450,49 @@ int main() {
       const std::string tag = "k=" + std::to_string(k) + " x=" + desc(x);
       Vec a = weights(p, "cvm", "t");
       double ex = -1;
-      for (std::string m : {"grid", "auto"})
+      for (std::string m : {"binning", "auto"})
         for (int g : {3, 30, 20000}) {
-          TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
+          TestResult c = cvm_counts(x, p, "cvm", "t", g, m);
           if (ex < 0) ex = tail(p, n, c.statistic, [&](const IVec &z) { return st_quad(z, p, a); });
-          check_sum(c, ex, m, "cvm_1sample " + m + " grid=" + std::to_string(g) + " " + tag);
-          if (m == "auto") n_auto_grid += c.method == "markov-chain-grid-dp";
-          if (g == 20000 && m != "grid") check(c.exact, "exact with a large grid " + tag);
+          check_sum(c, ex, m, "cvm_counts " + m + " grid=" + std::to_string(g) + " " + tag);
+          if (m == "auto") n_auto_grid += !c.exact;
+          if (g == 20000 && m != "binning") check(c.exact, "exact with a large grid " + tag);
         }
     }
   }
   check(n_auto_grid > 0, "auto: grid when the lists are full");
   // W = 0: p = 1
   {
-    TestResult c = cvm_1sample({2, 2, 2, 2}, {0.25, 0.25, 0.25, 0.25});
-    check(c.pvalue == 1.0 && c.p_lower == 1.0, "cvm_1sample W = 0");
+    TestResult c = cvm_counts({2, 2, 2, 2}, {0.25, 0.25, 0.25, 0.25});
+    check(c.pvalue == 1.0 && c.p_lower == 1.0, "cvm_counts W = 0");
   }
   // larger cases: the methods agree, and the bounds become narrower
   {
     Vec p = rand_p(7, false);
     IVec x = rand_x(p, 150, 0.4);
     double lo = 0, hi = 1, wprev = 1;
-    for (std::string m : {"grid", "auto"})
+    for (std::string m : {"binning", "auto"})
       for (int g : {50, 400, 3200}) {
-        TestResult c = cvm_1sample(x, p, "cvm", "t", g, m);
+        TestResult c = cvm_counts(x, p, "cvm", "t", g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
-              "cvm_1sample large: bounds of " + m + " grid=" + std::to_string(g) + " overlap the others");
+              "cvm_counts large: bounds of " + m + " grid=" + std::to_string(g) + " overlap the others");
         lo = std::max(lo, c.p_lower);
         hi = std::min(hi, c.p_upper);
-        if (g > 50) check(c.p_upper - c.p_lower < wprev, "cvm_1sample large: narrower with a larger grid");
+        if (g > 50) check(c.p_upper - c.p_lower < wprev, "cvm_counts large: narrower with a larger grid");
         wprev = c.p_upper - c.p_lower;
       }
-    check(hi - lo < 2e-3, "cvm_1sample large: width");
+    check(hi - lo < 2e-3, "cvm_counts large: width");
     IVec y = rand_x(p, 120, 0.0);
     lo = 0, hi = 1;
-    for (std::string m : {"grid", "auto"})
+    for (std::string m : {"binning", "auto"})
       for (int g : {50, 400, 3200}) {
-        TestResult c = cvm_2sample(x, y, g, m);
+        TestResult c = cvm_table(x, y, g, m);
         check(c.p_lower <= hi + 1e-12 && c.p_upper >= lo - 1e-12 && c.p_lower <= c.p_upper,
-              "cvm_2sample large: bounds of " + m + " grid=" + std::to_string(g) + " overlap the others");
+              "cvm_table large: bounds of " + m + " grid=" + std::to_string(g) + " overlap the others");
         lo = std::max(lo, c.p_lower);
         hi = std::min(hi, c.p_upper);
       }
-    check(hi - lo < 2e-3, "cvm_2sample large: width");
+    check(hi - lo < 2e-3, "cvm_table large: width");
   }
 
   // ---- the grid with one FFT per step against the direct sums: larger cases, p from about
@@ -510,8 +510,8 @@ int main() {
         const Vec a = detail_ordered::cls_weights(q, st, "t");
         const double wv = detail_ordered::quad_stat(x, q, a);
         std::int64_t wk = 0;
-        const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "grid", wk, 0);
-        const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "grid", wk, 1);
+        const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "binning", wk, 0);
+        const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "binning", wk, 1);
         const auto d2 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "auto", wk, -1);
         const std::string tag = "cvm fft/direct k=" + std::to_string(k) + " n=" + std::to_string(n) +
                                 " " + st + " [" + std::to_string(d0.lo) + ", " + std::to_string(d0.hi) +
@@ -525,8 +525,8 @@ int main() {
       IVec y = rand_x(p, n / 2 + 37, 0.0);
       double wv = 0;
       std::int64_t wk = 0;
-      const auto e0 = detail_ordered::cvm2_bounds(x, y, 2048, "grid", wv, wk, 0);
-      const auto e1 = detail_ordered::cvm2_bounds(x, y, 2048, "grid", wv, wk, 1);
+      const auto e0 = detail_ordered::cvm2_bounds(x, y, 2048, "binning", wv, wk, 0);
+      const auto e1 = detail_ordered::cvm2_bounds(x, y, 2048, "binning", wv, wk, 1);
       check(e1.fft && e1.fft_err < 1e-9 && std::fabs(e1.lo - e0.lo) <= 2 * e1.fft_err + 1e-9 * e0.lo &&
                 std::fabs(e1.hi - e0.hi) <= 2 * e1.fft_err + 1e-9 * e0.hi,
             "cvm2 fft/direct k=" + std::to_string(k) + " n=" + std::to_string(n) + " [" +
@@ -544,8 +544,8 @@ int main() {
       const Vec a = detail_ordered::cls_weights(q, "cvm", "t");
       const double wv = detail_ordered::quad_stat(x, q, a);
       std::int64_t wk = 0;
-      const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "grid", wk, 0);
-      const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "grid", wk, 1);
+      const auto d0 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "binning", wk, 0);
+      const auto d1 = detail_ordered::cvm1_bounds(wv, q, a, 5000, 4096, "binning", wk, 1);
       check(d0.hi < 1e-6 && d1.fft && d1.lo <= d0.hi && d0.lo <= d1.hi &&
                 std::fabs(d1.lo - d0.lo) <= 2 * d1.fft_err + 1e-9 * d0.lo &&
                 std::fabs(d1.hi - d0.hi) <= 2 * d1.fft_err + 1e-9 * d0.hi,
@@ -563,19 +563,19 @@ int main() {
     }
     return false;
   };
-  check(throws([] { ks_1sample({1, 2}, {0.5, 0.3, 0.2}); }), "throw: length");
-  check(throws([] { ks_1sample({1, -2, 3}, {0.5, 0.3, 0.2}); }), "throw: negative count");
-  check(throws([] { ks_1sample({0, 0, 0}, {0.5, 0.3, 0.2}); }), "throw: n = 0");
-  check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "xx"); }), "throw: stat");
-  check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "xx"); }), "throw: method");
-  check(throws([] { cvm_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "lists"); }), "throw: removed method");
-  check(throws([] { cvm_2sample({1, 2, 3}, {3, 2, 1}, 100, "xx"); }), "throw: method (two samples)");
-  check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "xx"); }), "throw: method (Watson)");
-  check(throws([] { watson_1sample({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "auto", "xx"); }), "throw: variant (Watson)");
-  check(throws([] { maxz_1sample({1, 2, 3}, {1.0, 0.0, 0.0}); }), "throw: maxz p");
+  check(throws([] { ks_counts({1, 2}, {0.5, 0.3, 0.2}); }), "throw: length");
+  check(throws([] { ks_counts({1, -2, 3}, {0.5, 0.3, 0.2}); }), "throw: negative count");
+  check(throws([] { ks_counts({0, 0, 0}, {0.5, 0.3, 0.2}); }), "throw: n = 0");
+  check(throws([] { cvm_counts({1, 2, 3}, {0.5, 0.3, 0.2}, "xx"); }), "throw: stat");
+  check(throws([] { cvm_counts({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "xx"); }), "throw: method");
+  check(throws([] { cvm_counts({1, 2, 3}, {0.5, 0.3, 0.2}, "cvm", "t", 100, "lists"); }), "throw: removed method");
+  check(throws([] { cvm_table({1, 2, 3}, {3, 2, 1}, 100, "xx"); }), "throw: method (two samples)");
+  check(throws([] { watson_counts({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "xx"); }), "throw: method (Watson)");
+  check(throws([] { watson_counts({1, 2, 3}, {0.5, 0.3, 0.2}, 1e6, "auto", "xx"); }), "throw: variant (Watson)");
+  check(throws([] { maxz_counts({1, 2, 3}, {1.0, 0.0, 0.0}); }), "throw: maxz p");
   check(throws([] { box_hypergeometric({1, 2}, {1, 1}, 3); }), "throw: n > N");
 
-  std::printf("one-sample cases: %d; checks: %d; failures: %d\n", ncase, checks, failures);
+  std::printf("multinomial-count cases: %d; checks: %d; failures: %d\n", ncase, checks, failures);
   std::printf("max |error|: ks1 %.2e  ks2 %.2e  box_mult %.2e  box_hyper %.2e  maxz %.2e\n",
               max_err_ks, max_err_ks2, max_err_box, max_err_hbox, max_err_maxz);
   std::printf("cvm, lists with grid = 5000: exact in %d of %d cases; max |error| of the exact results %.2e\n",
