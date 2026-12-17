@@ -1,0 +1,167 @@
+[
+ {
+  "family": "t2k",
+  "shape": 3,
+  "n": 92682,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable int. The algorithm cannot proceed. Reduce the workspace, consider using 'simulate.p.value=TRUE' or another algorithm."
+ },
+ {
+  "family": "t2k",
+  "shape": 4,
+  "n": 92682,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable int. The algorithm cannot proceed. Reduce the workspace, consider using 'simulate.p.value=TRUE' or another algorithm."
+ },
+ {
+  "family": "t2k",
+  "shape": 20,
+  "n": 128,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "ok",
+   "ok"
+  ],
+  "kind": "failure",
+  "message": "integer overflow in exact computation"
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   3
+  ],
+  "n": 3922,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "FEXACT error 501. The hash table key cannot be computed because the largest key is larger than the largest representable int. The algorithm cannot proceed. Reduce the workspace, consider using 'simulate.p.value=TRUE' or another algorithm."
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   3,
+   10
+  ],
+  "n": 166,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "ok",
+   "ok"
+  ],
+  "kind": "failure",
+  "message": "integer overflow in exact computation"
+ },
+ {
+  "family": "rxc",
+  "shape": [
+   6,
+   6
+  ],
+  "n": 70,
+  "seed": 1,
+  "statuses": [
+   "ok",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "integer overflow in exact computation"
+ },
+ {
+  "family": "gof",
+  "shape": 4,
+  "n": 1923097,
+  "seed": 2,
+  "statuses": [
+   "ok",
+   "ok",
+   "error"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 5,
+  "n": 68438,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "ok"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 6,
+  "n": 4096,
+  "seed": 2,
+  "statuses": [
+   "ok",
+   "ok",
+   "error"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 8,
+  "n": 347,
+  "seed": 1,
+  "statuses": [
+   "ok",
+   "error",
+   "ok"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 16,
+  "n": 16,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
+ },
+ {
+  "family": "gof",
+  "shape": 20,
+  "n": 16,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
+ }
+]

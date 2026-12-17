@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-17",
+ "query": "\"<name>\" AND OPEN_ACCESS:y AND HAS_FT:y AND PUB_YEAR:[2006 TO 2026]",
+ "hits": {
+  "kstest": 128,
+  "ks_2samp": 43,
+  "cramervonmises": 0,
+  "barnard_exact": 0,
+  "boschloo_exact": 0,
+  "mannwhitneyu": 148,
+  "ks.test": 369
+ }
+}

@@ -52,6 +52,9 @@ for sh, nm in WORD.items():
     g = S["growth"][f"{sh}|0.001"]
     put(f"Grow{nm}N", g[-1]["N"], f"{sh.replace('|', ' x ')}, equal margins, X^2, p near 1e-3: largest N")
     put(f"Grow{nm}Merge", f"{g[-1]['merge']:.0f}", "the same: pairs / entries at this N")
+    put(f"Grow{nm}Tables", f"{g[-1]['per']:,.0f}".replace(",", "\\,"), "the same: partial tables per entry at this N")
+mx = max(S["merge_big"][f"{sh}|unequal|chisq|0.001"]["per"] for sh in WORD)
+put("TablesUnequalChisqMax", f"{mx:.2f}", "unequal margins, chisq, p near 1e-3: largest number of partial tables per entry, the four shapes")
 
 # ------------------------------------------------------------ 3: rank test
 R = S["ranks"]

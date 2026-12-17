@@ -1,0 +1,18 @@
+\begin{tabular}{@{}lrrrrrrrrr@{}}
+\toprule
+ & & \multicolumn{4}{c}{$p$ near $10^{-8}$} & \multicolumn{4}{c}{$p$ near $10^{-20}$} \\
+\cmidrule(lr){3-6}\cmidrule(l){7-10}
+ & & \multicolumn{2}{c}{Time (ms)} & \multicolumn{2}{c}{Relative error} & \multicolumn{2}{c}{Time (ms)} & \multicolumn{2}{c}{Relative error} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}\cmidrule(l){9-10}
+Test & $n$ & ours & existing & ours & existing & ours & existing & ours & existing \\
+\midrule
+$X^2$, $k = 3$ & 8\,192 & 0.065 & 0.39 & $5{\cdot}10^{-16}$ & $1{\cdot}10^{-3}$ & 0.096 & 0.82 & $6{\cdot}10^{-16}$ & $1{\cdot}10^{9}$ \\
+$X^2$, $k = 4$ & 800 & 0.88 & 3.7 & $1{\cdot}10^{-15}$ & $4{\cdot}10^{-4}$ & 2.4 & 4.4 & $2{\cdot}10^{-15}$ & $p<0$ \\
+$X^2$, $k = 5$ & 200 & 3.7 & 25 & $6{\cdot}10^{-16}$ & $1{\cdot}10^{-5}$ & 9.6 & 78 & $1{\cdot}10^{-16}$ & $1{\cdot}10^{7}$ \\
+$X^2$, $k = 6$ & 100 & 1.9 & 111 & $5{\cdot}10^{-16}$ & $9{\cdot}10^{-6}$ & 3.4 & 85 & $3{\cdot}10^{-15}$ & $p<0$ \\
+\midrule
+Fisher, $2 \times 4$ & 2\,000 & 0.94 & 7.8 & $4{\cdot}10^{-13}$ & $4{\cdot}10^{-11}$ & 2.6 & 17 & $3{\cdot}10^{-13}$ & $4{\cdot}10^{-11}$ \\
+Fisher, $3 \times 3$ & 600 & 2.9 & 73 & $2{\cdot}10^{-14}$ & $2{\cdot}10^{-11}$ & 8.0 & 151 & $8{\cdot}10^{-15}$ & $2{\cdot}10^{-11}$ \\
+Fisher, $3 \times 4$ & 160 & 18 & 131 & $6{\cdot}10^{-14}$ & $1{\cdot}10^{-11}$ & 36 & 165 & $6{\cdot}10^{-14}$ & $3{\cdot}10^{-12}$ \\
+\bottomrule
+\end{tabular}

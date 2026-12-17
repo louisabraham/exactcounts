@@ -16,6 +16,10 @@ SCRIPTS = [
     "ablation.py",       # Section 6: table_ablation.tex, numbers_ablation.tex
     "review4_numbers.py",  # Sections 3 and 4: measured costs of the tail pass, the merge and the rank test
     "fft_numbers.py",    # Section 3: binning with direct sums or with the FFT, and against Monte Carlo
+    "dpmitm_numbers.py",   # Section 3.3: operations divided by the bounds (figure of experiments/bench/dpmitm_dev)
+    "section3_numbers.py",  # Section 3.4 and 5.1: exact lists, Watson, X^2 with equal probabilities, checks of the protocol
+    "table_bounds_eval.py",  # Section 4.4: evaluation of the certified bounds of tables, fig_tbounds.pdf
+    "small_p_numbers.py",  # Sections 4.1 and 5: small p-values against exact enumeration, table_smallp.tex
 ]
 
 for s in SCRIPTS:

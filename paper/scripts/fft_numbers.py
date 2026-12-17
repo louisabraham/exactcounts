@@ -76,6 +76,10 @@ put("ExpCvmFft", f"{S['exponents']['cvm|fft']:.2f}", "the same, FFT")
 errs = [d["fft_err"] for d in pairs if d["fft_err"] > 0]
 put("ErrMin", sci(min(errs)), "smallest error bound of the FFT (absolute), all the runs")
 put("ErrMax", sci(max(errs)), "largest error bound of the FFT (absolute), all the runs")
+# ---- width of binning against the formula (k - 2) p log(1/p) / G (CvM, k = 10, direct sums)
+dev = max(abs(d["direct_width"] / (8 * d["p"] * math.log(1 / d["p"]) / d["G"]) - 1)
+          for d in pairs if d["kind"] in ("cvm", "cvm2"))
+put("WidthPct", f"{math.ceil(100 * dev):.0f}", "CvM, k = 10: largest relative difference (percent, rounded up) between the width and (k - 2) p log(1/p) / G")
 # ---- binning against Monte Carlo (width 1e-4 at p near 0.05)
 bm = S["binning_vs_montecarlo"]
 cv = sorted((v for k, v in bm.items() if k.startswith("mc|cvm")), key=lambda v: v["G"])

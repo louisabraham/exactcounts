@@ -100,6 +100,10 @@ def main():
         M[f"OptCostOurSum{w}"] = f"{t('ours|ours', n) / t('ours|scipy', n):.2g}"   # our optimizer, our sum
         d = time["ours|scipy"][n]
         M[f"ShgoOverheadPct{w}"] = f"{100 * (1 - (d['in_sum'] + d['setup']) / d['t']):.0f}"
+    # values of theta of our optimizer / those of SciPy's optimizer, both with our sum, over the sizes of the table
+    ev = [time["ours|ours"][n]["calls"] / time["ours|scipy"][n]["calls"] for n in NS
+          if n in time["ours|ours"] and n in time["ours|scipy"] and time["ours|scipy"][n]["calls"]]
+    M["EvalRatioLo"], M["EvalRatioHi"] = f"{min(ev):.1f}", f"{max(ev):.1f}"
     # cost of the sum for one theta, at the middle n
     for c, name in (("scipy|ours", "Sci"), ("ours|ours", "Ours")):
         d = time[c][2048]
