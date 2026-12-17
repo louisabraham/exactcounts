@@ -1217,7 +1217,7 @@ sup.ref {
     border: 0;
     padding: 5px 12px;
     display: grid;
-    grid-template-columns: 104px minmax(0, 1fr);
+    grid-template-columns: 136px minmax(0, 1fr);
     gap: 10px;
     text-align: left;
   }
