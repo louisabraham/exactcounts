@@ -3,19 +3,12 @@ NULL
 
 .stats <- c("chisq", "llr", "cressie_read", "prob")
 
-# the names of the methods (as in the paper) -> those of the C++ core
-.methods <- c(auto = "auto", bypass = "rows", mitm = "mitm", dp = "chain")
-
-.probs <- function(p, name = "p") {
-  p <- as.numeric(p)
-  if (length(p) < 2L) stop(name, " must have at least 2 categories")
-  p
-}
-
 #' Statistic of a multinomial test
 #'
-#' @param x Observed counts.
-#' @param p Null probabilities (normalized to sum to 1).
+#' @param x Counts per category (integers >= 0), not observations. To test
+#'   observations, tabulate them first (\code{table()}).
+#' @param p Null probabilities, with a sum of 1. A category with \code{p = 0}
+#'   must have the count 0 (else the p-value is 0).
 #' @param stat \code{"chisq"} (Pearson), \code{"llr"} (log-likelihood ratio
 #'   G), \code{"cressie_read"} (power divergence with parameter
 #'   \code{lambda}) or \code{"prob"} (\eqn{-\log P(X = x)}: the exact
@@ -29,126 +22,134 @@ NULL
 multinomial_statistic <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
                                   lambda = 2 / 3) {
   stat <- match.arg(stat)
-  p <- .probs(p)
-  x <- as.numeric(x)
-  if (length(x) != length(p)) stop("x and p must have the same length")
-  p <- p / sum(p)
+  x <- .counts(x)
+  p <- .probs(p, k = length(x), normalize = TRUE)
   n <- sum(x)
   m <- n * p
+  if (any(m == 0 & x > 0)) return(Inf)  # a category with p = 0 has a positive count
   pos <- x > 0
   if (stat == "prob")
-    return(-(lgamma(n + 1) + sum(x * log(p) - lgamma(x + 1))))
+    return(-(lgamma(n + 1) + sum(x[m > 0] * log(p[m > 0]) - lgamma(x[m > 0] + 1))))
   if (stat == "chisq" || (stat == "cressie_read" && lambda == 1))
-    return(sum((x - m)^2 / m))
+    return(sum((x[m > 0] - m[m > 0])^2 / m[m > 0]))
   if (stat == "llr" || (stat == "cressie_read" && lambda == 0))
     return(2 * sum(x[pos] * log(x[pos] / m[pos])))
-  if (lambda <= -1) stop("cressie_read needs lambda > -1")
+  if (!(lambda > -1)) stop("cressie_read needs lambda > -1")
   2 / (lambda * (lambda + 1)) * sum(x[pos] * ((x[pos] / m[pos])^lambda - 1))
 }
 
-#' P-value of a multinomial test
-#'
-#' \eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
-#' \sum x}. Outcomes whose statistic equals \eqn{T(x)} up to \code{rtol *
-#' max(|T(x)|, 1)} count as extreme. The exact methods sum binomial
-#' probabilities, one per row of the lattice of outcomes, at a cost of order
-#' \eqn{n^{(k-2)/2}} operations at a fixed level ("bypass"), or split the
-#' categories into two groups and merge sorted lists, at a cost of order
-#' \eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle). For
-#' large \eqn{n}, "dp" is dynamic programming over the categories whose state is
-#' the cumulative count and the partial statistic. It first keeps the
-#' values of the partial statistic with no rounding, as long as a state has
-#' at most 8192 of them: this ends for \eqn{X^2} with a uniform \code{p},
-#' and the p-value is then exact, or has bounds whose width is the
-#' probability of the outcomes tied with the observed statistic. Else the
-#' partial statistic is in G bins: certified bounds. Each step is direct sums
-#' (cost about \eqn{k n G}) or one FFT (the law as independent Poisson counts
-#' conditioned on their sum; cost about \eqn{k \sqrt{n} G \log(n G)}),
-#' whichever needs fewer operations; the FFT is faster for large \eqn{n}
-#' (from about \eqn{n = 3 \times 10^5} for \eqn{k = 9}), and its rounding error has a
-#' certified bound, added to the bounds.
-#'
-#' @inheritParams multinomial_statistic
-#' @param method \code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
-#'   from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
-#'   \code{"mitm"}, \code{"dp"} (exact when it can keep all values of
-#'   the partial statistic, else certified bounds, refined with larger
-#'   grids, from G = 256 bins, until the relative width is at most
-#'   \code{tol} or until \code{max_seconds}).
-#' @param theta If positive, only "p < theta" is needed: a certified upper
-#'   bound on the p-value (Chernoff's inequality for the Poisson
-#'   representation, cost O(k n)) is returned if it is below \code{theta};
-#'   otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
-#'   for large k.
-#' @param rtol Relative tolerance for ties with the observed statistic.
-#' @param max_seconds Time limit for \code{"auto"} and \code{"dp"} (0: no
-#'   limit). With \code{max_seconds > 0}, \code{"auto"} uses \code{"dp"} if the
-#'   predicted time of the exact method is above \code{max_seconds}; else the
-#'   exact method has \code{max_seconds / 2}, and if it does not end, the
-#'   dynamic programming has the time that is left. With 0, \code{"auto"} is exact.
-#' @param tol \code{"dp"} stops when \eqn{p_{upper} - p_{lower} \le}
-#'   \code{tol} \eqn{p_{upper}}.
-#' @return The p-value. When it is not exact (\code{"dp"} or theta), it is the
-#'   upper bound, with the attributes \code{"p.bounds"} = c(lower, upper)
-#'   and \code{"method"} (\code{"dp"} or \code{"chernoff"}).
-#' @examples
-#' multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5))
-#' multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
-#' multinomial_pvalue(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
-#'            log10(1 + 1 / (1:9)), method = "dp", max_seconds = 5)
-#' @export
-multinomial_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
-                               lambda = 2 / 3, method = c("auto", "bypass", "mitm", "dp"),
-                               theta = 0, rtol = 1e-8, max_seconds = 0, tol = 1e-3) {
-  stat <- match.arg(stat)
-  method <- match.arg(method)
-  if (!(max_seconds >= 0)) stop("max_seconds must be >= 0")
+.multinomial_core <- function(x, p, stat, lambda, method, theta, rtol, max_seconds, tol) {
   if (!(tol > 0)) stop("tol must be > 0")
-  r <- .Call(ec_pvalue, .probs(p), as.integer(round(x)), stat, as.numeric(lambda),
-             .methods[[method]], as.numeric(theta), as.numeric(rtol), as.numeric(max_seconds),
-             as.numeric(tol))
-  out <- r[1]
-  if (r[5] == 0) {
-    attr(out, "p.bounds") <- c(lower = r[6], upper = r[7])
-    attr(out, "method") <- c("bypass", "mitm", "dp", "chernoff")[r[8] + 1]
-  }
-  out
+  x <- .counts(x)
+  p <- .probs(p, k = length(x), normalize = TRUE)
+  r <- .Call(ec_pvalue, p, x, stat, as.numeric(lambda), method, as.numeric(theta),
+             as.numeric(rtol), as.numeric(max_seconds), as.numeric(tol))
+  names(r) <- c("pvalue", "p_lower", "p_upper", "exact", "method", "note", "grid",
+                "below_theta", "outcomes", "evaluations")
+  r
 }
 
-#' Multinomial test
+#' Exact multinomial test
 #'
-#' @inheritParams multinomial_pvalue
-#' @return An object of class \code{"htest"}. When the p-value is not exact
-#'   (\code{"dp"} or theta), \code{p.value} is the upper bound and \code{p.bounds}
-#'   = c(lower, upper) holds the certified bounds.
+#' Do the counts \code{x} follow the probabilities \code{p}? The p-value is
+#' \eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
+#' \sum x}, with the statistic \eqn{T} of \code{stat}. Outcomes whose
+#' statistic equals \eqn{T(x)} up to \code{rtol * max(|T(x)|, 1)} count as
+#' extreme.
+#'
+#' The p-value is exact if the computation ends within \code{max_seconds};
+#' else the result has certified bounds \code{p.bounds} = c(lower, upper),
+#' \code{exact} is \code{FALSE}, and \code{p.value} is the upper bound, a
+#' valid (conservative) p-value.
+#'
+#' @section Methods:
+#' \code{"bypass"} (last-level bypass) sums binomial probabilities, one per
+#' row of the lattice of outcomes, at a cost of order \eqn{n^{(k-2)/2}}
+#' operations; \code{"mitm"} (meet in the middle) splits the categories into
+#' two groups, at a cost of order \eqn{n^{\lceil k/2 \rceil/2} \log n} (at
+#' most \eqn{2^{24}} listed points). \code{"dp"} is dynamic programming over
+#' the categories: exact when the partial statistic takes few values
+#' (\eqn{X^2} with a uniform \code{p}), else certified bounds with the partial
+#' statistic in G bins (about \eqn{k n G} operations, refined until the
+#' relative width is at most \code{tol}; at most about 1.5 GB of memory, so
+#' \eqn{n \le 3.7 \times 10^7}). \code{"auto"} uses \code{"bypass"} for
+#' \eqn{k < 5} and \code{"mitm"} from \eqn{k = 5}, with half of
+#' \code{max_seconds} when its predicted time fits, and \code{"dp"} with the
+#' time that is left. With an explicit exact method, the time limit gives an
+#' error. For p-values below about \eqn{10^{-20}}, the cuts of \code{"dp"} put
+#' a floor under its upper bound (note "cut"): use \code{theta} or an exact
+#' method.
+#'
+#' @inheritParams multinomial_statistic
+#' @param theta If positive, only "p < theta" is needed: a certified upper
+#'   bound of the p-value (Chernoff's inequality) is returned if it is below
+#'   \code{theta}. Use it for very small p-values.
+#' @param method \code{"auto"}, \code{"bypass"}, \code{"mitm"} or
+#'   \code{"dp"} (see Methods).
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit).
+#' @param tol \code{"dp"} refines its bounds until \eqn{p_{upper} - p_{lower}
+#'   \le} \code{tol} \eqn{p_{upper}}.
+#' @param rtol Relative tolerance for ties with the observed statistic.
+#' @return An object of class \code{c("ectest", "htest")} with
+#'   \code{statistic}, \code{p.value}, \code{p.bounds} = c(lower, upper),
+#'   \code{exact}, \code{algorithm} (the method used, with the names of the
+#'   paper: "bypass", "mitm", "dp", "chernoff", "trivial"), \code{note} (why the
+#'   p-value is not exact), \code{grid} (bins of the last run of "dp") and
+#'   \code{below_theta}.
 #' @examples
 #' multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+#' multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
 #' multinomial_test(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
-#'          log10(1 + 1 / (1:9)), max_seconds = 5)
+#'                  log10(1 + 1 / (1:9)), max_seconds = 5)
 #' @export
 multinomial_test <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
                              lambda = 2 / 3, theta = 0,
                              method = c("auto", "bypass", "mitm", "dp"),
-                             max_seconds = 0, tol = 1e-3) {
+                             max_seconds = 60, tol = 1e-3, rtol = 1e-8) {
   stat <- match.arg(stat)
   method <- match.arg(method)
   dname <- paste(deparse1(substitute(x)), "and", deparse1(substitute(p)))
-  pv <- multinomial_pvalue(x, p, stat, lambda, method = method, theta = theta,
-                   max_seconds = max_seconds, tol = tol)
-  names_stat <- c(chisq = "X-squared", llr = "G", cressie_read = "CR", prob = "-log P")
+  ms <- .max_seconds(max_seconds)
+  x <- .counts(x)
+  p <- .probs(p, k = length(x), normalize = TRUE)
+  r <- .multinomial_core(x, p, stat, lambda, method, theta, rtol, ms, tol)
   st <- multinomial_statistic(x, p, stat, lambda)
-  names(st) <- names_stat[[stat]]
+  names_stat <- c(chisq = "X-squared", llr = "G", cressie_read = "CR", prob = "-log P")
   label <- c(chisq = "Pearson's chi-square", llr = "log-likelihood ratio",
              cressie_read = paste0("Cressie-Read (lambda = ", format(lambda), ")"),
              prob = "probability")
-  bounds <- attr(pv, "p.bounds")
-  out <- list(statistic = st, p.value = as.numeric(pv),
-              method = paste(if (is.null(bounds)) "Exact multinomial test," else
-                               "Multinomial test, certified bounds,",
-                             label[[stat]], "statistic"),
-              data.name = dname)
-  if (!is.null(bounds)) out$p.bounds <- bounds
-  structure(out, class = "htest")
+  core <- list(st, r$pvalue, r$p_lower, r$p_upper, r$exact, r$evaluations, r$method, r$note)
+  .result(core, names_stat[[stat]],
+          paste("multinomial test,", label[[stat]], "statistic"), dname, "multinomial_test",
+          list(grid = r$grid, below_theta = r$below_theta))
+}
+
+#' P-value of a multinomial test (deprecated)
+#'
+#' Deprecated: use \code{multinomial_test(...)$p.value}. Kept for one
+#' version; it gives a deprecation warning. The default \code{max_seconds =
+#' 0} means no time limit.
+#'
+#' @inheritParams multinomial_test
+#' @return The p-value. When it is not exact, it is the upper bound, with the
+#'   attributes \code{"p.bounds"} = c(lower, upper) and \code{"method"}.
+#' @export
+multinomial_pvalue <- function(x, p, stat = c("chisq", "llr", "cressie_read", "prob"),
+                               lambda = 2 / 3, method = c("auto", "bypass", "mitm", "dp"),
+                               theta = 0, rtol = 1e-8, max_seconds = 0, tol = 1e-3) {
+  .Deprecated("multinomial_test")
+  stat <- match.arg(stat)
+  method <- match.arg(method)
+  if (!(max_seconds >= 0)) stop("max_seconds must be >= 0")
+  r <- .multinomial_core(x, p, stat, lambda, method, theta, rtol,
+                         if (max_seconds == 0) Inf else max_seconds, tol)
+  out <- r$pvalue
+  if (!isTRUE(r$exact)) {
+    attr(out, "p.bounds") <- c(lower = r$p_lower, upper = r$p_upper)
+    attr(out, "method") <- r$method
+  }
+  out
 }
 
 #' Distribution function of a multinomial test statistic
@@ -166,8 +167,8 @@ multinomial_cdf <- function(t, p, n, stat = c("chisq", "llr", "cressie_read", "p
                             lambda = 2 / 3, method = c("auto", "bypass", "mitm")) {
   stat <- match.arg(stat)
   method <- match.arg(method)
-  .Call(ec_cdf, .probs(p), as.integer(n), as.numeric(t), stat, as.numeric(lambda),
-        .methods[[method]])
+  .Call(ec_cdf, .probs(p, normalize = TRUE), as.integer(n), as.numeric(t), stat,
+        as.numeric(lambda), method)
 }
 
 #' Critical value of an exact multinomial test
@@ -185,8 +186,8 @@ multinomial_critical_value <- function(alpha, p, n,
                                        method = c("auto", "bypass", "mitm")) {
   stat <- match.arg(stat)
   method <- match.arg(method)
-  .Call(ec_critical_value, .probs(p), as.integer(n), as.numeric(alpha), stat,
-        as.numeric(lambda), .methods[[method]])
+  .Call(ec_critical_value, .probs(p, normalize = TRUE), as.integer(n), as.numeric(alpha), stat,
+        as.numeric(lambda), method)
 }
 
 #' Exact power of a multinomial test
@@ -207,8 +208,8 @@ multinomial_power <- function(q, p, n, alpha = 0.05,
   stat <- match.arg(stat)
   method <- match.arg(method)
   if (is.null(t)) t <- multinomial_critical_value(alpha, p, n, stat, lambda, method)
-  .Call(ec_power, .probs(p), .probs(q, "q"), as.integer(n), as.numeric(t), stat,
-        as.numeric(lambda), .methods[[method]])
+  .Call(ec_power, .probs(p, normalize = TRUE), .probs(q, "q", k = length(p), normalize = TRUE),
+        as.integer(n), as.numeric(t), stat, as.numeric(lambda), method)
 }
 
 #' Most probable outcomes of a multinomial distribution
@@ -228,7 +229,7 @@ multinomial_power <- function(q, p, n, alpha = 0.05,
 #' nrow(h$x); h$mass
 #' @export
 multinomial_outcomes <- function(p, n, eps = 1e-10, max_outcomes = 1e7) {
-  r <- .Call(ec_high_mass, .probs(p), as.integer(n), as.numeric(eps),
+  r <- .Call(ec_high_mass, .probs(p, normalize = TRUE), as.integer(n), as.numeric(eps),
              as.numeric(max_outcomes))
   names(r) <- c("x", "prob", "mass")
   r

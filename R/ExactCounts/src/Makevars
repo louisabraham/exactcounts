@@ -1,2 +1,5 @@
 CXX_STD = CXX17
 PKG_CPPFLAGS = -I.
+# std::thread (table_test with threads > 1)
+PKG_CXXFLAGS = -pthread
+PKG_LIBS = -pthread

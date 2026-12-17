@@ -1,7 +1,7 @@
 Package: ExactCounts
 Type: Package
 Title: Exact P-Values for Tests on Counts
-Version: 0.2.0
+Version: 0.3.0
 Authors@R: person("Louis", "Abraham", email = "abraham.cie@gmail.com", role = c("aut", "cre"))
 Description: Exact p-values for the usual tests on counts: goodness of fit
     for the multinomial distribution (Pearson's chi-square, the log-likelihood
@@ -10,17 +10,18 @@ Description: Exact p-values for the usual tests on counts: goodness of fit
     exact conditional tests for 2 x k and r x c contingency tables; the
     Mann-Whitney test with ties; Barnard's and Boschloo's tests for 2 x 2
     tables; and the Kolmogorov-Smirnov, Cramer-von Mises, Anderson-Darling and
-    Watson tests for ordered categories. The p-value of a goodness-of-fit test
+    Watson tests for ordered categories. The p-value of a multinomial test
     is a sum of binomial probabilities, one per line of the lattice of
     outcomes, at a cost of order n^((k-2)/2) operations for n trials and k
     categories, or of order n^(ceil(k/2)/2) log n by meet in the middle; the
-    tests on ordered categories use a dynamic program over the cumulative
-    counts. The branch and bound of Bejerano, Friedman and Tishby (2004)
-    <doi:10.1089/cmb.2004.11.867> is included for comparison.
+    tests on ordered categories use dynamic programming over the cumulative
+    counts. Each test has a time limit; when the exact p-value does not end
+    in time, the result has certified bounds.
+Depends: R (>= 4.0.0)
 License: MIT + file LICENSE
 Encoding: UTF-8
 URL: https://github.com/louisabraham/exactcounts
 BugReports: https://github.com/louisabraham/exactcounts/issues
-Suggests: testthat (>= 3.0.0)
+Suggests: jsonlite, testthat (>= 3.0.0)
 Config/testthat/edition: 3
 Config/roxygen2/version: 8.1.1

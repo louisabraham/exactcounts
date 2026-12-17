@@ -1,4 +1,4 @@
-// Checks the certified bounds of the chain (multinomial.hpp, method "chain")
+// Checks the certified bounds of the chain (multinomial.hpp, method "dp")
 // against exact p-values on random small cases: the bounds must contain the
 // exact p-value. The bins are checked with the direct sums (run) and with one
 // FFT per step (run_fft). Reference: full enumeration when the outcomes are few, else
@@ -103,7 +103,7 @@ int main() {
       ++n_enum;
     } else {
       const double b = pvalue(p, x, stat, lam, "mitm").pvalue;
-      const double a = k <= 6 ? pvalue(p, x, stat, lam, "rows").pvalue : b;
+      const double a = k <= 6 ? pvalue(p, x, stat, lam, "bypass").pvalue : b;
       if (!(std::abs(a - b) <= 1e-9 * std::max(a, b) + 1e-15)) {
         ++n_skip;
         continue;
@@ -113,8 +113,8 @@ int main() {
     }
     if (ref < 1e-6) ++n_small;
     // chain with its default refinement (time limit 0.03 s)
-    const PValueResult r = pvalue(p, x, stat, lam, "chain", 0.0, 1e-8, 0.03);
-    check(r.pvalue == r.p_upper && r.method == "chain", std::string(what) + " chain flags");
+    const PValueResult r = pvalue(p, x, stat, lam, "dp", 0.0, 1e-8, 0.03);
+    check(r.pvalue == r.p_upper && r.method == "dp", std::string(what) + " chain flags");
     if (r.exact) {  // from the lists
       ++n_lists_exact;
       check(r.p_lower == r.p_upper && std::abs(r.pvalue - ref) <= 1e-9 * ref + 1e-300,
@@ -188,7 +188,7 @@ int main() {
     std::discrete_distribution<int> dd(p.begin(), p.end());
     for (int i = 0; i < n; ++i) ++x[dd(rng)];
     x[0] += 3 * k;  // a small p-value
-    const PValueResult r = pvalue(p, x, "chisq", 2.0 / 3.0, "chain");
+    const PValueResult r = pvalue(p, x, "chisq", 2.0 / 3.0, "dp");
     char what[128];
     std::snprintf(what, sizeof what, "uniform X2 k=%d n=%d: chain %.12g", k, n + 3 * k, r.pvalue);
     // the lists are complete (grid = 0) and exact: the rounding bounds of the sums are
@@ -199,7 +199,7 @@ int main() {
       check(std::abs(r.pvalue - ref) <= 1e-9 * ref, std::string(what) + " equal to mitm");
       // with rtol = 1e-13 the outcomes tied with the observed statistic are closer to
       // the threshold than the rounding bounds: they are the uncertain part
-      const PValueResult u = pvalue(p, x, "chisq", 2.0 / 3.0, "chain", 0.0, 1e-13);
+      const PValueResult u = pvalue(p, x, "chisq", 2.0 / 3.0, "dp", 0.0, 1e-13);
       const double ru = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm", 0.0, 1e-13).pvalue;
       check(u.grid == 0 && !u.exact && contains(u.p_lower, u.p_upper, ru) &&
                 u.p_upper - u.p_lower <= 0.05 * u.p_upper,
@@ -214,7 +214,7 @@ int main() {
   {
     const PValueResult r = pvalue({0.2, 0.3, 0.5}, {3, 9, 8}, "chisq", 2.0 / 3.0, "auto", 0.0,
                                   1e-8, 10.0);
-    check(r.exact && r.method == "rows" && r.p_lower == r.pvalue, "auto exact when fast");
+    check(r.exact && r.method == "bypass" && r.p_lower == r.pvalue, "auto exact when fast");
   }
   // auto with a time limit: chain when the exact method is too slow (k = 9, n = 7683)
   {
@@ -222,7 +222,7 @@ int main() {
     for (int d = 1; d <= 9; ++d) p[d - 1] = std::log10(1.0 + 1.0 / d);
     const IVec x{1146, 612, 457, 393, 274, 259, 216, 199, 175};
     const PValueResult r = pvalue(p, x, "chisq", 2.0 / 3.0, "auto", 0.0, 1e-8, 5.0);
-    check(!r.exact && r.method == "chain" && r.p_lower > 0.3 && r.p_upper < 0.4 &&
+    check(!r.exact && r.method == "dp" && r.p_lower > 0.3 && r.p_upper < 0.4 &&
               r.p_upper - r.p_lower < 1e-3,
           "auto uses the chain for k = 9, n = 7683");
   }

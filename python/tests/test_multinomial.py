@@ -7,7 +7,13 @@ import pytest
 
 from exactcounts import (multinomial_cdf, multinomial_critical_value,
                          multinomial_expectation, multinomial_test, multinomial_outcomes,
-                         multinomial_power, multinomial_pvalue, multinomial_statistic)
+                         multinomial_power, multinomial_statistic)
+
+
+def pvalue(x, p, stat="chisq", lam=2 / 3, *, full=False, max_seconds=math.inf, **kw):
+    """The p-value of multinomial_test with no time limit (full=True: the result)."""
+    r = multinomial_test(x, p, stat, lam, max_seconds=max_seconds, **kw)
+    return r if full else r.pvalue
 
 CASES = [
     ([0.5, 0.5], 12),
@@ -50,9 +56,9 @@ def test_pvalue_matches_enumeration(p, n, stat, lam):
     for x, t, _ in tab[:: max(1, len(tab) // 25)]:
         tau = 1e-8 * max(abs(t), 1.0)
         ref = sum(pr for _, ty, pr in tab if ty >= t - tau)
-        assert multinomial_pvalue(x, p, stat, lam) == pytest.approx(ref, abs=1e-12)
-        assert multinomial_pvalue(x, p, stat, lam, method="bypass") == pytest.approx(ref, abs=1e-12)
-        assert multinomial_pvalue(x, p, stat, lam, method="mitm") == pytest.approx(ref, abs=1e-12)
+        assert pvalue(x, p, stat, lam) == pytest.approx(ref, abs=1e-12)
+        assert pvalue(x, p, stat, lam, method="bypass") == pytest.approx(ref, abs=1e-12)
+        assert pvalue(x, p, stat, lam, method="mitm") == pytest.approx(ref, abs=1e-12)
 
 
 @pytest.mark.parametrize("p,n", CASES)
@@ -89,8 +95,8 @@ def test_power_uses_the_critical_value():
 def test_large_n_agrees_between_methods():
     p = [0.25] * 4
     x = [2600, 2400, 2550, 2450]
-    a = multinomial_pvalue(x, p)
-    b = multinomial_pvalue(x, p, method="mitm")
+    a = pvalue(x, p)
+    b = pvalue(x, p, method="mitm")
     assert a == pytest.approx(b, rel=1e-9, abs=1e-12)
 
 
@@ -101,11 +107,12 @@ def test_rows_and_mitm_agree(k, n, stat):
     rng = random.Random(k * 1000 + n)
     p = [rng.uniform(0.5, 2.0) for _ in range(k)]
     q = [rng.uniform(0.5, 2.0) for _ in range(k)]
+    p, q = [v / sum(p) for v in p], [v / sum(q) for v in q]
     x = [n // k] * k
     x[0] += n - sum(x) + 3
     x[1] -= 3
-    a = multinomial_pvalue(x, p, stat, method="bypass")
-    b = multinomial_pvalue(x, p, stat, method="mitm")
+    a = pvalue(x, p, stat, method="bypass")
+    b = pvalue(x, p, stat, method="mitm")
     assert a == pytest.approx(b, rel=1e-9, abs=2e-12)  # p = 1 - P(S): absolute error
     t = multinomial_statistic(x, p, stat) + 0.0123
     assert multinomial_cdf(t, p, n, stat, method="bypass") == pytest.approx(
@@ -178,7 +185,7 @@ def test_small_pvalues_have_full_relative_precision(x, p_int, stat):
     ref = _exact_tail(x, p_int, stat)
     p = [v / sum(p_int) for v in p_int]
     for m in ("bypass", "mitm"):
-        assert multinomial_pvalue(x, p, stat, method=m) == pytest.approx(ref, rel=1e-12)
+        assert pvalue(x, p, stat, method=m) == pytest.approx(ref, rel=1e-12)
 
 
 def test_small_power_has_full_relative_precision():
@@ -204,19 +211,19 @@ def test_theta_bound_is_valid_and_fast():
             x[rng.choices(range(k), p)[0]] += 1
         j = rng.randrange(k); d = min(x[(j + 1) % k], n // 3); x[j] += d; x[(j + 1) % k] -= d
         stat = rng.choice(["chisq", "llr", "prob"])
-        exact = multinomial_pvalue(x, p, stat)
-        r = multinomial_pvalue(x, p, stat, theta=1.0, full=True)
-        if r["below_theta"]:
-            assert r["pvalue"] >= exact * (1 - 1e-9)
+        exact = pvalue(x, p, stat)
+        r = pvalue(x, p, stat, theta=1.0, full=True)
+        if r.below_theta:
+            assert r.pvalue >= exact * (1 - 1e-9)
     # an extreme table: a certified bound in well under a second
     t0 = time.perf_counter()
-    r = multinomial_pvalue([368, 29, 58, 37, 21, 231, 38, 45, 60, 17], [0.1] * 10, "prob", theta=1e-10, full=True)
-    assert r["below_theta"] and r["pvalue"] < 1e-100 and time.perf_counter() - t0 < 5
+    r = pvalue([368, 29, 58, 37, 21, 231, 38, 45, 60, 17], [0.1] * 10, "prob", theta=1e-10, full=True)
+    assert r.below_theta and r.pvalue < 1e-100 and time.perf_counter() - t0 < 5
 
 
 def test_theta_stops_early():
-    r = multinomial_pvalue([40, 0, 0], [1 / 3] * 3, theta=1e-3, method="bypass", full=True)
-    assert r["below_theta"] and r["pvalue"] < 1e-3
+    r = pvalue([40, 0, 0], [1 / 3] * 3, theta=1e-3, method="bypass", full=True)
+    assert r.below_theta and r.pvalue < 1e-3
 
 
 @pytest.mark.parametrize("p,n", CASES)
@@ -259,17 +266,17 @@ def test_high_mass_large_n():
 
 def test_errors():
     with pytest.raises(ValueError):
-        multinomial_pvalue([1, 2], [0.5, 0.5], stat="nope")
+        pvalue([1, 2], [0.5, 0.5], stat="nope")
     with pytest.raises(Exception):
-        multinomial_pvalue([1, 2, 3], [0.5, 0.5])
+        pvalue([1, 2, 3], [0.5, 0.5])
     with pytest.raises(Exception):
-        multinomial_pvalue([1, -1], [0.5, 0.5])
+        pvalue([1, -1], [0.5, 0.5])
+    assert pvalue([1, 2], [1.0, 0.0]) == 0.0  # a count where p = 0
+    assert pvalue([1, 0], [1.0, 0.0]) == 1.0
     with pytest.raises(Exception):
-        multinomial_pvalue([1, 2], [0.5, 0.0])
+        pvalue([1, 2], [0.5, 0.5], method="bb")
     with pytest.raises(Exception):
-        multinomial_pvalue([1, 2], [0.5, 0.5], method="bb")
-    with pytest.raises(Exception):
-        multinomial_pvalue([1, 2], [0.5, 0.5], method="nope")
+        pvalue([1, 2], [0.5, 0.5], method="nope")
     with pytest.raises(Exception):
         multinomial_critical_value(1.5, [0.5, 0.5], 10)
     with pytest.raises(Exception):
@@ -290,13 +297,13 @@ def test_chain_bounds_contain_the_exact_pvalue(p, n, stat, lam):
     for x, t, _ in tab[:: max(1, len(tab) // 10)]:
         tau = 1e-8 * max(abs(t), 1.0)
         ref = sum(pr for _, ty, pr in tab if ty >= t - tau)
-        r = multinomial_pvalue(x, p, stat, lam, method="dp", max_seconds=0.02, full=True)
-        assert r["method"] == "dp"
-        if r["exact"]:  # all values of the partial statistic were kept
-            assert r["grid"] == 0 and r["p_lower"] == r["p_upper"]
-        assert r["pvalue"] == r["p_upper"]
-        assert r["p_lower"] <= ref * (1 + 1e-9) + 1e-15
-        assert ref <= r["p_upper"] * (1 + 1e-9) + 1e-15
+        r = pvalue(x, p, stat, lam, method="dp", max_seconds=0.02, full=True)
+        assert r.method == "dp"
+        if r.exact:  # all values of the partial statistic were kept
+            assert r.grid == 0 and r.p_lower == r.p_upper
+        assert r.pvalue == r.p_upper
+        assert r.p_lower <= ref * (1 + 1e-9) + 1e-15
+        assert ref <= r.p_upper * (1 + 1e-9) + 1e-15
 
 
 @pytest.mark.parametrize("stat,lam", STATS)
@@ -308,25 +315,25 @@ def test_chain_large_n_against_exact(stat, lam):
         x = [0] * 5
         for _ in range(n):
             x[rng.choices(range(5), p)[0]] += 1
-        exact = multinomial_pvalue(x, p, stat, lam)
-        r = multinomial_pvalue(x, p, stat, lam, method="dp", full=True)
-        assert r["p_lower"] <= exact * (1 + 1e-9) <= r["p_upper"] * (1 + 2e-9)
-        assert r["p_upper"] - r["p_lower"] <= 1e-3 * r["p_upper"]
+        exact = pvalue(x, p, stat, lam)
+        r = pvalue(x, p, stat, lam, method="dp", full=True)
+        assert r.p_lower <= exact * (1 + 1e-9) <= r.p_upper * (1 + 2e-9)
+        assert r.p_upper - r.p_lower <= 1e-3 * r.p_upper
 
 
 def test_chain_uniform_chisq_is_exact():
     # X^2 with a uniform p: the partial sums are on a lattice, the chain keeps them all
     x = [70, 41, 52, 48, 55, 39, 47, 50]
     p = [1 / 8] * 8
-    r = multinomial_pvalue(x, p, method="dp", full=True)
-    ref = multinomial_pvalue(x, p, method="mitm")
-    assert r["exact"] and r["grid"] == 0 and r["p_lower"] == r["p_upper"]
-    assert r["pvalue"] == pytest.approx(ref, rel=1e-9)
+    r = pvalue(x, p, method="dp", full=True)
+    ref = pvalue(x, p, method="mitm")
+    assert r.exact and r.grid == 0 and r.p_lower == r.p_upper
+    assert r.pvalue == pytest.approx(ref, rel=1e-9)
     # many cells: the exact methods are too slow, the chain is exact in 0.1 s
     x = [10, 6, 9, 12, 5, 8, 11, 7, 9, 13, 8, 6, 10, 9, 7, 12, 8, 9, 11, 6]
     r = multinomial_test(x, [1 / 20] * 20, method="dp")
-    b = multinomial_pvalue(x, [1 / 20] * 20, method="dp", max_seconds=0.0, full=True)
-    assert r.exact and r.method == "dp" and r.pvalue == b["pvalue"]
+    b = pvalue(x, [1 / 20] * 20, method="dp", max_seconds=math.inf, full=True)
+    assert r.exact and r.method == "dp" and r.pvalue == b.pvalue
     assert 0 < r.pvalue < 1
 
 
@@ -355,9 +362,9 @@ def test_auto_stays_exact_when_fast():
 
 def test_chain_errors():
     with pytest.raises(ValueError):
-        multinomial_pvalue([1, 2], [0.5, 0.5], max_seconds=-1)
+        pvalue([1, 2], [0.5, 0.5], max_seconds=-1)
     with pytest.raises(ValueError):
-        multinomial_pvalue([1, 2], [0.5, 0.5], method="dp", tol=0)
+        pvalue([1, 2], [0.5, 0.5], method="dp", tol=0)
 
 
 def test_rows_buffers_after_larger_k():
@@ -367,12 +374,13 @@ def test_rows_buffers_after_larger_k():
     import subprocess
     import sys
     code = (
-        "from exactcounts import multinomial_pvalue\n"
+        "from exactcounts import multinomial_test\n"
+        "pvalue = lambda *a, **k: multinomial_test(*a, max_seconds=None, **k).pvalue\n"
         "p1 = [0.0050985368338073147, 0.33678225967701769, 0.21323680292988006, 0.25684416463039184, 0.18803823592890317]\n"
-        "multinomial_pvalue([1, 30, 21, 20, 17], p1, stat='cressie_read', method='bypass')\n"
+        "pvalue([1, 30, 21, 20, 17], p1, stat='cressie_read', method='bypass')\n"
         "p2 = [0.0012481432892214822, 0.67354355845800173, 0.32520829825277681]\n"
-        "a = multinomial_pvalue([0, 17, 96], p2, stat='prob', method='bypass')\n"
-        "b = multinomial_pvalue([0, 17, 96], p2, stat='prob', method='mitm')\n"
+        "a = pvalue([0, 17, 96], p2, stat='prob', method='bypass')\n"
+        "b = pvalue([0, 17, 96], p2, stat='prob', method='mitm')\n"
         "assert abs(a - b) <= 1e-9 * b, (a, b)\n"
     )
     for _ in range(3):

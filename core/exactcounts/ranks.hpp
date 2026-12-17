@@ -22,6 +22,14 @@
 //    mass, made <= 1e-25. Work about N^3 for any k (N = total count), against
 //    N^4 for the shift algorithm of R wilcox.test.
 // The limit of 6 levels is measured (experiments/bench/review4, "choice").
+//
+// Limits (max_seconds, memory): the listing has half of the time and at most
+// kMaxListPoints points of one group; when it stops, the dynamic programming
+// has the time that is left. The dynamic programming keeps at most
+// kMaxStates states; when it stops (time or memory), the states that are not
+// decided give certified bounds: each tail is in [decided mass, decided mass
+// + mass of the other states + dropped mass].
+// The result names the method as the paper does: "mitm" or "dp".
 #pragma once
 #include <algorithm>
 #include <climits>
@@ -45,11 +53,18 @@ using detail_table2k::Groups;
 using detail_table2k::LogFact;
 
 constexpr int kMaxListLevels = 6;  // listing up to 6 levels, dynamic programming above
+constexpr std::size_t kMaxListPoints = std::size_t(1) << 24;  // points of B (16 bytes + 8)
+constexpr double kMaxStates = 2e8;  // states of one step of the dynamic programming (8 bytes;
+                                    // two steps in memory: about 3 GB)
+
+struct ListStop {};  // the listing reached its time limit or its memory budget
 
 struct RankSum : Groups {
   LogFact lc;
   std::vector<double> S;          // integer scores (2 * midrank), same order as c
   double sgn = 1, Lcut = 0;       // G = sgn * W2; listing keeps -sum lchoose < Lcut
+  const Deadline* dl = nullptr;   // throws ListStop when passed
+  mutable std::int64_t ticks = 0;
   std::vector<std::vector<double>> FL, FP;  // group minima of G and of -sum lchoose
 
   explicit RankSum(int N_) : lc(N_) {}
@@ -87,6 +102,10 @@ struct RankSum : Groups {
   template <class Out>
   void list(int i, int M, double pG, double pC, double limG, double limP, Out& out) const {
     if (i == start[i]) {
+      if ((++ticks & 4095) == 0) {
+        check_interrupt();
+        if (dl && dl->passed()) throw ListStop();
+      }
       if (M > c[i]) return;
       const double G = pG + sgn * S[i] * M, C = pC + lc(c[i], M);
       if (G < limG && -C < limP) out(G, C);
@@ -120,7 +139,10 @@ struct RankSum : Groups {
       if (!(pa + pb < Lcut) || !(la + lb < lim)) continue;
       const double lA = lc(CA, r), lB = lc(CB, rb);
       B.clear();
-      auto pushB = [&](double G, double C) { B.push_back({G, std::exp(C - lB)}); };
+      auto pushB = [&](double G, double C) {
+        if (B.size() >= kMaxListPoints) throw ListStop();
+        B.push_back({G, std::exp(C - lB)});
+      };
       list(k - 1, rb, 0.0, 0.0, lim - la, Lcut - pa, pushB);
       if (B.empty()) continue;
       std::sort(B.begin(), B.end(), [](const auto& p, const auto& q) { return p.first < q.first; });
@@ -180,6 +202,11 @@ struct Tails {
   double lower = 0, upper = 0;  // P(W2 <= w), P(W2 >= w)
   double drop = 0;              // bound on the error of each tail
   std::int64_t work = 0, states = 0;  // multiply-adds, states kept (diagnostic)
+  // stopped (time or memory): the mass of the states not decided, which can
+  // go to either tail; then lower <= P(W2 <= w) <= lower + rest + drop.
+  bool stopped = false;
+  double rest = 0;
+  std::string why;
 };
 
 // One pass over the levels, in value order. Transition of level i from row
@@ -196,7 +223,7 @@ struct Tails {
 //   <= drop).
 // c, T: totals and scores of the levels; w: observed statistic.
 inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vector<std::int64_t>& T,
-                     int n1, int N, std::int64_t w, double tau) {
+                     int n1, int N, std::int64_t w, double tau, const Deadline* dl = nullptr) {
   Tails res;
   double& drop = res.drop;
   std::int64_t& work = res.work;
@@ -213,9 +240,22 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
     double w;
   };
   std::vector<Move> mv;
+  // a stop: the states of cur are not decided
+  auto stop = [&](const char* why) {
+    double rest = 0;
+    for (const auto& row : cur.v)
+      for (double e : row) rest += e;
+    res.lower = std::min(1.0, below + belowc);
+    res.upper = std::min(1.0, above + abovec);
+    res.rest = rest * (1 + 1e-12);
+    res.stopped = true;
+    res.why = why;
+    return res;
+  };
   for (size_t i = 0; i < c.size(); ++i) {
     const int ci = c[i];
     const std::int64_t Ti = T[i];
+    if (dl ? dl->passed() : (check_interrupt(), false)) return stop("time limit");
     mv.clear();
     int jlo = INT_MAX, jhi = INT_MIN;
     for (int r = 0; r < (int)cur.v.size(); ++r) {
@@ -252,6 +292,12 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
       nx.lo[t] = std::min(nx.lo[t], a);
       hi[t] = std::max(hi[t], a + (std::int64_t)cur.v[m.r].size());
     }
+    {
+      double cells = 0;
+      for (int t = 0; t < nr; ++t)
+        if (hi[t] > nx.lo[t]) cells += double(hi[t] - nx.lo[t]);
+      if (cells > kMaxStates) return stop("memory limit");
+    }
     nx.v.resize(nr);
     for (int t = 0; t < nr; ++t)
       if (hi[t] > nx.lo[t]) nx.v[t].assign(hi[t] - nx.lo[t], 0.0);
@@ -265,6 +311,7 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
       size_t m1 = m0;
       while (m1 < mv.size() && mv[m1].r + mv[m1].x == mv[m0].r + mv[m0].x) ++m1;
       const int t = cur.j0 + mv[m0].r + mv[m0].x - jlo;
+      if (dl ? dl->passed() : (check_interrupt(), false)) return stop("time limit");
       double* row = nx.v[t].data();
       const std::int64_t Lt = (std::int64_t)nx.v[t].size();
       for (std::int64_t b0 = 0; b0 < Lt; b0 += BLK) {
@@ -353,13 +400,13 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
 // centered integer scores of the levels, in value order; w: centered statistic. Dropped mass <= 1e-25: tau = 1e-33 is enough up to
 // about 1e8 dropped entries; if not, run again with a smaller tau.
 inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
-                      std::int64_t w) {
+                      std::int64_t w, const Deadline* dl = nullptr) {
   const LogFact lc(N);
   std::int64_t work = 0;
   for (double tau = 1e-33;; tau *= 1e-6) {
-    Tails t = dp_pass(lc, c, T, n1, N, w, tau);
+    Tails t = dp_pass(lc, c, T, n1, N, w, tau, dl);
     work += t.work;
-    if (t.drop <= 1e-25 || tau < 1e-280) {
+    if (t.stopped || t.drop <= 1e-25 || tau < 1e-280) {
       t.work = work;
       return t;
     }
@@ -369,7 +416,7 @@ inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>
 // Listing method (meet in the middle over the 2 x k table): p-value of the
 // given alternative.
 inline double mitm_pvalue(const std::vector<int>& cs, const std::vector<double>& Ss, int n1, double W2,
-                          double E2, int alt, std::int64_t& pts) {
+                          double E2, int alt, std::int64_t& pts, const Deadline* dl = nullptr) {
   int N = 0;
   double lpts = 0;
   for (int v : cs) {
@@ -378,6 +425,7 @@ inline double mitm_pvalue(const std::vector<int>& cs, const std::vector<double>&
   }
   const double Lgap = lpts + 25 * std::log(10.0);
   RankSum t(N);
+  t.dl = dl;
   t.init(cs, Ss, n1, Lgap);
   if (alt != 0) return t.tail(W2, alt > 0, E2, pts);
   // one listing of the observed side gives both one-sided p-values
@@ -397,13 +445,16 @@ inline double tails_pvalue(const Tails& t, int alt) {
 }
 
 // method: "auto" (by the number of levels), "dp" or "mitm" (to test each method).
+// max_seconds: 0 or infinite for no limit.
 inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int>& y,
-                                const std::string& alternative, const std::string& method) {
+                                const std::string& alternative, const std::string& method,
+                                double max_seconds = 0) {
   namespace d = detail_ranks;
   if (alternative != "two-sided" && alternative != "greater" && alternative != "less")
-    throw std::invalid_argument("alternative must be \"two-sided\", \"greater\" or \"less\"");
+    throw std::invalid_argument("alternative must be 'two-sided', 'greater' or 'less'");
   if (method != "auto" && method != "dp" && method != "mitm")
-    throw std::invalid_argument("method must be \"auto\", \"dp\" or \"mitm\"");
+    throw std::invalid_argument("method must be 'auto', 'dp' or 'mitm'");
+  check_max_seconds(max_seconds);
   const int alt = alternative == "greater" ? 1 : alternative == "less" ? -1 : 0;
   detail_table2k::check_counts(x, y);
   // midrank scores in value order, drop empty columns
@@ -422,8 +473,10 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
   double W2 = 0;
   for (size_t j = 0; j < c.size(); ++j) W2 += S[j] * xs[j];
   const double U1 = W2 / 2 - n1 * (n1 + 1) / 2.0, E2 = double(n1) * (N + 1);
-  if (c.size() <= 1) return exact_result(U1, 1.0, 0, "mitm-ranksum");
+  if (c.size() <= 1) return exact_result(U1, 1.0, 0, "trivial");
   const int k = (int)c.size();
+  const Deadline all(max_seconds);
+  std::string why;
   if (method == "mitm" || (method == "auto" && k <= d::kMaxListLevels)) {
     // sort by total decreasing (better groups)
     std::vector<int> o(k);
@@ -436,26 +489,41 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
       Ss.push_back(S[j]);
     }
     std::int64_t pts = 0;
-    const double pv = d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, pts);
-    return exact_result(U1, pv, pts, "mitm-ranksum");
+    const Deadline half(method == "mitm" ? max_seconds : 0.5 * max_seconds);
+    try {
+      const double pv = d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, pts, half.active ? &half : nullptr);
+      return exact_result(U1, pv, pts, "mitm");
+    } catch (const d::ListStop&) {
+      if (method == "mitm")
+        throw TimeLimit("mann_whitney_test: method 'mitm' did not end within max_seconds or its "
+                        "memory budget; use method = 'auto' or 'dp'");
+      why = half.active && half.passed() ? "time limit of the listing; " : "memory limit of the listing; ";
+    }
   }
   // scores centered at N + 1 keep the sums small
   std::vector<std::int64_t> T(k);
   for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
   const std::int64_t w = (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1;
-  const d::Tails t = d::dp_tails(c, T, n1, N, w);
-  return exact_result(U1, d::tails_pvalue(t, alt), t.work, "dp-ranksum");
+  const d::Tails t = d::dp_tails(c, T, n1, N, w, all.active ? &all : nullptr);
+  if (!t.stopped) return exact_result(U1, d::tails_pvalue(t, alt), t.work, "dp");
+  // certified bounds from the states that are decided
+  d::Tails hi = t;
+  hi.lower = std::min(1.0, t.lower + t.rest + t.drop);
+  hi.upper = std::min(1.0, t.upper + t.rest + t.drop);
+  return bounds_result(U1, d::tails_pvalue(t, alt), d::tails_pvalue(hi, alt), t.work, "dp", why + t.why);
 }
 }  // namespace detail_ranks
 
 // Exact Mann-Whitney / Wilcoxon rank-sum test with ties. x[j], y[j] = counts
-// of sample 1 and sample 2 at the j-th distinct value (increasing order).
-// alternative = "two-sided", "greater" (sample 1 stochastically greater:
-// P(U >= U_obs)) or "less" (P(U <= U_obs)). statistic = U of sample 1 with
-// mid-ranks (as scipy.stats.mannwhitneyu).
+// of the two groups at the j-th distinct value (increasing order); a 2 x k
+// table with ordered columns. alternative = "two-sided", "greater" (the first
+// row stochastically greater: P(U >= U_obs)) or "less" (P(U <= U_obs)).
+// statistic = U of the first row with mid-ranks (as scipy.stats.mannwhitneyu).
+// max_seconds: see rank_sum_impl; when the time or the memory is not enough,
+// the result has certified bounds (exact = false).
 inline TestResult rank_sum_ties(const std::vector<int>& x, const std::vector<int>& y,
-                                const std::string& alternative = "two-sided") {
-  return detail_ranks::rank_sum_impl(x, y, alternative, "auto");
+                                const std::string& alternative = "two-sided", double max_seconds = 0) {
+  return detail_ranks::rank_sum_impl(x, y, alternative, "auto", max_seconds);
 }
 
 }  // namespace exactcounts

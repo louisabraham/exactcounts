@@ -2,7 +2,7 @@
 % Please edit documentation in R/multinomial.R
 \name{multinomial_test}
 \alias{multinomial_test}
-\title{Multinomial test}
+\title{Exact multinomial test}
 \usage{
 multinomial_test(
   x,
@@ -11,14 +11,17 @@ multinomial_test(
   lambda = 2/3,
   theta = 0,
   method = c("auto", "bypass", "mitm", "dp"),
-  max_seconds = 0,
-  tol = 0.001
+  max_seconds = 60,
+  tol = 0.001,
+  rtol = 1e-08
 )
 }
 \arguments{
-\item{x}{Observed counts.}
+\item{x}{Counts per category (integers >= 0), not observations. To test
+observations, tabulate them first (\code{table()}).}
 
-\item{p}{Null probabilities (normalized to sum to 1).}
+\item{p}{Null probabilities, with a sum of 1. A category with \code{p = 0}
+must have the count 0 (else the p-value is 0).}
 
 \item{stat}{\code{"chisq"} (Pearson), \code{"llr"} (log-likelihood ratio
 G), \code{"cressie_read"} (power divergence with parameter
@@ -29,37 +32,64 @@ extreme).}
 \item{lambda}{Parameter of the Cressie-Read statistic (\code{lambda > -1}).}
 
 \item{theta}{If positive, only "p < theta" is needed: a certified upper
-bound on the p-value (Chernoff's inequality for the Poisson
-representation, cost O(k n)) is returned if it is below \code{theta};
-otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
-for large k.}
+bound of the p-value (Chernoff's inequality) is returned if it is below
+\code{theta}. Use it for very small p-values.}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
-from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
-\code{"mitm"}, \code{"dp"} (exact when it can keep all values of
-the partial statistic, else certified bounds, refined with larger
-grids, from G = 256 bins, until the relative width is at most
-\code{tol} or until \code{max_seconds}).}
+\item{method}{\code{"auto"}, \code{"bypass"}, \code{"mitm"} or
+\code{"dp"} (see Methods).}
 
-\item{max_seconds}{Time limit for \code{"auto"} and \code{"dp"} (0: no
-limit). With \code{max_seconds > 0}, \code{"auto"} uses \code{"dp"} if the
-predicted time of the exact method is above \code{max_seconds}; else the
-exact method has \code{max_seconds / 2}, and if it does not end, the
-dynamic programming has the time that is left. With 0, \code{"auto"} is exact.}
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit).}
 
-\item{tol}{\code{"dp"} stops when \eqn{p_{upper} - p_{lower} \le}
-\code{tol} \eqn{p_{upper}}.}
+\item{tol}{\code{"dp"} refines its bounds until \eqn{p_{upper} - p_{lower}
+\le} \code{tol} \eqn{p_{upper}}.}
+
+\item{rtol}{Relative tolerance for ties with the observed statistic.}
 }
 \value{
-An object of class \code{"htest"}. When the p-value is not exact
-  (\code{"dp"} or theta), \code{p.value} is the upper bound and \code{p.bounds}
-  = c(lower, upper) holds the certified bounds.
+An object of class \code{c("ectest", "htest")} with
+  \code{statistic}, \code{p.value}, \code{p.bounds} = c(lower, upper),
+  \code{exact}, \code{algorithm} (the method used, with the names of the
+  paper: "bypass", "mitm", "dp", "chernoff", "trivial"), \code{note} (why the
+  p-value is not exact), \code{grid} (bins of the last run of "dp") and
+  \code{below_theta}.
 }
 \description{
-Multinomial test
+Do the counts \code{x} follow the probabilities \code{p}? The p-value is
+\eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
+\sum x}, with the statistic \eqn{T} of \code{stat}. Outcomes whose
+statistic equals \eqn{T(x)} up to \code{rtol * max(|T(x)|, 1)} count as
+extreme.
 }
+\details{
+The p-value is exact if the computation ends within \code{max_seconds};
+else the result has certified bounds \code{p.bounds} = c(lower, upper),
+\code{exact} is \code{FALSE}, and \code{p.value} is the upper bound, a
+valid (conservative) p-value.
+}
+\section{Methods}{
+
+\code{"bypass"} (last-level bypass) sums binomial probabilities, one per
+row of the lattice of outcomes, at a cost of order \eqn{n^{(k-2)/2}}
+operations; \code{"mitm"} (meet in the middle) splits the categories into
+two groups, at a cost of order \eqn{n^{\lceil k/2 \rceil/2} \log n} (at
+most \eqn{2^{24}} listed points). \code{"dp"} is dynamic programming over
+the categories: exact when the partial statistic takes few values
+(\eqn{X^2} with a uniform \code{p}), else certified bounds with the partial
+statistic in G bins (about \eqn{k n G} operations, refined until the
+relative width is at most \code{tol}; at most about 1.5 GB of memory, so
+\eqn{n \le 3.7 \times 10^7}). \code{"auto"} uses \code{"bypass"} for
+\eqn{k < 5} and \code{"mitm"} from \eqn{k = 5}, with half of
+\code{max_seconds} when its predicted time fits, and \code{"dp"} with the
+time that is left. With an explicit exact method, the time limit gives an
+error. For p-values below about \eqn{10^{-20}}, the cuts of \code{"dp"} put
+a floor under its upper bound (note "cut"): use \code{theta} or an exact
+method.
+}
+
 \examples{
 multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
+multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
 multinomial_test(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
-         log10(1 + 1 / (1:9)), max_seconds = 5)
+                 log10(1 + 1 / (1:9)), max_seconds = 5)
 }

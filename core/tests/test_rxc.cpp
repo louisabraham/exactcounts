@@ -44,14 +44,18 @@ static std::string show(const Table& t) {
 }
 
 // p-value by enumeration (long double); -1 when there are more than `limit` tables.
-static long double enum_p(const Table& t, bool chisq, long long limit = 3000000) {
+// kind: 0 prob, 1 chisq, 2 llr (G); a bool gives prob or chisq.
+static long double enum_p(const Table& t, int kind, long long limit = 3000000) {
+  const bool chisq = kind == 1, llr = kind == 2;
   const int r = (int)t.size(), c = (int)t[0].size();
   std::vector<int> R(r, 0), C(c, 0);
   int N = 0;
   for (int i = 0; i < r; ++i)
     for (int j = 0; j < c; ++j) { R[i] += t[i][j]; C[j] += t[i][j]; N += t[i][j]; }
   if (N == 0) return 1;
+  auto xlx = [](long double v) { return v > 0 ? v * logl(v) : 0.0L; };
   auto cell = [&](int i, int j, int x) -> long double {
+    if (llr) return xlx(x);
     if (!chisq) return lgammal(x + 1.0L);
     if (R[i] == 0 || C[j] == 0) return 0.0L;
     const long double e = (long double)R[i] * C[j] / N;
@@ -60,7 +64,11 @@ static long double enum_p(const Table& t, bool chisq, long long limit = 3000000)
   long double Tobs = 0;
   for (int i = 0; i < r; ++i)
     for (int j = 0; j < c; ++j) Tobs += cell(i, j, t[i][j]);
-  const long double tau = chisq ? 1e-8L * std::max(fabsl(Tobs), 1.0L) : 1e-7L;
+  long double gconst = xlx(N);  // G = 2 (T + gconst)
+  for (int v : R) gconst -= xlx(v);
+  for (int v : C) gconst -= xlx(v);
+  const long double tau = chisq ? 1e-8L * std::max(fabsl(Tobs), 1.0L)
+                        : llr ? 1e-8L * std::max(Tobs + gconst, 1.0L) + 1e-13L * fabsl(Tobs) : 1e-7L;
   long double lconst = -lgammal(N + 1.0L);
   for (int v : R) lconst += lgammal(v + 1.0L);
   for (int v : C) lconst += lgammal(v + 1.0L);
@@ -100,9 +108,12 @@ static long double enum_p(const Table& t, bool chisq, long long limit = 3000000)
   return p;
 }
 
+static int kind_of(const char* stat) {
+  return std::string(stat) == "chisq" ? 1 : std::string(stat) == "llr" ? 2 : 0;
+}
+
 static void compare(const Table& t, const char* stat, const std::string& tag) {
-  const bool chisq = std::string(stat) == "chisq";
-  const long double pe = enum_p(t, chisq);
+  const long double pe = enum_p(t, kind_of(stat));
   if (pe < 0) return;  // too many tables
   const double p1 = table_rxc(t, stat, 1).pvalue;
   const double p2 = table_rxc(t, stat, 2).pvalue;
@@ -144,6 +155,7 @@ int main(int argc, char** argv) {
         for (int j = 0; j < c; ++j) t[i][j] = (i + j) % 2 ? 2 : 1;
     compare(t, "prob", "random " + std::to_string(r) + "x" + std::to_string(c));
     compare(t, "chisq", "random " + std::to_string(r) + "x" + std::to_string(c));
+    compare(t, "llr", "random " + std::to_string(r) + "x" + std::to_string(c));
   }
 
   // 1b. equal row totals: the two listings of a run of equal rows (run_option)
@@ -202,13 +214,46 @@ int main(int argc, char** argv) {
     for (int q = 0; q < n; ++q) t[rng() % 2][rng() % k]++;
     for (auto& row : t)  // each sample needs one observation
       if (std::all_of(row.begin(), row.end(), [](int v) { return v == 0; })) row[0] = 1;
-    for (const char* stat : {"prob", "chisq"}) {
-      const long double pe = enum_p(t, std::string(stat) == "chisq");
+    for (const char* stat : {"prob", "chisq", "llr"}) {
+      const long double pe = enum_p(t, kind_of(stat));
       if (pe < 0) continue;
       const double p = table_2xk(t[0], t[1], stat).pvalue;
       const double rel = std::fabs(p - (double)pe) / std::max((double)pe, 1e-300);
       max_rel = std::max(max_rel, rel);
       check(rel <= 1e-11, std::string("table_2xk ") + stat + " " + show(t));
+    }
+  }
+
+  // 2b'. one-sided test of Fisher (2 x 2) against the sum of the hypergeometric law,
+  //      and the statistic G of the result
+  for (int cs = 0; cs < ncases; ++cs) {
+    Table t(2, std::vector<int>(2));
+    for (auto& row : t)
+      for (auto& v : row) v = rng() % (cs % 4 == 0 ? 200 : 15);
+    const int c0 = t[0][0] + t[1][0], c1 = t[0][1] + t[1][1], s = t[0][0] + t[0][1], N = c0 + c1;
+    long double less = 0, greater = 0;
+    for (int v = std::max(0, s - c1); v <= std::min(c0, s); ++v) {
+      const long double lp = lgammal(c0 + 1.0L) - lgammal(v + 1.0L) - lgammal(c0 - v + 1.0L) +
+                             lgammal(c1 + 1.0L) - lgammal(s - v + 1.0L) - lgammal(c1 - s + v + 1.0L) -
+                             (lgammal(N + 1.0L) - lgammal(s + 1.0L) - lgammal(N - s + 1.0L));
+      if (v <= t[0][0]) less += expl(lp);
+      if (v >= t[0][0]) greater += expl(lp);
+    }
+    if (N == 0 || s == 0 || s == N || c0 == 0 || c1 == 0) less = greater = 1;
+    const double pl = table_2xk(t[0], t[1], "prob", 0, "less").pvalue;
+    const double pg = table_2xk(t[0], t[1], "prob", 0, "greater").pvalue;
+    const double rl = std::fabs(pl - (double)less) / (double)less, rg = std::fabs(pg - (double)greater) / (double)greater;
+    max_rel = std::max(max_rel, std::max(rl, rg));
+    check(rl <= 1e-11 && rg <= 1e-11, "one-sided Fisher " + show(t));
+    if (N > 0 && s > 0 && s < N && c0 > 0 && c1 > 0) {
+      long double G = 0;
+      for (int i = 0; i < 2; ++i)
+        for (int j = 0; j < 2; ++j) {
+          const long double e = (long double)(i ? N - s : s) * (j ? c1 : c0) / N;
+          if (t[i][j] > 0) G += 2 * t[i][j] * logl(t[i][j] / e);
+        }
+      const double g = table_2xk(t[0], t[1], "llr").statistic;
+      check(std::fabs(g - (double)G) <= 1e-9 * std::max(1.0L, G), "statistic G " + show(t));
     }
   }
 
@@ -298,13 +343,13 @@ int main(int argc, char** argv) {
         detail_rxc::max_transitions = limit0;
         char msg[400];
         std::snprintf(msg, sizeof msg, "stopped search %s [%.17g, %.17g] p %.17g (%s) %s", stat, b.p_lower, b.p_upper, p,
-                      b.method.c_str(), show(t).c_str());
+                      b.note.c_str(), show(t).c_str());
         check(b.p_lower <= p * (1 + 1e-9) && p <= b.p_upper * (1 + 1e-9) && b.p_lower <= b.p_upper &&
                   b.pvalue == b.p_upper, msg);
         if (b.exact) continue;
         ++stopped;
         two += b.p_lower > 0;
-        fourier += b.method.find("fourier") != std::string::npos;
+        fourier += b.note.find("fourier") != std::string::npos;
         pmin = std::min(pmin, p); pmax = std::max(pmax, p);
       }
     }
@@ -491,7 +536,7 @@ int main(int argc, char** argv) {
         const TestResult bd = table_rxc(t, stat, 1, 0.02);
         char msg[300];
         std::snprintf(msg, sizeof msg, "table_rxc max_seconds 0.02 %s: exact %.10g in [%.10g, %.10g] (%s) %s", stat,
-                      ex.pvalue, bd.p_lower, bd.p_upper, bd.method.c_str(), show(t).c_str());
+                      ex.pvalue, bd.p_lower, bd.p_upper, bd.note.c_str(), show(t).c_str());
         check(bd.exact ? std::fabs(bd.pvalue - ex.pvalue) <= 1e-9 * ex.pvalue
                        : (bd.p_lower <= ex.pvalue * (1 + 1e-9) && ex.pvalue <= bd.p_upper * (1 + 1e-9)),
               msg);
@@ -515,7 +560,7 @@ int main(int argc, char** argv) {
   check(throws([] { table_rxc({{1}, {2}}, "prob"); }), "one column: invalid_argument");
   check(throws([] { table_rxc({{1, 2}, {3}}, "prob"); }), "ragged: invalid_argument");
   check(throws([] { table_rxc({{1, -2}, {3, 4}}, "prob"); }), "negative: invalid_argument");
-  check(throws([] { table_rxc({{1, 2}, {3, 4}}, "llr"); }), "stat: invalid_argument");
+  check(throws([] { table_rxc({{1, 2}, {3, 4}}, "g"); }), "stat: invalid_argument");
   {
     Table big(6, std::vector<int>(6, 40));
     big[0][0] = 55;
@@ -523,15 +568,15 @@ int main(int argc, char** argv) {
     const TestResult res = table_rxc(big, "prob", 1, 0.05);
     check(!res.exact && res.p_lower <= res.p_upper && res.pvalue == res.p_upper,
           "6x6 n=1455 with max_seconds = 0.05: bound result");
-    check(res.method.find("lattice too large") != std::string::npos,
-          "6x6 n=1455: no lattice of the Fourier method fits, got " + res.method);
+    check(res.note.find("lattice too large") != std::string::npos,
+          "6x6 n=1455: no lattice of the Fourier method fits, got " + res.note);
     // 15 coordinates: the number of points of the lattice is above 2^64
     Table t516(5, std::vector<int>(16));
     for (int i = 0; i < 5; ++i)
       for (int j = 0; j < 16; ++j) t516[i][j] = 1000 + (7 * i + 3 * j) % 11;
     const TestResult big2 = table_rxc(t516, "chisq", 1, 0.05);
-    check(!big2.exact && big2.p_lower <= big2.p_upper && big2.method.find("lattice too large") != std::string::npos,
-          "5x16 n=80000: no lattice of the Fourier method fits, got " + big2.method);
+    check(!big2.exact && big2.p_lower <= big2.p_upper && big2.note.find("lattice too large") != std::string::npos,
+          "5x16 n=80000: no lattice of the Fourier method fits, got " + big2.note);
   }
 
   // 5. transpose gives the same p-value

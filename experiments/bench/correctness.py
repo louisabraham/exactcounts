@@ -68,7 +68,7 @@ def gof(stat):
         pf = [float(v) for v in p]
         s = lambda y: ec.multinomial_statistic(y, pf, stat)
         ref = tail(s, list(compositions(k, n)), lambda y: mult_prob(y, p), s(x), 1e-8)
-        errs.append(abs(ec.multinomial_pvalue(x, pf, stat) - ref))
+        errs.append(abs(ec.multinomial_test(x, pf, stat, max_seconds=math.inf).pvalue - ref))
     return errs
 
 
@@ -192,7 +192,7 @@ def ordered():
         q = ec.cvm_test(x, pf)
         e = tail(cvm, out, lambda y: mult_prob(y, p), q.statistic)
         cvm_err.append(abs(q.pvalue - e) if q.exact else math.inf)
-        g = ec.cvm_test(x, pf, method="grid")
+        g = ec.cvm_test(x, pf, method="binning")
         grid_out.append(max(0.0, g.p_lower - e, e - g.p_upper))
         grid_w.append(g.p_upper - g.p_lower)
         u = ec.watson_test(x, pf)

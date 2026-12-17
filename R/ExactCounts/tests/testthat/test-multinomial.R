@@ -3,6 +3,8 @@ outcomes <- function(k, n) {
   do.call(rbind, lapply(0:n, function(a) cbind(a, outcomes(k - 1, n - a))))
 }
 dmult <- function(X, p) apply(X, 1, function(x) dmultinom(x, prob = p))
+# the p-value of multinomial_test with no time limit
+pv <- function(...) multinomial_test(..., max_seconds = Inf)$p.value
 
 cases <- list(list(p = c(0.2, 0.3, 0.5), n = 15), list(p = c(0.6, 0.3, 0.1), n = 20),
               list(p = c(0.1, 0.2, 0.3, 0.4), n = 10))
@@ -18,8 +20,8 @@ test_that("p-values match full enumeration", {
     for (i in seq(1, nrow(X), length.out = 12)) {
       t <- Tv[i]
       ref <- sum(P[Tv >= t - 1e-8 * max(abs(t), 1)])
-      expect_lt(abs(multinomial_pvalue(X[i, ], cs$p, stat, lam) - ref), 1e-12)
-      expect_lt(abs(multinomial_pvalue(X[i, ], cs$p, stat, lam, method = "mitm") - ref), 1e-12)
+      expect_lt(abs(pv(X[i, ], cs$p, stat, lam) - ref), 1e-12)
+      expect_lt(abs(pv(X[i, ], cs$p, stat, lam, method = "mitm") - ref), 1e-12)
     }
   }
 })
@@ -50,26 +52,41 @@ test_that("cdf, critical value and power match full enumeration", {
 
 test_that("rows and meet in the middle agree for k = 6", {
   p <- c(3, 1, 2, 1.5, 0.7, 1.2); x <- c(30, 8, 20, 17, 5, 10)
+  p <- p / sum(p)
   for (st in c("chisq", "llr", "prob")) {
-    a <- multinomial_pvalue(x, p, st, method = "bypass")
-    b <- multinomial_pvalue(x, p, st, method = "mitm")
+    a <- pv(x, p, st, method = "bypass")
+    b <- pv(x, p, st, method = "mitm")
     expect_lt(abs(a - b), 1e-12)
   }
   expect_equal(multinomial_critical_value(0.05, p, 90, method = "bypass"),
                multinomial_critical_value(0.05, p, 90, method = "mitm"), tolerance = 1e-8)
 })
 
-test_that("multinomial_test returns an htest", {
+test_that("multinomial_test returns an htest, and multinomial_pvalue is deprecated", {
   r <- multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5))
   expect_s3_class(r, "htest")
-  expect_equal(r$p.value, multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5)))
+  expect_s3_class(r, "ectest")
+  expect_true(r$exact)
+  expect_equal(r$algorithm, "bypass")
+  expect_warning(v <- multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5)), "deprecated")
+  expect_equal(r$p.value, v)
+  expect_equal(multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5), rtol = 1e-6)$p.value, r$p.value)
 })
 
 test_that("bad inputs are refused", {
-  expect_error(multinomial_pvalue(c(1, 2, 3), c(0.5, 0.5)))
-  expect_error(multinomial_pvalue(c(1, -1), c(0.5, 0.5)))
-  expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0)))
-  expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0.5), method = "bb"))
+  expect_error(multinomial_test(c(1, 2, 3), c(0.5, 0.5)))
+  expect_error(multinomial_test(c(1, -1), c(0.5, 0.5)), "integers")
+  expect_error(multinomial_test(c(1, 2), c(0.5, 0.5), method = "bb"))
+  expect_error(multinomial_test(c(2.7, 9, 8), c(0.2, 0.3, 0.5)), "tabulate")
+  expect_error(multinomial_test(c(NA, 9, 8), c(0.2, 0.3, 0.5)), "integers")
+  expect_error(multinomial_test(c(NaN, 9, 8), c(0.2, 0.3, 0.5)), "integers")
+  expect_error(multinomial_test(c(2^31, 9, 8), c(0.2, 0.3, 0.5)), "integers")
+  expect_error(multinomial_test(c("a", "b"), c(0.5, 0.5)), "numbers")
+  # p = 0: a count there gives p = 0; no count: the category is removed
+  expect_equal(pv(c(1, 2), c(1, 0)), 0)
+  expect_equal(pv(c(3, 9, 0), c(0.4, 0.6, 0)), pv(c(3, 9), c(0.4, 0.6)))
+  expect_warning(r <- multinomial_test(c(3, 9, 8), c(2, 3, 5)), "sum to 1")
+  expect_equal(r$p.value, pv(c(3, 9, 8), c(0.2, 0.3, 0.5)))
 })
 
 test_that("expectation brackets non-convex events", {
@@ -99,16 +116,16 @@ test_that("chain bounds contain the exact p-value", {
     stat <- st[1]; lam <- as.numeric(st[2])
     X <- outcomes(length(cs$p), cs$n)
     for (i in seq(1, nrow(X), length.out = 6)) {
-      ex <- multinomial_pvalue(X[i, ], cs$p, stat, lam)
-      r <- multinomial_pvalue(X[i, ], cs$p, stat, lam, method = "dp", max_seconds = 0.02)
-      b <- attr(r, "p.bounds")
-      if (is.null(b)) {  # exact: the chain kept all values of the partial statistic
-        expect_lte(abs(as.numeric(r) - ex), 1e-9 * ex + 1e-15)
+      ex <- pv(X[i, ], cs$p, stat, lam)
+      r <- suppressWarnings(multinomial_test(X[i, ], cs$p, stat, lam, method = "dp", max_seconds = 0.02))
+      b <- r$p.bounds
+      expect_equal(r$algorithm, "dp")
+      if (r$exact) {  # exact: the chain kept all values of the partial statistic
+        expect_lte(abs(r$p.value - ex), 1e-9 * ex + 1e-15)
       } else {
-        expect_equal(attr(r, "method"), "dp")
         expect_true(b[["lower"]] <= ex * (1 + 1e-9) + 1e-15)
         expect_true(ex <= b[["upper"]] * (1 + 1e-9) + 1e-15)
-        expect_equal(as.numeric(r), b[["upper"]])
+        expect_equal(r$p.value, b[["upper"]])
       }
     }
   }
@@ -121,6 +138,8 @@ test_that("auto uses the chain for k = 9, n = 7683 and stays exact when fast", {
   expect_true(r$p.bounds[["upper"]] - r$p.bounds[["lower"]] < 1e-3)
   expect_equal(r$p.value, r$p.bounds[["upper"]])
   r2 <- multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5), max_seconds = 10)
-  expect_null(r2$p.bounds)
-  expect_error(multinomial_pvalue(c(1, 2), c(0.5, 0.5), max_seconds = -1))
+  expect_true(r2$exact)
+  expect_error(multinomial_test(c(1, 2), c(0.5, 0.5), max_seconds = -1), "max_seconds")
+  expect_warning(r3 <- multinomial_test(c(3, 9, 8), c(0.2, 0.3, 0.5), max_seconds = 0), "deprecated")
+  expect_equal(r3$p.value, r2$p.value)
 })

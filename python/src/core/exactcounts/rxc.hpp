@@ -8,10 +8,16 @@
 // The p-value is P(T(X) >= T(x_obs)) with T separable over the cells:
 //   prob : T = sum log x_ij!              (Fisher-Freeman-Halton ordering)
 //   chisq: T = sum (x_ij - e_ij)^2 / e_ij  (Pearson X^2), e_ij = R_i C_j / N
-// Ties: T >= T_obs - tau, tau = 1e-7 (prob, as R fisher.test) or
-// 1e-8 max(|T_obs|, 1) (chisq).
-// The returned statistic is -log P(x_obs | margins) for "prob" and Pearson
-// X^2 for "chisq".
+//   llr  : T = sum x_ij log x_ij           (the G-test: G = 2 (T - sum R_i log R_i
+//          - sum C_j log C_j + N log N), so G and T give the same order)
+// Ties: T >= T_obs - tau, tau = 1e-7 (prob, as R fisher.test),
+// 1e-8 max(|T_obs|, 1) (chisq), or 1e-8 max(G_obs / 2, 1) + 1e-13 |T_obs| (llr).
+// The returned statistic is -log P(x_obs | margins) for "prob", Pearson X^2
+// for "chisq" and G for "llr".
+// The result names the method as the paper does: "bypass" for tables with 3
+// columns (closed form of the last two columns), "mitm" for larger tables,
+// "fourier" or "chernoff" for the certified bounds (the bound that gave the
+// upper end), and "trivial" for p = 1 with no computation.
 //
 // Network. The table is filled column by column (the rows are the smaller
 // dimension). The node at stage k is the vector of the remaining row totals
@@ -86,7 +92,9 @@
 // search; 1 and 3 then run after it, without a time limit.
 //
 // Memory: the transitions of all stages are kept (24 bytes each); more than
-// 1e8 transitions (max_transitions) stop the search ("memory limit").
+// 3e7 transitions (max_transitions, 720 MB), more than kMaxNodeBytes of nodes
+// or more than kMaxEntries entries of the lists stop the search ("memory
+// limit"): about 2 GB in all.
 #pragma once
 #include <algorithm>
 #include <atomic>
@@ -110,6 +118,19 @@
 
 namespace exactcounts {
 namespace detail_rxc {
+
+// The statistic of a table: the order of the tables (see the top of this file).
+enum TableStat { kProb = 0, kChisq = 1, kLlr = 2 };
+
+inline int table_stat(const std::string& stat) {
+  if (stat == "prob") return kProb;
+  if (stat == "chisq") return kChisq;
+  if (stat == "llr") return kLlr;
+  throw std::invalid_argument("table_test: stat must be 'prob', 'chisq' or 'llr'");
+}
+
+// x log x (0 at x = 0)
+inline double xlogx(double x) { return x > 0 ? x * std::log(x) : 0.0; }
 
 // Neumaier compensated sum.
 struct Neu {
@@ -346,6 +367,8 @@ inline double search_seconds(double max_seconds, double log_bound) {
   return max_seconds;
 }
 
+// Knobs for the tests and the benchmarks only (core/tests, experiments); the
+// bindings do not change them.
 // The closed form of the last two columns is used when c <= close2_max_c.
 inline int close2_max_c = 3;
 // Rows with equal totals (Net::split_run): 0 = the cheaper listing, 1 = always as
@@ -353,7 +376,11 @@ inline int close2_max_c = 3;
 inline int run_option = 0;
 // The search stops ("memory limit") when it has more transitions (24 bytes each;
 // smaller values: for the tests).
-inline size_t max_transitions = 100000000;
+inline size_t max_transitions = 30000000;
+// Memory budget of the nodes (bytes) and of the entries of the lists (16 bytes
+// each, and 8 for their suffix sums).
+constexpr double kMaxNodeBytes = 5e8;
+constexpr double kMaxEntries = 3e7;
 
 // Runs f(worker, i) for i in [0, n) on `threads` threads.
 template <class F>
@@ -388,11 +415,16 @@ inline void pfor(int n, int threads, F f) {
 
 struct Net {
   bool chisq = false;
+  int kind = kProb;    // TableStat
   int r = 0, c = 0, N = 0, threads = 1;
   bool close2 = false;  // the last two columns: closed form (last2), no lists
   int kend = 0;         // the discovery expands the stages k < kend
   std::vector<int> R, C, grp, gstart;  // rows sorted by group; gstart: first row of each group, then r
   std::vector<double> lf;              // lf[k] = log k!
+  // gsup[k]: the cell function g(k) (log k! or k log k), superadditive:
+  // g(a) + g(b) <= g(a + b) (upper bound of the rest, prob and llr)
+  std::vector<double> gsup;
+  double node_bytes = 0;               // memory of the nodes
   std::vector<std::vector<std::vector<double>>> g;  // g[i][k][x]: T of cell (i, k) with value x
   double lim = 0, eps = 0, margin = 0;
   std::vector<Stage> S;
@@ -402,6 +434,7 @@ struct Net {
   size_t ntrans = 0;
 
   void tick() const {
+    check_interrupt();
     if (maxsec > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > maxsec)
       throw std::runtime_error("time limit");
   }
@@ -420,6 +453,14 @@ struct Net {
 
   // argmin over integer x in [0, cap] of g[i][j][x] - th x (g convex in x)
   int xstar(int i, int j, double th, int cap) const {
+    if (kind == kLlr) {  // the increments (x + 1) log(x + 1) - x log x cross th near e^(th - 1)
+      const double e = std::exp(th - 1);
+      int x = e >= cap ? cap : (int)e;
+      x = std::max(0, std::min(cap, x));
+      while (x > 0 && g[i][j][x] - g[i][j][x - 1] > th) --x;
+      while (x < cap && g[i][j][x + 1] - g[i][j][x] < th) ++x;
+      return x;
+    }
     if (!chisq) {
       if (th <= 0) return 0;
       const double e = std::exp(th);
@@ -448,9 +489,11 @@ struct Net {
     if (chisq) {
       for (int i = 0; i < r; ++i) lam[i] = 2 * (rho[i] * double(N) / (double(R[i]) * S0) - 1);
     } else {
-      const double h = 0.5 * std::log(S0);
-      for (int i = 0; i < r; ++i) lam[i] = std::log(rho[i] + 0.5) - h;
-      for (int j = k; j < c; ++j) mu[j] = std::log(C[j] + 0.5) - h;
+      // prob: near the best real table; llr: the same plus 1/2 for each
+      // (the derivative of x log x is log x + 1)
+      const double h = 0.5 * std::log(S0), e = kind == kLlr ? 0.5 : 0.0;
+      for (int i = 0; i < r; ++i) lam[i] = std::log(rho[i] + 0.5) - h + e;
+      for (int j = k; j < c; ++j) mu[j] = std::log(C[j] + 0.5) - h + e;
     }
     double v = 0;
     for (int i = 0; i < r; ++i) v += lam[i] * rho[i];
@@ -509,11 +552,11 @@ struct Net {
       }
     v += 1e-9 * (std::fabs(v) + 1);  // rounding of the sums
     ubl_v = v;
-    if (!chisq) {  // log a! + log b! <= log (a + b)!
+    if (!chisq) {  // g(a) + g(b) <= g(a + b) for g = log x! and g = x log x
       double a = 0, b = 0;
-      for (int i = 0; i < r; ++i) a += lf[rho[i]];
-      for (int j = k; j < c; ++j) b += lf[C[j]];
-      v = std::min(v, std::min(a, b));
+      for (int i = 0; i < r; ++i) a += gsup[rho[i]];
+      for (int j = k; j < c; ++j) b += gsup[C[j]];
+      v = std::min(v, std::min(a, b) + 1e-12 * (std::fabs(a) + std::fabs(b) + 1));
     }
     return v;
   }
@@ -523,6 +566,8 @@ struct Net {
     Stage& s = S[k];
     auto pr = s.add(y);
     if (pr.second) {
+      node_bytes += 40.0 * r + 72;  // st, th, m0, tu, cm; slot, lb, ub, ubl, pmin, pmax, bulk, tb
+      if (node_bytes > kMaxNodeBytes) throw std::runtime_error("memory limit");
       if (k == c) {
         s.lb.push_back(0); s.ub.push_back(0); s.ubl.push_back(0);
       } else {
@@ -914,6 +959,14 @@ struct Net {
     return rows2(0, pop, C[c - 2], lim - P);
   }
 
+  // The memory budget of the lists (kMaxEntries).
+  static void check_entries(const std::vector<std::vector<Ent>>& L, const std::vector<std::vector<Ent>>& F) {
+    double ne = 0;
+    for (const auto& v : L) ne += v.size();
+    for (const auto& v : F) ne += v.size();
+    if (ne > kMaxEntries) throw std::runtime_error("memory limit");
+  }
+
   double solve() {
     discover();
     W.assign(std::max(1, threads), Worker());
@@ -974,6 +1027,7 @@ struct Net {
         L.swap(nxL);
         ++a;
         costA = -1;
+        check_entries(L, F);
 #ifdef RXC_TRACE
         { size_t ne = 0; for (auto& v : L) ne += v.size();
           std::fprintf(stderr, "forward to %d: entries %zu t=%.3f\n", a, ne, std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count()); }
@@ -1001,6 +1055,7 @@ struct Net {
           nFin[u] = in.val();
         });
         F.swap(nF); Fin.swap(nFin);
+        check_entries(L, F);
         Fsuf.assign(F.size(), {});
         for (size_t u = 0; u < F.size(); ++u) {
           Fsuf[u].assign(F[u].size() + 1, 0.0);
@@ -1065,10 +1120,14 @@ struct Net {
 //          dmax, the minimum of sum d_ij psi(dmax_ij) / dmax_ij over sum d >=
 //          lim (greedy, smallest ratio first) is a lower bound.
 //          p <= M exp(A - K - that bound).
+//   llr  : log x! >= x log x - x gives log P(x) <= A + N - sum x log x, and a
+//          table of the tail has sum x log x >= lim: p <= M exp(A + N - lim).
 // Returns log of the bound (can be > 0: no information).
-// Arguments: R, C (> 0), N, A, and lpobs = log P(x_obs) ("prob").
-inline double log_bound(const std::vector<int>& R, const std::vector<int>& C, int N, double A, bool chisq,
+// Arguments: R, C (> 0), N, A, kind (TableStat; a bool gives prob or chisq),
+// lpobs = log P(x_obs) ("prob"), and lim (the threshold of T).
+inline double log_bound(const std::vector<int>& R, const std::vector<int>& C, int N, double A, int kind,
                         double lpobs, double lim) {
+  const bool chisq = kind == kChisq;
   const int r = (int)R.size(), c = (int)C.size();
   int i0 = 0, j0 = 0;  // the largest row and column follow from the others
   for (int i = 1; i < r; ++i) if (R[i] > R[i0]) i0 = i;
@@ -1077,6 +1136,7 @@ inline double log_bound(const std::vector<int>& R, const std::vector<int>& C, in
   for (int i = 0; i < r; ++i)
     for (int j = 0; j < c; ++j)
       if (i != i0 && j != j0) logM += std::log(std::min(R[i], C[j]) + 1.0);
+  if (kind == kLlr) return logM + A + N - lim + 1e-9 * (std::fabs(A) + N + std::fabs(lim) + 1);
   if (!chisq) return logM + lpobs + 1e-7 + 1e-9 * (std::fabs(lpobs) + 1);
   auto xlx = [](double x) { return x > 0 ? x * std::log(x) : 0.0; };
   double K = -xlx(N) - N;
@@ -1113,9 +1173,11 @@ namespace detail_rxc {
 // Set-up of the network for a table (checks done). Returns false when the
 // table has fewer than 2 non-empty rows or columns (p = 1). statistic: as
 // table_rxc.
-inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, int threads, long long total, Net& P,
+// kind: TableStat (a bool gives prob or chisq).
+inline bool setup_net(const std::vector<std::vector<int>>& table, int kind, int threads, long long total, Net& P,
                       double& statistic) {
   namespace d = detail_rxc;
+  const bool chisq = kind == kChisq;
   const size_t c0 = table[0].size();
   // drop empty rows and columns; rows = the smaller dimension
   std::vector<size_t> ri, cj;
@@ -1145,7 +1207,7 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
   std::stable_sort(ro.begin(), ro.end(), [&](int a, int b) { return R[a] > R[b]; });
   std::stable_sort(co.begin(), co.end(), [&](int a, int b) { return C[a] > C[b]; });
 
-  P.chisq = chisq; P.r = r; P.c = c; P.threads = threads;
+  P.chisq = chisq; P.kind = kind; P.r = r; P.c = c; P.threads = threads;
   for (int a : ro) P.R.push_back(R[a]);
   for (int b : co) P.C.push_back(C[b]);
   P.N = (int)total;
@@ -1154,6 +1216,12 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
      // below the rounding of the stored value; faster than lgamma)
     d::Neu s;
     for (int k = 2; k <= P.N + 1; ++k) { s.add(std::log(double(k))); P.lf[k] = s.val(); }
+  }
+  if (kind == kLlr) {
+    P.gsup.resize(P.N + 2);
+    for (int k = 0; k <= P.N + 1; ++k) P.gsup[k] = xlogx(k);
+  } else {
+    P.gsup = P.lf;
   }
   P.grp.assign(r, 0);
   P.gstart.assign(1, 0);
@@ -1169,10 +1237,17 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
       const int mx = std::min(P.R[i], P.C[k]);
       P.g[i][k].resize(mx + 1);
       const double e = double(P.R[i]) * P.C[k] / P.N;
-      for (int v = 0; v <= mx; ++v) P.g[i][k][v] = chisq ? (v - e) * (v - e) / e : P.lf[v];
+      for (int v = 0; v <= mx; ++v) P.g[i][k][v] = chisq ? (v - e) * (v - e) / e : P.gsup[v];
       Tobs += P.g[i][k][y[ro[i]][co[k]]];
     }
-  const double tau = chisq ? 1e-8 * std::max(std::fabs(Tobs), 1.0) : 1e-7;
+  // G = 2 (T - Tmin_const): the constant of the margins
+  double gconst = xlogx(P.N);
+  for (int v : P.R) gconst -= xlogx(v);
+  for (int v : P.C) gconst -= xlogx(v);
+  const double Gobs = 2 * (Tobs + gconst);
+  const double tau = chisq ? 1e-8 * std::max(std::fabs(Tobs), 1.0)
+                   : kind == kLlr ? 1e-8 * std::max(Gobs / 2, 1.0) + 1e-13 * std::fabs(Tobs)
+                                  : 1e-7;
   P.lim = Tobs - tau;
   P.eps = 1e-13 * std::max(1.0, std::fabs(Tobs));
   // safety margin of the bound tests (rounding of the bounds and of the sums)
@@ -1182,7 +1257,7 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, bool chisq, in
   double lconst = -P.lf[P.N];
   for (int v : P.R) lconst += P.lf[v];
   for (int v : P.C) lconst += P.lf[v];
-  statistic = chisq ? Tobs : Tobs - lconst;
+  statistic = chisq ? Tobs : kind == kLlr ? std::max(0.0, Gobs) : Tobs - lconst;
   return true;
 }
 
@@ -1202,37 +1277,38 @@ inline detail_rxcb::Prob bounds_problem(const Net& P) {
 
 // Exact conditional test of independence for an r x c table given both
 // margins. stat: "prob" (Fisher-Freeman-Halton; statistic = -log P(x |
-// margins)) or "chisq" (Pearson X^2). threads >= 1 (the list steps use the
-// threads; the discovery and the bounds use one thread). When the exact
+// margins)), "chisq" (Pearson X^2) or "llr" (G). threads >= 1 (the list steps
+// use the threads; the discovery and the bounds use one thread). When the exact
 // search stops (see "Time limit" above), the result is a certified interval
-// (exact = false, p_lower <= p <= p_upper, pvalue = p_upper).
+// (exact = false, p_lower <= p <= p_upper, pvalue = p_upper; note: the reason
+// and the bounds used).
 // Rows and columns with zero total are dropped; a table that then has fewer
 // than 2 rows or columns gives p = 1.
 inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const std::string& stat = "prob",
                             int threads = 1, double max_seconds = 0) {
   namespace d = detail_rxc;
   namespace b = detail_rxcb;
-  const std::string method = "rxc-network";
-  if (stat != "prob" && stat != "chisq") throw std::invalid_argument("table_rxc: stat must be \"prob\" or \"chisq\"");
-  if (threads < 1) throw std::invalid_argument("table_rxc: threads must be >= 1");
-  if (!(max_seconds >= 0)) throw std::invalid_argument("table_rxc: max_seconds must be >= 0");
-  if (table.size() < 2) throw std::invalid_argument("table_rxc: need at least 2 rows");
+  const int kind = d::table_stat(stat);
+  if (threads < 1) throw std::invalid_argument("table_test: threads must be >= 1");
+  check_max_seconds(max_seconds);
+  if (!std::isfinite(max_seconds)) max_seconds = 0;
+  if (table.size() < 2) throw std::invalid_argument("table_test: need at least 2 rows");
   const size_t c0 = table[0].size();
-  if (c0 < 2) throw std::invalid_argument("table_rxc: need at least 2 columns");
+  if (c0 < 2) throw std::invalid_argument("table_test: need at least 2 columns");
   long long total = 0;
   for (auto& row : table) {
-    if (row.size() != c0) throw std::invalid_argument("table_rxc: rows have different lengths");
+    if (row.size() != c0) throw std::invalid_argument("table_test: rows have different lengths");
     for (int v : row) {
-      if (v < 0) throw std::invalid_argument("table_rxc: negative count");
+      if (v < 0) throw std::invalid_argument("table_test: counts must be >= 0");
       total += v;
     }
   }
-  if (total > 100000000LL) throw std::invalid_argument("table_rxc: total count too large");
-  const bool chisq = stat == "chisq";
+  if (total > 100000000LL) throw std::invalid_argument("table_test: the total count must be at most 1e8");
 
   d::Net P;
   double statistic = 0;
-  if (!d::setup_net(table, chisq, threads, total, P, statistic)) return exact_result(0.0, 1.0, 0, method);
+  if (!d::setup_net(table, kind, threads, total, P, statistic)) return exact_result(0.0, 1.0, 0, "trivial");
+  const std::string method = P.close2 ? "bypass" : "mitm";
   const bool timed = max_seconds > 0;
   const auto start = std::chrono::steady_clock::now();
   auto at = [&](double frac) {
@@ -1265,12 +1341,15 @@ inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const st
   } catch (const std::runtime_error& e) {
     stop = e.what();
     if (stop != "time limit" && stop != "memory limit") throw;
+  } catch (const std::bad_alloc&) {
+    stop = "memory limit";
   }
   std::vector<d::Stage>().swap(P.S);  // the memory of the search
   if (!timed) young();
   if (plan.ok) b::fourier_bounds(bp, plan, opt, bd);
-  return bounds_result(statistic, std::min(bd.lo, bd.hi), bd.hi, P.work + bp.work,
-                       "rxc-bound (" + stop + "; " + bd.how() + (plan.too_large ? "; lattice too large" : "") + ")");
+  const std::string how = bd.how_hi == "fourier" || bd.how_lo == "fourier" ? "fourier" : "chernoff";
+  return bounds_result(statistic, std::min(bd.lo, bd.hi), bd.hi, P.work + bp.work, how,
+                       stop + " of the exact search; " + bd.how() + (plan.too_large ? "; lattice too large" : ""));
 }
 
 }  // namespace exactcounts
