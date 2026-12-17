@@ -410,6 +410,10 @@ kbd {
 }
 .select {
   padding-right: 28px;
+  max-width: 100%;
+}
+#example {
+  width: 300px;
 }
 .input[aria-invalid="true"] {
   border-color: var(--danger);
@@ -1140,6 +1144,13 @@ sup.ref {
   }
   .kbd-hint {
     display: none;
+  }
+  .card-head .actions {
+    width: 100%;
+  }
+  #example {
+    flex: 1 1 100%;
+    width: auto;
   }
   .power-grid {
     grid-template-columns: 1fr 1fr;

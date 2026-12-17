@@ -122,6 +122,16 @@ try {
   assert.ok(!rows.some((r) => r.mismatch && r.name.startsWith("Fisher")));
   await page.fill("#alpha", "0.05");
 
+  // copy as text: the data, the table of results and the notes
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await page.click("#copy-btn");
+  const text = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(text, /Treatment\s+9\s+3/);
+  assert.match(text, /Pearson X² test\s+X² = 4\.196\s+0\.0995\s+0\.0405 \(χ², 1 df\) \*/);
+  assert.match(text, /\* The approximate and the exact p-value give different decisions at α = 0\.05/);
+  assert.match(text, /\[1\] Barnard's test, Boschloo's test: /);
+  if (process.env.SHOW_TEXT) console.log(text);
+
   // the CSV file
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#csv-btn")]);
   const csv = readFileSync(await download.path(), "utf8");
@@ -202,6 +212,12 @@ try {
   await results(phone);
   const width = await phone.evaluate(() => document.documentElement.scrollWidth);
   assert.ok(width <= 390, `no horizontal scroll on a phone (width ${width})`);
+  await kind(phone, "mult");
+  await example(phone, "benford");
+  const width2 = await phone.evaluate(() => document.documentElement.scrollWidth);
+  assert.ok(width2 <= 390, `no horizontal scroll on a phone, list of counts (width ${width2})`);
+  await kind(phone, "t22");
+  await phone.waitForSelector("#results-body tr");
   // the first results, one card for each test
   await phone.evaluate(() => document.getElementById("results").scrollIntoView());
   await phone.waitForSelector("#toast", { state: "hidden" });

@@ -234,6 +234,19 @@ function renderTable(key) {
     h += "</div>";
   }
   $("editor").innerHTML = h;
+  sizeColumns();
+}
+
+// each column of the table editor: as wide as its name (within limits); the
+// widths are set from JavaScript (the Content Security Policy blocks inline styles)
+function sizeColumns() {
+  const narrow = window.matchMedia("(max-width: 720px)").matches;
+  const [lo, hi, per] = narrow ? [72, 120, 7.5] : [96, 170, 8.5];
+  for (const name of $("editor").querySelectorAll("input[data-col-name]")) {
+    const w = `${Math.round(Math.min(hi, Math.max(lo, name.value.length * per + 22)))}px`;
+    name.style.width = w;
+    for (const cell of $("editor").querySelectorAll(`input[data-c="${name.dataset.colName}"]`)) cell.style.width = w;
+  }
 }
 
 function renderList(key) {
@@ -436,8 +449,10 @@ function onEditorInput(e) {
     const t = S.tables[key];
     if (el.dataset.r !== undefined) t.cells[+el.dataset.r][+el.dataset.c] = el.value;
     else if (el.dataset.rowName !== undefined) t.rowNames[+el.dataset.rowName] = el.value;
-    else if (el.dataset.colName !== undefined) t.colNames[+el.dataset.colName] = el.value;
-    else return;
+    else if (el.dataset.colName !== undefined) {
+      t.colNames[+el.dataset.colName] = el.value;
+      sizeColumns();
+    } else return;
   } else {
     const L = S.lists[key];
     if (el.id === "equal") {
@@ -755,6 +770,7 @@ function exactText(e) {
   // 0: an outcome that is impossible under the null (the note says so), else below 1e-308
   if (e.exact && e.pvalue === 0 && / p = 0 /.test(e.note)) return "0";
   if (e.exact) return formatP(e.log10p !== undefined ? { p: e.pvalue, log10p: e.log10p } : e.pvalue);
+  if (noBounds(e)) return "unknown";
   if (e.p_lower === 0) return `< ${formatP(e.p_upper)}`;
   return `${formatP(e.p_lower)} to ${formatP(e.p_upper)}`;
 }
@@ -768,17 +784,66 @@ function errorText(err, settings) {
   return err.message.replace(/^[a-z_]+( and [a-z_]+)?: /, "").replace(/^./, (c) => c.toUpperCase());
 }
 
-// the footnote of a row: the certified bounds, and the note of the library
-function noteText(row) {
+// The notes of the library in plain words: each part of a note (parts are
+// separated by "; "), or the part itself if it is not in this list.
+const NOTE_PARTS = [
+  [/^predicted time of the exact method above max_seconds$/, "the exact method needs more time than the time limit"],
+  [/^time limit of the (exact method|exact search|exact lists|listing)$/, "the exact computation did not end within the time limit"],
+  [/^memory limit of the (exact method|exact search|listing)$/, "the exact computation needs more memory than its budget"],
+  [/^time limit$/, "the time limit stopped the refinement of the bounds"],
+  [/^memory limit$/, "the memory budget stopped the refinement of the bounds"],
+  [/^(cut|cuts|ties or cuts)$/, "the method leaves out outcomes of very small probability, so the upper bound stays above about 10⁻²⁰"],
+  [/^binning with (\d+) (cells|steps)$/, (m) => `the method rounds the statistic to a grid of ${formatInt(+m[1])} ${m[2]}`],
+  [/^lower: (\w+)$/, (m) => (m[1] === "none" ? null : `lower bound: ${m[1] === "fourier" ? "Fourier method" : m[1]}`)],
+  [/^upper: (\w+)$/, (m) => (m[1] === "none" ? null : `upper bound: ${m[1] === "fourier" ? "Fourier method" : m[1]}`)],
+  [/^lattice too large$/, "the Fourier method needs too much memory for this table"],
+  [/^upper bound from U\^2$/, "an upper bound from Watson's U²"],
+];
+function plainNote(note) {
+  return note
+    .split("; ")
+    .map((part) => {
+      for (const [re, out] of NOTE_PARTS) {
+        const m = part.match(re);
+        if (m) return typeof out === "function" ? out(m) : out;
+      }
+      return part;
+    })
+    .filter(Boolean)
+    .join("; ");
+}
+
+// true when certified bounds say nothing (0 to 1)
+const noBounds = (e) => !e.exact && e.p_lower <= 0 && e.p_upper >= 1;
+
+// the body of the footnote of a row: the certified bounds, and the note of the library
+function noteBody(row) {
   const e = row.exact;
   const out = [];
-  if (!e.exact) {
+  if (noBounds(e)) out.push("No useful bounds within the time limit.");
+  else if (!e.exact) {
     if (e.p_lower === 0) out.push(`The exact p-value is below ${formatP(e.p_upper)}: a certified upper bound.`);
     else out.push(`The exact p-value is between ${formatP(e.p_lower)} and ${formatP(e.p_upper)}: certified bounds.`);
   }
-  if (e.note) out.push(`${e.exact ? "Note" : "Reason"} from the library: ${e.note}.`);
+  const plain = e.note ? plainNote(e.note) : "";
+  if (plain) out.push(`${plain.charAt(0).toUpperCase()}${plain.slice(1)}.`);
   if (!e.exact && /time/.test(e.note)) out.push("A longer time limit can give narrower bounds.");
-  return `${row.name}. ${out.join(" ")}`;
+  return out.join(" ");
+}
+
+// footnotes: rows with the same note share one footnote
+function footnotes() {
+  const list = [];
+  return {
+    add(row) {
+      const body = noteBody(row);
+      let i = list.findIndex((n) => n.body === body);
+      if (i < 0) i = list.push({ names: [], body }) - 1;
+      list[i].names.push(row.name);
+      return i + 1;
+    },
+    texts: () => list.map((n) => `${n.names.join(", ")}: ${n.body}`),
+  };
 }
 
 // a cell of the results: the label is for the narrow screens (one card for each test)
@@ -807,7 +872,7 @@ function renderResults() {
     })
     .join("");
   // rows
-  const notes = [];
+  const notes = footnotes();
   const mismatches = [];
   const body = run.plan
     .map((t) => {
@@ -827,13 +892,11 @@ function renderResults() {
       else if (!row.exact) exactCell = '<span class="na">—</span><span class="sub">approximation only</span>';
       else {
         let ref = "";
-        if (row.exact.note || !row.exact.exact) {
-          notes.push(noteText(row));
-          ref = `<sup class="ref">${notes.length}</sup>`;
-        }
+        if (row.exact.note || !row.exact.exact) ref = `<sup class="ref">${notes.add(row)}</sup>`;
         exactCell = `<span class="pval${de === "reject" ? " sig" : ""}">${esc(exactText(row.exact))}</span>${ref}`;
-        if (!row.exact.exact) exactCell += '<span class="sub">certified bounds</span>';
-        if (de === "undecided") exactCell += `<span class="tag tag-grey">undecided at α</span>`;
+        if (noBounds(row.exact)) exactCell += '<span class="sub">no bounds in time</span>';
+        else if (!row.exact.exact) exactCell += '<span class="sub">certified bounds</span>';
+        if (de === "undecided" && !noBounds(row.exact)) exactCell += `<span class="tag tag-grey">undecided at α</span>`;
       }
       let approxCell = '<span class="na">—</span>';
       if (row.approx && !row.error) {
@@ -850,7 +913,10 @@ function renderResults() {
     })
     .join("");
   $("results-body").innerHTML = body;
-  $("notes").innerHTML = notes.map((n) => `<li>${esc(n)}</li>`).join("");
+  $("notes").innerHTML = notes
+    .texts()
+    .map((n) => `<li>${esc(n)}</li>`)
+    .join("");
   const mm = $("mismatch");
   mm.hidden = !mismatches.length;
   if (mismatches.length)
@@ -890,20 +956,26 @@ function resultsText() {
   const alpha = alphaNow();
   const lines = [`exactcounts ${$("version").textContent}: ${KIND_NAMES[run.key]}, level α = ${alpha}`, "", dataText(run), ""];
   const table = [["Test", "Statistic", "Exact p-value", "Approximate p-value", "Method", "Time"]];
-  const notes = [];
+  const notes = footnotes();
+  let differ = false;
   for (const row of resultRows(run)) {
     const stat = row.stat && !row.error ? `${row.stat.label} = ${formatStat(row.stat.value)}` : "";
     let ex = row.error ? errorText(row.error, run.settings) : row.exact ? exactText(row.exact) : "—";
-    if (row.exact && !row.error && (row.exact.note || !row.exact.exact)) {
-      notes.push(noteText(row));
-      ex += ` [${notes.length}]`;
+    if (row.exact && !row.error && (row.exact.note || !row.exact.exact)) ex += ` [${notes.add(row)}]`;
+    let ap = row.approx && !row.error ? `${formatP(row.approx)} (${row.approx.label})` : "—";
+    const de = row.exact && !row.error ? decision(row, alpha, "exact") : null;
+    const da = row.error ? null : decision(row, alpha, "approx");
+    if (de && da && de !== "undecided" && de !== da) {
+      ap += " *";
+      differ = true;
     }
-    const ap = row.approx && !row.error ? `${formatP(row.approx)} (${row.approx.label})` : "—";
     const method = row.exact && !row.error ? METHODS[row.exact.method] ?? row.exact.method : row.approx ? "Formula" : "";
     table.push([row.name, stat, ex, ap, method, row.ms !== undefined && !row.error ? formatTime(row.ms) : ""]);
   }
   lines.push(pad(table));
-  if (notes.length) lines.push("", ...notes.map((n, i) => `[${i + 1}] ${n}`));
+  const texts = notes.texts();
+  if (differ) lines.push("", `* The approximate and the exact p-value give different decisions at α = ${alpha}.`);
+  if (texts.length) lines.push("", ...texts.map((n, i) => `[${i + 1}] ${n}`));
   lines.push("", "Exact p-values: exactcounts (https://github.com/louisabraham/exactcounts). Approximate p-values: large-sample formulas.");
   return lines.join("\n");
 }
@@ -916,7 +988,8 @@ function csvCell(v) {
 function resultsCsv() {
   const run = S.runs[dataKey()];
   if (!run) return "";
-  const head = ["test", "statistic_name", "statistic", "p_exact", "p_lower", "p_upper", "exact", "p_approx", "approx_method", "method", "note", "error", "time_ms"];
+  const alpha = alphaNow();
+  const head = ["test", "statistic_name", "statistic", "p_exact", "p_lower", "p_upper", "exact", "p_approx", "approx_method", "alpha", "decision_exact", "decision_approx", "method", "note", "error", "time_ms"];
   const rows = resultRows(run).map((r) => {
     const e = !r.error && r.exact ? r.exact : null;
     const a = !r.error && r.approx ? r.approx : null;
@@ -930,6 +1003,9 @@ function resultsCsv() {
       e ? e.exact : "",
       a ? (a.p > 0 || !Number.isFinite(a.log10p) ? a.p : `1e${a.log10p.toFixed(3)}`) : "",
       a ? a.label : "",
+      alpha,
+      e ? decision(r, alpha, "exact") : "",
+      a ? decision(r, alpha, "approx") : "",
       e ? e.method : a ? "formula" : "",
       e ? e.note : "",
       r.error ? errorText(r.error, run.settings) : "",
