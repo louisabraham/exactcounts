@@ -142,6 +142,8 @@ try {
   await page.fill('#editor input[data-r="0"][data-c="0"]', "2.5");
   assert.match(await page.textContent("#data-errors"), /not a whole number/);
   assert.equal(await page.getAttribute('#editor input[data-r="0"][data-c="0"]', "aria-invalid"), "true");
+  assert.match(await page.textContent("#cell-tip"), /not a whole number/);
+  assert.equal(await page.isVisible("#cell-tip"), true);
   assert.equal(await page.isVisible("#stale"), true);
   await page.fill('#editor input[data-r="0"][data-c="0"]', "9");
   assert.equal((await page.textContent("#data-errors")).trim(), "");

@@ -120,6 +120,7 @@ const engine = {
     else runMessage(m);
   },
   post(m) {
+    if (!this.worker) return fatal("no worker");
     this.busy = true;
     this.worker.postMessage(m);
   },
@@ -233,8 +234,26 @@ function renderTable(key) {
     if (addCols) h += `<button type="button" class="btn btn-small" data-add="col">+ ${key === "ord2k" ? "Level" : "Column"}</button>`;
     h += "</div>";
   }
+  h += '<div class="cell-tip" id="cell-tip" role="tooltip" hidden></div>';
   $("editor").innerHTML = h;
   sizeColumns();
+}
+
+// the message of an invalid cell of the table editor, below the cell
+function cellTip(el) {
+  const tip = $("cell-tip");
+  if (!tip) return;
+  if (!el || el.getAttribute("aria-invalid") !== "true" || !el.title) {
+    tip.hidden = true;
+    return;
+  }
+  const ed = $("editor");
+  const r = el.getBoundingClientRect();
+  const e = ed.getBoundingClientRect();
+  tip.textContent = el.title;
+  tip.hidden = false;
+  tip.style.left = `${r.left - e.left + ed.scrollLeft}px`;
+  tip.style.top = `${r.bottom - e.top + ed.scrollTop + 4}px`;
 }
 
 // each column of the table editor: as wide as its name (within limits); the
@@ -378,6 +397,7 @@ function validateAndMark() {
     });
     const g = ed.querySelector("[data-grand-total]");
     if (g) g.textContent = formatInt(sum(cells.flat()));
+    cellTip(ed.contains(document.activeElement) ? document.activeElement : null);
   } else {
     const L = S.lists[key];
     for (let i = 0; i < L.counts.length; i++) {
@@ -923,7 +943,7 @@ function renderResults() {
     mm.innerHTML = `<strong>Different decisions at α = ${esc(String(alpha))}.</strong> For ${mismatches.length === 1 ? "1 test" : `${mismatches.length} tests`} (${mismatches.map(esc).join(", ")}), the approximate p-value and the exact p-value are on the two sides of α. Use the exact p-value.`;
   $("legend").innerHTML =
     `<span class="dot"></span> p-value below α = ${esc(String(alpha))}. <span class="swatch"></span> Amber row: the exact and the approximate p-value give different decisions at α. ` +
-    "Exact p-values: the exactcounts library, compiled to WebAssembly. Approximate p-values: the usual large-sample formulas, computed in JavaScript." +
+    "Exact p-values: the exactcounts library, compiled to WebAssembly. Approximate p-values: the usual formulas for a large n, computed in JavaScript." +
     (run.done && run.ms !== undefined ? ` Total time: ${esc(formatTime(run.ms))}.` : "");
 }
 
@@ -976,7 +996,7 @@ function resultsText() {
   const texts = notes.texts();
   if (differ) lines.push("", `* The approximate and the exact p-value give different decisions at α = ${alpha}.`);
   if (texts.length) lines.push("", ...texts.map((n, i) => `[${i + 1}] ${n}`));
-  lines.push("", "Exact p-values: exactcounts (https://github.com/louisabraham/exactcounts). Approximate p-values: large-sample formulas.");
+  lines.push("", "Exact p-values: exactcounts (https://github.com/louisabraham/exactcounts). Approximate p-values: the usual formulas for a large n.");
   return lines.join("\n");
 }
 
@@ -1161,6 +1181,8 @@ function bind() {
   ed.addEventListener("input", onEditorInput);
   ed.addEventListener("click", onEditorClick);
   ed.addEventListener("paste", onEditorPaste);
+  ed.addEventListener("focusin", (e) => cellTip(e.target));
+  ed.addEventListener("focusout", () => cellTip(null));
   ed.addEventListener("keydown", (e) => {
     // Enter: the next field down
     if (e.key !== "Enter" || e.ctrlKey || e.metaKey || !(e.target instanceof HTMLInputElement)) return;
