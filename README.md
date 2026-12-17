@@ -1,8 +1,9 @@
 # exactcounts
 
-Exact p-values for tests on counts, in Python and R, and the paper
-**"Computing p-values for count data: fast exact algorithms and a review of
-current practice"** (`paper/main.pdf`).
+Exact p-values for tests on counts, in Python and R, and two papers:
+**"Fast exact p-values for tests on counts"** (`paper/methods.pdf`), and
+**"Approximate p-values in published tests on counts: a review"**
+(`paper/review.pdf`).
 
 Each test has one function, with the same name in Python and in R.
 
@@ -79,7 +80,7 @@ groups of categories are independent given their totals. This gives three techni
 ```
 pip install -e python matplotlib scipy
 python3 paper/scripts/make_all.py                  # from the stored results, about 15 s
-cd paper && latexmk -pdf main.tex
+cd paper && latexmk -pdf methods.tex && latexmk -pdf review.tex && latexmk -pdf methods.tex
 ```
 
 To run the experiments again: `python3 experiments/bench/correctness.py`

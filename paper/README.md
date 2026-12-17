@@ -1,12 +1,26 @@
 # Paper
 
-"Computing p-values for count data: fast exact algorithms and a review of
-current practice" (`main.tex`, `refs.bib`).
+Two companion papers, built from the same preamble, bibliography, figures and
+generated numbers:
+
+- `methods.tex`: "Fast exact p-values for tests on counts" (the algorithms,
+  their proofs and the benchmarks);
+- `review.tex`: "Approximate p-values in published tests on counts: a review of
+  the published tests" (the dataset and what it shows).
+
+Each paper cites the other one, and refers to its sections with `xr-hyper`
+(labels `M-...` and `R-...`), so build each one after the other:
 
 ```
 python3 scripts/make_all.py   # figures/*.pdf and generated/* (about 15 s)
-latexmk -pdf main.tex
+latexmk -pdf methods.tex && latexmk -pdf review.tex && latexmk -pdf methods.tex
 ```
+
+Until 2026-12-17 the two were one paper, `main.tex` (in the git history, last
+version in commit 3dd47e3). The split moved its text without change, except the
+abstracts, the contributions, the limits and the use of AI.
+`scripts/split_check.py` checks that no sentence or table row of the old paper
+is lost: `python3 scripts/split_check.py OLD_main.tex methods.tex review.tex`.
 
 | Script | Writes | From |
 |---|---|---|

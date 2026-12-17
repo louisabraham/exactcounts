@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write every figure, table and number of paper/main.tex from the stored results (about 15 s).
+"""Write every figure, table and number of paper/methods.tex and paper/review.tex from the stored results (about 15 s).
 
 Inputs: experiments/bench/results/ (frontier.jsonl, frontier_max_n_10s.json, correctness.json)
 and data/published_tests/published_tests.json. Outputs: paper/figures/*.pdf, paper/generated/*.

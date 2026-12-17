@@ -1,3 +1,5 @@
+> Note (2026-12-17): the paper is now two papers, `methods.tex` and `review.tex` (see README.md). This plan is the design of the paper before the split.
+
 # Redesign: "Computing p-values for count data: fast exact algorithms and a review of current practice"
 
 ## Thesis (one sentence)

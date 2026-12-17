@@ -1,0 +1,360 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1,OT1]{fontenc} % T1 only for the letter a with an ogonek
+\usepackage{xr-hyper} % references to the companion paper (build it first)
+
+\input{preamble}
+\externaldocument[M-]{methods}
+
+\title{Approximate p-values in published tests on counts:\\a review of \RvTotalRows{} tests from \RvTotalPapers{} papers}
+% TODO: confirm the author list.
+\author{Louis Abraham}
+\date{Draft, \today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Tests on counts (multinomial tests, $2 \times k$ and $r \times c$ contingency tables, tests on ordered categories, and the Mann--Whitney test with ties) usually report an approximate p-value, from a limit law or from Monte Carlo samples, because exact p-values are thought to be slow.
+We collect a dataset of \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers, with the counts as printed, the values that the papers report, and our recomputation: the exact p-value, or certified bounds when it is too slow, with the algorithms of a companion paper.
+Excluding the trivial cases with an explicit exact formula, an exact tool gives the p-value in less than $10$~s for \RvHeroExistingPct\% of these tests with the existing software, and for \RvHeroOursPct\% with ours (for a typical observation of the published size). With the certified bounds, our tools decide if $p$ is below the significance level $\alpha$ of the paper (in general $0.05$) for \RvDecidedPct\% of the published tests with counts, with a limit of $60$~s per test. But the papers name an approximation for \RvUMethodApproxPct\% of the tests.
+In a random sample of biomedical papers that apply a test to printed counts, the approximate and the exact p-value give different decisions in \RvRsApproxPct\% of the papers (between \RvRsRefChiMidPct\% and \RvRsRefYatesMidPct\% with Yates' correction or the mid-p value for $2 \times 2$ tables), and \RvRsErrorPct\% of the papers print a statistic or a p-value that does not agree with their own counts; this rate did not decrease from 2006 to 2026.
+Our implementation (\texttt{exactcounts}, for Python and R) and the dataset are public.
+\end{abstract}
+
+\section{Introduction}\label{sec:intro}
+
+Tests on counts are among the most frequent tests in applied research.
+A geneticist compares genotype counts with Hardy--Weinberg proportions; a clinician compares the outcomes of two groups in a $2 \times k$ table; a psychologist compares two groups on a five-level scale; an auditor compares the first digits of reported numbers with Benford's law.
+For each of these tests, the usual software gives an approximate p-value: a limit law, or a Monte Carlo estimate.
+The approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the limit law is continuous.
+Exact p-values have none of these errors, but they are thought to be slow, so they are almost never used for tests larger than a $2 \times 3$ table: in our random sample of papers, the authors name an exact method for \RvRsExactLargePct\% of these tests.
+
+\subsection{Exact p-values, Monte Carlo p-values, and their costs}\label{sec:exact-intro}
+
+Let $x^{\mathrm{obs}}$ be the observed counts, and let $X$ be the random counts under the null hypothesis $H_0$. For example, if $n$ observations fall independently in category $i$ with the probability $\pi_i$, then $X = (X_1, \dots, X_k)$ has the multinomial law $\Mult(n, \pi)$.
+A test has a statistic $T$, large for counts that disagree with $H_0$. Its exact p-value is the probability of the outcomes that are at least as extreme as the observation:
+\begin{equation}\label{eq:pvalue}
+  p(x^{\mathrm{obs}}) = \Pr\bigl(T(X) \ge T(x^{\mathrm{obs}})\bigr) = \sum_{x\,:\,T(x) \ge T(x^{\mathrm{obs}})}\Pr(X = x).
+\end{equation}
+The sum is over the outcomes $x$ that have the same totals as the observation. For multinomial counts in $k$ categories, and for an $r \times c$ table with the row totals $n_i$ and the column totals $c_j$, the outcomes are
+\[
+  \Bigl\{x \in \N^k : \sum_i x_i = n\Bigr\} \qquad\text{and}\qquad \Bigl\{x \in \N^{r \times c} : \sum_j x_{ij} = n_i \ \forall i,\ \ \sum_i x_{ij} = c_j \ \forall j\Bigr\}.
+\]
+
+\emph{Exact methods.} The exact methods compute this sum, or the sum over the other outcomes. The number of outcomes grows as a power of $n$: as $n^{k-1}$ for $k$ categories, and as $n^{(r-1)(c-1)}$ for an $r \times c$ table.
+\begin{itemize}[nosep]
+  \item \emph{Full enumeration} evaluates each outcome (R packages \texttt{EMT} and \texttt{XNomial} for multinomial tests).
+  \item \emph{Pruned enumeration} evaluates only the outcomes near the expected counts. At a fixed level (the p-value does not go to $0$ as $n$ grows), these outcomes are within a distance of order $\sqrt n$ of the expected counts. For a multinomial test, there are $O(n^{(k-1)/2})$ of them: \citet{resin2023} (R package \texttt{ExactMultinom}) lists them shell by shell around the expected counts and proves this cost. The branch and bound of \citet{bejerano2004} has no proved bound.
+  \item \emph{The network algorithm} of \citet{mehta1983} for contingency tables (R's \texttt{fisher.test}) adds the columns one at a time and merges the partial tables that have the same remaining row totals. No bound of its cost is known. \citet{requena2006} make it faster for $2 \times k$ tables, and \citet{suzuki2005} for large $r \times c$ tables.
+\end{itemize}
+For a multinomial test, the algorithms of \citet{abraham2026methods} reduce the exponent $(k-1)/2$ of pruned enumeration to $(k-2)/2$, and to $\lceil k/2\rceil/2$, which is better for large $k$; Table~\ref{M-tab:map} of \citet{abraham2026methods} gives the costs before and after for the other tests.
+
+\emph{Monte Carlo p-values} replace the sum~\eqref{eq:pvalue} by $\hat p = (1 + \#\{b : T(X^{(b)}) \ge T(x^{\mathrm{obs}})\})/(B + 1)$ over $B$ samples $X^{(b)}$ of the null law. The cost of one sample does not grow with $k$ as the cost of the exact methods does: it is usually $O(k)$ to $O(n)$ operations, depending on the law and on the test. But the error of $\hat p$ is random: a standard error $\varepsilon$ needs $p(1-p)/\varepsilon^2$ samples. And $\hat p$ is never below $1/(B + 1)$: with the default $B = 2000$ of R's \texttt{chisq.test}, a Monte Carlo p-value cannot pass a threshold below $5 \times 10^{-4}$, for example after a correction for multiple tests. \citet{gandy2009} bounds the probability that the decision ``$p < \alpha$'' is wrong; the guarantee is still a probability.
+
+\emph{Certified bounds} replace the random error by an interval $p_- \le p \le p_+$ that contains $p$ with certainty. They exist for multinomial tests \citep{keich2006} and for $2 \times 2$ tables \citep{hamalainen2016}. \citet{abraham2026methods} gives certified bounds for larger tables and for ordered categories.
+
+\subsection{The tests}\label{sec:tests}\label{sec:existing-intro}
+
+We study the tests below, in this order. For each test, we say how the usual software approximates the p-value, and where the approximation fails. Table~\ref{tab:software} gives the functions of R and Python.
+\begin{itemize}
+  \item \emph{Multinomial tests} compare the counts of $n$ observations in $k$ categories with known probabilities $\pi = (\pi_1, \dots, \pi_k)$ of the categories. They are often called goodness-of-fit tests; we do not use this name, because the tests on ordered categories below are also goodness-of-fit tests. With the expected counts $m_i = n\pi_i$, Pearson's statistic is $X^2 = \sum_i (x_i - m_i)^2/m_i$ and the log-likelihood ratio is $G = 2\sum_i x_i\log(x_i/m_i)$. Both are members of the power-divergence family of \citet{cressie1984},
+  \begin{equation}\label{eq:cr}
+    \mathrm{CR}_\lambda(x) = \frac{2}{\lambda(\lambda+1)}\sum_i x_i\Bigl[\Bigl(\frac{x_i}{m_i}\Bigr)^{\lambda} - 1\Bigr], \qquad \lambda \in \R,
+  \end{equation}
+  with $X^2 = \mathrm{CR}_1$ and $G = \mathrm{CR}_0$ (the limit $\lambda \to 0$); \citet{cressie1984} recommend $\lambda = 2/3$.
+  The \emph{probability ordering} uses the statistic $T(x) = -\log\Pr(X = x)$, which we call the probability statistic: the p-value is the probability of the outcomes that are not more probable than $x^{\mathrm{obs}}$.
+
+  The usual software compares $X^2$, $G$ or $\mathrm{CR}_\lambda$ with the $\chi^2_{k-1}$ law. When the expected counts are large, each count is near a normal variable around $m_i$, so $X^2$ is near a sum of $k - 1$ squared standard normal variables. This argument breaks down when some expected counts are small (the usual rule asks $m_i \ge 5$), and far in the tail: even for large $n$, a small p-value can have a large relative error.
+
+  \item \emph{Contingency tables}. An $r \times c$ table has counts $x_{ij}$, row totals $n_i = \sum_j x_{ij}$, column totals $c_j = \sum_i x_{ij}$, total $N$, and expected counts $e_{ij} = n_ic_j/N$ under independence of rows and columns. $X^2 = \sum_{ij}(x_{ij} - e_{ij})^2/e_{ij}$ and $G = 2\sum_{ij}x_{ij}\log(x_{ij}/e_{ij})$; the Fisher--Freeman--Halton test \citep{freeman1951} uses the probability ordering under the law of the table given its totals (Section~\ref{M-sec:model} of \citealp{abraham2026methods}). A $2 \times k$ table compares two groups on $k$ categories. We write the tables with $r \le c$ (a table and its transpose have the same p-value).
+
+  The usual approximation is the $\chi^2_{(r-1)(c-1)}$ law, for the same reason as for multinomial tests, and with the same weak points; they matter more here, because tables with many cells often have small expected counts.
+
+  R's \texttt{fisher.test} gives the exact p-value, but it stops with an error when its workspace is too small. \citet{dwyer2026} computes the exact law of $X^2$ or $G$ for small tables by dynamic programming over the cells (largest examples: $3 \times 5$ with $N = 45$ and $4 \times 4$ with $N = 32$).
+
+  \item \emph{Tests on ordered categories}. When the categories are ordered (the levels of a scale, the first digits $1$ to $9$), the tests compare the cumulative counts $S_c = x_1 + \dots + x_c$ with $n\Pi_c$, where $\Pi_c = \pi_1 + \dots + \pi_c$. The Kolmogorov--Smirnov (KS) statistic is $D = \max_c |S_c/n - \Pi_c|$; for a $2 \times k$ table with the row totals $n_1$ and $n_2$, and the cumulative counts $S_c$ and $S'_c$ of the two rows, $D = \max_c |S_c/n_1 - S'_c/n_2|$. The Cram\'er--von Mises and Anderson--Darling statistics \citep{choulakian1994} are $W^2 = \sum_{c < k} a_c(S_c - n\Pi_c)^2/n$. With $t_c = (\pi_c + \pi_{c+1})/2$, the weights are $a_c = t_c$ (Cram\'er--von Mises) or $a_c = t_c/(\Pi_c(1 - \Pi_c))$ (Anderson--Darling). For a $2 \times k$ table, the sum compares $S_c$ with its expected value given the column totals. Watson's $U^2$ is a variant for categories on a circle, such as months.
+
+  The usual approximation for KS is the Kolmogorov law,
+  \[
+    \Pr(\sqrt{n}D > d) \approx 2\sum_{j \ge 1}(-1)^{j-1}e^{-2j^2d^2},
+  \]
+  with $n_1n_2/(n_1 + n_2)$ in place of $n$ for a $2 \times k$ table. This law is the limit for continuous data, where $\sqrt n$ times the difference of the distribution functions is near a Brownian bridge. It is wrong for ordered categories at every $n$: $D$ can take only the values at the ends of the categories, and the Kolmogorov law gives p-values that are too large \citep{conover1972}. For $W^2$, analysts use the limit law for ordered categories, a weighted sum of $\chi^2_1$ laws \citep{choulakian1994}, which has no bound of its error at a given $n$, or the law for continuous data, which is wrong for categories at every $n$.
+
+  Exact tools exist for KS: the R package \texttt{KSgeneral} \citep{dimitrova2020} for multinomial counts, and R's \texttt{ks.test} \citep{schroer1995} for $2 \times k$ tables. For $W^2$ and $U^2$ on ordered categories, we found no exact tool. The nearest one is SciPy's \texttt{cramervonmises\_2samp}, which compares two lists of observations: it is exact for $n \le 20$, but for continuous data, because the algorithm of \citet{xiao2007} that it uses does not condition on the ties.
+
+  \item \emph{The Mann--Whitney test with ties} compares the two rows of a $2 \times k$ table whose columns are ordered. The columns are the $k$ \emph{levels} of an ordinal scale, the distinct values that an observation can take: for example the five answers of a Likert item, or the grades of a disease. So the observations have many ties. Each observation of level $j$ gets the mid-rank $s_j = \sum_{l < j}(x_{1l} + x_{2l}) + (x_{1j} + x_{2j} + 1)/2$, and the statistic is the rank sum of the first row, $W = \sum_j s_jx_{1j}$.
+
+  The usual software uses the normal law, with the variance corrected for ties, because $W$ is a sum of many small terms. This is poor for small $N$, and when a few levels hold most of the observations, because $W$ then takes few values.
+
+  Two R functions give the exact p-value: \texttt{wilcox.test} (with ties since R 4.6.0) and \texttt{coin::wilcox\_test} \citep{hothorn2006}. \citet{marx2016} give a web tool, also by dynamic programming. Without ties, \citet{nagarajan2009} compare several algorithms.
+
+  \item \emph{Unconditional tests of a $2 \times 2$ table} \citep{barnard1945,boschloo1970}: the two rows are binomial counts with the same unknown probability $\theta$ under $H_0$, and the p-value is $\max_\theta\Pr_\theta(T \ge t)$. SciPy's \texttt{barnard\_exact} and \texttt{boschloo\_exact} sum all the outcomes for each $\theta$, and search the maximum over $\theta$.
+\end{itemize}
+
+The Monte Carlo options of Table~\ref{tab:software} do not all use the same estimator: R and SciPy use $(1 + \#)/(B + 1)$, with $B = 2000$ and $9999$ by default; \texttt{XNomial}, \texttt{ExactMultinom}, \texttt{coin} and \texttt{dgof} use $\#/B$, which can return $0$.
+
+\begin{table}[!htbp]
+\centering
+\caption{The usual functions for tests on counts in R and in Python (SciPy, \citealp{virtanen2020}): their usual approximate method, and their exact option.}
+\label{tab:software}
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.2cm}>{\raggedright\arraybackslash}p{1.1cm}>{\raggedright\arraybackslash}p{5.2cm}>{\raggedright\arraybackslash}p{6.4cm}}
+\toprule
+Test & & Usual approximate method & Exact option \\
+\midrule
+Multinomial tests & R & \texttt{chisq.test(x, p = )}: $\chi^2$, or Monte Carlo & packages \texttt{EMT}, \texttt{XNomial} (full enumeration), \texttt{ExactMultinom} \citep{resin2023} \\
+ & Python & \texttt{chisquare}, \texttt{power\_divergence}: $\chi^2$ & none \\
+\addlinespace
+$2 \times k$, $r \times c$ tables & R & \texttt{chisq.test}: $\chi^2$, or Monte Carlo & \texttt{fisher.test}: network algorithm, or Monte Carlo \\
+ & Python & \texttt{chi2\_contingency}: $\chi^2$, or Monte Carlo (since 1.15) & \texttt{fisher\_exact}: $2 \times 2$; $r \times c$ since 1.15, by Monte Carlo by default \\
+\addlinespace
+KS, ordered categories & R & \texttt{ks.test}: law for continuous data & $2 \times k$ tables: \texttt{ks.test} (with ties since R 4.2.0); multinomial counts: \texttt{dgof::ks.test}, \texttt{KSgeneral::disc\_ks\_test} \\
+ & Python & \texttt{kstest}, \texttt{ks\_2samp}: law for continuous data & none \\
+\addlinespace
+Cram\'er--von Mises, Anderson--Darling, Watson & R & \texttt{dgof::cvm.test} (types \texttt{W2}, \texttt{A2}, \texttt{U2}): limit law for discrete data \citep{choulakian1994}, or Monte Carlo & none \\
+ & Python & \texttt{cramervonmises}: law for continuous data & \texttt{cramervonmises\_2samp}: for $n \le 20$, not conditional on the ties \\
+\addlinespace
+Mann--Whitney with ties & R & \texttt{wilcox.test}: normal law (always, with ties, up to R 4.5) & \texttt{wilcox.test}: with ties since R 4.6.0, when both rows have fewer than $50$ observations; \texttt{coin::wilcox\_test} \citep{hothorn2006} \\
+ & Python & \texttt{mannwhitneyu}: normal law when there are ties & none (\texttt{method = "exact"} ignores the ties) \\
+\addlinespace
+Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
+ & Python & -- & \texttt{barnard\_exact}, \texttt{boschloo\_exact} (since 1.7) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Contributions}\label{sec:contrib}
+
+\begin{enumerate}
+  \item \emph{A dataset} of \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers, with the counts as printed, the reported values, and our recomputation (Section~\ref{sec:review}). It shows that:
+  \begin{enumerate}[label=(\alph*),nosep]
+    \item \emph{Exact tests are practical, but they are not used.} For a typical observation of the published size, the existing exact tools give \RvHeroExistingPct\% of the p-values in less than $10$~s, and ours \RvHeroOursPct\% (without the $2 \times 2$ and $2 \times 3$ tables, for which every tool is efficient). But the papers name an approximation for \RvUMethodApproxPct\% of the tests.
+    \item \emph{The approximation changes decisions.} In the random sample of biomedical papers, the approximate and the exact p-value give different decisions for \RvRsApproxTests{} of the \RvRsTests{} tests, in \RvRsApproxPct\% of the papers (\RvRsApproxPapers{} of \RvRsTestPapers{}). In \RvRsApproxSigToNs{} of these \RvRsApproxTests{} tests, only the approximation is significant. Most of them are $2 \times 2$ tables, where Yates' correction or the mid-p value changes this share (Table~\ref{tab:references}).
+    \item \emph{The statistic matters.} The exact p-values of $X^2$ and of the probability ordering give different decisions for \RvOrdDiff{} tests in \RvOrdDiffPapers{} papers.
+    \item \emph{Monte Carlo p-values} now cost more than the exact p-value, for a useful precision.
+    \item \emph{Reporting errors are more frequent than wrong approximations.} \RvRsErrorPct\% of the papers of the random sample print a statistic or a p-value that does not agree with their own counts. This rate did not decrease from 2006 to 2026.
+  \end{enumerate}
+  \item \emph{Recommendations} for each test (Section~\ref{sec:recommend}).
+\end{enumerate}
+
+The exact p-values and the certified bounds come from \texttt{exactcounts}, the implementation of the algorithms of the companion paper \citep{abraham2026methods}.
+
+A scientist who knows that the exact p-value takes less than $10$~s for almost every test of a published size has no reason to use an approximation.
+So faster algorithms help also where the existing tools are fast enough: they remove the doubt that the exact test will finish.
+Figure~\ref{fig:hero} places the published tests with respect to the largest size that each exact tool solves in $10$~s for a typical observation. On the observations themselves, for the published tests with printed counts, the shares are almost the same: \RvObsExistingPct\% with the existing tools and \RvObsOursPct\% with ours (Section~\ref{sec:review-sizes}).
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_hero.pdf}
+\caption{Sizes of the published tests on counts, for the six kinds of tests of our benchmark, without the $2 \times 2$ and $2 \times 3$ tables (Section~\ref{sec:review-data}; one mark per test; filled: counts printed in the paper, open: size only) and the largest size that each exact tool solves in $10$~s (lines; Section~\ref{M-sec:frontier} of \citealp{abraham2026methods}), for a typical observation ($p$ near $0.5$). Tests below both lines take less than $10$~s with any exact tool; between the lines, only with ours. Shapes larger than the largest benchmarked shape count as above both lines.}
+\label{fig:hero}
+\end{figure}
+
+\section{Published tests on counts}\label{sec:review}
+
+We now ask what the exact p-value changes in published work.
+The questions are: are exact tests practical for the tests that analysts publish (Section~\ref{sec:review-sizes}); does the approximation change published decisions (Section~\ref{sec:review-decisions}); does the choice of the statistic matter (Section~\ref{sec:ordering}); what do Monte Carlo p-values cost (Section~\ref{sec:montecarlo}); and which other errors do we find on the way (Section~\ref{sec:review-errors})?
+
+\subsection{Data}\label{sec:review-data}
+
+The dataset has \RvTotalRows{} published tests on counts from \RvTotalPapers{} papers.
+For the $2 \times 2$ and $2 \times 3$ contingency tables (\RvSmallRows{} tests from \RvSmallPapers{} papers), the exact p-value is fast to compute with any tool: it is a sum of hypergeometric probabilities ($2 \times 2$) or of $O(N)$ hypergeometric tails ($2 \times 3$), and every exact tool computes it in a few milliseconds at the published sizes. We leave them out of the timing results only (Figures~\ref{fig:hero} and~\ref{fig:times}); all the other results use them.
+For \RvWithRows{} tests (\RvWithPapers{} papers) the counts are printed in the paper; $8$ of them are power calculations, which Section~\ref{sec:review-errors} treats apart, so \RvDecidedTotal{} tests are left. For the other \RvSizes{} tests (\RvSizePapers{} papers), the paper gives only the size and the method of the test.
+Three kinds of searches found the tests.
+\begin{itemize}[nosep]
+  \item \emph{A random sample} of the open-access full texts of Europe PMC of 2006--2026 that name a chi-square, Fisher, Mann--Whitney, Kolmogorov--Smirnov or goodness-of-fit test ($1.71$ million papers on 29 November 2026). We draw PMC numbers uniformly at random (fixed seed) and keep those in this set, so each paper of the set has the same chance. Every drawn paper is read and classified: \RvRsResearch{} of the \RvRsDrawn{} drawn papers are research papers; the others are reviews, editorials, study protocols or correction notices. Every test on printed counts is kept: \RvRsTests{} tests from \RvRsTestPapers{} papers (a few more papers print the counts, but no result of the test). \emph{All the rates below with a confidence interval come from this sample}; they describe the biomedical literature that Europe PMC holds, not all of science.
+  \item \emph{Field audits}: keyword searches of open-access full texts in genetics, ecology, medicine, economics, psychology and education, veterinary science and agriculture, dentistry, nursing and sport, for papers of 2006--2026. The results are taken in the order returned, and every test with printed counts is kept. They add \RvFieldTests{} tests (\RvFieldPapers{} papers) from fields outside the biomedical literature, but the choice of the searches can bias them.
+  \item \emph{Targeted searches}: papers that say that an exact test was not possible, large tables, tests of Benford's law, very small published p-values, ordinal data, unconditional $2 \times 2$ tests, and tests on ordered categories (\RvTargetedTests{} tests, \RvTargetedPapers{} papers). They select difficult cases on purpose; we use them to find where tools fail, not to estimate rates. \RvOutMaxzAll{} of these tests, on Benford's law, use the largest standardized difference of one category as the statistic; the figures call it ``largest $|z|$''. Their exact p-value comes from the dynamic programming of Section~\ref{M-sec:chain} of \citet{abraham2026methods}, with a condition on each count.
+\end{itemize}
+Each test is one row of the dataset, with the following columns (the documentation of the dataset defines each column):
+\begin{itemize}[nosep]
+  \item \emph{the paper}: DOI, citation, journal, year, field, and the search that found it;
+  \item \emph{the test as published}: its family and shape ($k$, $r$, $n$), the counts and the null probabilities as printed (or the size only), the test and the software as written, the words of the paper that state the method of the test and where they are, the method that these words give (asymptotic, exact, Monte Carlo, or not stated), the level $\alpha$, the printed statistic and p-value, how the counts were read (printed, derived from totals, or rebuilt from percentages), and a mark when the paper tests paired data (the same units counted twice) as independent groups. A test with printed counts whose name the paper does not give is kept, with the method ``not stated''. Paired data are kept as the paper tested them: we recompute the test of the paper, not the correct test;
+  \item \emph{our recomputation}: the statistic, the approximate p-value, the exact p-value (or certified bounds), its time, the result and the time of the existing exact tool, and the three decisions (published, approximate, exact);
+  \item \emph{the checks}: whether the printed statistic and p-value agree with the counts, and the cause of a change of decision.
+\end{itemize}
+The \emph{approximate p-value} $p_a$ is the one of the limit law ($\chi^2$ law, normal law, continuous Kolmogorov law, or the method of the paper). For $2 \times 2$ tables, it has no Yates' correction; R's \texttt{chisq.test} and SciPy apply this correction by default. The \emph{exact p-value} $p_e$ uses the statistic of the reported test, under the protocol of Section~\ref{M-sec:protocol} of \citet{abraham2026methods} with a limit of $60$~s per call. A decision is ``significant'' if $p < \alpha$, with the level $\alpha$ that the paper uses ($0.05$ in almost all papers).
+A \emph{reporting error} is a printed statistic or p-value that does not agree with the printed counts under any usual variant of the test (Yates' correction, the $G$-test, a one-sided Fisher or chi-square test, the exact or the approximate p-value). A printed value agrees if the recomputed value, rounded to the number of digits that the paper prints, gives the printed value (for example, a printed $p = 0.03$ agrees with any value in $[0.025, 0.035)$), or if the two differ by less than $5\%$ (relative); an inequality such as $p < 0.001$ agrees if the recomputed value satisfies it. Counts rebuilt from percentages are not checked. Every flagged test of the random sample was read again against the full text, and the quoted words of the paper confirm the test and the method that it used.
+
+\emph{Who prints the counts?} Of the \RvRsResearch{} research papers of the random sample, \RvRsOncounts{} (\RvRsOncountsPct\%) apply a test to counts; \RvRsPrinted{} of these print the counts (\RvRsPrintedPct\%, $95\%$ interval \RvRsPrintedLo--\RvRsPrintedHi\%), so the tests of a paper can be checked from the paper alone in most cases. Most tests are $2 \times k$ tables. The words of the paper name an asymptotic method for \RvRsMethodAsymptoticPct\% of the tests, an exact method for \RvRsMethodExactPct\%, Monte Carlo for \RvRsMethodMonteCarloPct\%, and no method for \RvRsMethodUnspecifiedPct\%. Some papers have many tests; with each paper weighted $1$, these shares are \RvRsMethodAsymptoticPaperPct\%, \RvRsMethodExactPaperPct\%, \RvRsMethodMonteCarloPaperPct\% and \RvRsMethodUnspecifiedPaperPct\%. For the \RvRsExactLargeTests{} tests other than $2 \times 2$ and $2 \times 3$ tables, only \RvRsExactLargePct\% name an exact method.
+
+\subsection{Are exact tests practical?}\label{sec:review-sizes}
+
+\paragraph{By the size of the test.} Figure~\ref{fig:hero} places the published tests by their shape and their size, with the largest size that each tool solves in $10$~s (Section~\ref{M-sec:frontier} of \citealp{abraham2026methods}). It holds the \RvHeroAll{} tests of the six kinds of our benchmark; the few tests of other kinds (Cram\'er--von Mises, Anderson--Darling, Watson, unconditional tests, largest $|z|$) are not in it.
+For \RvHeroBoth{} of the \RvHeroAll{} tests (\RvHeroBothPct\%), both tools take less than $10$~s on a typical observation of that size; for \RvHeroOursOnly{} (\RvHeroOursOnlyPct\%), only ours does: multinomial tests with $k = 9$ to $12$ (Benford's law, last digits), large $2 \times k$ and $r \times c$ tables, KS tests on multinomial counts with large $n$, and Mann--Whitney tests with ties and $n$ in the hundreds. The other \RvHeroNeither{} tests are larger than both limits (multinomial tests with $k \ge 16$, $r \times c$ tables with many cells) or than the shapes of our benchmark. On the observations themselves, for the \RvObsAll{} published tests with printed counts (again without the $2 \times 2$ and $2 \times 3$ tables), the existing exact tool gives the p-value in less than $10$~s for \RvObsExistingPct\% of the tests, and ours for \RvObsOursPct\%.
+
+\paragraph{By test.} Figure~\ref{fig:outcomes} shows, for each test, the share of the published tests that each tool solves, and what the exact p-value changes. Only our implementation gives the exact p-value for \RvOutAllExact{} tests: the existing tool needs more than $10$~s, stops, gives a wrong value, or does not exist. The share is largest for Cram\'er--von Mises, Anderson--Darling and Watson tests, for Mann--Whitney tests with ties, for KS tests on multinomial counts, and for unconditional tests. For \RvOutAllBound{} more tests, mostly $r \times c$ tables, our certified bounds give the decision. Panel~(b) shows where the approximation is poor: for KS tests on multinomial counts, it changes the decision for most of the published tests.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_outcomes.pdf}
+\caption{Published tests with counts, by test (number of tests in parentheses). (a) Which exact tool gives the p-value. ``Only ours'' means that the existing tool needs $10$~s or more, stops, fails, gives a wrong value, or does not exist. (b) The approximate p-value $p_a$ against the exact one; decisions at the level $\alpha$ of the paper. No comparison: the paper prints only $D$ and $n$, or the table has one column.}
+\label{fig:outcomes}
+\end{figure}
+
+\paragraph{Speed and decision together.} Table~\ref{tab:twoway} crosses the two questions: how much faster is our implementation, and does the exact p-value change the decision of the approximation? For \RvTwFasterDiff{} of the \RvTwTotalDiff{} tests with a different decision, ours is at least twice as fast as the existing tool, or the only tool. But the first cause of these wrong decisions is not the time: for the \RvTwTenDiff{} tests of the third row, the existing tool needs a median of only \RvTwTenDiffExistingMs~ms. And the \RvTwExactDiff{} tests of the first row come from only \RvTwExactDiffPapers{} papers. For most published tests, an exact tool was available and fast, and the paper did not use it.
+
+\begin{table}[!htbp]
+\centering
+\caption{Speed of the exact tools against the effect of the exact p-value, for the published tests with counts (in parentheses: without the $2 \times 2$ and $2 \times 3$ tables). ``Both'': the existing tool gives a correct p-value in less than $10$~s. The row ``$< 2$ times'' includes the \RvTwSlower{} tests where ours is slower.}
+\label{tab:twoway}
+\footnotesize
+\input{generated/table_twoway.tex}
+\end{table}
+
+\paragraph{Time.} On the published tests themselves (Figure~\ref{fig:times}), our implementation is a median \RvSpeedMedian{} times faster than the existing exact tool, over the \RvSpeedRows{} tests that both finish.
+The exact tools matter for the difficult tests. The existing exact tool stops (at $60$~s or with an error) or gives a wrong value for \RvUExbad{} tests; our implementation gives the exact p-value for \RvUExbadOursOk{} of them, and a certified decision at the level $\alpha$ of the paper for \RvUExbadOursBound{} more.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_times.pdf}
+\caption{Time per exact p-value on the published tests, without the $2 \times 2$ and $2 \times 3$ tables. Above the diagonal, ours is faster. Top band: the existing tool gives no correct p-value. Right band: ours gives only certified bounds. Positions inside the bands are random.}
+\label{fig:times}
+\end{figure}
+
+\paragraph{The tests that no exact tool solves} are large: $n$ is in the thousands or more for multinomial tests with many categories, and $r \times c$ tables have many cells with large counts. Our implementation stops (at $60$~s or with an error) for \RvUStop{} tests, with a median size of $n = \RvUStopMedianN$; the certified bounds decide all of them (Table~\ref{M-tab:bounds} of \citealp{abraham2026methods}). In all, our implementation gives the decision at the level $\alpha$ of the paper for \RvDecided{} of the \RvDecidedTotal{} published tests with counts (\RvDecidedPct\%).
+For these sizes, the limit laws are accurate. For fixed $k$, the absolute error of the $\chi^2$ p-value of $X^2$ goes to $0$ as $n$ grows, at a rate between $n^{-1/2}$ (for $k = 2$) and $n^{-1}$ (for $k \ge 6$) \citep{yarnold1972}. Figure~\ref{fig:errsize} shows the same on the published tests: the median absolute error of $p_a$ (for $p_e \ge 10^{-3}$) is \RvUErrSmall{} for $n < 30$, \RvUErrMid{} for $100 \le n < 1000$, and \RvUErrLarge{} for $n \ge 1000$. The exception is the KS test on ordered categories, whose limit law for discrete data is not the Kolmogorov law at any $n$ \citep{schmid1958}; for this test, our dynamic programming is exact up to $n$ in the millions (Table~\ref{M-tab:frontier} of \citealp{abraham2026methods}).
+
+\subsection{Does the approximation change published decisions?}\label{sec:review-decisions}
+
+Figure~\ref{fig:pvalues} compares the two p-values for every published test with counts. We report the tests with $p_e \ge 10^{-3}$ and those with $p_e < 10^{-3}$ separately, because the approximation changes a decision at $0.05$ only in the first group (except for \RvUSmallChange{} KS tests, below), and its relative error matters only in the second.
+\begin{itemize}[nosep]
+  \item \emph{Tests with $p_e \ge 10^{-3}$.} Over all the sources, \RvUBigTests{} tests from \RvUBigPapers{} papers have $p_e \ge 10^{-3}$; for \RvUBigChange{} of them (in \RvUBigChangePapers{} papers), $p_a$ and $p_e$ give different decisions at the level $\alpha$ of the paper: \RvUBigChangeKs{} KS tests on ordered categories and \RvUBigChangeNotks{} other tests, mostly $2 \times k$ tables. In the random sample, $p_a$ and $p_e$ give different decisions for \RvRsApproxTests{} of \RvRsTests{} tests, and \RvRsApproxPapers{} of the \RvRsTestPapers{} papers (\RvRsApproxPct\%, $95\%$ interval \RvRsApproxLo--\RvRsApproxHi\%) have at least one such test. Most of these tests are small tables with both p-values between $0.01$ and $0.15$, and for \RvRsApproxSigToNs{} of the \RvRsApproxTests{} tests the approximation gives the significant result. These changes are not all in the published conclusions, because some papers used an exact test or a correction. In \RvRsRevapproxPapers{} papers of the random sample (\RvRsRevapproxPct\%, $95\%$ interval \RvRsRevapproxLo--\RvRsRevapproxHi\%), the decision that the paper prints is the one of the approximation and not the one of the exact p-value; in \RvRsRevsigPapers{} of them, the paper reports a significant result that the exact p-value does not support.
+  \item \emph{Tests with $p_e < 10^{-3}$.} For the \RvSmallp{} tests with $p_e < 10^{-6}$ (without the tests on ordered categories), $p_a$ is wrong by a factor of more than $10$ for \RvSmallpOffOneZero{}, and by up to $10^{\RvSmallpMaxorders}$. This does not change a decision at $0.05$, but it can after a correction for multiple tests: \citet{nurm2026} report $p = 3.5 \times 10^{-16}$ for a $2 \times 10$ table with $n = 207\,855$ and a Bonferroni threshold of $2.2 \times 10^{-3}$; the exact p-value of their $X^2$ is $0.0062$, above the threshold (with the probability ordering, $9.5 \times 10^{-4}$).
+  \item \emph{Ordered categories.} The continuous Kolmogorov law (Section~\ref{sec:tests}) on discrete data gives p-values several times too large. The two p-values give different decisions for \RvUKsChange{} of the \RvUKsTests{} KS tests. For example, they do for $20$ tests of Benford's law in one paper \citep{farhadi2021}, for $6$ of $15$ survey items in another \citep{wilsonsayres2018}, and for a $2 \times 3$ table where KS replaces the chi-square test ($0.158 \to 0.027$, \citealp{siregar2022}). But \RvUSmallChange{} of these \RvUKsChange{} changes have another cause: one paper applies the KS test for two lists of observations to the $9$ proportions of the first digits, as if they were $9$ observations \citep{golbeck2023}. Its data have up to millions of observations, so this test has almost no power.
+\end{itemize}
+\paragraph{The reference matters for $2 \times 2$ tables.} Most of the changed decisions are for $2 \times 2$ tables: \RvRsRefChiExactTests{} of \RvRsApproxTests{} in the random sample. For these tables, there are two usual approximations and more than one reference.
+\begin{itemize}[nosep]
+  \item \emph{Yates' correction} \citep{yates1934} makes the $\chi^2$ p-value larger. R and SciPy apply it by default; our $p_a$ does not.
+  \item \emph{The exact conditional test is conservative.} The p-value takes few values, so the probability of $p_e \le \alpha$ under $H_0$ is in general below $\alpha$. The \emph{mid-p value} \citep{lancaster1961} counts only half of the probability of the outcomes as extreme as the observation, $\Pr(T > t) + \frac12\Pr(T = t)$. Its level is near $\alpha$, but can be a little above it. \citet{lydersen2009} recommend the mid-p value or an unconditional test (Section~\ref{M-sec:unconditional} of \citealp{abraham2026methods}) in place of Fisher's exact test.
+\end{itemize}
+Table~\ref{tab:references} compares the two approximations with the two references. Against the exact p-value, the $\chi^2$ law without correction is always too small when the decisions differ, and with Yates' correction it is almost always too large. Against the mid-p value, the $\chi^2$ law without correction is the better approximation, and Yates' correction is the worst. So the share of papers with a changed decision is between \RvRsRefChiMidPct\% and \RvRsRefYatesMidPct\%: it depends on the reference as much as on the approximation. With every choice, it is at least \RvRsRefChiMidPct\%.
+
+\begin{table}[!htbp]
+\centering
+\caption{Decisions of the random sample for two approximations and two references of the \RvRsTwo{} two-sided $2 \times 2$ tables. Last column: papers with at least one test with different decisions, of \RvRsTestPapers{} ($95\%$ interval); the tests that are not $2 \times 2$ tables keep their limit law and their exact p-value.}
+\label{tab:references}
+\footnotesize
+\input{generated/table_references.tex}
+\end{table}
+
+The error of the approximation depends on the size of the test (Figure~\ref{fig:errsize}). For $p_e \ge 10^{-3}$, the absolute error decreases with $n$, and so does the share of changed decisions: \RvUChangeSmall{} of the \RvUTestsSmall{} tests with $n < 30$, \RvUChangeMid{} of the \RvUTestsMid{} tests with $100 \le n < 1000$, and \RvUChangeLarge{} of the \RvUTestsLarge{} tests with $n \ge 1000$ (KS tests excluded). For $p_e < 10^{-3}$, the relative error does not decrease with $n$: the largest relative errors are for large tables with very small p-values, far in the tail, where the limit law is not accurate at any practical $n$.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_pvalues.pdf}
+\caption{Approximate against exact p-value for the published tests with counts; the $2 \times k$ tables are shown as a density. (a)--(c) Tests with $p_e \ge 10^{-3}$; in the shaded areas, the two p-values give different decisions at $0.05$ (black dots and filled marks). (d)--(f) Ratio $p_a/p_e$ for $10^{-40} \le p_e < 10^{-3}$, clipped at $10^{\pm 12}$; below $1$, the approximation is too small.}
+\label{fig:pvalues}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_errsize.pdf}
+\caption{Error of the approximate p-value against the size $n$ of the published test with counts; the $2 \times k$ tables are shown as a density. (a)--(c) Absolute error $|p_a - p_e|$ for $p_e \ge 10^{-3}$. (d)--(f) Relative error $|\log_{10}(p_a/p_e)|$ for $p_e < 10^{-3}$. Lines: medians in bins of $n$; in (c) and (f), one line per test, in a darker shade of its color. Smaller errors are on the lower edge.}
+\label{fig:errsize}
+\end{figure}
+
+\subsection{Does the statistic matter?}\label{sec:ordering}
+
+For tables and multinomial tests, the exact test can order the outcomes by $X^2$ or by their probability (the Fisher--Freeman--Halton test). These are two different tests, with two different p-values for the same counts. (Multinomial tests have still other orders, for example $G$.) Figure~\ref{fig:ordering} compares the exact p-values of $X^2$ and of the probability ordering for the \RvOrdTests{} published tables and multinomial tests for which we computed both. They differ by more than a factor of $2$ for \RvOrdFactorTwo{} tests (\RvOrdFactorTwoPct\%), and give different decisions at $0.05$ for \RvOrdDiff{} tests in \RvOrdDiffPapers{} papers. The ratio is largest for large tables with small p-values, where the two statistics order the far tail differently. For example, \citet{gumussuyu2026} report $p = 0.052$ for a $2 \times 8$ table with $n = 4\,969$; the exact p-value is $0.052$ with the $X^2$ ordering, and $0.036$ with the probability ordering of \texttt{fisher.test}. Today, the choice is often made by the software: R's \texttt{fisher.test} offers only the probability ordering for tables, and an analyst who wants the exact p-value of the $X^2$ statistic has no tool. When every ordering is cheap, the analyst can choose the statistic that fits the alternative, and report it.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_ordering.pdf}
+\caption{Exact p-values of the same published tests with two statistics: $X^2$ and the probability ordering (Fisher--Freeman--Halton for tables). The $2 \times k$ tables are shown as a density. (a)--(c) Tests with a p-value of at least $10^{-3}$; black dots and filled marks: different decisions at $0.05$. (d)--(f) Ratio of the two p-values against the size of the test, clipped at $10^6$.}
+\label{fig:ordering}
+\end{figure}
+
+\subsection{Monte Carlo p-values}\label{sec:montecarlo}
+
+A Monte Carlo p-value has two weak points. Its error is random: with $B$ samples, its standard error is $\sqrt{p(1-p)/B}$, so a value near the level can fall on either side of it. And it has a floor, $1/(B + 1)$, which hides small p-values. Do they matter in practice?
+
+The papers name a Monte Carlo method for \RvMcTests{} tests, in \RvMcPapers{} papers. Most are $r \times c$ tables tested with SPSS. We recomputed the \RvMcRecomputed{} tables among them, with the number of samples of the paper ($10\,000$ for SPSS and $2\,000$ for R when the paper does not give it).
+\begin{itemize}[nosep]
+  \item \emph{Decisions.} At the level $0.05$, the Monte Carlo and the exact p-value give the same decision for all the tables.
+  \item \emph{Floor.} For \RvMcFloorHits{} tables, the Monte Carlo p-value is at its floor, and the exact p-value is smaller, by up to a factor of $10^{\RvMcMaxOrders}$. Such a p-value is of no use after a correction for multiple tests.
+  \item \emph{Time.} Our exact p-value takes a median of \RvMcOursMedianUs~$\mu$s, and at most \RvMcOursMaxS~s. So Monte Carlo saves no time for these tables.
+\end{itemize}
+Outside tables, one paper reports $p < 0.05$ by Monte Carlo for the uniformity of $12$ monthly counts with Watson's test \citep{yamada2022}; the certified exact p-value is between $0.066$ and $0.073$, not significant.
+
+\subsection{Other errors}\label{sec:review-errors}
+
+\paragraph{Reporting errors} are more frequent than wrong approximations. In the random sample, \RvRsErrorPapers{} of the \RvRsTestPapers{} papers with tests on printed counts (\RvRsErrorPct\%, $95\%$ interval \RvRsErrorLo--\RvRsErrorHi\%) print at least one statistic or p-value that does not agree with their own counts under any usual variant of the test. For each of them, the words of the paper (in the dataset) name the test, so that the error is not a different test. For example, \citet{singh2024} print $X^2 = 1.81$, $p = 0.03$, but their counts give $X^2 = 1.18$, $p = 0.56$. An exact method does not prevent these errors, but a p-value that software computes from the printed counts would.
+
+These rates are near those of other fields. Of the tests with a printed statistic or p-value, \RvRsErrorTestPct\% have an error; for \RvRsGrossPct\% of the papers, at least one error gives a decision that neither the approximate nor the exact p-value gives. \citet{nuijten2016} compare the statistics and the p-values of $16\,695$ psychology papers with the program \texttt{statcheck}: $9.7$\% of the p-values are inconsistent, $49.6$\% of the papers have at least one inconsistency, and $12.9$\% have one that can change the decision. \citet{garcia2004} find about $11$\% of incongruent results in \emph{Nature} and the \emph{British Medical Journal}. These studies compare a printed statistic with a printed p-value; we also compare both with the counts.
+
+\paragraph{Rates over time.} Figure~\ref{fig:trend} gives the two rates of the random sample by the year of the paper. The rate of reporting errors does not decrease: it is \RvTrendErrorTwoZeroZeroSixPct\% for 2006--2015 and \RvTrendErrorTwoZeroTwoFivePct\% for 2025--2026 (logistic regression on the year: odds ratio \RvTrendErrorOrOneZero{} per $10$ years, $p = \RvTrendErrorP$). The rate of papers where the approximation changes a decision is between \RvTrendApproxTwoZeroOneSixPct\% and \RvTrendApproxTwoZeroTwoThreePct\% until 2024, and \RvTrendApproxTwoZeroTwoFivePct\% for 2025--2026 (odds ratio \RvTrendApproxOrOneZero{} per $10$ years, $p = \RvTrendApproxP$); the decrease is also visible per test, so it is not only because recent papers have fewer tests. One period is too short to say if this decrease will last.
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.55\linewidth]{figures/fig_trend.pdf}
+\caption{Share of the papers of the random sample with at least one reporting error, and with at least one test where the approximate and the exact p-value give different decisions, by the year of the paper ($95\%$ Wilson intervals).}
+\label{fig:trend}
+\end{figure}
+
+\paragraph{Published power calculations.} Power calculations in published papers use the noncentral chi-square law (Section~\ref{M-sec:same} of \citealp{abraham2026methods}). For the $8$ published calculations that we found, this power differs from the exact power at the same alternative by up to $0.057$ ($0.822$ against $0.765$ for $k = 7$ and $n = 159$).
+
+\paragraph{Existing exact tools that give wrong values.} \texttt{ExactMultinom} computes the p-value as $1 - P(\Omega_t)$, and returns negative or inaccurate values when the p-value is below about $10^{-10}$ \citep{resin2023}. For example, \citet{bagwell2023} test six $1{:}1{:}1{:}1$ and $1{:}1{:}1$ segregation ratios with R's \texttt{chisq.test} and print $X^2 = 178.22$, $p < 2.2 \times 10^{-16}$ (R prints this bound when the p-value is smaller than the machine precision); the exact p-value is $1.4 \times 10^{-33}$, and \texttt{ExactMultinom} gives $3.9 \times 10^{-14}$.
+
+\paragraph{Functions for continuous data on discrete data.} Three functions of SciPy assume continuous data: \texttt{kstest}, \texttt{ks\_2samp} and \texttt{cramervonmises}. On discrete data, their p-values are wrong: in general they are too large, but \texttt{kstest} gives values near $0$ for some data that fit the null exactly. These functions are used: in the open-access full texts of Europe PMC of 2006--2026, \texttt{kstest} is named in $127$ papers and \texttt{ks\_2samp} in $43$, against $368$ for R's \texttt{ks.test}; \texttt{cramervonmises} and \texttt{barnard\_exact} are named in none (searches of 29 November 2026). We did not check how many of these papers apply the functions to discrete data. SciPy's \texttt{barnard\_exact} misses the maximum over the nuisance parameter for some tables (Section~\ref{M-sec:unconditional} of \citealp{abraham2026methods}).
+
+\paragraph{Exact tools that stop.} R's \texttt{fisher.test} stops with an error when its workspace is too small: with the default workspace, this explains the claim of one paper that an exact test was not possible \citep{gualy2026}. For larger tables it stops at $60$~s even with a workspace of $2 \times 10^9$. For the Mann--Whitney test with ties, R's exact \texttt{wilcox.test} takes $23$~s for $n = 609$ \citep{hortrakul2026}, and our implementation $14~\mu$s.
+
+\section{Recommendations}\label{sec:recommend}
+
+Three rules hold for every test:
+\begin{enumerate}[nosep]
+  \item \emph{Use the exact p-value by default.} For typical sizes, it costs less than a millisecond.
+  \item \emph{When it is too slow, use certified bounds, not Monte Carlo.} With a time limit (option \texttt{max\_seconds}), our functions for multinomial tests and for tables return the exact p-value if they can, and otherwise two bounds $p_- \le p \le p_+$. The decision at the level $\alpha$ is certain when $\alpha$ is not between them.
+  \item \emph{Never use a law for continuous data on ordered categories.}
+\end{enumerate}
+Table~\ref{tab:recommend} gives the functions to use and to avoid for each test. Table~\ref{M-tab:api} of \citet{abraham2026methods} gives the algorithm of each of our functions.
+
+\begin{table}[!htbp]
+\centering
+\caption{Recommendations for each test.}
+\label{tab:recommend}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.7cm}>{\raggedright\arraybackslash}p{5.3cm}>{\raggedright\arraybackslash}p{7.0cm}}
+\toprule
+Test & Use & Avoid \\
+\midrule
+Multinomial tests & \texttt{multinomial\_test}; \texttt{theta} $= \alpha$ for a screen of many tests at a small level $\alpha$ & for small p-values: the $\chi^2$ law, and \texttt{ExactMultinom} below about $10^{-10}$ \\
+$2 \times k$, $r \times c$ tables & \texttt{table\_test}, with the statistic that fits the question (Section~\ref{sec:ordering}) & \texttt{fisher.test} with its default workspace for large tables; Monte Carlo after a correction for multiple tests \\
+KS & \texttt{ks\_test} & SciPy's \texttt{kstest} and \texttt{ks\_2samp}, and the critical value $1.36/\sqrt n$: they assume continuous data \\
+Cram\'er--von Mises, Anderson--Darling, Watson & \texttt{cvm\_test}, \texttt{watson\_test} & SciPy's \texttt{cramervonmises}: it assumes continuous data \\
+Mann--Whitney with ties & \texttt{mann\_whitney\_test}; for small tables, also R's \texttt{wilcox.test} (4.6.0 and later) and \texttt{coin} & SciPy's \texttt{mannwhitneyu} with \texttt{method = "exact"}: it ignores the ties \\
+Barnard, Boschloo & \texttt{barnard\_test}, \texttt{boschloo\_test} & SciPy's \texttt{barnard\_exact}: it can miss the maximum over $\theta$, and then $p$ is too small \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Limits}\label{sec:limits}
+
+\begin{itemize}[nosep]
+  \item \emph{The random sample} covers the open-access biomedical literature of Europe PMC; the field audits and the targeted searches are not random samples. Claude, a language model, read each test once (see ``Use of AI'' below). Our records show a second reading for $99$ of the $718$ tests of the random sample with a reporting error. No person has checked the extraction, and its error rate is not measured.
+\end{itemize}
+
+\section{Data and code}\label{sec:software}
+
+The dataset of published tests (CC BY 4.0), its protocol, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
+The exact p-values and the bounds come from \texttt{exactcounts} (Python, \texttt{pip install exactcounts}; R, \texttt{ExactCounts}), whose algorithms are in \citet{abraham2026methods}.
+
+\section*{Use of AI}
+
+We used Claude (Anthropic; mainly the model Claude Opus~5.5), under the direction of the author, for these parts of the work:
+\begin{itemize}[nosep]
+  \item \emph{Dataset.} Claude searched for the published papers, read them, and extracted the counts, the statistics and the p-values that they print. The exact p-values and the comparisons with the printed values were then computed by a program.
+  \item \emph{Code.} Claude wrote most of the code of \texttt{exactcounts} and of its tests. Table~\ref{M-tab:correct} of \citet{abraham2026methods} compares the results with full enumeration in exact arithmetic.
+  \item \emph{Experiments.} Claude wrote and ran the benchmarks and the measurements.
+  \item \emph{Figures.} Claude wrote the scripts that draw the figures and write the tables from the stored results.
+\end{itemize}
+
+\clearpage
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\end{document}
