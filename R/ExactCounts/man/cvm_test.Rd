@@ -11,13 +11,15 @@ cvm_test(
   stat = c("cvm", "ad"),
   weights = c("t", "p"),
   grid = 2000,
-  method = c("auto", "grid")
+  method = c("auto", "dp", "binning", "grid"),
+  max_seconds = 60
 )
 }
 \arguments{
-\item{x}{Counts per category, in the natural order.}
+\item{x}{Counts per category (integers >= 0), in the natural order of the
+categories; not observations.}
 
-\item{p}{Null probabilities (multinomial counts).}
+\item{p}{Null probabilities (multinomial counts), with a sum of 1.}
 
 \item{y}{Second row of a 2 x k table; \code{x} is the first row.}
 
@@ -25,14 +27,18 @@ cvm_test(
 
 \item{weights}{\code{"t"} or \code{"p"}.}
 
-\item{grid}{Largest number of values in the list of a state, and number of
-grid steps of the statistic.}
+\item{grid}{Advanced: the largest number of values in the list of a state,
+and the number of grid steps of the statistic.}
 
-\item{method}{\code{"auto"} or \code{"grid"}.}
+\item{method}{Advanced: \code{"auto"} or \code{"dp"} (lists, then
+binning), \code{"binning"} (binning from the start; the old name
+\code{"grid"} is deprecated).}
+
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit).}
 }
 \value{
-An object of class \code{"htest"}; \code{p.bounds} is present
-  when the p-value is not exact.
+An object of class \code{c("ectest", "htest")}.
 }
 \description{
 Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
@@ -41,18 +47,15 @@ Statistics of Choulakian, Lockhart and Stephens (1994), with the weights
 table with the rows \code{x} and \code{y}, with ties.
 }
 \details{
-With \code{method = "auto"}, each state of the chain keeps the list of the
-values of its partial sum. When no state has more than \code{grid} values,
-the p-value is exact. Else the partial sums are rounded down to \code{grid}
-steps from there on, and the p-value has certified bounds (\code{p.bounds})
-of width about \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value
-\eqn{p}; \code{p.value} is the upper bound. With \code{method = "grid"},
-the partial sums are rounded from the start. Each step of the grid is
-direct sums, or one FFT in the cumulative count for each step of the grid
-(faster for large \eqn{n}: from about \eqn{n = 5000} for \eqn{k = 10}); for
-\code{grid >= 1024} the choice is automatic (both with \code{grid / 16}
-steps first), and the rounding error of the FFT has a certified bound,
-added to the bounds.
+The p-value is exact when the dynamic programming can keep the list of
+the values of the partial sum of each state (at most \code{grid} values).
+Else it gives certified bounds (\code{p.bounds}) of width about
+\eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p};
+\code{p.value} is the upper bound. The exact lists have half of
+\code{max_seconds}, binning the rest; binning that does not end in time
+gives an error. Each step of binning is direct sums, or one FFT in the
+cumulative count for each step of the grid (faster for large \eqn{n}); the
+rounding error of the FFT has a certified bound, added to the bounds.
 }
 \examples{
 cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

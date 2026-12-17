@@ -4,32 +4,51 @@
 \alias{table_test}
 \title{Exact conditional test of independence for an r x c table}
 \usage{
-table_test(table, stat = c("prob", "chisq"), threads = 1, max_seconds = 0)
+table_test(
+  table,
+  stat = c("prob", "chisq", "llr"),
+  alternative = c("two.sided", "less", "greater"),
+  threads = 1,
+  max_seconds = 60
+)
 }
 \arguments{
-\item{table}{A matrix of counts.}
+\item{table}{A matrix of counts (integers >= 0), not observations
+(tabulate them first with \code{table()}).}
 
-\item{stat}{\code{"prob"} or \code{"chisq"}.}
+\item{stat}{\code{"prob"}, \code{"chisq"} or \code{"llr"}.}
+
+\item{alternative}{\code{"two.sided"}, or for a 2 x 2 table \code{"less"}
+or \code{"greater"}: the one-sided test of Fisher, \eqn{P(X_{11} \le
+x_{11})} or \eqn{P(X_{11} \ge x_{11})}, as \code{fisher.test}. The
+statistic is then \eqn{x_{11}}, and \code{stat} is not used.}
 
 \item{threads}{Threads for tables with at least 3 rows and 3 columns.}
 
-\item{max_seconds}{If positive, the call stops after this time. First a
-Chernoff bound with Young's inequality, then the exact search, then, if
-it does not finish, the Fourier method until \code{max_seconds}. The
-result then gives certified bounds \code{p.bounds} (lower, upper);
-\code{p.value} is the upper bound.}
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit). For tables with 3 rows and 3 columns or more (also 2 x k with
+\eqn{k \ge 4}): first a Chernoff bound with Young's inequality, then the
+exact search, then, if it does not end, the Fourier method until
+\code{max_seconds}. The result then has certified bounds
+\code{p.bounds}; \code{p.value} is the upper bound. The exact search also
+stops at its memory budget (about 2 GB).}
 }
 \value{
-An object of class \code{"htest"}.
+An object of class \code{c("ectest", "htest")}.
 }
 \description{
 The p-value is \eqn{P(T(X) \ge T(x))} over the tables with the same row
 and column totals (product of hypergeometric draws). \code{stat = "prob"}
 orders the tables by probability (Fisher-Freeman-Halton, as
-\code{fisher.test}); \code{stat = "chisq"} by Pearson's chi-square.
-2 x 2 and 2 x 3 tables use a closed form of the last two columns (sums of
-hypergeometric tails); larger tables use a network algorithm.
+\code{fisher.test}); \code{stat = "chisq"} by Pearson's chi-square;
+\code{stat = "llr"} by the log-likelihood ratio G (the G-test). Rows and
+columns with total 0 are removed; a table with one row or one column left
+has p = 1. 2 x 2 and 2 x 3 tables use a closed form of the last two columns
+(sums of hypergeometric tails); larger tables use a network algorithm with
+meet in the middle.
 }
 \examples{
 table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
+table_test(matrix(c(3, 1, 1, 3), 2), alternative = "greater")
+table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3), stat = "llr")
 }

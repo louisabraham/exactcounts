@@ -25,35 +25,36 @@ test_that("ks_test of a 2 x k table agrees with ks.test exact", {
 })
 
 test_that("bounds are ordered and box probability is a probability", {
-  r <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), method = "grid")
+  r <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), method = "binning")
   expect_true(r$p.bounds[["lower"]] <= r$p.bounds[["upper"]])
   e <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
-  expect_null(e$p.bounds)
+  expect_true(e$exact)
   expect_true(r$p.bounds[["lower"]] <= e$p.value && e$p.value <= r$p.bounds[["upper"]])
-  i <- cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), grid = 5)
+  i <- suppressWarnings(cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5), grid = 5))
   expect_true(i$p.bounds[["lower"]] <= e$p.value && e$p.value <= i$p.bounds[["upper"]])
   t2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
-  g2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9), method = "grid")
-  expect_null(t2$p.bounds)
+  g2 <- cvm_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9), method = "binning")
+  expect_true(t2$exact)
   expect_true(g2$p.bounds[["lower"]] <= t2$p.value && t2$p.value <= g2$p.bounds[["upper"]])
   w <- watson_test(c(8, 2, 4, 6), rep(0.25, 4))
-  wg <- watson_test(c(8, 2, 4, 6), rep(0.25, 4), cells = 2e6, method = "grid")
-  expect_null(w$p.bounds)
+  wg <- suppressWarnings(watson_test(c(8, 2, 4, 6), rep(0.25, 4), cells = 2e6, method = "binning"))
+  expect_true(w$exact)
   expect_true(wg$p.bounds[["lower"]] <= w$p.value && w$p.value <= wg$p.bounds[["upper"]])
-  expect_true(!is.null(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
-                                   cells = 1e4)$p.bounds))
+  expect_false(suppressWarnings(watson_test(c(12, 9, 25, 30, 14, 10), c(0.1, 0.15, 0.2, 0.25, 0.2, 0.1),
+                                            cells = 1e4))$exact)
   # Brown's U_d^2: exact by the lists (full enumeration: 0.0927763699680...),
   # upper bound by the grid
   b <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), variant = "brown")
-  expect_null(b$p.bounds)
+  expect_true(b$exact)
   expect_lt(abs(b$p.value - 0.09277636996808197), 1e-9)
-  bg <- watson_test(c(16, 25, 22, 37), rep(0.25, 4), cells = 2e6, method = "grid", variant = "brown")
+  bg <- suppressWarnings(watson_test(c(16, 25, 22, 37), rep(0.25, 4), cells = 2e6, method = "binning",
+                                     variant = "brown"))
   expect_equal(bg$p.bounds[["lower"]], 0)
   expect_true(b$p.value <= bg$p.bounds[["upper"]])
   u <- multinomial_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8), method = "dp")
-  expect_null(u$p.bounds)
-  expect_lt(abs(u$p.value - multinomial_pvalue(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
-                                       method = "mitm")), 1e-9)
+  expect_true(u$exact)
+  expect_lt(abs(u$p.value - multinomial_test(c(70, 41, 52, 48, 55, 39, 47, 50), rep(1 / 8, 8),
+                                             method = "mitm", max_seconds = Inf)$p.value), 1e-9)
   expect_error(ks_test(c(1, 2, 3)))
 })
 
@@ -62,8 +63,8 @@ test_that("cvm_test with a large n: the grid with the FFT overlaps a smaller gri
   p <- rep(0.1, 10)
   x <- rep(2000L, 10)
   x[c(1, 2, 9, 10)] <- x[c(1, 2, 9, 10)] + c(70L, 35L, -35L, -70L)
-  big <- cvm_test(x, p, grid = 2048, method = "grid")
-  small <- cvm_test(x, p, grid = 256, method = "grid")
+  big <- cvm_test(x, p, grid = 2048, method = "binning")
+  small <- cvm_test(x, p, grid = 256, method = "binning")
   b <- big$p.bounds
   s <- small$p.bounds
   expect_true(b[["lower"]] <= s[["upper"]] && s[["lower"]] <= b[["upper"]])

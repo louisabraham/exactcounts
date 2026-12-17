@@ -1,25 +1,7 @@
 # Tests on tables, ranks and ordered categories. Each returns an object of
-# class "htest"; tests with certified bounds (Cramer-von Mises,
-# Anderson-Darling, Watson) also return p.bounds = c(lower, upper), and
+# class c("ectest", "htest") (checks.R): p.bounds = c(lower, upper), exact,
+# algorithm (the method of the paper) and note; when the p-value is not exact,
 # p.value is the upper bound.
-
-.htest <- function(r, name, method, dname, extra = list()) {
-  st <- r[[1]]
-  names(st) <- name
-  out <- list(statistic = st, p.value = r[[2]], method = method, data.name = dname)
-  if (r[[5]] == 0) out$p.bounds <- c(lower = r[[3]], upper = r[[4]])
-  structure(c(out, extra), class = "htest")
-}
-
-.table <- function(table) {
-  t <- as.matrix(table)
-  if (nrow(t) < 2 || ncol(t) < 2) stop("table must have at least 2 rows and 2 columns")
-  if (any(t < 0) || any(t != round(t))) stop("counts must be non-negative integers")
-  storage.mode(t) <- "integer"
-  t
-}
-
-.kind <- function(r) if (r[[5]] != 0) "exact" else "certified bounds"
 
 .alt <- function(alternative) match.arg(alternative, c("two.sided", "less", "greater"))
 .alt_c <- function(a) c(two.sided = "two-sided", less = "less", greater = "greater")[[a]]
@@ -29,55 +11,91 @@
 #' The p-value is \eqn{P(T(X) \ge T(x))} over the tables with the same row
 #' and column totals (product of hypergeometric draws). \code{stat = "prob"}
 #' orders the tables by probability (Fisher-Freeman-Halton, as
-#' \code{fisher.test}); \code{stat = "chisq"} by Pearson's chi-square.
-#' 2 x 2 and 2 x 3 tables use a closed form of the last two columns (sums of
-#' hypergeometric tails); larger tables use a network algorithm.
+#' \code{fisher.test}); \code{stat = "chisq"} by Pearson's chi-square;
+#' \code{stat = "llr"} by the log-likelihood ratio G (the G-test). Rows and
+#' columns with total 0 are removed; a table with one row or one column left
+#' has p = 1. 2 x 2 and 2 x 3 tables use a closed form of the last two columns
+#' (sums of hypergeometric tails); larger tables use a network algorithm with
+#' meet in the middle.
 #'
-#' @param table A matrix of counts.
-#' @param stat \code{"prob"} or \code{"chisq"}.
+#' @param table A matrix of counts (integers >= 0), not observations
+#'   (tabulate them first with \code{table()}).
+#' @param stat \code{"prob"}, \code{"chisq"} or \code{"llr"}.
+#' @param alternative \code{"two.sided"}, or for a 2 x 2 table \code{"less"}
+#'   or \code{"greater"}: the one-sided test of Fisher, \eqn{P(X_{11} \le
+#'   x_{11})} or \eqn{P(X_{11} \ge x_{11})}, as \code{fisher.test}. The
+#'   statistic is then \eqn{x_{11}}, and \code{stat} is not used.
 #' @param threads Threads for tables with at least 3 rows and 3 columns.
-#' @param max_seconds If positive, the call stops after this time. First a
-#'   Chernoff bound with Young's inequality, then the exact search, then, if
-#'   it does not finish, the Fourier method until \code{max_seconds}. The
-#'   result then gives certified bounds \code{p.bounds} (lower, upper);
-#'   \code{p.value} is the upper bound.
-#' @return An object of class \code{"htest"}.
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit). For tables with 3 rows and 3 columns or more (also 2 x k with
+#'   \eqn{k \ge 4}): first a Chernoff bound with Young's inequality, then the
+#'   exact search, then, if it does not end, the Fourier method until
+#'   \code{max_seconds}. The result then has certified bounds
+#'   \code{p.bounds}; \code{p.value} is the upper bound. The exact search also
+#'   stops at its memory budget (about 2 GB).
+#' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
+#' table_test(matrix(c(3, 1, 1, 3), 2), alternative = "greater")
+#' table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3), stat = "llr")
 #' @export
-table_test <- function(table, stat = c("prob", "chisq"), threads = 1, max_seconds = 0) {
+table_test <- function(table, stat = c("prob", "chisq", "llr"),
+                       alternative = c("two.sided", "less", "greater"), threads = 1,
+                       max_seconds = 60) {
   stat <- match.arg(stat)
+  a <- .alt(alternative)
   dname <- deparse1(substitute(table))
-  t <- .table(table)
+  t <- .count_table(table)
+  ms <- .max_seconds(max_seconds)
+  label <- c(prob = "probability ordering (Fisher-Freeman-Halton)",
+             chisq = "Pearson's chi-square ordering", llr = "log-likelihood ratio ordering (G-test)")
+  sname <- c(prob = "-log P", chisq = "X-squared", llr = "G")[[stat]]
+  if (a != "two.sided") {
+    if (nrow(t) != 2 || ncol(t) != 2) stop("alternative 'less' and 'greater' are for 2 x 2 tables only")
+    r <- .Call(ec_table_2xk, t[1, ], t[2, ], stat, ms, .alt_c(a))
+    return(.result(r, "x[1, 1]", "one-sided test of Fisher for a 2 x 2 table", dname, "table_test",
+                   list(alternative = a)))
+  }
+  t <- t[rowSums(t) > 0, colSums(t) > 0, drop = FALSE]
+  if (nrow(t) < 2 || ncol(t) < 2)  # one row or one column left: every table has the same margins
+    return(.result(list(0, 1, 1, 1, TRUE, 0, "trivial", ""), sname,
+                   paste("conditional test for a", nrow(t), "x", ncol(t), "table"), dname, "table_test"))
   r <- if (nrow(t) == 2 || ncol(t) == 2) {
     if (nrow(t) != 2) t <- t(t)
-    .Call(ec_table_2xk, t[1, ], t[2, ], stat, as.numeric(max_seconds))
+    .Call(ec_table_2xk, t[1, ], t[2, ], stat, ms, "two-sided")
   } else {
-    .Call(ec_table_rxc, t, stat, as.integer(threads), as.numeric(max_seconds))
+    .Call(ec_table_rxc, t, stat, as.integer(threads), ms)
   }
-  .htest(r, if (stat == "prob") "-log P" else "X-squared",
-         paste("Exact conditional test for a", nrow(t), "x", ncol(t), "table,",
-               if (stat == "prob") "probability ordering (Fisher-Freeman-Halton)" else "Pearson's chi-square ordering"),
-         dname)
+  .result(r, sname, paste("conditional test for a", nrow(t), "x", ncol(t), "table,", label[[stat]]),
+          dname, "table_test")
 }
 
-#' Exact Mann-Whitney test with ties
+#' Exact Mann-Whitney test with ties, for counts
 #'
-#' \code{x} and \code{y} are the two rows of a 2 x k table: \code{x[j]} and
-#' \code{y[j]} are the counts at the j-th distinct value, in increasing order (for example the answers of two groups
-#' on a five-level scale). The p-value is exact given the ties.
+#' \code{x} and \code{y} are the counts of the two groups at each level of an
+#' ordered scale (integers >= 0), not observations: \code{x[j]} and
+#' \code{y[j]} are the numbers of answers of the two groups at the j-th level,
+#' in increasing order (the two rows of a 2 x k table). To test observations,
+#' tabulate them first, or use \code{wilcox.test}. The p-value is exact given
+#' the ties.
 #'
 #' @param x,y Counts per level.
 #' @param alternative \code{"two.sided"}, \code{"less"} or \code{"greater"}.
-#' @return An object of class \code{"htest"}; the statistic is U of \code{x}.
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit). When the time or the memory (about 3 GB) is not enough, the
+#'   result has certified bounds.
+#' @return An object of class \code{c("ectest", "htest")}; the statistic is U
+#'   of \code{x}.
 #' @examples
 #' mann_whitney_test(c(5, 10, 12, 8, 3), c(2, 6, 10, 12, 9))
 #' @export
-mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greater")) {
+mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greater"),
+                              max_seconds = 60) {
   a <- .alt(alternative)
   dname <- paste(deparse1(substitute(x)), "and", deparse1(substitute(y)))
-  r <- .Call(ec_rank_sum_ties, as.integer(x), as.integer(y), .alt_c(a))
-  .htest(r, "U", "Exact Mann-Whitney test with ties", dname, list(alternative = a))
+  r <- .Call(ec_rank_sum_ties, .counts(x, "x", 1L), .counts(y, "y", 1L), .alt_c(a),
+             .max_seconds(max_seconds))
+  .result(r, "U", "Mann-Whitney test with ties", dname, "mann_whitney_test", list(alternative = a))
 }
 
 #' Barnard's and Boschloo's unconditional tests for a 2 x 2 table
@@ -90,56 +108,77 @@ mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greate
 #' @param alternative \code{"two.sided"}, \code{"less"} or \code{"greater"}.
 #' @param pooled Pooled variance in Barnard's Wald statistic.
 #' @param n Number of starting points of the maximization over the nuisance
-#'   parameter.
-#' @return An object of class \code{"htest"}.
+#'   parameter. As in SciPy, the maximum is not certified (see \code{note}).
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit); the time limit gives an error.
+#' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' barnard_test(matrix(c(7, 12, 8, 3), 2))
 #' boschloo_test(matrix(c(7, 12, 8, 3), 2))
 #' @export
 barnard_test <- function(table, alternative = c("two.sided", "less", "greater"),
-                         pooled = TRUE, n = 32) {
+                         pooled = TRUE, n = 32, max_seconds = 60) {
   a <- .alt(alternative)
   dname <- deparse1(substitute(table))
-  t <- .table(table)
-  r <- .Call(ec_barnard, t, .alt_c(a), as.logical(pooled), as.integer(n))
-  .htest(r, "Wald", "Barnard's unconditional exact test", dname, list(alternative = a))
+  t <- .table22(table)
+  r <- .Call(ec_barnard, t, .alt_c(a), as.logical(pooled), as.integer(n), .max_seconds(max_seconds))
+  .result(r, "Wald", "Barnard's unconditional test", dname, "barnard_test", list(alternative = a))
+}
+
+.table22 <- function(table) {
+  t <- .count_table(table)
+  if (nrow(t) != 2 || ncol(t) != 2) stop("table must be 2 x 2")
+  t
 }
 
 #' @rdname barnard_test
 #' @export
-boschloo_test <- function(table, alternative = c("two.sided", "less", "greater"), n = 32) {
+boschloo_test <- function(table, alternative = c("two.sided", "less", "greater"), n = 32,
+                          max_seconds = 60) {
   a <- .alt(alternative)
   dname <- deparse1(substitute(table))
-  t <- .table(table)
-  r <- .Call(ec_boschloo, t, .alt_c(a), as.integer(n))
-  .htest(r, "Fisher p", "Boschloo's unconditional exact test", dname, list(alternative = a))
+  t <- .table22(table)
+  r <- .Call(ec_boschloo, t, .alt_c(a), as.integer(n), .max_seconds(max_seconds))
+  .result(r, "Fisher p", "Boschloo's unconditional test", dname, "boschloo_test", list(alternative = a))
 }
 
 #' Exact discrete Kolmogorov-Smirnov test for ordered categories
 #'
 #' With \code{p}, multinomial counts: the counts \code{x} against the null
 #' probabilities \code{p}. With \code{y}, 2 x k table: \code{x} and \code{y}
-#' are its two rows, and the test is exact given the row and column totals
-#' (the permutation test with ties).
+#' are its two rows, and the test is exact given the column totals (the
+#' permutation test with ties). Give \code{y} by name: a second argument
+#' by position is \code{p}, which must sum to 1.
 #'
-#' @param x Counts per category, in the natural order.
-#' @param p Null probabilities (multinomial counts).
+#' @param x Counts per category (integers >= 0), in the natural order of the
+#'   categories; not observations.
+#' @param p Null probabilities (multinomial counts), with a sum of 1.
 #' @param y Second row of a 2 x k table; \code{x} is the first row.
-#' @return An object of class \code{"htest"}.
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit); the test has no certified bounds, so the time limit gives an
+#'   error.
+#' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' ks_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
 #' ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
 #' @export
-ks_test <- function(x, p = NULL, y = NULL) {
+ks_test <- function(x, p = NULL, y = NULL, max_seconds = 60) {
   if (is.null(p) == is.null(y)) stop("give either p (null probabilities) or y (second row of a 2 x k table)")
   dname <- deparse1(substitute(x))
+  x <- .counts(x)
+  ms <- .max_seconds(max_seconds)
   if (is.null(y)) {
-    r <- .Call(ec_ks_1sample, as.integer(x), as.numeric(p))
-    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, multinomial counts", dname)
+    r <- .Call(ec_ks_counts, x, .probs(p, k = length(x)), ms)
+    .result(r, "D", "discrete Kolmogorov-Smirnov test, multinomial counts", dname, "ks_test")
   } else {
-    r <- .Call(ec_ks_2sample, as.integer(x), as.integer(y))
-    .htest(r, "D", "Exact discrete Kolmogorov-Smirnov test, 2 x k table", dname)
+    r <- .Call(ec_ks_table, x, .counts(y, "y"), ms)
+    .result(r, "D", "discrete Kolmogorov-Smirnov test, 2 x k table", dname, "ks_test")
   }
+}
+
+.chain_method <- function(method, test) {
+  method <- .method_alias(method, "grid", "binning", test)
+  match.arg(method, c("auto", "dp", "binning"))
 }
 
 #' Discrete Cramer-von Mises and Anderson-Darling tests
@@ -149,82 +188,89 @@ ks_test <- function(x, p = NULL, y = NULL) {
 #' (\code{"p"}). With \code{y}: the Cramer-von Mises test of the 2 x k
 #' table with the rows \code{x} and \code{y}, with ties.
 #'
-#' With \code{method = "auto"}, each state of the chain keeps the list of the
-#' values of its partial sum. When no state has more than \code{grid} values,
-#' the p-value is exact. Else the partial sums are rounded down to \code{grid}
-#' steps from there on, and the p-value has certified bounds (\code{p.bounds})
-#' of width about \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value
-#' \eqn{p}; \code{p.value} is the upper bound. With \code{method = "grid"},
-#' the partial sums are rounded from the start. Each step of the grid is
-#' direct sums, or one FFT in the cumulative count for each step of the grid
-#' (faster for large \eqn{n}: from about \eqn{n = 5000} for \eqn{k = 10}); for
-#' \code{grid >= 1024} the choice is automatic (both with \code{grid / 16}
-#' steps first), and the rounding error of the FFT has a certified bound,
-#' added to the bounds.
+#' The p-value is exact when the dynamic programming can keep the list of
+#' the values of the partial sum of each state (at most \code{grid} values).
+#' Else it gives certified bounds (\code{p.bounds}) of width about
+#' \eqn{(k - 2) p \log(1/p) / } \code{grid} for a small p-value \eqn{p};
+#' \code{p.value} is the upper bound. The exact lists have half of
+#' \code{max_seconds}, binning the rest; binning that does not end in time
+#' gives an error. Each step of binning is direct sums, or one FFT in the
+#' cumulative count for each step of the grid (faster for large \eqn{n}); the
+#' rounding error of the FFT has a certified bound, added to the bounds.
 #'
 #' @inheritParams ks_test
 #' @param stat \code{"cvm"} or \code{"ad"}.
 #' @param weights \code{"t"} or \code{"p"}.
-#' @param grid Largest number of values in the list of a state, and number of
-#'   grid steps of the statistic.
-#' @param method \code{"auto"} or \code{"grid"}.
-#' @return An object of class \code{"htest"}; \code{p.bounds} is present
-#'   when the p-value is not exact.
+#' @param grid Advanced: the largest number of values in the list of a state,
+#'   and the number of grid steps of the statistic.
+#' @param method Advanced: \code{"auto"} or \code{"dp"} (lists, then
+#'   binning), \code{"binning"} (binning from the start; the old name
+#'   \code{"grid"} is deprecated).
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit).
+#' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' cvm_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
 #' @export
 cvm_test <- function(x, p = NULL, y = NULL, stat = c("cvm", "ad"),
                      weights = c("t", "p"), grid = 2000,
-                     method = c("auto", "grid")) {
+                     method = c("auto", "dp", "binning", "grid"), max_seconds = 60) {
   stat <- match.arg(stat)
   weights <- match.arg(weights)
-  method <- match.arg(method)
+  method <- .chain_method(if (missing(method)) "auto" else method, "cvm_test")
   if (is.null(p) == is.null(y)) stop("give either p (null probabilities) or y (second row of a 2 x k table)")
   dname <- deparse1(substitute(x))
+  x <- .counts(x)
+  ms <- .max_seconds(max_seconds)
   if (is.null(y)) {
-    r <- .Call(ec_cvm_1sample, as.integer(x), as.numeric(p), stat, weights, as.integer(grid), method)
-    .htest(r, if (stat == "cvm") "W2" else "A2",
-           paste0("Discrete ", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
-                  " test, ", .kind(r)), dname)
+    r <- .Call(ec_cvm_counts, x, .probs(p, k = length(x)), stat, weights, as.integer(grid), method, ms)
+    .result(r, if (stat == "cvm") "W2" else "A2",
+            paste("discrete", if (stat == "cvm") "Cramer-von Mises" else "Anderson-Darling",
+                  "test, multinomial counts"), dname, "cvm_test")
   } else {
     if (stat != "cvm") stop("y (2 x k table) is for stat = 'cvm' only")
-    r <- .Call(ec_cvm_2sample, as.integer(x), as.integer(y), as.integer(grid), method)
-    .htest(r, "W2", paste0("Cramer-von Mises test with ties, 2 x k table, ", .kind(r)), dname)
+    r <- .Call(ec_cvm_table, x, .counts(y, "y"), as.integer(grid), method, ms)
+    .result(r, "W2", "Cramer-von Mises test with ties, 2 x k table", dname, "cvm_test")
   }
 }
 
 #' Discrete Watson test for circular categories
 #'
-#' With \code{method = "auto"}, each state of the chain keeps the pairs of
-#' partial sums of its paths, and the p-value is exact. The cost is about that
-#' of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
-#' \code{p}). Above \code{cells / 16} pairs in one step, a grid gives certified
-#' bounds (\code{p.bounds}). With \code{method = "grid"}, the grid is used from
-#' the start.
+#' The p-value is exact when the dynamic programming can keep the pairs of
+#' partial sums of its paths (cost about that of a list of the outcomes:
+#' k = 6, n = 100: 0.4 s; less for a uniform \code{p}). Else a grid of
+#' \code{cells} cells gives certified bounds (\code{p.bounds}); their width
+#' falls as 1/cells. The exact lists have half of \code{max_seconds}, the
+#' grid the rest; a grid that does not end in time gives an error.
 #'
 #' @inheritParams ks_test
-#' @param cells Size of the grid of states. The width of the bounds falls
-#'   as 1/cells; the default uses about 3 s and 5 GB of memory.
-#' @param method \code{"auto"} or \code{"grid"}.
+#' @param cells Advanced: the size of the grid. The default 1e7 needs about
+#'   0.6 GB of memory (55 bytes per cell); 1e8 gives a 10 times narrower
+#'   interval with 5.5 GB.
+#' @param method Advanced: \code{"auto"} or \code{"dp"} (lists, then the
+#'   grid), \code{"binning"} (the grid from the start; the old name
+#'   \code{"grid"} is deprecated).
 #' @param variant \code{"choulakian"} (default): \eqn{U^2} of Choulakian,
 #'   Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
 #'   \eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
-#'   Ruxton 2017). For \code{"brown"} the
-#'   grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
-#'   (lower bound 0).
-#' @return An object of class \code{"htest"}; \code{p.bounds} is present
-#'   when the p-value is not exact.
+#'   Ruxton 2017). For \code{"brown"} the grid gives only an upper bound,
+#'   from \eqn{U_d^2 \le U^2 + C_0} (lower bound 0).
+#' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
+#'   limit).
+#' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))
 #' watson_test(c(16, 25, 22, 37), rep(1 / 4, 4), variant = "brown")
 #' @export
-watson_test <- function(x, p, cells = 1e8, method = c("auto", "grid"),
-                        variant = c("choulakian", "brown")) {
-  method <- match.arg(method)
+watson_test <- function(x, p, cells = 1e7, method = c("auto", "dp", "binning", "grid"),
+                        variant = c("choulakian", "brown"), max_seconds = 60) {
+  method <- .chain_method(if (missing(method)) "auto" else method, "watson_test")
   variant <- match.arg(variant)
   dname <- deparse1(substitute(x))
-  r <- .Call(ec_watson_1sample, as.integer(x), as.numeric(p), as.numeric(cells), method, variant)
-  .htest(r, if (variant == "brown") "Ud2" else "U2",
-         paste0(if (variant == "brown") "Brown's grouped Watson test, " else "Discrete Watson test, ", .kind(r)),
-         dname)
+  x <- .counts(x)
+  r <- .Call(ec_watson_counts, x, .probs(p, k = length(x)), as.numeric(cells), method, variant,
+             .max_seconds(max_seconds))
+  .result(r, if (variant == "brown") "Ud2" else "U2",
+          if (variant == "brown") "Brown's grouped Watson test" else "discrete Watson test",
+          dname, "watson_test")
 }

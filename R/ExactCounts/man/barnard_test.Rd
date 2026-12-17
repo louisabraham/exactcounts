@@ -9,10 +9,16 @@ barnard_test(
   table,
   alternative = c("two.sided", "less", "greater"),
   pooled = TRUE,
-  n = 32
+  n = 32,
+  max_seconds = 60
 )
 
-boschloo_test(table, alternative = c("two.sided", "less", "greater"), n = 32)
+boschloo_test(
+  table,
+  alternative = c("two.sided", "less", "greater"),
+  n = 32,
+  max_seconds = 60
+)
 }
 \arguments{
 \item{table}{A 2 x 2 matrix of counts.}
@@ -22,10 +28,13 @@ boschloo_test(table, alternative = c("two.sided", "less", "greater"), n = 32)
 \item{pooled}{Pooled variance in Barnard's Wald statistic.}
 
 \item{n}{Number of starting points of the maximization over the nuisance
-parameter.}
+parameter. As in SciPy, the maximum is not certified (see \code{note}).}
+
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit); the time limit gives an error.}
 }
 \value{
-An object of class \code{"htest"}.
+An object of class \code{c("ectest", "htest")}.
 }
 \description{
 Same statistics and p-values as SciPy's \code{barnard_exact} and

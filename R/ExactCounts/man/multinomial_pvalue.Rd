@@ -2,7 +2,7 @@
 % Please edit documentation in R/multinomial.R
 \name{multinomial_pvalue}
 \alias{multinomial_pvalue}
-\title{P-value of a multinomial test}
+\title{P-value of a multinomial test (deprecated)}
 \usage{
 multinomial_pvalue(
   x,
@@ -17,9 +17,11 @@ multinomial_pvalue(
 )
 }
 \arguments{
-\item{x}{Observed counts.}
+\item{x}{Counts per category (integers >= 0), not observations. To test
+observations, tabulate them first (\code{table()}).}
 
-\item{p}{Null probabilities (normalized to sum to 1).}
+\item{p}{Null probabilities, with a sum of 1. A category with \code{p = 0}
+must have the count 0 (else the p-value is 0).}
 
 \item{stat}{\code{"chisq"} (Pearson), \code{"llr"} (log-likelihood ratio
 G), \code{"cressie_read"} (power divergence with parameter
@@ -29,59 +31,27 @@ extreme).}
 
 \item{lambda}{Parameter of the Cressie-Read statistic (\code{lambda > -1}).}
 
-\item{method}{\code{"auto"} (the last-level bypass for \eqn{k < 5}, meet in the middle
-from \eqn{k = 5}; see \code{max_seconds}), \code{"bypass"},
-\code{"mitm"}, \code{"dp"} (exact when it can keep all values of
-the partial statistic, else certified bounds, refined with larger
-grids, from G = 256 bins, until the relative width is at most
-\code{tol} or until \code{max_seconds}).}
+\item{method}{\code{"auto"}, \code{"bypass"}, \code{"mitm"} or
+\code{"dp"} (see Methods).}
 
 \item{theta}{If positive, only "p < theta" is needed: a certified upper
-bound on the p-value (Chernoff's inequality for the Poisson
-representation, cost O(k n)) is returned if it is below \code{theta};
-otherwise the p-value is computed as with \code{theta = 0}. Use it for very small p-values, whose exact value can be costly
-for large k.}
+bound of the p-value (Chernoff's inequality) is returned if it is below
+\code{theta}. Use it for very small p-values.}
 
 \item{rtol}{Relative tolerance for ties with the observed statistic.}
 
-\item{max_seconds}{Time limit for \code{"auto"} and \code{"dp"} (0: no
-limit). With \code{max_seconds > 0}, \code{"auto"} uses \code{"dp"} if the
-predicted time of the exact method is above \code{max_seconds}; else the
-exact method has \code{max_seconds / 2}, and if it does not end, the
-dynamic programming has the time that is left. With 0, \code{"auto"} is exact.}
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit).}
 
-\item{tol}{\code{"dp"} stops when \eqn{p_{upper} - p_{lower} \le}
-\code{tol} \eqn{p_{upper}}.}
+\item{tol}{\code{"dp"} refines its bounds until \eqn{p_{upper} - p_{lower}
+\le} \code{tol} \eqn{p_{upper}}.}
 }
 \value{
-The p-value. When it is not exact (\code{"dp"} or theta), it is the
-  upper bound, with the attributes \code{"p.bounds"} = c(lower, upper)
-  and \code{"method"} (\code{"dp"} or \code{"chernoff"}).
+The p-value. When it is not exact, it is the upper bound, with the
+  attributes \code{"p.bounds"} = c(lower, upper) and \code{"method"}.
 }
 \description{
-\eqn{P(T(X) \ge T(x))} for \eqn{X \sim \mathrm{Mult}(n, p)}, \eqn{n =
-\sum x}. Outcomes whose statistic equals \eqn{T(x)} up to \code{rtol *
-max(|T(x)|, 1)} count as extreme. The exact methods sum binomial
-probabilities, one per row of the lattice of outcomes, at a cost of order
-\eqn{n^{(k-2)/2}} operations at a fixed level ("bypass"), or split the
-categories into two groups and merge sorted lists, at a cost of order
-\eqn{n^{\lceil k/2 \rceil/2} \log n} ("mitm", meet in the middle). For
-large \eqn{n}, "dp" is dynamic programming over the categories whose state is
-the cumulative count and the partial statistic. It first keeps the
-values of the partial statistic with no rounding, as long as a state has
-at most 8192 of them: this ends for \eqn{X^2} with a uniform \code{p},
-and the p-value is then exact, or has bounds whose width is the
-probability of the outcomes tied with the observed statistic. Else the
-partial statistic is in G bins: certified bounds. Each step is direct sums
-(cost about \eqn{k n G}) or one FFT (the law as independent Poisson counts
-conditioned on their sum; cost about \eqn{k \sqrt{n} G \log(n G)}),
-whichever needs fewer operations; the FFT is faster for large \eqn{n}
-(from about \eqn{n = 3 \times 10^5} for \eqn{k = 9}), and its rounding error has a
-certified bound, added to the bounds.
-}
-\examples{
-multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5))
-multinomial_pvalue(c(3, 9, 8), c(0.2, 0.3, 0.5), stat = "prob")
-multinomial_pvalue(c(1146, 612, 457, 393, 274, 259, 216, 199, 175),
-           log10(1 + 1 / (1:9)), method = "dp", max_seconds = 5)
+Deprecated: use \code{multinomial_test(...)$p.value}. Kept for one
+version; it gives a deprecation warning. The default \code{max_seconds =
+0} means no time limit.
 }

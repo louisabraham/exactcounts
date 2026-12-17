@@ -16,7 +16,8 @@ multinomial_critical_value(
 \arguments{
 \item{alpha}{Level.}
 
-\item{p}{Null probabilities (normalized to sum to 1).}
+\item{p}{Null probabilities, with a sum of 1. A category with \code{p = 0}
+must have the count 0 (else the p-value is 0).}
 
 \item{n}{Number of trials.}
 

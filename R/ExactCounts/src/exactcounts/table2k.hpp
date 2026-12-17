@@ -6,8 +6,12 @@
 // p-value = P(T(X) >= T(x_obs)) with T separable and convex in x:
 //   "prob" : T = -log P(x)                (Fisher-Freeman-Halton ordering)
 //   "chisq": T = N^2/(n1 n2) sum (x_i - n1 c_i/N)^2 / c_i   (Pearson X^2)
+//   "llr"  : T = sum_i x_i log x_i + y_i log y_i   (the G-test; G = 2 (T + const))
 // Ties: a table counts as "at least as extreme" when T >= T_obs - tau,
-// tau = 1e-7 ("prob") or 1e-8 max(|T_obs|, 1) ("chisq").
+// tau = 1e-7 ("prob"), 1e-8 max(|T_obs|, 1) ("chisq") or as table_rxc ("llr").
+// 2 x 2 tables also have the one-sided tests of Fisher (alternative "less":
+// P(X_0 <= x_0), "greater": P(X_0 >= x_0), with X_0 the count of row 1,
+// column 1), as R's fisher.test and scipy.stats.fisher_exact.
 //
 // Method (after the empty columns are dropped):
 //   k = 2, 3: Small2k (below). The last two columns are in closed form:
@@ -21,6 +25,8 @@
 //     product of the column ranges.
 // max_seconds > 0: the result after this time is a certified bound
 // (exact = false, p_lower <= p <= p_upper).
+// The method names are those of the paper: "bypass" (k = 2, 3: the closed form
+// of the last two columns), "mitm" (k >= 4, table_rxc).
 //
 // Groups, LogFact and add_comp are also used by ranks.hpp.
 #pragma once
@@ -33,6 +39,7 @@
 #include <utility>
 #include <vector>
 
+#include "lpmf.hpp"
 #include "result.hpp"
 #include "rxc.hpp"
 #include "tail_update.hpp"
@@ -127,12 +134,12 @@ inline std::pair<int, int> check_counts(const std::vector<int>& x, const std::ve
   if (x.size() != y.size()) throw std::invalid_argument("x and y must have the same length");
   long long n1 = 0, n2 = 0;
   for (size_t j = 0; j < x.size(); ++j) {
-    if (x[j] < 0 || y[j] < 0) throw std::invalid_argument("counts must be non-negative");
+    if (x[j] < 0 || y[j] < 0) throw std::invalid_argument("counts must be >= 0");
     n1 += x[j];
     n2 += y[j];
   }
   if (n1 == 0 || n2 == 0) throw std::invalid_argument("each row must have at least one observation");
-  if (n1 + n2 > 100000000LL) throw std::invalid_argument("total count too large");
+  if (n1 + n2 > 100000000LL) throw std::invalid_argument("the total count must be at most 1e8");
   return {(int)n1, (int)n2};
 }
 
@@ -140,29 +147,8 @@ inline std::pair<int, int> check_counts(const std::vector<int>& x, const std::ve
 // factorials (O(1) set-up for any n).
 // log of the binomial probability C(n, x) p^x q^(n-x) with the saddle point
 // form (Loader 2000, as R dbinom): relative error near 1e-15 for any n.
-inline double stirlerr(double n) {  // log(n!) - log(sqrt(2 pi n) (n / e)^n)
-  const double S0 = 1.0 / 12, S1 = 1.0 / 360, S2 = 1.0 / 1260, S3 = 1.0 / 1680, S4 = 1.0 / 1188;
-  if (n <= 15) return std::lgamma(n + 1.0) - (n + 0.5) * std::log(n) + n - 0.918938533204672741780329736406;
-  const double nn = n * n;
-  if (n > 500) return (S0 - S1 / nn) / n;
-  if (n > 80) return (S0 - (S1 - S2 / nn) / nn) / n;
-  if (n > 35) return (S0 - (S1 - (S2 - S3 / nn) / nn) / nn) / n;
-  return (S0 - (S1 - (S2 - (S3 - S4 / nn) / nn) / nn) / nn) / n;
-}
-inline double bd0(double x, double np) {  // x log(x / np) + np - x, without cancellation
-  if (std::fabs(x - np) < 0.1 * (x + np)) {
-    double v = (x - np) / (x + np), s = (x - np) * v, ej = 2 * x * v;
-    v *= v;
-    for (int j = 1; j < 1000; ++j) {
-      ej *= v;
-      const double s1 = s + ej / (2 * j + 1);
-      if (s1 == s) return s1;
-      s = s1;
-    }
-    return s;
-  }
-  return x * std::log(x / np) + np - x;
-}
+using detail_lpmf::bd0;       // lpmf.hpp
+using detail_lpmf::stirlerr;
 inline double ldbinom(double x, double n, double p, double q) {
   if (x == 0) return n == 0 ? 0.0 : (p < q ? n * std::log1p(-p) : n * std::log(q));
   if (x == n) return q < p ? n * std::log1p(-q) : n * std::log(p);
@@ -258,6 +244,7 @@ using detail_rxc::up_end;
 // Ties: T >= T_obs - tau, as table_2xk.
 struct Small2k {
   bool chisq = false;
+  int kind = detail_rxc::kProb;  // TableStat
   int k = 0, n1 = 0, N = 0;
   std::vector<int> c, capR;       // capR[j] = sum of c_l, l >= j
   std::vector<double> e, lfc;     // chisq: expected counts; prob: log c_j!
@@ -275,18 +262,20 @@ struct Small2k {
   std::chrono::steady_clock::time_point t0;
   void tick() {
     next_tick = work + (1 << 16);
+    check_interrupt();
     if (maxsec > 0 && std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count() > maxsec)
       throw std::runtime_error("time limit");
   }
 
   double phi(int j, int x) const {
     if (chisq) { const double d = x - e[j]; return K * d * d / c[j]; }
+    if (kind == detail_rxc::kLlr) return detail_rxc::xlogx(x) + detail_rxc::xlogx(c[j] - x);
     if (big) return -ldbinom(x, c[j], 0.5, 0.5);
     return -(lfc[j] - std::lgamma(x + 1.0) - std::lgamma(c[j] - x + 1.0));
   }
 
-  void init(bool chisq_, const std::vector<int>& cc, int n1_) {
-    chisq = chisq_; c = cc; k = (int)c.size(); n1 = n1_;
+  void init(int kind_, const std::vector<int>& cc, int n1_) {
+    kind = kind_; chisq = kind == detail_rxc::kChisq; c = cc; k = (int)c.size(); n1 = n1_;
     N = 0;
     for (int v : c) N += v;
     big = N > 1000000;
@@ -400,11 +389,12 @@ inline bool use_pair_update(int k) {
 }
 
 // p-value of a 2 x k table, k = 2..5 (Small2k). c: column totals (> 0),
-// x: counts of row 1, n1 = sum x (0 < n1 < N).
+// x: counts of row 1, n1 = sum x (0 < n1 < N). kind: TableStat.
 // max_seconds > 0: after this time, the result is a certified bound
 // [p found so far, log_bound of rxc.hpp], exact = false.
-inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, bool chisq, double max_seconds = 0) {
+inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, int kind, double max_seconds = 0) {
   const int k = (int)c.size();
+  const bool chisq = kind == detail_rxc::kChisq, llr = kind == detail_rxc::kLlr;
   std::vector<int> o(k);
   for (int j = 0; j < k; ++j) o[j] = j;
   std::stable_sort(o.begin(), o.end(), [&](int a, int b) { return c[a] < c[b]; });
@@ -412,21 +402,25 @@ inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, bool
   for (int j = 0; j < k; ++j) { cs[j] = c[o[j]]; xs[j] = x[o[j]]; }
   Small2k S;
   S.update = use_pair_update(k);
-  S.init(chisq, cs, n1);
+  S.init(kind, cs, n1);
   double Tobs = 0, lpobs = 0;
   const double pp = double(n1) / S.N, qq = double(S.N - n1) / S.N;
   for (int j = 0; j < k; ++j) { Tobs += S.phi(j, xs[j]); lpobs += ldbinom(xs[j], cs[j], pp, qq); }
   lpobs -= ldbinom(n1, S.N, pp, qq);  // log P(x_obs)
-  const double statistic = chisq ? Tobs : -lpobs;
-  const std::string method = chisq ? "2xk-pair-chisq" : "2xk-pair-prob";
-  S.lim = Tobs - (chisq ? 1e-8 * std::max(std::fabs(Tobs), 1.0) : 1e-7);
+  // G = 2 (T + N log N - n1 log n1 - n2 log n2 - sum c log c)
+  double gconst = detail_rxc::xlogx(S.N) - detail_rxc::xlogx(n1) - detail_rxc::xlogx(S.N - n1);
+  for (int v : cs) gconst -= detail_rxc::xlogx(v);
+  const double Gobs = 2 * (Tobs + gconst);
+  const double statistic = chisq ? Tobs : llr ? std::max(0.0, Gobs) : -lpobs;
+  S.lim = Tobs - (chisq ? 1e-8 * std::max(std::fabs(Tobs), 1.0)
+                  : llr ? 1e-8 * std::max(Gobs / 2, 1.0) + 1e-13 * std::fabs(Tobs) : 1e-7);
   double lcount = std::log(double(k));
   for (int j = 0; j + 2 < k; ++j) lcount += std::log(cs[j] + 1.0);
   S.logth = std::log(1e-17) + lpobs - lcount;
   // A = log(n1! n2! prod c_j! / N!), for the certified bound of a stopped search
   double A = std::lgamma(n1 + 1.0) + std::lgamma(S.N - n1 + 1.0) - std::lgamma(S.N + 1.0);
   for (int v : cs) A += std::lgamma(v + 1.0);
-  const double lb = detail_rxc::log_bound({n1, S.N - n1}, cs, S.N, A, chisq, lpobs, S.lim);
+  const double lb = detail_rxc::log_bound({n1, S.N - n1}, cs, S.N, A, kind, lpobs, S.lim);
   S.maxsec = detail_rxc::search_seconds(max_seconds, lb);
   S.t0 = std::chrono::steady_clock::now();
   try {
@@ -435,23 +429,52 @@ inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, bool
   } catch (const std::runtime_error& e) {
     if (std::string(e.what()) != "time limit") throw;
     const double lo = std::min(1.0, std::max(0.0, S.acc.val()));
-    return bounds_result(statistic, lo, std::max(lo, lb < 0 ? std::exp(lb) : 1.0), S.work, "2xk-bound (time limit)");
+    return bounds_result(statistic, lo, std::max(lo, lb < 0 ? std::exp(lb) : 1.0), S.work, "bypass",
+                         "time limit; lower: the tables found; upper: a count of the tables");
   }
-  return exact_result(statistic, std::min(1.0, std::max(0.0, S.acc.val())), S.work, method);
+  return exact_result(statistic, std::min(1.0, std::max(0.0, S.acc.val())), S.work, "bypass");
+}
+
+// One-sided test of Fisher of a 2 x 2 table [[x0, x1], [y0, y1]]: "less":
+// P(X_0 <= x0), "greater": P(X_0 >= x0), X_0 hypergeometric given the
+// margins. The statistic is x0.
+inline TestResult fisher_one_sided(const std::vector<int>& x, const std::vector<int>& y, bool less) {
+  const int c0 = x[0] + y[0], c1 = x[1] + y[1], s = x[0] + x[1];
+  if (c0 == 0 || c1 == 0 || s == 0 || s == c0 + c1) return exact_result(x[0], 1.0, 0, "trivial");
+  const Hyp h(c0, c1, s);
+  std::int64_t work = 0;
+  const double p = less ? h.tails(x[0], h.hi + 1, work) : h.tails(h.lo - 1, x[0], work);
+  return exact_result(x[0], std::min(1.0, std::max(0.0, p)), work, "bypass");
 }
 
 }  // namespace detail_table2k
 
 // Exact conditional test of homogeneity for a 2 x k table (rows x and y),
 // conditional on both margins. stat = "prob" (Fisher-Freeman-Halton,
-// statistic = -log P(x | margins)) or "chisq" (Pearson X^2).
+// statistic = -log P(x | margins)), "chisq" (Pearson X^2) or "llr" (G).
+// alternative: "two-sided", or for a 2 x 2 table "less" or "greater" (one-sided
+// test of Fisher; the statistic is then x[0], and stat is not used).
 // Columns with zero total are dropped.
 inline TestResult table_2xk(const std::vector<int>& x, const std::vector<int>& y,
-                            const std::string& stat = "prob", double max_seconds = 0) {
+                            const std::string& stat = "prob", double max_seconds = 0,
+                            const std::string& alternative = "two-sided") {
   namespace d = detail_table2k;
-  if (stat != "prob" && stat != "chisq")
-    throw std::invalid_argument("stat must be \"prob\" or \"chisq\"");
-  const bool chisq = stat == "chisq";
+  const int kind = detail_rxc::table_stat(stat);
+  check_max_seconds(max_seconds);
+  if (!std::isfinite(max_seconds)) max_seconds = 0;
+  if (alternative != "two-sided") {
+    if (alternative != "less" && alternative != "greater")
+      throw std::invalid_argument("alternative must be 'two-sided', 'less' or 'greater'");
+    if (x.size() != 2 || y.size() != 2)
+      throw std::invalid_argument("table_test: alternative 'less' and 'greater' are for 2 x 2 tables only");
+    long long total = 0;
+    for (int v : {x[0], x[1], y[0], y[1]}) {
+      if (v < 0) throw std::invalid_argument("counts must be >= 0");
+      total += v;
+    }
+    if (total > 100000000LL) throw std::invalid_argument("the total count must be at most 1e8");
+    return d::fisher_one_sided(x, y, alternative == "less");  // an empty row or column: p = 1
+  }
   d::check_counts(x, y);
   // drop empty columns, sort by total decreasing
   std::vector<std::pair<int, int>> col;
@@ -467,13 +490,13 @@ inline TestResult table_2xk(const std::vector<int>& x, const std::vector<int>& y
     n1 += p.first;
     N += p.first + p.second;
   }
-  if (c.size() <= 3 && c.size() >= 2 && n1 > 0 && n1 < N) return d::small_2xk(c, xs, n1, chisq, max_seconds);
+  if (c.size() <= 3 && c.size() >= 2 && n1 > 0 && n1 < N) return d::small_2xk(c, xs, n1, kind, max_seconds);
   if (c.size() >= 4 && n1 > 0 && n1 < N) {
     std::vector<std::vector<int>> t(2);
     for (const auto& p : col) { t[0].push_back(p.first); t[1].push_back(p.second); }
     return table_rxc(t, stat, 1, max_seconds);
   }
-  return exact_result(0.0, 1.0, 0, chisq ? "2xk-chisq" : "2xk-prob");  // one column left: p = 1
+  return exact_result(0.0, 1.0, 0, "trivial");  // one column left: p = 1
 }
 
 }  // namespace exactcounts

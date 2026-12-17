@@ -12,9 +12,11 @@ multinomial_statistic(
 )
 }
 \arguments{
-\item{x}{Observed counts.}
+\item{x}{Counts per category (integers >= 0), not observations. To test
+observations, tabulate them first (\code{table()}).}
 
-\item{p}{Null probabilities (normalized to sum to 1).}
+\item{p}{Null probabilities, with a sum of 1. A category with \code{p = 0}
+must have the count 0 (else the p-value is 0).}
 
 \item{stat}{\code{"chisq"} (Pearson), \code{"llr"} (log-likelihood ratio
 G), \code{"cressie_read"} (power divergence with parameter

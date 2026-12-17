@@ -7,39 +7,45 @@
 watson_test(
   x,
   p,
-  cells = 1e+08,
-  method = c("auto", "grid"),
-  variant = c("choulakian", "brown")
+  cells = 1e+07,
+  method = c("auto", "dp", "binning", "grid"),
+  variant = c("choulakian", "brown"),
+  max_seconds = 60
 )
 }
 \arguments{
-\item{x}{Counts per category, in the natural order.}
+\item{x}{Counts per category (integers >= 0), in the natural order of the
+categories; not observations.}
 
-\item{p}{Null probabilities (multinomial counts).}
+\item{p}{Null probabilities (multinomial counts), with a sum of 1.}
 
-\item{cells}{Size of the grid of states. The width of the bounds falls
-as 1/cells; the default uses about 3 s and 5 GB of memory.}
+\item{cells}{Advanced: the size of the grid. The default 1e7 needs about
+0.6 GB of memory (55 bytes per cell); 1e8 gives a 10 times narrower
+interval with 5.5 GB.}
 
-\item{method}{\code{"auto"} or \code{"grid"}.}
+\item{method}{Advanced: \code{"auto"} or \code{"dp"} (lists, then the
+grid), \code{"binning"} (the grid from the start; the old name
+\code{"grid"} is deprecated).}
 
 \item{variant}{\code{"choulakian"} (default): \eqn{U^2} of Choulakian,
 Lockhart and Stephens (1994). \code{"brown"}: Brown's (1994)
 \eqn{U_d^2} for grouped data (equations 4 and 5 of Humphreys and
-Ruxton 2017). For \code{"brown"} the
-grid gives only an upper bound, from \eqn{U_d^2 \le U^2 + C_0}
-(lower bound 0).}
+Ruxton 2017). For \code{"brown"} the grid gives only an upper bound,
+from \eqn{U_d^2 \le U^2 + C_0} (lower bound 0).}
+
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit).}
 }
 \value{
-An object of class \code{"htest"}; \code{p.bounds} is present
-  when the p-value is not exact.
+An object of class \code{c("ectest", "htest")}.
 }
 \description{
-With \code{method = "auto"}, each state of the chain keeps the pairs of
-partial sums of its paths, and the p-value is exact. The cost is about that
-of a list of the outcomes (k = 6, n = 100: 0.4 s; less for a uniform
-\code{p}). Above \code{cells / 16} pairs in one step, a grid gives certified
-bounds (\code{p.bounds}). With \code{method = "grid"}, the grid is used from
-the start.
+The p-value is exact when the dynamic programming can keep the pairs of
+partial sums of its paths (cost about that of a list of the outcomes:
+k = 6, n = 100: 0.4 s; less for a uniform \code{p}). Else a grid of
+\code{cells} cells gives certified bounds (\code{p.bounds}); their width
+falls as 1/cells. The exact lists have half of \code{max_seconds}, the
+grid the rest; a grid that does not end in time gives an error.
 }
 \examples{
 watson_test(c(4, 3, 2, 3, 6, 4, 3), rep(1 / 7, 7))

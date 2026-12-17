@@ -2,22 +2,35 @@
 % Please edit documentation in R/tests.R
 \name{mann_whitney_test}
 \alias{mann_whitney_test}
-\title{Exact Mann-Whitney test with ties}
+\title{Exact Mann-Whitney test with ties, for counts}
 \usage{
-mann_whitney_test(x, y, alternative = c("two.sided", "less", "greater"))
+mann_whitney_test(
+  x,
+  y,
+  alternative = c("two.sided", "less", "greater"),
+  max_seconds = 60
+)
 }
 \arguments{
 \item{x, y}{Counts per level.}
 
 \item{alternative}{\code{"two.sided"}, \code{"less"} or \code{"greater"}.}
+
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit). When the time or the memory (about 3 GB) is not enough, the
+result has certified bounds.}
 }
 \value{
-An object of class \code{"htest"}; the statistic is U of \code{x}.
+An object of class \code{c("ectest", "htest")}; the statistic is U
+  of \code{x}.
 }
 \description{
-\code{x} and \code{y} are the two rows of a 2 x k table: \code{x[j]} and
-\code{y[j]} are the counts at the j-th distinct value, in increasing order (for example the answers of two groups
-on a five-level scale). The p-value is exact given the ties.
+\code{x} and \code{y} are the counts of the two groups at each level of an
+ordered scale (integers >= 0), not observations: \code{x[j]} and
+\code{y[j]} are the numbers of answers of the two groups at the j-th level,
+in increasing order (the two rows of a 2 x k table). To test observations,
+tabulate them first, or use \code{wilcox.test}. The p-value is exact given
+the ties.
 }
 \examples{
 mann_whitney_test(c(5, 10, 12, 8, 3), c(2, 6, 10, 12, 9))

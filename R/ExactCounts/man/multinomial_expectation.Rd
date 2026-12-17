@@ -9,7 +9,8 @@ multinomial_expectation(f, p, n, eps = 1e-10, max_outcomes = 1e+07)
 \arguments{
 \item{f}{A function of a vector of counts, with values in \eqn{[0, 1]}.}
 
-\item{p}{Null probabilities (normalized to sum to 1).}
+\item{p}{Null probabilities, with a sum of 1. A category with \code{p = 0}
+must have the count 0 (else the p-value is 0).}
 
 \item{n}{Number of trials.}
 

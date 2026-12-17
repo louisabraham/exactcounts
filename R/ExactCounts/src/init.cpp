@@ -1,4 +1,10 @@
 // R bindings (.Call) of the C++ core in exactcounts/.
+//
+// Each call checks for an interrupt (Ctrl-C, Esc) about every 0.1 s:
+// R_CheckUserInterrupt runs in R_ToplevelExec, so that its jump does not cross
+// the C++ frames; the C++ code then stops (Interrupted) and the call ends with
+// an R error. The hooks for the tests (maxz, boxes) are compiled only with
+// -DEXACTCOUNTS_TESTING.
 #include <string>
 #include <vector>
 
@@ -7,6 +13,7 @@
 #define R_NO_REMAP
 #include <R.h>
 #include <R_ext/Rdynload.h>
+#include <R_ext/Utils.h>
 #include <Rinternals.h>
 
 namespace fm = exactcounts::multinomial;
@@ -30,27 +37,37 @@ static std::vector<std::vector<int>> imat(SEXP s) {  // R matrix -> rows
   return t;
 }
 
-// statistic, p-value, lower, upper, exact (1/0), work
-static SEXP rvec(const ec::TestResult &r) {
-  SEXP out = PROTECT(Rf_allocVector(REALSXP, 6));
-  REAL(out)[0] = r.statistic;
-  REAL(out)[1] = r.pvalue;
-  REAL(out)[2] = r.p_lower;
-  REAL(out)[3] = r.p_upper;
-  REAL(out)[4] = r.exact ? 1.0 : 0.0;
-  REAL(out)[5] = static_cast<double>(r.work);
+// statistic, p-value, lower, upper, exact (1/0), work, method, note: a list
+static SEXP rlist(const ec::TestResult &r) {
+  SEXP out = PROTECT(Rf_allocVector(VECSXP, 8));
+  SET_VECTOR_ELT(out, 0, Rf_ScalarReal(r.statistic));
+  SET_VECTOR_ELT(out, 1, Rf_ScalarReal(r.pvalue));
+  SET_VECTOR_ELT(out, 2, Rf_ScalarReal(r.p_lower));
+  SET_VECTOR_ELT(out, 3, Rf_ScalarReal(r.p_upper));
+  SET_VECTOR_ELT(out, 4, Rf_ScalarLogical(r.exact ? 1 : 0));
+  SET_VECTOR_ELT(out, 5, Rf_ScalarReal(static_cast<double>(r.work)));
+  SET_VECTOR_ELT(out, 6, Rf_mkString(r.method.c_str()));
+  SET_VECTOR_ELT(out, 7, Rf_mkString(r.note.c_str()));
   UNPROTECT(1);
   return out;
 }
+
+static void check_interrupt_fn(void *) { R_CheckUserInterrupt(); }
+
+// Called by the core about every 0.1 s: true when the user asked to stop.
+static bool r_interrupted() { return R_ToplevelExec(check_interrupt_fn, nullptr) == FALSE; }
 
 // Runs f; a C++ exception becomes an R error (after the C++ objects are gone).
 template <typename F> static SEXP guard(F f) {
   std::string err;
   SEXP out = R_NilValue;
-  try {
-    out = f();
-  } catch (const std::exception &e) {
-    err = e.what();
+  {
+    ec::InterruptScope scope(&r_interrupted);
+    try {
+      out = f();
+    } catch (const std::exception &e) {
+      err = e.what();
+    }
   }
   if (!err.empty())
     Rf_error("%s", err.c_str());
@@ -59,8 +76,8 @@ template <typename F> static SEXP guard(F f) {
 
 extern "C" {
 
-// p-value, below_theta, outcomes, evaluations, exact (1/0), lower, upper,
-// method (0 rows, 1 mitm, 2 chain, 3 chernoff), grid
+// list: p-value, lower, upper, exact, method, note, grid, below_theta,
+// outcomes, evaluations
 SEXP ec_pvalue(SEXP p, SEXP x, SEXP stat, SEXP lam, SEXP method, SEXP theta,
                SEXP rtol, SEXP max_seconds, SEXP tol) {
   return guard([&] {
@@ -68,20 +85,17 @@ SEXP ec_pvalue(SEXP p, SEXP x, SEXP stat, SEXP lam, SEXP method, SEXP theta,
         fm::pvalue(dvec(p), ivec(x), str(stat), Rf_asReal(lam), str(method),
                    Rf_asReal(theta), Rf_asReal(rtol), Rf_asReal(max_seconds),
                    Rf_asReal(tol));
-    const char *names[] = {"rows", "mitm", "chain", "chernoff"};
-    double code = -1.0;
-    for (int i = 0; i < 4; ++i)
-      if (r.method == names[i]) code = i;
-    SEXP out = PROTECT(Rf_allocVector(REALSXP, 9));
-    REAL(out)[0] = r.pvalue;
-    REAL(out)[1] = r.below_theta ? 1.0 : 0.0;
-    REAL(out)[2] = static_cast<double>(r.outcomes);
-    REAL(out)[3] = static_cast<double>(r.evaluations);
-    REAL(out)[4] = r.exact ? 1.0 : 0.0;
-    REAL(out)[5] = r.p_lower;
-    REAL(out)[6] = r.p_upper;
-    REAL(out)[7] = code;
-    REAL(out)[8] = r.grid;
+    SEXP out = PROTECT(Rf_allocVector(VECSXP, 10));
+    SET_VECTOR_ELT(out, 0, Rf_ScalarReal(r.pvalue));
+    SET_VECTOR_ELT(out, 1, Rf_ScalarReal(r.p_lower));
+    SET_VECTOR_ELT(out, 2, Rf_ScalarReal(r.p_upper));
+    SET_VECTOR_ELT(out, 3, Rf_ScalarLogical(r.exact ? 1 : 0));
+    SET_VECTOR_ELT(out, 4, Rf_mkString(r.method.c_str()));
+    SET_VECTOR_ELT(out, 5, Rf_mkString(r.note.c_str()));
+    SET_VECTOR_ELT(out, 6, Rf_ScalarInteger(r.grid));
+    SET_VECTOR_ELT(out, 7, Rf_ScalarLogical(r.below_theta ? 1 : 0));
+    SET_VECTOR_ELT(out, 8, Rf_ScalarReal(static_cast<double>(r.outcomes)));
+    SET_VECTOR_ELT(out, 9, Rf_ScalarReal(static_cast<double>(r.evaluations)));
     UNPROTECT(1);
     return out;
   });
@@ -136,49 +150,57 @@ SEXP ec_high_mass(SEXP p, SEXP n, SEXP eps, SEXP max_outcomes) {
   });
 }
 
-SEXP ec_table_2xk(SEXP x, SEXP y, SEXP stat, SEXP max_seconds) {
-  return guard([&] { return rvec(ec::table_2xk(ivec(x), ivec(y), str(stat), Rf_asReal(max_seconds))); });
+SEXP ec_table_2xk(SEXP x, SEXP y, SEXP stat, SEXP max_seconds, SEXP alt) {
+  return guard([&] {
+    return rlist(ec::table_2xk(ivec(x), ivec(y), str(stat), Rf_asReal(max_seconds), str(alt)));
+  });
 }
 SEXP ec_table_rxc(SEXP t, SEXP stat, SEXP threads, SEXP max_seconds) {
   return guard([&] {
-    return rvec(ec::table_rxc(imat(t), str(stat), Rf_asInteger(threads), Rf_asReal(max_seconds)));
+    return rlist(ec::table_rxc(imat(t), str(stat), Rf_asInteger(threads), Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_rank_sum_ties(SEXP x, SEXP y, SEXP alt) {
-  return guard([&] { return rvec(ec::rank_sum_ties(ivec(x), ivec(y), str(alt))); });
+SEXP ec_rank_sum_ties(SEXP x, SEXP y, SEXP alt, SEXP max_seconds) {
+  return guard([&] { return rlist(ec::rank_sum_ties(ivec(x), ivec(y), str(alt), Rf_asReal(max_seconds))); });
 }
-SEXP ec_barnard(SEXP t, SEXP alt, SEXP pooled, SEXP n) {
+SEXP ec_barnard(SEXP t, SEXP alt, SEXP pooled, SEXP n, SEXP max_seconds) {
   return guard([&] {
-    return rvec(ec::barnard(imat(t), str(alt), Rf_asLogical(pooled) == 1, Rf_asInteger(n)));
+    return rlist(ec::barnard(imat(t), str(alt), Rf_asLogical(pooled) == 1, Rf_asInteger(n),
+                             Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_boschloo(SEXP t, SEXP alt, SEXP n) {
-  return guard([&] { return rvec(ec::boschloo(imat(t), str(alt), Rf_asInteger(n))); });
-}
-SEXP ec_ks_1sample(SEXP x, SEXP p) {
-  return guard([&] { return rvec(ec::ks_1sample(ivec(x), dvec(p))); });
-}
-SEXP ec_ks_2sample(SEXP x, SEXP y) {
-  return guard([&] { return rvec(ec::ks_2sample(ivec(x), ivec(y))); });
-}
-SEXP ec_cvm_1sample(SEXP x, SEXP p, SEXP stat, SEXP w, SEXP grid, SEXP method) {
+SEXP ec_boschloo(SEXP t, SEXP alt, SEXP n, SEXP max_seconds) {
   return guard([&] {
-    return rvec(ec::cvm_1sample(ivec(x), dvec(p), str(stat), str(w), Rf_asInteger(grid),
-                                str(method)));
+    return rlist(ec::boschloo(imat(t), str(alt), Rf_asInteger(n), Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_cvm_2sample(SEXP x, SEXP y, SEXP grid, SEXP method) {
+SEXP ec_ks_counts(SEXP x, SEXP p, SEXP max_seconds) {
+  return guard([&] { return rlist(ec::ks_counts(ivec(x), dvec(p), Rf_asReal(max_seconds))); });
+}
+SEXP ec_ks_table(SEXP x, SEXP y, SEXP max_seconds) {
+  return guard([&] { return rlist(ec::ks_table(ivec(x), ivec(y), Rf_asReal(max_seconds))); });
+}
+SEXP ec_cvm_counts(SEXP x, SEXP p, SEXP stat, SEXP w, SEXP grid, SEXP method, SEXP max_seconds) {
   return guard([&] {
-    return rvec(ec::cvm_2sample(ivec(x), ivec(y), Rf_asInteger(grid), str(method)));
+    return rlist(ec::cvm_counts(ivec(x), dvec(p), str(stat), str(w), Rf_asInteger(grid),
+                                str(method), Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_watson_1sample(SEXP x, SEXP p, SEXP cells, SEXP method, SEXP variant) {
+SEXP ec_cvm_table(SEXP x, SEXP y, SEXP grid, SEXP method, SEXP max_seconds) {
   return guard([&] {
-    return rvec(ec::watson_1sample(ivec(x), dvec(p), Rf_asReal(cells), str(method), str(variant)));
+    return rlist(ec::cvm_table(ivec(x), ivec(y), Rf_asInteger(grid), str(method), Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_maxz_1sample(SEXP x, SEXP p, SEXP cc) {
-  return guard([&] { return rvec(ec::maxz_1sample(ivec(x), dvec(p), Rf_asLogical(cc) == 1)); });
+SEXP ec_watson_counts(SEXP x, SEXP p, SEXP cells, SEXP method, SEXP variant, SEXP max_seconds) {
+  return guard([&] {
+    return rlist(ec::watson_counts(ivec(x), dvec(p), Rf_asReal(cells), str(method), str(variant),
+                                   Rf_asReal(max_seconds)));
+  });
+}
+
+#ifdef EXACTCOUNTS_TESTING
+SEXP ec_maxz_counts(SEXP x, SEXP p, SEXP cc) {
+  return guard([&] { return rlist(ec::maxz_counts(ivec(x), dvec(p), Rf_asLogical(cc) == 1)); });
 }
 SEXP ec_box_multinomial(SEXP b, SEXP p, SEXP n) {
   return guard([&] { return Rf_ScalarReal(ec::box_multinomial(ivec(b), dvec(p), Rf_asInteger(n))); });
@@ -186,6 +208,7 @@ SEXP ec_box_multinomial(SEXP b, SEXP p, SEXP n) {
 SEXP ec_box_hypergeometric(SEXP b, SEXP K, SEXP n) {
   return guard([&] { return Rf_ScalarReal(ec::box_hypergeometric(ivec(b), ivec(K), Rf_asInteger(n))); });
 }
+#endif
 
 static const R_CallMethodDef call_methods[] = {
     {"ec_pvalue", (DL_FUNC)&ec_pvalue, 9},
@@ -193,19 +216,21 @@ static const R_CallMethodDef call_methods[] = {
     {"ec_critical_value", (DL_FUNC)&ec_critical_value, 6},
     {"ec_power", (DL_FUNC)&ec_power, 7},
     {"ec_high_mass", (DL_FUNC)&ec_high_mass, 4},
-    {"ec_table_2xk", (DL_FUNC)&ec_table_2xk, 4},
+    {"ec_table_2xk", (DL_FUNC)&ec_table_2xk, 5},
     {"ec_table_rxc", (DL_FUNC)&ec_table_rxc, 4},
-    {"ec_rank_sum_ties", (DL_FUNC)&ec_rank_sum_ties, 3},
-    {"ec_barnard", (DL_FUNC)&ec_barnard, 4},
-    {"ec_boschloo", (DL_FUNC)&ec_boschloo, 3},
-    {"ec_ks_1sample", (DL_FUNC)&ec_ks_1sample, 2},
-    {"ec_ks_2sample", (DL_FUNC)&ec_ks_2sample, 2},
-    {"ec_cvm_1sample", (DL_FUNC)&ec_cvm_1sample, 6},
-    {"ec_cvm_2sample", (DL_FUNC)&ec_cvm_2sample, 4},
-    {"ec_watson_1sample", (DL_FUNC)&ec_watson_1sample, 5},
-    {"ec_maxz_1sample", (DL_FUNC)&ec_maxz_1sample, 3},
+    {"ec_rank_sum_ties", (DL_FUNC)&ec_rank_sum_ties, 4},
+    {"ec_barnard", (DL_FUNC)&ec_barnard, 5},
+    {"ec_boschloo", (DL_FUNC)&ec_boschloo, 4},
+    {"ec_ks_counts", (DL_FUNC)&ec_ks_counts, 3},
+    {"ec_ks_table", (DL_FUNC)&ec_ks_table, 3},
+    {"ec_cvm_counts", (DL_FUNC)&ec_cvm_counts, 7},
+    {"ec_cvm_table", (DL_FUNC)&ec_cvm_table, 5},
+    {"ec_watson_counts", (DL_FUNC)&ec_watson_counts, 6},
+#ifdef EXACTCOUNTS_TESTING
+    {"ec_maxz_counts", (DL_FUNC)&ec_maxz_counts, 3},
     {"ec_box_multinomial", (DL_FUNC)&ec_box_multinomial, 3},
     {"ec_box_hypergeometric", (DL_FUNC)&ec_box_hypergeometric, 3},
+#endif
     {NULL, NULL, 0}};
 
 void R_init_ExactCounts(DllInfo *dll) {

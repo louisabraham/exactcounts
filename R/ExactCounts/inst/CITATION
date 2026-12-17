@@ -1,0 +1,10 @@
+bibentry(
+  bibtype = "Article",
+  title = "Fast exact p-values for tests on counts",
+  author = person("Louis", "Abraham"),
+  year = 2026,
+  journal = "Preprint",
+  url = "https://github.com/louisabraham/exactcounts",
+  textVersion = paste("Louis Abraham (2026). Fast exact p-values for tests on counts.",
+                      "Preprint. https://github.com/louisabraham/exactcounts")
+)

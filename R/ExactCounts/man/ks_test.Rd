@@ -4,23 +4,29 @@
 \alias{ks_test}
 \title{Exact discrete Kolmogorov-Smirnov test for ordered categories}
 \usage{
-ks_test(x, p = NULL, y = NULL)
+ks_test(x, p = NULL, y = NULL, max_seconds = 60)
 }
 \arguments{
-\item{x}{Counts per category, in the natural order.}
+\item{x}{Counts per category (integers >= 0), in the natural order of the
+categories; not observations.}
 
-\item{p}{Null probabilities (multinomial counts).}
+\item{p}{Null probabilities (multinomial counts), with a sum of 1.}
 
 \item{y}{Second row of a 2 x k table; \code{x} is the first row.}
+
+\item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
+limit); the test has no certified bounds, so the time limit gives an
+error.}
 }
 \value{
-An object of class \code{"htest"}.
+An object of class \code{c("ectest", "htest")}.
 }
 \description{
 With \code{p}, multinomial counts: the counts \code{x} against the null
 probabilities \code{p}. With \code{y}, 2 x k table: \code{x} and \code{y}
-are its two rows, and the test is exact given the row and column totals
-(the permutation test with ties).
+are its two rows, and the test is exact given the column totals (the
+permutation test with ties). Give \code{y} by name: a second argument
+by position is \code{p}, which must sum to 1.
 }
 \examples{
 ks_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))
