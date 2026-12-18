@@ -19,7 +19,7 @@ For a multinomial test with $n$ observations in $k$ categories and general null 
 For an $r \times c$ contingency table with $N$ observations and $r \le c$, our cost is at most $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$, when the row and column totals grow in proportion to $N$. We found no bound for the existing tools.
 For the Kolmogorov--Smirnov test on ordered categories, we improve the cost from $O(n^2\log n)$ to $O(kn)$. For the Mann--Whitney test with ties, we improve it from $O(N^4)$ to $O(N^3)$, with an error of at most $10^{-25}$.
 When the exact p-value is too slow, we replace it by certified bounds: an interval that contains the p-value with certainty. Such bounds existed for multinomial tests. We found no earlier ones for tables larger than $2 \times 2$ or for ordered categories. For the Cram\'er--von Mises and Anderson--Darling tests on ordered categories, we found no earlier exact p-values; we give them, or certified bounds.
-Our implementation, \texttt{exactcounts} for Python and R, is faster than the existing exact tool for every test and shape of our benchmark.
+Our implementation, \texttt{exactcounts} for Python, R and the web browser, is faster than the existing exact tool for every test and shape of our benchmark.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -142,7 +142,7 @@ Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
     \item certified bounds for the tests that are too large: new for $r \times c$ tables and for ordered categories (Table~\ref{tab:boundsnew});
     \item faster unconditional tests of a $2 \times 2$ table, with a better search of the maximum over~$\theta$.
   \end{enumerate}
-  \item \emph{An implementation}, \texttt{exactcounts}, for Python and R. It is faster than the existing exact tool for every test and shape of our benchmark (Section~\ref{sec:fastest}).
+  \item \emph{An implementation}, \texttt{exactcounts}, for Python and R, and a web page that runs the same code in the browser (Section~\ref{sec:software}). It is faster than the existing exact tool for every test and shape of our benchmark (Section~\ref{sec:fastest}).
 \end{enumerate}
 
 \begin{table}[!htbp]
@@ -988,7 +988,7 @@ The listing of Section~\ref{sec:eps} is for the multinomial law only.
 
 \section{Software and data}\label{sec:software}
 
-Our implementation, \texttt{exactcounts} (Python) and \texttt{ExactCounts} (R), has one header-only C++17 library for the two languages; both packages install from the repository below. Every test of Table~\ref{tab:map} returns the statistic and the p-value. Every test has a time limit, \texttt{max\_seconds} ($60$~s by default): the result is exact if the computation ends in time; otherwise it is a pair of certified bounds, or an error for the tests that have no bounds (KS, Barnard, Boschloo).
+Our implementation, \texttt{exactcounts} (Python) and \texttt{ExactCounts} (R), has one header-only C++17 library for the two languages; both packages install from the repository below. The same library, compiled to WebAssembly, runs in a web page, \url{https://louisabraham.github.io/exactcounts/}, with no installation. A user enters a table or counts per category, and the page gives the exact p-value of each test that applies to these data, with the statistic, the method and the time. The computation runs in the browser, and the counts are not sent to a server. Every test of Table~\ref{tab:map} returns the statistic and the p-value. Every test has a time limit, \texttt{max\_seconds} ($60$~s by default): the result is exact if the computation ends in time; otherwise it is a pair of certified bounds, or an error for the tests that have no bounds (KS, Barnard, Boschloo).
 The code, the benchmarks, and the scripts that give every number, table and figure of this paper are in the repository \url{https://github.com/louisabraham/exactcounts}.
 Table~\ref{tab:api} lists its public functions, and the section that explains the algorithm of each. Each test has one function, and the names are the same in Python and in R.
 
