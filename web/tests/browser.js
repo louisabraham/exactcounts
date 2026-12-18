@@ -7,6 +7,9 @@
 // Playwright (CHROME=/path/to/chrome to choose one). The checks: no error in
 // the console, no request to another site, the results of each kind of data,
 // the checks of the inputs, paste, Cancel, the power, the CSV file.
+//
+// The page loads /assets/js/ph.js (the analytics of louisabraham.github.io,
+// which serves the page). This server has no such file: its 404 is expected.
 import assert from "node:assert/strict";
 import { createReadStream, existsSync, mkdirSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
@@ -56,17 +59,26 @@ const server = await serve();
 const origin = `http://127.0.0.1:${server.address().port}`;
 const browser = await launch();
 const problems = [];
+const ANALYTICS = "/assets/js/ph.js";
+let analyticsRequests = 0;
 
 async function newPage(viewport, deviceScaleFactor = 1) {
   const context = await browser.newContext({ viewport, deviceScaleFactor, acceptDownloads: true });
   const page = await context.newPage();
   page.on("console", (m) => {
-    if (m.type() === "error") problems.push(`console: ${m.text()}`);
+    if (m.type() !== "error") return;
+    // the 404 of the analytics script (see above)
+    if (m.location().url === `${origin}${ANALYTICS}` && /404/.test(m.text())) return;
+    problems.push(`console: ${m.text()}`);
   });
   page.on("pageerror", (e) => problems.push(`page error: ${e.message}`));
   page.on("request", (r) => {
+    if (r.url() === `${origin}${ANALYTICS}`) analyticsRequests++;
     if (!r.url().startsWith(origin) && !r.url().startsWith("blob:") && !r.url().startsWith("data:"))
       problems.push(`request to another site: ${r.url()}`);
+  });
+  page.on("response", (r) => {
+    if (r.status() >= 400 && r.url() !== `${origin}${ANALYTICS}`) problems.push(`HTTP ${r.status()}: ${r.url()}`);
   });
   await page.goto(`${origin}/`);
   return page;
@@ -79,11 +91,12 @@ async function results(page) {
     const p = document.getElementById("progress");
     return p.hidden && !document.querySelector("#results-body .spinner, #results-body .pending");
   }, null, { timeout: 60000 });
+  // cells: the test, the statistic, the exact p-value, the method, the time
   return page.$$eval("#results-body tr", (trs) =>
     trs.map((tr) => ({
       name: tr.querySelector(".r-name")?.textContent,
-      cells: [...tr.querySelectorAll("td")].map((td) => td.textContent.trim()),
-      mismatch: tr.classList.contains("mismatch"),
+      cells: [...tr.children].map((td) => td.textContent.trim()),
+      marked: !!tr.querySelector(".pval.sig"),
     })),
   );
 }
@@ -98,7 +111,7 @@ async function shot(page, name, until = null) {
 }
 
 async function kind(page, id) {
-  await page.click(`.kind[data-kind="${id}"]`);
+  await page.click(`#kinds [role="tab"][data-kind="${id}"]`);
 }
 
 async function example(page, id) {
@@ -110,16 +123,31 @@ try {
   // ---- desktop: the 2 x 2 table of the start
   const page = await newPage({ width: 1280, height: 900 });
   let rows = await results(page);
-  assert.equal(rows.length, 9, "9 tests of a 2 x 2 table");
-  assert.ok(rows.some((r) => r.mismatch), "the clinical trial: the chi-squared test gives another decision");
+  assert.equal(rows.length, 8, "8 tests of a 2 x 2 table");
+  assert.equal(await page.evaluate(() => window.scrollY), 0, "the start does not scroll to the results");
   assert.match(rows[0].cells[2], /^0\.0995/, `Fisher: ${rows[0].cells[2]}`);
-  assert.equal(await page.isVisible("#mismatch"), true);
+  assert.deepEqual(
+    rows.filter((r) => r.marked).map((r) => r.name),
+    ["Fisher's test, odds ratio > 1"],
+  );
+  // no approximation anywhere; the analytics script is requested, and the data and the results are not captured
+  assert.doesNotMatch(await page.textContent("body"), /approximat|Yates/i);
+  assert.ok(analyticsRequests >= 1, "the page loads /assets/js/ph.js");
+  for (const id of ["data-card", "results", "power-card"])
+    assert.equal(await page.$eval(`#${id}`, (el) => el.classList.contains("ph-no-capture")), true, id);
+  // the tabs of the kinds of data: one selected, the arrow keys move
+  assert.equal(await page.getAttribute('#kinds [aria-selected="true"]', "data-kind"), "t22");
+  await page.focus("#tab-t22");
+  await page.keyboard.press("ArrowRight");
+  assert.equal(await page.getAttribute('#kinds [aria-selected="true"]', "data-kind"), "rxc");
+  assert.equal(await page.evaluate(() => document.activeElement.id), "tab-rxc");
+  await kind(page, "t22");
   await shot(page, "desktop-2x2.png");
 
   // α changes the marks at once, with no new computation
   await page.fill("#alpha", "0.1");
   rows = await results(page);
-  assert.ok(!rows.some((r) => r.mismatch && r.name.startsWith("Fisher")));
+  assert.equal(rows.filter((r) => r.marked).length, 7);
   await page.fill("#alpha", "0.05");
 
   // copy as text: the data, the table of results and the notes
@@ -127,16 +155,19 @@ try {
   await page.click("#copy-btn");
   const text = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(text, /Treatment\s+9\s+3/);
-  assert.match(text, /Pearson X² test\s+X² = 4\.196\s+0\.0995\s+0\.0405 \(χ², 1 df\) \*/);
-  assert.match(text, /\* The approximate and the exact p-value give different decisions at α = 0\.05/);
+  assert.match(text, /Pearson X² test\s+X² = 4\.196\s+0\.0995\s+Last-level bypass/);
+  assert.match(text, /Fisher's test, odds ratio > 1\s+top-left count = 9\s+0\.0498 \*/);
+  assert.match(text, /\* p-value below α = 0\.05\./);
   assert.match(text, /\[1\] Barnard's test, Boschloo's test: /);
+  assert.doesNotMatch(text, /approximat/i);
   if (process.env.SHOW_TEXT) console.log(text);
 
   // the CSV file
   const [download] = await Promise.all([page.waitForEvent("download"), page.click("#csv-btn")]);
   const csv = readFileSync(await download.path(), "utf8");
-  assert.match(csv, /^test,statistic_name,statistic,p_exact/);
-  assert.equal(csv.trim().split("\n").length, 10);
+  assert.equal(csv.split("\n")[0], "test,statistic_name,statistic,p_exact,p_lower,p_upper,exact,alpha,decision,method,note,error,time_ms");
+  assert.equal(csv.trim().split("\n").length, 9);
+  assert.match(csv, /\n"Fisher's test, odds ratio > 1",top-left count,9,0\.049[0-9]+,.*,0\.05,reject,bypass,/);
 
   // checks of the inputs: a count that is not an integer
   await page.fill('#editor input[data-r="0"][data-c="0"]', "2.5");
@@ -179,7 +210,6 @@ try {
   await page.fill("#max-seconds", "10");
   rows = await example(page, "dose");
   assert.equal(rows.length, 3);
-  assert.ok(rows.some((r) => r.mismatch), "sparse 2 x 3 table: different decisions");
 
   // ---- counts with expected probabilities: Mendel, a sum that is not 1, the power
   await kind(page, "mult");
@@ -192,7 +222,7 @@ try {
   await example(page, "mendel");
   await page.fill("#power-q", "0.6 0.17 0.17 0.06");
   await page.click("#power-btn");
-  await page.waitForSelector("#power-out .metric");
+  await page.waitForSelector("#power-out table");
   const power = await page.textContent("#power-out");
   assert.match(power, /Critical value/);
   await shot(page, "desktop-multinomial.png", "#power-card");
@@ -220,7 +250,7 @@ try {
   assert.ok(width2 <= 390, `no horizontal scroll on a phone, list of counts (width ${width2})`);
   await kind(phone, "t22");
   await phone.waitForSelector("#results-body tr");
-  // the first results, one card for each test
+  // the first results, one block for each test
   await phone.evaluate(() => document.getElementById("results").scrollIntoView());
   await phone.waitForSelector("#toast", { state: "hidden" });
   await phone.screenshot({ path: join(SHOTS, "phone-results.png") });

@@ -3,166 +3,140 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <!-- No request to another site: scripts, styles and the worker come from this site only. -->
+    <!-- Scripts, styles and the worker come from this site. The PostHog hosts (US) are for
+         /assets/js/ph.js, the analytics of louisabraham.github.io. -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'none'; base-uri 'none'; form-action 'none'"
+      content="default-src 'none'; script-src 'self' https://us-assets.i.posthog.com; connect-src 'self' https://us.i.posthog.com https://us-assets.i.posthog.com; img-src 'self' data: https://us-assets.i.posthog.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; manifest-src 'none'; base-uri 'none'; form-action 'none'"
     />
     <meta name="referrer" content="no-referrer" />
+    <meta name="color-scheme" content="light dark" />
     <title>exactcounts: exact p-values for tests on counts</title>
     <meta
       name="description"
-      content="Exact p-values for tests on counts: Fisher, X², G, multinomial, Barnard, Boschloo, Kolmogorov–Smirnov, Cramér–von Mises, Mann–Whitney. Runs in your browser; no data leaves the page."
+      content="Exact p-values for tests on counts: Fisher, X², G, multinomial, Barnard, Boschloo, Kolmogorov–Smirnov, Cramér–von Mises, Mann–Whitney. The tests run in your browser."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
+    <script defer src="/assets/js/ph.js"></script>
   </head>
   <body>
-    <header class="topbar">
-      <div class="wrap topbar-inner">
-        <a class="brand" href="./" aria-label="exactcounts, home">
-          <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
-            <rect x="2" y="2" width="28" height="28" rx="7" class="logo-bg" />
-            <rect x="8" y="17" width="4" height="8" rx="1" class="logo-bar" />
-            <rect x="14" y="11" width="4" height="14" rx="1" class="logo-bar" />
-            <rect x="20" y="7" width="4" height="18" rx="1" class="logo-bar" />
-          </svg>
-          <span class="brand-name">exactcounts</span>
-          <span class="version" id="version">0.3.0</span>
-        </a>
-        <nav class="topnav">
+    <header class="masthead">
+      <div class="wrap masthead-row">
+        <p class="brand"><a href="./">exactcounts</a> <span class="version" id="version">0.3.0</span></p>
+        <nav class="topnav" aria-label="Links">
           <a href="#cite">How to cite</a>
-          <a href="https://github.com/louisabraham/exactcounts" rel="noopener noreferrer">GitHub</a>
+          <a href="https://github.com/louisabraham/exactcounts" rel="noopener noreferrer">Source code</a>
         </nav>
       </div>
     </header>
 
     <main class="wrap">
-      <section class="hero">
-        <h1>Exact p-values for tests on counts</h1>
-        <p class="lead">
-          Enter a table or counts per category. The page gives the exact p-value of each test, and the usual
-          approximation next to it.
-        </p>
-        <p class="privacy">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="icon">
-            <path d="M7 10V7a5 5 0 0 1 10 0v3" />
-            <rect x="4.5" y="10" width="15" height="11" rx="2.5" />
-          </svg>
-          <span
-            ><strong>Your data stays on your computer.</strong> The tests run in your browser (WebAssembly). The page
-            sends no data. It has no cookies and no tracking.</span
-          >
-        </p>
-      </section>
+      <h1>Exact p-values for tests on counts</h1>
+      <p class="lead">
+        Enter a table, or counts per category. The page gives the exact p-value of each test. The tests run in
+        your browser: the counts you enter and the results stay on your computer. The page counts visits with
+        PostHog.
+      </p>
 
-      <section class="card" aria-labelledby="h-kind">
-        <h2 id="h-kind"><span class="step">1</span> Kind of data</h2>
-        <div class="kinds" role="radiogroup" aria-labelledby="h-kind" id="kinds"></div>
-      </section>
-
-      <section class="card" aria-labelledby="h-data" id="data-card">
-        <div class="card-head">
-          <h2 id="h-data"><span class="step">2</span> Data</h2>
-          <div class="actions">
-            <label class="visually-hidden" for="example">Load an example</label>
+      <section class="ph-no-capture" aria-labelledby="h-data" id="data-card">
+        <h2 id="h-data">Data</h2>
+        <div class="tabs" role="tablist" aria-label="Kind of data" id="kinds"></div>
+        <div role="tabpanel" id="data-panel">
+          <fieldset class="ord-mode" id="ord-mode" hidden>
+            <legend>Form of the data</legend>
+            <label><input type="radio" name="ord-mode" value="2k" /> Two groups: a 2 × k table</label>
+            <label><input type="radio" name="ord-mode" value="p" /> Counts with expected probabilities</label>
+          </fieldset>
+          <p class="hint" id="data-hint"></p>
+          <div class="data-tools">
+            <label for="example" class="visually-hidden">Load an example</label>
             <select id="example" class="select"></select>
-            <button type="button" class="btn" id="paste-btn">Paste</button>
+            <button type="button" class="btn" id="paste-btn" aria-expanded="false" aria-controls="paste-panel">
+              Paste
+            </button>
             <button type="button" class="btn btn-quiet" id="clear-btn">Clear</button>
           </div>
-        </div>
-        <div class="segmented" id="ord-mode" role="radiogroup" aria-label="Form of the ordered data" hidden>
-          <button type="button" role="radio" data-mode="2k">2 × k table</button>
-          <button type="button" role="radio" data-mode="p">Counts with expected probabilities</button>
-        </div>
-        <p class="hint" id="data-hint"></p>
-        <p class="example-text" id="example-text" hidden></p>
-        <div id="paste-panel" class="paste-panel" hidden>
-          <label for="paste-area"
-            >Paste cells from a spreadsheet or a CSV file. Tabs, commas or semicolons separate the values. The
-            first row and the first column can hold names.</label
-          >
-          <textarea id="paste-area" rows="6" spellcheck="false"></textarea>
-          <div class="paste-actions">
-            <button type="button" class="btn btn-primary" id="paste-use">Use these data</button>
-            <button type="button" class="btn btn-quiet" id="paste-cancel">Cancel</button>
-            <span class="field-error" id="paste-error" role="alert"></span>
+          <p class="example-text" id="example-text" hidden></p>
+          <div id="paste-panel" class="paste-panel" hidden>
+            <label for="paste-area"
+              >Paste cells from a spreadsheet or a CSV file. The first row and the first column can hold
+              names.</label
+            >
+            <textarea id="paste-area" rows="6" spellcheck="false"></textarea>
+            <div class="paste-actions">
+              <button type="button" class="btn btn-primary" id="paste-use">Use these data</button>
+              <button type="button" class="btn btn-quiet" id="paste-cancel">Cancel</button>
+              <span class="field-error" id="paste-error" role="alert"></span>
+            </div>
           </div>
+          <div id="editor" class="editor"></div>
+          <div id="data-errors" class="data-errors" role="alert" aria-live="polite"></div>
         </div>
-        <div id="editor" class="editor"></div>
-        <div id="data-errors" class="data-errors" role="alert" aria-live="polite"></div>
       </section>
 
-      <section class="card" aria-labelledby="h-tests" id="tests-card">
-        <h2 id="h-tests"><span class="step">3</span> Tests</h2>
+      <section aria-labelledby="h-tests" id="tests-card">
+        <h2 id="h-tests">Tests</h2>
         <ul class="test-list" id="test-list"></ul>
         <div class="settings">
           <div class="field">
             <label for="alpha">Level α</label>
             <input id="alpha" class="input" inputmode="decimal" value="0.05" autocomplete="off" />
-            <span class="field-help">The page marks the p-values below α.</span>
             <span class="field-error" id="alpha-error"></span>
           </div>
           <div class="field">
             <label for="max-seconds">Time limit per test</label>
             <div class="input-unit">
-              <input id="max-seconds" class="input" inputmode="decimal" value="10" autocomplete="off" />
+              <input
+                id="max-seconds"
+                class="input"
+                inputmode="decimal"
+                value="10"
+                autocomplete="off"
+                aria-describedby="max-seconds-help"
+              />
               <span>s</span>
             </div>
-            <span class="field-help">After this time, a test gives a certified interval, or stops.</span>
+            <span class="field-help" id="max-seconds-help">Then the test gives certified bounds, or stops.</span>
             <span class="field-error" id="max-seconds-error"></span>
           </div>
           <div class="field" id="lam-field" hidden>
             <label for="lam">Cressie–Read λ</label>
             <input id="lam" class="input" inputmode="decimal" value="2/3" autocomplete="off" />
-            <span class="field-help">2/3 is the value of Cressie and Read.</span>
             <span class="field-error" id="lam-error"></span>
           </div>
         </div>
         <div class="run-row">
-          <button type="button" class="btn btn-primary btn-large" id="run">Compute the p-values</button>
+          <button type="button" class="btn btn-primary" id="run">Compute the p-values</button>
           <span class="kbd-hint">or <kbd>Ctrl</kbd> + <kbd>Enter</kbd></span>
         </div>
       </section>
 
-      <section class="card results" aria-labelledby="h-results" id="results" hidden>
-        <div class="card-head">
+      <section class="results ph-no-capture" aria-labelledby="h-results" id="results" hidden>
+        <div class="section-head">
           <h2 id="h-results">Results</h2>
           <div class="actions">
-            <button type="button" class="btn" id="copy-btn">
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                <rect x="8" y="8" width="12" height="12" rx="2" />
-                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
-              </svg>
-              Copy as text
-            </button>
-            <button type="button" class="btn" id="csv-btn">
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />
-              </svg>
-              Download CSV
-            </button>
+            <button type="button" class="btn btn-small" id="copy-btn">Copy as text</button>
+            <button type="button" class="btn btn-small" id="csv-btn">Download CSV</button>
           </div>
         </div>
         <div class="progress" id="progress" hidden>
           <div class="progress-bar"><span id="progress-fill"></span></div>
           <div class="progress-row">
             <span id="progress-text" aria-live="polite"></span>
-            <button type="button" class="btn btn-small btn-danger" id="cancel-btn">Cancel</button>
+            <button type="button" class="btn btn-small" id="cancel-btn">Cancel</button>
           </div>
         </div>
-        <div class="stale" id="stale" hidden>The data or the settings changed. Compute again to update the results.</div>
-        <div class="facts" id="facts"></div>
-        <div class="callout" id="mismatch" hidden></div>
+        <p class="stale" id="stale" hidden>The data or the settings changed. Compute again to update the results.</p>
+        <p class="facts" id="facts"></p>
         <div class="table-scroll">
           <table class="results-table" id="results-table">
             <thead>
               <tr>
                 <th scope="col">Test</th>
-                <th scope="col">Statistic</th>
-                <th scope="col">Exact p-value</th>
-                <th scope="col">Approximate p-value</th>
+                <th scope="col" class="num">Statistic</th>
+                <th scope="col" class="num p-head">Exact p-value</th>
                 <th scope="col">Method</th>
                 <th scope="col" class="num">Time</th>
               </tr>
@@ -174,11 +148,11 @@
         <p class="legend" id="legend"></p>
       </section>
 
-      <section class="card" aria-labelledby="h-power" id="power-card" hidden>
+      <section class="ph-no-capture" aria-labelledby="h-power" id="power-card" hidden>
         <h2 id="h-power">Power and critical value</h2>
-        <p class="hint">
-          The exact critical value of the test at the level α, and the exact power at an alternative: the
-          probability that the test rejects when the data follow the alternative probabilities.
+        <p>
+          The exact critical value of the test at the level α, and the exact power: the probability that the test
+          rejects when the counts follow other probabilities.
         </p>
         <div class="power-grid">
           <div class="field">
@@ -197,8 +171,14 @@
           </div>
           <div class="field field-wide">
             <label for="power-q">Alternative probabilities, one for each category</label>
-            <input id="power-q" class="input" autocomplete="off" spellcheck="false" />
-            <span class="field-help">Separate them with spaces or semicolons. Fractions such as 9/16 are accepted.</span>
+            <input
+              id="power-q"
+              class="input"
+              autocomplete="off"
+              spellcheck="false"
+              aria-describedby="power-q-help"
+            />
+            <span class="field-help" id="power-q-help">Spaces or semicolons between them. Fractions such as 9/16 are accepted.</span>
             <span class="field-error" id="power-q-error"></span>
           </div>
         </div>
@@ -209,12 +189,11 @@
         <div class="power-out" id="power-out" aria-live="polite"></div>
       </section>
 
-      <section class="card" aria-labelledby="h-cite" id="cite">
+      <section aria-labelledby="h-cite" id="cite">
         <h2 id="h-cite">How to cite</h2>
-        <p>If these results help your work, please cite the paper of the library:</p>
-        <blockquote class="citation" id="citation-text">
+        <p id="citation-text">
           Louis Abraham (2026). Fast exact p-values for tests on counts. https://github.com/louisabraham/exactcounts
-        </blockquote>
+        </p>
         <pre class="bibtex" id="bibtex">
 @article{abraham2026exactcounts,
   author = {Abraham, Louis},
@@ -224,22 +203,21 @@
 }</pre
         >
         <div class="run-row">
-          <button type="button" class="btn" id="cite-copy">Copy the citation</button>
-          <button type="button" class="btn" id="bibtex-copy">Copy BibTeX</button>
+          <button type="button" class="btn btn-small" id="cite-copy">Copy the citation</button>
+          <button type="button" class="btn btn-small" id="bibtex-copy">Copy BibTeX</button>
         </div>
-        <p class="hint">
+        <p>
           The same tests are in the Python package <code>exactcounts</code> and the R package
           <code>ExactCounts</code>.
         </p>
       </section>
     </main>
 
-    <footer class="footer">
-      <div class="wrap footer-inner">
-        <span>exactcounts <span id="footer-version">0.3.0</span> · MIT license</span>
-        <span>No data leaves your browser. No cookies. No tracking.</span>
+    <footer class="wrap footer">
+      <p>
+        exactcounts <span id="footer-version">0.3.0</span> · MIT license ·
         <a href="https://github.com/louisabraham/exactcounts" rel="noopener noreferrer">Source code</a>
-      </div>
+      </p>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
     <div class="fatal" id="fatal" role="alert" hidden></div>

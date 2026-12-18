@@ -1,6 +1,8 @@
 // The logic of the page without a browser: the parsing of typed and pasted
-// data, the formats, and the rows of results of every example.
+// data, the formats, the rows of results of every example, and the head of
+// index.html (the analytics script and the Content Security Policy).
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 
@@ -107,20 +109,29 @@ for (const [kind, list] of Object.entries(EXAMPLES))
       for (const t of planTests(key, settings)) {
         const row = runTest(ec, key, data, settings, t.id);
         assert.equal(row.error, null, `${t.id}: ${row.error && row.error.message}`);
-        assert.ok(row.exact || row.approx, t.id);
-        if (row.exact) assert.ok(row.exact.p_lower >= 0 && row.exact.p_upper <= 1 && row.exact.p_lower <= row.exact.p_upper);
-        if (row.approx) assert.ok(row.approx.p >= 0 && row.approx.p <= 1, `${t.id}: ${row.approx.p}`);
+        assert.ok(row.exact, t.id);
+        assert.ok(row.exact.p_lower >= 0 && row.exact.p_upper <= 1 && row.exact.p_lower <= row.exact.p_upper);
+        assert.equal("approx" in row, false);
       }
     });
 
-test("the clinical trial: the chi-squared test and the exact test differ at 0.05", () => {
+test("the tests of each kind, with no approximation", () => {
+  assert.deepEqual(
+    planTests("t22").map((t) => t.id),
+    ["fisher", "fisher_greater", "fisher_less", "midp", "chisq", "g", "barnard", "boschloo"],
+  );
+  for (const key of ["t22", "rxc", "mult", "ord2k", "ordp"])
+    for (const t of planTests(key)) assert.doesNotMatch(`${t.name} ${t.explain}`, /approximat|Yates/i);
+  for (const list of Object.values(EXAMPLES)) for (const ex of list) assert.doesNotMatch(ex.text, /approximat/i);
+});
+
+test("the clinical trial: the exact X² test keeps the null at 0.05, Fisher's one-sided test rejects it", () => {
   const ex = EXAMPLES.t22.find((e) => e.id === "trial");
   const data = exampleData(ex);
   const row = runTest(ec, "t22", data, settings, "chisq");
   assert.ok(close(row.exact.pvalue, 0.09953271926619611, 1e-12));
-  assert.ok(close(row.approx.p, 0.040524128286505194, 1e-10));
-  assert.equal(decision(row, 0.05, "exact"), "keep");
-  assert.equal(decision(row, 0.05, "approx"), "reject");
+  assert.equal(decision(row, 0.05), "keep");
+  assert.equal(decision(runTest(ec, "t22", data, settings, "fisher_greater"), 0.05), "reject");
   // Barnard and Boschloo: the groups are the rows of the page, the columns of the library
   const b = runTest(ec, "t22", data, settings, "barnard");
   assert.ok(close(b.exact.pvalue, ec.barnard_test([[9, 4], [3, 8]], { max_seconds: Infinity }).pvalue, 1e-12));
@@ -132,9 +143,9 @@ test("the clinical trial: the chi-squared test and the exact test differ at 0.05
 
 test("certified bounds: an interval is undecided when it contains alpha", () => {
   const row = { exact: { p_lower: 0.04, p_upper: 0.06, exact: false } };
-  assert.equal(decision(row, 0.05, "exact"), "undecided");
-  assert.equal(decision(row, 0.1, "exact"), "reject");
-  assert.equal(decision(row, 0.01, "exact"), "keep");
+  assert.equal(decision(row, 0.05), "undecided");
+  assert.equal(decision(row, 0.1), "reject");
+  assert.equal(decision(row, 0.01), "keep");
 });
 
 test("a time limit gives an error row with its kind, not a crash", () => {
@@ -142,4 +153,25 @@ test("a time limit gives an error row with its kind, not a crash", () => {
   const row = runTest(ec, "ordp", { names: x.map(String), counts: x, probs: Array(40).fill(1 / 40) }, { maxSeconds: 0.2 }, "ks");
   assert.equal(row.error.kind, "time_limit");
   assert.ok(row.ms < 2000);
+});
+
+test("index.html: the analytics script of the site, a CSP for PostHog (US), the data not captured", () => {
+  const html = readFileSync(join(DIST, "index.html"), "utf8");
+  assert.equal(html.split('<script defer src="/assets/js/ph.js"></script>').length, 2);
+  const csp = html.match(/http-equiv="Content-Security-Policy"\s+content="([^"]+)"/)[1];
+  const dir = Object.fromEntries(
+    csp.split(";").map((d) => {
+      const [k, ...v] = d.trim().split(/\s+/);
+      return [k, v];
+    }),
+  );
+  assert.deepEqual(dir["default-src"], ["'none'"]);
+  assert.deepEqual(dir["script-src"], ["'self'", "https://us-assets.i.posthog.com"]);
+  assert.deepEqual(dir["connect-src"], ["'self'", "https://us.i.posthog.com", "https://us-assets.i.posthog.com"]);
+  assert.deepEqual(dir["img-src"], ["'self'", "data:", "https://us-assets.i.posthog.com"]);
+  assert.deepEqual(dir["worker-src"], ["'self'", "blob:"]);
+  assert.deepEqual(dir["style-src"], ["'self'", "'unsafe-inline'"]);
+  for (const id of ["data-card", "results", "power-card"])
+    assert.match(html, new RegExp(`<section class="[^"]*\\bph-no-capture\\b[^"]*"[^>]*id="${id}"`), id);
+  assert.doesNotMatch(html, /no tracking|no cookies|sends no data|leaves|approximat/i);
 });

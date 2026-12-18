@@ -1,6 +1,9 @@
 // The page: the choice of the kind of data, the data editors, the tests, the
 // results, the power, and the worker that runs the WebAssembly module.
-// Nothing leaves the browser: no request, no storage, no cookie.
+// The data and the results stay in the browser: this code sends no request
+// and stores nothing. The analytics (/assets/js/ph.js of the site) do not
+// read the sections with the class ph-no-capture: the data, the results and
+// the power.
 import { EXAMPLES } from "./examples.js";
 import { formatInt, formatP, formatShare, formatStat, formatTime } from "./format.js";
 import {
@@ -23,38 +26,18 @@ const sum = (a) => a.reduce((s, v) => s + v, 0);
 // ---------------------------------------------------------------- kinds
 
 const KINDS = [
-  {
-    id: "t22",
-    title: "2 × 2 table",
-    text: "Two groups and an outcome with two values. For example: treatment or placebo, improved or not.",
-    icon: '<rect x="5" y="5" width="11" height="11" rx="2"/><rect x="18" y="5" width="11" height="11" rx="2"/><rect x="5" y="18" width="11" height="11" rx="2"/><rect x="18" y="18" width="11" height="11" rx="2"/>',
-  },
-  {
-    id: "rxc",
-    title: "r × c table",
-    text: "Two classifications of the same subjects. For example: blood group and region.",
-    icon: '<rect x="4" y="4" width="26" height="26" rx="3"/><path d="M4 12.7h26M4 21.3h26M12.7 4v26M21.3 4v26"/>',
-  },
-  {
-    id: "mult",
-    title: "Counts with expected probabilities",
-    text: "Counts per category against known probabilities. For example: Mendel's 9 : 3 : 3 : 1.",
-    icon: '<path d="M6 29V17M13 29V8M20 29V20M27 29V13"/><path d="M3 14h28" stroke-dasharray="2 3"/>',
-  },
-  {
-    id: "ord",
-    title: "Ordered categories",
-    text: "Counts on an ordered scale, such as a Likert scale: a 2 × k table, or counts with expected probabilities.",
-    icon: '<circle cx="6" cy="22" r="2.5"/><circle cx="13" cy="18" r="2.5"/><circle cx="20" cy="14" r="2.5"/><circle cx="27" cy="10" r="2.5"/><path d="M4 28h26"/>',
-  },
+  { id: "t22", title: "2 × 2 table" },
+  { id: "rxc", title: "r × c table" },
+  { id: "mult", title: "Counts with expected probabilities" },
+  { id: "ord", title: "Ordered categories" },
 ];
 
 const HINTS = {
-  t22: "Rows: the two groups. Columns: the two outcomes. Click a name to change it.",
-  rxc: "Each cell is a number of subjects. Add or remove rows and columns as necessary.",
-  mult: "Enter the count of each category, and its expected probability under your null hypothesis.",
-  ord2k: "Rows: the two groups. Columns: the levels of the scale, in their order.",
-  ordp: "Enter the count of each level, in the order of the scale, and its expected probability.",
+  t22: "Two groups, and an outcome with two values. Rows: the groups. Columns: the outcomes. Click a name to change it.",
+  rxc: "Two classifications of the same subjects, for example blood group and region. Add rows and columns as necessary.",
+  mult: "The count of each category, and its probability under your null hypothesis (for example Mendel's 9 : 3 : 3 : 1).",
+  ord2k: "Two groups on an ordered scale, such as a Likert scale. Rows: the groups. Columns: the levels, in their order.",
+  ordp: "The count of each level of an ordered scale, in the order of the scale, and its expected probability.",
 };
 
 // ---------------------------------------------------------------- state
@@ -142,21 +125,21 @@ function fatal(e) {
 
 // ---------------------------------------------------------------- kinds and tests
 
+// the kinds of data: tabs (one tab stop; the arrow keys move between them)
 function renderKinds() {
   $("kinds").innerHTML = KINDS.map(
-    (k) => `<button type="button" class="kind" role="radio" data-kind="${k.id}" aria-checked="${k.id === S.kind}">
-      <svg class="kind-icon icon" viewBox="0 0 34 34" aria-hidden="true">${k.icon}</svg>
-      <span class="kind-title">${k.title}</span><span class="kind-text">${k.text}</span></button>`,
+    (k) => `<button type="button" class="tab" role="tab" id="tab-${k.id}" data-kind="${k.id}" aria-controls="data-panel">${k.title}</button>`,
   ).join("");
 }
 
+// the tests of the data: their names; the results show what each test does
 function renderTests() {
   const key = dataKey();
   const off = S.unchecked[key] ?? new Set();
   $("test-list").innerHTML = planTests(key, { lam: currentLambda() })
     .map(
-      (t) => `<li><label><input type="checkbox" data-test="${t.id}" ${off.has(t.id) ? "" : "checked"} />
-        <span class="test-name">${esc(t.name)}</span><span class="test-explain">${esc(t.explain)}</span></label></li>`,
+      (t) => `<li><label title="${esc(t.explain)}"><input type="checkbox" data-test="${t.id}" ${off.has(t.id) ? "" : "checked"} />
+        ${esc(t.name)}</label></li>`,
     )
     .join("");
   $("lam-field").hidden = key !== "mult";
@@ -175,9 +158,14 @@ function renderExamples() {
 
 function renderAll() {
   const key = dataKey();
-  for (const b of document.querySelectorAll(".kind")) b.setAttribute("aria-checked", String(b.dataset.kind === S.kind));
+  for (const b of document.querySelectorAll("#kinds .tab")) {
+    const on = b.dataset.kind === S.kind;
+    b.setAttribute("aria-selected", String(on));
+    b.tabIndex = on ? 0 : -1;
+  }
+  $("data-panel").setAttribute("aria-labelledby", `tab-${S.kind}`);
   $("ord-mode").hidden = S.kind !== "ord";
-  for (const b of document.querySelectorAll("#ord-mode button")) b.setAttribute("aria-checked", String(b.dataset.mode === S.ordMode));
+  for (const r of document.querySelectorAll("#ord-mode input")) r.checked = r.value === S.ordMode;
   $("data-hint").textContent = HINTS[key];
   const ex = S.exampleText[key];
   $("example-text").hidden = !ex;
@@ -225,13 +213,13 @@ function renderTable(key) {
       h += `<td><button type="button" class="del del-row" data-del-row="${i}" title="Remove this row" aria-label="Remove row ${esc(t.rowNames[i])}" ${r <= 2 ? "disabled hidden" : ""}>×</button></td>`;
     h += "</tr>";
   }
-  h += '<tr><th class="total-label">Total</th>';
+  h += '<tr class="total-row"><th class="total-label">Total</th>';
   for (let j = 0; j < c; j++) h += `<td class="total" data-col-total="${j}"></td>`;
   h += '<td class="total" data-grand-total></td></tr></tbody></table>';
   if (addRows || addCols) {
     h += '<div class="grid-actions">';
-    if (addRows) h += '<button type="button" class="btn btn-small" data-add="row">+ Row</button>';
-    if (addCols) h += `<button type="button" class="btn btn-small" data-add="col">+ ${key === "ord2k" ? "Level" : "Column"}</button>`;
+    if (addRows) h += '<button type="button" class="btn btn-small" data-add="row">Add a row</button>';
+    if (addCols) h += `<button type="button" class="btn btn-small" data-add="col">Add a ${key === "ord2k" ? "level" : "column"}</button>`;
     h += "</div>";
   }
   h += '<div class="cell-tip" id="cell-tip" role="tooltip" hidden></div>';
@@ -256,8 +244,7 @@ function cellTip(el) {
   tip.style.top = `${r.bottom - e.top + ed.scrollTop + 4}px`;
 }
 
-// each column of the table editor: as wide as its name (within limits); the
-// widths are set from JavaScript (the Content Security Policy blocks inline styles)
+// each column of the table editor: as wide as its name (within limits)
 function sizeColumns() {
   const narrow = window.matchMedia("(max-width: 720px)").matches;
   const [lo, hi, per] = narrow ? [72, 120, 7.5] : [96, 170, 8.5];
@@ -281,8 +268,8 @@ function renderList(key) {
       <td><button type="button" class="del del-row" data-del-item="${i}" title="Remove this category" aria-label="Remove ${esc(L.names[i])}" ${k <= 2 ? "disabled hidden" : ""}>×</button></td></tr>
       <tr class="msg-row" data-msg="${i}" hidden><td></td><td colspan="3" class="inline-error"></td></tr>`;
   }
-  h += `</tbody><tfoot><tr><th class="total-label">Total</th><td class="total" id="list-n"></td><td class="total" id="list-sum"></td><td></td></tr></tfoot></table>
-    <div class="grid-actions"><button type="button" class="btn btn-small" data-add="item">+ ${key === "ordp" ? "Level" : "Category"}</button></div>`;
+  h += `</tbody><tfoot><tr class="total-row"><th class="total-label">Total</th><td class="total" id="list-n"></td><td class="total" id="list-sum"></td><td></td></tr></tfoot></table>
+    <div class="grid-actions"><button type="button" class="btn btn-small" data-add="item">Add a ${key === "ordp" ? "level" : "category"}</button></div>`;
   $("editor").innerHTML = h;
 }
 
@@ -627,7 +614,8 @@ function applyList(key, p) {
   return null;
 }
 
-function loadExample(id) {
+// scroll: show the results when they are below the screen (not at the start)
+function loadExample(id, scroll = true) {
   const ex = EXAMPLES[S.kind].find((e) => e.id === id);
   if (!ex) return;
   if (S.kind === "ord") S.ordMode = ex.mode;
@@ -652,7 +640,7 @@ function loadExample(id) {
   S.exampleText[key] = `${ex.title}. ${ex.text}`;
   $("example-text").hidden = false;
   $("example-text").textContent = S.exampleText[key];
-  run();
+  run(scroll);
 }
 
 function clearData() {
@@ -692,7 +680,7 @@ let runCounter = 0;
 let current = null; // the run in progress: { runId, key, ... }
 let ticker = null;
 
-function run() {
+function run(scroll = true) {
   const key = dataKey();
   const v = validateAndMark();
   const st = readSettings();
@@ -718,7 +706,7 @@ function run() {
   renderResults();
   const card = $("results");
   const r = card.getBoundingClientRect();
-  if (r.top > window.innerHeight - 120) card.scrollIntoView({ behavior: "smooth", block: "start" });
+  if (scroll && r.top > window.innerHeight - 120) card.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 function runMessage(m) {
@@ -866,9 +854,22 @@ function footnotes() {
   };
 }
 
-// a cell of the results: the label is for the narrow screens (one card for each test)
+// a cell of the results; the label is for the narrow screens (one block for each test)
 const td = (label, content, cls = "") =>
   `<td data-label="${label}" class="${cls}${content ? "" : " blank"}">${content ? `<div>${content}</div>` : ""}</td>`;
+
+// the exact p-value of a row, with the mark of p < alpha and the reference of its note
+function pCell(row, de, notes) {
+  const e = row.exact;
+  let marks = "";
+  if (de === "reject") marks += '<span class="star" aria-hidden="true">*</span><span class="visually-hidden"> (below α)</span>';
+  if (e.note || !e.exact) marks += `<sup class="ref">${notes.add(row)}</sup>`;
+  let h = `<span class="pval${de === "reject" ? " sig" : ""}">${esc(exactText(e))}</span><span class="marks">${marks}</span>`;
+  if (noBounds(e)) h += '<span class="sub">no bounds in time</span>';
+  else if (!e.exact) h += '<span class="sub">certified bounds</span>';
+  if (de === "undecided" && !noBounds(e)) h += '<span class="sub">interval contains α</span>';
+  return h;
+}
 
 function renderResults() {
   const key = dataKey();
@@ -888,46 +889,31 @@ function renderResults() {
   $("facts").innerHTML = describe(key, run.data)
     .map((f) => {
       const v = typeof f.value === "number" ? (f.digits ? formatStat(Number(f.value.toPrecision(f.digits))) : formatInt(f.value)) : esc(f.value);
-      return `<span class="fact${f.warn ? " warn" : ""}">${esc(f.label)} <b>${v}</b></span>`;
+      return `<span class="fact">${esc(f.label)}: ${v}</span>`;
     })
-    .join("");
+    .join(" ");
   // rows
   const notes = footnotes();
-  const mismatches = [];
+  let marked = false;
+  const name = (t) => `<th scope="row"><span class="r-name">${esc(t.name)}</span><span class="r-explain">${esc(t.explain)}</span></th>`;
   const body = run.plan
     .map((t) => {
       const row = run.rows[t.id];
       if (!row) {
         const active = run.currentId === t.id && !run.done;
-        return `<tr><td data-label="Test"><div class="r-name">${esc(t.name)}</div><div class="r-explain">${esc(t.explain)}</div></td>
-          ${td("Statistic", "")}${td("Exact p-value", active ? '<span class="spinner" aria-label="Computing"></span>' : '<span class="pending">Waiting</span>')}
-          ${td("Approximate p-value", "")}${td("Method", "")}${td("Time", "", "num")}</tr>`;
+        return `<tr>${name(t)}${td("Statistic", "", "num")}${td("Exact p-value", `<span class="pending">${active ? "computing…" : "waiting"}</span>`, "num p-cell")}
+          ${td("Method", "")}${td("Time", "", "num")}</tr>`;
       }
-      const de = row.exact ? decision(row, alpha, "exact") : null;
-      const da = decision(row, alpha, "approx");
-      const mismatch = de && da && de !== "undecided" && de !== da;
-      if (mismatch) mismatches.push(row.name);
+      const de = row.exact && !row.error ? decision(row, alpha) : null;
+      if (de === "reject") marked = true;
       let exactCell;
-      if (row.error) exactCell = `<div class="r-error">${esc(errorText(row.error, run.settings))}</div>`;
-      else if (!row.exact) exactCell = '<span class="na">—</span><span class="sub">approximation only</span>';
-      else {
-        let ref = "";
-        if (row.exact.note || !row.exact.exact) ref = `<sup class="ref">${notes.add(row)}</sup>`;
-        exactCell = `<span class="pval${de === "reject" ? " sig" : ""}">${esc(exactText(row.exact))}</span>${ref}`;
-        if (noBounds(row.exact)) exactCell += '<span class="sub">no bounds in time</span>';
-        else if (!row.exact.exact) exactCell += '<span class="sub">certified bounds</span>';
-        if (de === "undecided" && !noBounds(row.exact)) exactCell += `<span class="tag tag-grey">undecided at α</span>`;
-      }
-      let approxCell = '<span class="na">—</span>';
-      if (row.approx && !row.error) {
-        approxCell = `<span class="pval${da === "reject" ? " sig" : ""}">${esc(formatP(row.approx))}</span><span class="sub">${esc(row.approx.label)}</span>`;
-        if (mismatch) approxCell += '<span class="tag tag-warn">different decision</span>';
-      }
+      if (row.error) exactCell = `<span class="r-error">${esc(errorText(row.error, run.settings))}</span>`;
+      else exactCell = pCell(row, de, notes);
       const stat = row.stat && !row.error ? `<span class="lbl">${esc(row.stat.label)} =</span> ${esc(formatStat(row.stat.value))}` : "";
-      const method = row.exact && !row.error ? METHODS[row.exact.method] ?? row.exact.method : row.approx && !row.error ? "Formula" : "";
-      const methodSub = row.id === "midp" || (!row.exact && row.approx) ? '<span class="sub">in JavaScript</span>' : "";
-      return `<tr class="${mismatch ? "mismatch" : ""}"><td data-label="Test"><div class="r-name">${esc(row.name)}</div><div class="r-explain">${esc(row.explain)}</div></td>
-        ${td("Statistic", stat, "r-stat")}${td("Exact p-value", exactCell)}${td("Approximate p-value", approxCell)}
+      const method = row.exact && !row.error ? METHODS[row.exact.method] ?? row.exact.method : "";
+      const methodSub = row.id === "midp" ? '<span class="sub">in JavaScript</span>' : "";
+      return `<tr>${name(row)}
+        ${td("Statistic", stat, "num r-stat")}${td("Exact p-value", exactCell, "num p-cell")}
         ${td("Method", method ? esc(method) + methodSub : "", "r-method")}
         ${td("Time", row.ms !== undefined && !row.error ? esc(formatTime(row.ms)) : "", "num r-time")}</tr>`;
     })
@@ -937,14 +923,10 @@ function renderResults() {
     .texts()
     .map((n) => `<li>${esc(n)}</li>`)
     .join("");
-  const mm = $("mismatch");
-  mm.hidden = !mismatches.length;
-  if (mismatches.length)
-    mm.innerHTML = `<strong>Different decisions at α = ${esc(String(alpha))}.</strong> For ${mismatches.length === 1 ? "1 test" : `${mismatches.length} tests`} (${mismatches.map(esc).join(", ")}), the approximate p-value and the exact p-value are on the two sides of α. Use the exact p-value.`;
-  $("legend").innerHTML =
-    `<span class="dot"></span> p-value below α = ${esc(String(alpha))}. <span class="swatch"></span> Amber row: the exact and the approximate p-value give different decisions at α. ` +
-    "Exact p-values: the exactcounts library, compiled to WebAssembly. Approximate p-values: the usual formulas for a large n, computed in JavaScript." +
-    (run.done && run.ms !== undefined ? ` Total time: ${esc(formatTime(run.ms))}.` : "");
+  const legend = [];
+  if (marked) legend.push(`<span class="star">*</span> p-value below α = ${esc(String(alpha))}.`);
+  if (run.done && run.ms !== undefined) legend.push(`Total time: ${esc(formatTime(run.ms))}.`);
+  $("legend").innerHTML = legend.join(" ");
 }
 
 // ---------------------------------------------------------------- export
@@ -975,28 +957,26 @@ function resultsText() {
   if (!run) return "";
   const alpha = alphaNow();
   const lines = [`exactcounts ${$("version").textContent}: ${KIND_NAMES[run.key]}, level α = ${alpha}`, "", dataText(run), ""];
-  const table = [["Test", "Statistic", "Exact p-value", "Approximate p-value", "Method", "Time"]];
+  const table = [["Test", "Statistic", "Exact p-value", "Method", "Time"]];
   const notes = footnotes();
-  let differ = false;
+  let marked = false;
   for (const row of resultRows(run)) {
     const stat = row.stat && !row.error ? `${row.stat.label} = ${formatStat(row.stat.value)}` : "";
     let ex = row.error ? errorText(row.error, run.settings) : row.exact ? exactText(row.exact) : "—";
-    if (row.exact && !row.error && (row.exact.note || !row.exact.exact)) ex += ` [${notes.add(row)}]`;
-    let ap = row.approx && !row.error ? `${formatP(row.approx)} (${row.approx.label})` : "—";
-    const de = row.exact && !row.error ? decision(row, alpha, "exact") : null;
-    const da = row.error ? null : decision(row, alpha, "approx");
-    if (de && da && de !== "undecided" && de !== da) {
-      ap += " *";
-      differ = true;
+    const de = row.exact && !row.error ? decision(row, alpha) : null;
+    if (de === "reject") {
+      ex += " *";
+      marked = true;
     }
-    const method = row.exact && !row.error ? METHODS[row.exact.method] ?? row.exact.method : row.approx ? "Formula" : "";
-    table.push([row.name, stat, ex, ap, method, row.ms !== undefined && !row.error ? formatTime(row.ms) : ""]);
+    if (row.exact && !row.error && (row.exact.note || !row.exact.exact)) ex += ` [${notes.add(row)}]`;
+    const method = row.exact && !row.error ? METHODS[row.exact.method] ?? row.exact.method : "";
+    table.push([row.name, stat, ex, method, row.ms !== undefined && !row.error ? formatTime(row.ms) : ""]);
   }
   lines.push(pad(table));
   const texts = notes.texts();
-  if (differ) lines.push("", `* The approximate and the exact p-value give different decisions at α = ${alpha}.`);
+  if (marked) lines.push("", `* p-value below α = ${alpha}.`);
   if (texts.length) lines.push("", ...texts.map((n, i) => `[${i + 1}] ${n}`));
-  lines.push("", "Exact p-values: exactcounts (https://github.com/louisabraham/exactcounts). Approximate p-values: the usual formulas for a large n.");
+  lines.push("", "Exact p-values: exactcounts (https://github.com/louisabraham/exactcounts).");
   return lines.join("\n");
 }
 
@@ -1009,10 +989,9 @@ function resultsCsv() {
   const run = S.runs[dataKey()];
   if (!run) return "";
   const alpha = alphaNow();
-  const head = ["test", "statistic_name", "statistic", "p_exact", "p_lower", "p_upper", "exact", "p_approx", "approx_method", "alpha", "decision_exact", "decision_approx", "method", "note", "error", "time_ms"];
+  const head = ["test", "statistic_name", "statistic", "p_exact", "p_lower", "p_upper", "exact", "alpha", "decision", "method", "note", "error", "time_ms"];
   const rows = resultRows(run).map((r) => {
     const e = !r.error && r.exact ? r.exact : null;
-    const a = !r.error && r.approx ? r.approx : null;
     return [
       r.name,
       r.stat?.label ?? "",
@@ -1021,12 +1000,9 @@ function resultsCsv() {
       e ? e.p_lower : "",
       e ? e.p_upper : "",
       e ? e.exact : "",
-      a ? (a.p > 0 || !Number.isFinite(a.log10p) ? a.p : `1e${a.log10p.toFixed(3)}`) : "",
-      a ? a.label : "",
       alpha,
-      e ? decision(r, alpha, "exact") : "",
-      a ? decision(r, alpha, "approx") : "",
-      e ? e.method : a ? "formula" : "",
+      e ? decision(r, alpha) : "",
+      e ? e.method : "",
       e ? e.note : "",
       r.error ? errorText(r.error, run.settings) : "",
       r.ms !== undefined ? r.ms.toFixed(1) : "",
@@ -1125,7 +1101,7 @@ function computePower() {
   if (bad || !st.ok) return;
   const stat = $("power-stat").value;
   const runId = ++powerRun;
-  out.innerHTML = '<div class="pending"><span class="spinner"></span> Computing… <button type="button" class="btn btn-small btn-danger" id="power-cancel">Cancel</button></div>';
+  out.innerHTML = '<div class="run-row"><span class="pending">Computing…</span> <button type="button" class="btn btn-small" id="power-cancel">Cancel</button></div>';
   S.power.pending = { runId, stat, alpha: st.alpha, n: n.value };
   engine.post({ type: "power", runId, p: v.data.probs, q: q.map((r) => r.value), n: n.value, alpha: st.alpha, stat, lam: st.lam });
 }
@@ -1144,37 +1120,36 @@ function powerAnswer(m) {
   }
   const r = m.result;
   const sym = STAT_SYMBOL[p.stat];
-  out.innerHTML = `
-    <div class="metric"><div class="m-label">Critical value</div><div class="m-value">${esc(sym)} ≥ ${esc(formatStat(r.t))}</div>
-      <div class="m-text">The test rejects when ${esc(sym)} is at least this value.</div></div>
-    <div class="metric"><div class="m-label">Exact level</div><div class="m-value">${esc(formatP(r.size, 4))}</div>
-      <div class="m-text">The probability to reject under the null. It is at most α = ${esc(String(p.alpha))}.</div></div>
-    <div class="metric"><div class="m-label">Power</div><div class="m-value">${esc(formatP(r.power))}</div>
-      <div class="m-text">The probability to reject at the alternative, with n = ${esc(formatInt(p.n))}. Time: ${esc(formatTime(r.ms))}.</div></div>`;
+  out.innerHTML = `<table class="power-table"><tbody>
+    <tr><th scope="row">Critical value</th><td class="num">${esc(sym)} ≥ ${esc(formatStat(r.t))}</td>
+      <td>The test rejects when ${esc(sym)} is at least this value.</td></tr>
+    <tr><th scope="row">Exact level</th><td class="num">${esc(formatP(r.size, 4))}</td>
+      <td>The probability to reject under the null. It is at most α = ${esc(String(p.alpha))}.</td></tr>
+    <tr><th scope="row">Power</th><td class="num">${esc(formatP(r.power))}</td>
+      <td>The probability to reject at the alternative, with n = ${esc(formatInt(p.n))}.</td></tr>
+    </tbody></table><p class="legend">Time: ${esc(formatTime(r.ms))}.</p>`;
 }
 
 // ---------------------------------------------------------------- events
 
 function bind() {
   $("kinds").addEventListener("click", (e) => {
-    const b = e.target.closest(".kind");
-    if (!b) return;
+    const b = e.target.closest(".tab");
+    if (!b || b.dataset.kind === S.kind) return;
     S.kind = b.dataset.kind;
     renderAll();
   });
   $("kinds").addEventListener("keydown", (e) => {
-    if (!["ArrowRight", "ArrowLeft", "ArrowDown", "ArrowUp"].includes(e.key)) return;
-    e.preventDefault();
     const i = KINDS.findIndex((k) => k.id === S.kind);
-    const d = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : -1;
-    S.kind = KINDS[(i + d + KINDS.length) % KINDS.length].id;
+    const moves = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: KINDS.length - 1 };
+    if (!(e.key in moves)) return;
+    e.preventDefault();
+    S.kind = KINDS[(moves[e.key] + KINDS.length) % KINDS.length].id;
     renderAll();
-    document.querySelector(`.kind[data-kind="${S.kind}"]`).focus();
+    $(`tab-${S.kind}`).focus();
   });
-  $("ord-mode").addEventListener("click", (e) => {
-    const b = e.target.closest("button");
-    if (!b) return;
-    S.ordMode = b.dataset.mode;
+  $("ord-mode").addEventListener("change", (e) => {
+    S.ordMode = e.target.value;
     renderAll();
   });
   const ed = $("editor");
@@ -1214,13 +1189,16 @@ function bind() {
     if (id) loadExample(id);
   });
   $("clear-btn").addEventListener("click", clearData);
+  const showPaste = (show) => {
+    $("paste-panel").hidden = !show;
+    $("paste-btn").setAttribute("aria-expanded", String(show));
+  };
   $("paste-btn").addEventListener("click", () => {
-    const p = $("paste-panel");
-    p.hidden = !p.hidden;
+    showPaste($("paste-panel").hidden);
     $("paste-error").textContent = "";
-    if (!p.hidden) $("paste-area").focus();
+    if (!$("paste-panel").hidden) $("paste-area").focus();
   });
-  $("paste-cancel").addEventListener("click", () => ($("paste-panel").hidden = true));
+  $("paste-cancel").addEventListener("click", () => showPaste(false));
   $("paste-use").addEventListener("click", () => {
     const key = dataKey();
     const block = parseBlock($("paste-area").value);
@@ -1229,7 +1207,7 @@ function bind() {
       $("paste-error").textContent = err;
       return;
     }
-    $("paste-panel").hidden = true;
+    showPaste(false);
     $("paste-area").value = "";
   });
   $("test-list").addEventListener("change", (e) => {
@@ -1250,7 +1228,7 @@ function bind() {
       if (id === "lam") renderTests();
       markStale(dataKey());
     });
-  $("run").addEventListener("click", run);
+  $("run").addEventListener("click", () => run());
   $("cancel-btn").addEventListener("click", () => cancel(true));
   document.addEventListener("keydown", (e) => {
     if (e.key === "Enter" && (e.ctrlKey || e.metaKey) && e.target.id !== "paste-area") {
@@ -1280,4 +1258,4 @@ renderKinds();
 bind();
 engine.start();
 S.kind = "t22";
-loadExample("trial");
+loadExample("trial", false);

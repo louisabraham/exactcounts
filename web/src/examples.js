@@ -7,7 +7,7 @@ export const EXAMPLES = {
     {
       id: "trial",
       title: "A small clinical trial (illustrative)",
-      text: "The χ² test gives p < 0.05, but the exact tests do not.",
+      text: "24 patients, 12 in each group.",
       rowNames: ["Treatment", "Placebo"],
       colNames: ["Improved", "Not improved"],
       cells: [
@@ -44,7 +44,7 @@ export const EXAMPLES = {
     {
       id: "dose",
       title: "Side effects at three doses (illustrative)",
-      text: "A sparse 2 × 3 table: the χ² approximation is too small.",
+      text: "A sparse 2 × 3 table: all the expected counts are below 5.",
       rowNames: ["Side effect", "No side effect"],
       colNames: ["Low dose", "Medium dose", "High dose"],
       cells: [

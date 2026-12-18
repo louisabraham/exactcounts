@@ -34,7 +34,7 @@ jobs:
           version: 6.0.13
       - name: Build
         run: web/build.sh
-      - name: Node tests (reference cases, Python values, approximations, limits)
+      - name: Node tests (reference cases, Python values, mid-p, limits)
         run: cd web && npm test
       - name: Browser checks (headless Chrome)
         run: cd web && npm ci && npm run browser

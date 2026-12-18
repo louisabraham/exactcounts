@@ -4,12 +4,12 @@ A static web page that gives the exact p-values of `exactcounts` for data that
 a scientist types or pastes: 2 × 2 tables, r × c tables, counts with expected
 probabilities, and ordered categories. The C++ core (`core/exactcounts/`) is
 compiled to WebAssembly with emscripten. The tests run in the browser, in a Web
-Worker: no data leaves the page, and there are no cookies and no tracking.
+Worker: the counts and the results stay on the computer of the user. The page
+counts visits with PostHog (see [Analytics](#analytics)).
 
 For each kind of data, the page shows all the tests that fit it in one table:
-the statistic, the exact p-value (or certified bounds), the usual approximate
-p-value, the method and the time. It marks the tests where the exact and the
-approximate p-value give different decisions at the level α.
+the statistic, the exact p-value (or certified bounds), the method and the
+time. It marks the p-values below the level α.
 
 ![The results of a 2 × 2 table](screenshots/desktop-2x2.png)
 
@@ -30,7 +30,7 @@ page uses ES modules, and no framework.
 
 ```
 cd web
-npm test                 # Node: about 100 tests, 2 s
+npm test                 # Node: about 95 tests, 2 s
 npm install              # once: playwright-core, for the browser checks
 npm run browser          # headless Chrome: checks, and the screenshots of screenshots/
 ```
@@ -39,14 +39,16 @@ npm run browser          # headless Chrome: checks, and the screenshots of scree
   (`core/tests/reference_cases.json`), with the WebAssembly module.
 - `tests/python.test.js`: calls with other options, against the values of the
   Python package (`tests/python_cases.json`).
-- `tests/approx.test.js`: the approximate p-values against SciPy, and the
-  limit laws against the exact p-values for a large n.
+- `tests/tables.test.js`: Fisher's test and the mid-p of 2 × 2 tables in
+  JavaScript, against SciPy and the module.
 - `tests/limits.test.js`: time limits, interrupts and memory limits in
   WebAssembly.
-- `tests/page.test.js`: the parsing of the data, the formats, and every example.
+- `tests/page.test.js`: the parsing of the data, the formats, every example, and
+  the head of `index.html` (the analytics script, the Content Security Policy).
 - `tests/browser.js`: the page in headless Chrome: no console error, no request
   to another site, each kind of data, the checks of the inputs, paste, Cancel,
-  the power, the CSV file.
+  the power, the CSV file. The local server has no `/assets/js/ph.js`: its 404
+  is expected.
 
 After a change that moves a result on purpose, write the Python values again
 (with the Python package of the same version, numpy and scipy):
@@ -86,7 +88,7 @@ deployed page is always built from the source of its commit.
 | `src/exactcounts.js` | the JavaScript API, with the functions and options of the Python package |
 | `src/worker.js` | the Web Worker that runs the tests |
 | `src/suite.js` | the tests of each kind of data, and one row of results for each |
-| `src/approx.js` | the approximate p-values: χ², normal, Kolmogorov, limit laws (Imhof, saddlepoint), Fisher's mid-p |
+| `src/tables.js` | the margins and the expected counts of a table, and Fisher's mid-p of a 2 × 2 table (the module has no mid-p) |
 | `src/app.js`, `index.html`, `style.css` | the page |
 | `src/parse.js`, `format.js`, `examples.js` | parsing of typed and pasted data, formats, examples |
 
@@ -124,11 +126,22 @@ sum), `threads` must be 1, `max_seconds = 0` is an error, and the errors are
 - C++ exceptions use `-fwasm-exceptions`: the page needs a browser of 2022 or
   later (Chrome 95, Firefox 100, Safari 15.2), with module workers (Firefox
   114).
-- The approximate p-values are computed in JavaScript: χ² for X², G and
-  Cressie–Read, with and without Yates' correction; the normal law with ties
-  for Mann–Whitney; Kolmogorov's limit (continuous data) for KS; the limit laws
-  of Choulakian, Lockhart and Stephens (1994) for Cramér–von Mises,
-  Anderson–Darling and Watson (weighted sums of χ², by Imhof's integral, or a
-  saddlepoint below 1e-8). The probability tests have no χ² approximation.
+- The mid-p of a 2 × 2 table is computed in JavaScript (`src/tables.js`): a sum
+  of the hypergeometric law, in logs. All the other p-values come from the
+  module.
 - The page sets a Content Security Policy: scripts, styles and the worker come
-  from the site of the page only.
+  from the site of the page; the hosts of PostHog (US) are allowed for the
+  analytics.
+
+## Analytics
+
+The page loads `/assets/js/ph.js`, the PostHog script of the user site
+`louisabraham.github.io`, as the other pages of that site do. The path is
+root-relative on purpose: on GitHub Pages
+(`https://louisabraham.github.io/exactcounts/`) it finds the file of the user
+site. Locally there is no such file (a 404), and `ph.js` also stops on
+localhost.
+
+PostHog counts the visits. The sections of the data, the results and the power
+have the class `ph-no-capture`: PostHog does not capture clicks in them and
+does not record their content.

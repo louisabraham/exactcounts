@@ -1,23 +1,12 @@
 // The tests of each kind of data, and one row of results for each: the
-// statistic, the exact p-value (from the WebAssembly module), the approximate
-// p-value (src/approx.js), the method and the time.
+// statistic, the exact p-value (from the WebAssembly module; the mid-p from
+// src/tables.js), the method and the time.
 //
 // Kinds: "t22" (2 x 2 table), "rxc" (r x c table), "mult" (counts with
 // expected probabilities), "ord2k" (ordered categories, 2 x k table), "ordp"
 // (ordered categories, counts with expected probabilities).
 // Data: tables { rowNames, colNames, cells }; lists { names, counts, probs }.
-import {
-  chi2Sf,
-  cvmTableWeights,
-  expected,
-  fisher22,
-  kolmogorovSf,
-  mannWhitneyNormal,
-  margins,
-  ordWeights,
-  tableChi2,
-  weightedChi2Sf,
-} from "./approx.js";
+import { expected, fisher22, margins } from "./tables.js";
 
 const lamText = (lam) => (Math.abs(lam - 2 / 3) < 1e-12 ? "2/3" : String(Number(lam.toPrecision(4))));
 
@@ -31,8 +20,7 @@ export function planTests(kind, settings = {}) {
         { id: "fisher_greater", name: "Fisher's test, odds ratio > 1", explain: "One-sided. Tests if the top-left count is larger than expected." },
         { id: "fisher_less", name: "Fisher's test, odds ratio < 1", explain: "One-sided. Tests if the top-left count is smaller than expected." },
         { id: "midp", name: "Fisher's test, mid-p", explain: "Two-sided. Counts half of the probability of the tables that tie with the data. Less conservative." },
-        { id: "chisq", name: "Pearson X² test", explain: "Orders the tables by Pearson's X². The approximation is the χ² test." },
-        { id: "yates", name: "χ² test with Yates' correction", explain: "Pearson's X² with a continuity correction. An approximation only." },
+        { id: "chisq", name: "Pearson X² test", explain: "Orders the tables by Pearson's X²." },
         { id: "g", name: "G-test", explain: "Orders the tables by the log-likelihood ratio G." },
         { id: "barnard", name: "Barnard's test", explain: "Unconditional: does not fix the totals of the outcomes. Often more powerful than Fisher's test." },
         { id: "boschloo", name: "Boschloo's test", explain: "Unconditional, with Fisher's p-value as the statistic. At least as powerful as Fisher's test." },
@@ -40,7 +28,7 @@ export function planTests(kind, settings = {}) {
     case "rxc":
       return [
         { id: "fisher", name: "Fisher–Freeman–Halton test", explain: "Fisher's exact test for larger tables. Orders the tables by their probability." },
-        { id: "chisq", name: "Pearson X² test", explain: "Orders the tables by Pearson's X². The approximation is the χ² test." },
+        { id: "chisq", name: "Pearson X² test", explain: "Orders the tables by Pearson's X²." },
         { id: "g", name: "G-test", explain: "Orders the tables by the log-likelihood ratio G." },
       ];
     case "mult":
@@ -48,7 +36,7 @@ export function planTests(kind, settings = {}) {
         { id: "chisq", name: "Pearson X² test", explain: "The usual goodness-of-fit statistic." },
         { id: "llr", name: "G-test", explain: "The log-likelihood ratio statistic." },
         { id: "cressie_read", name: `Cressie–Read test (λ = ${lamText(lam)})`, explain: "A power divergence, between X² (λ = 1) and G (λ = 0)." },
-        { id: "prob", name: "Exact multinomial test", explain: "Orders the outcomes by their probability. There is no χ² approximation." },
+        { id: "prob", name: "Exact multinomial test", explain: "Orders the outcomes by their probability." },
       ];
     case "ord2k":
       return [
@@ -84,7 +72,7 @@ const exactOf = (r) => ({
 // Runs one test. ec: the API of exactcounts.js.
 export function runTest(ec, kind, data, settings, id) {
   const plan = planTests(kind, settings).find((t) => t.id === id);
-  const row = { id, name: plan.name, explain: plan.explain, stat: null, exact: null, approx: null, error: null, ms: 0 };
+  const row = { id, name: plan.name, explain: plan.explain, stat: null, exact: null, error: null, ms: 0 };
   const opts = { max_seconds: settings.maxSeconds ?? 10 };
   const t0 = performance.now();
   try {
@@ -100,9 +88,6 @@ function compute(ec, kind, data, settings, id, opts, row) {
   const lam = settings.lam ?? 2 / 3;
   if (kind === "t22" || kind === "rxc") {
     const t = data.cells;
-    const chi = tableChi2(t);
-    const df = chi.df;
-    const dfText = `χ², ${df} df`;
     if (id === "fisher") {
       const r = ec.table_test(t, { ...opts, stat: "prob" });
       row.stat = { label: "P(table)", value: Math.exp(-r.statistic) };
@@ -119,16 +104,10 @@ function compute(ec, kind, data, settings, id, opts, row) {
       const r = ec.table_test(t, { ...opts, stat: "chisq" });
       row.stat = { label: "X²", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...chi.x2p, label: dfText };
-    } else if (id === "yates") {
-      const y = tableChi2(t, { yates: true });
-      row.stat = { label: "X² (Yates)", value: y.x2 };
-      row.approx = { ...y.x2p, label: dfText };
     } else if (id === "g") {
       const r = ec.table_test(t, { ...opts, stat: "llr" });
       row.stat = { label: "G", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...chi.gp, label: dfText };
     } else if (id === "barnard" || id === "boschloo") {
       // rows of the page: the groups; the library: the groups are the columns
       const tt = transpose(t);
@@ -143,57 +122,44 @@ function compute(ec, kind, data, settings, id, opts, row) {
     const r = ec.multinomial_test(x, p, { ...opts, stat: id, lam });
     row.stat = { label: { chisq: "X²", llr: "G", cressie_read: "CR", prob: "−log P" }[id], value: r.statistic };
     row.exact = exactOf(r);
-    if (id !== "prob") {
-      const df = p.filter((v) => v > 0).length - 1;
-      row.approx = { ...chi2Sf(r.statistic, df), label: `χ², ${df} df` };
-    }
     return;
   }
   if (kind === "ord2k") {
     const [x, y] = data.cells;
-    const n1 = sum(x);
-    const n2 = sum(y);
     if (id === "mw") {
       const r = ec.mann_whitney_test(x, y, opts);
       row.stat = { label: "U", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...mannWhitneyNormal(x, y, r.statistic).p, label: "normal, ties" };
     } else if (id === "ks") {
       const r = ec.ks_test(x, null, { ...opts, y });
       row.stat = { label: "D", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...kolmogorovSf(Math.sqrt((n1 * n2) / (n1 + n2)) * r.statistic), label: "Smirnov limit" };
     } else if (id === "cvm") {
       const r = ec.cvm_test(x, null, { ...opts, y });
       row.stat = { label: "W²", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...weightedChi2Sf(cvmTableWeights(x, y), r.statistic), label: "limit law" };
     }
     return;
   }
   if (kind === "ordp") {
     const { counts: x, probs: p } = data;
-    const n = sum(x);
     if (id === "ks") {
       const r = ec.ks_test(x, p, opts);
       row.stat = { label: "D", value: r.statistic };
       row.exact = exactOf(r);
-      row.approx = { ...kolmogorovSf(Math.sqrt(n) * r.statistic), label: "Kolmogorov limit" };
     } else if (id === "cvm" || id === "ad") {
       const r = ec.cvm_test(x, p, { ...opts, stat: id });
       row.stat = { label: id === "ad" ? "A²" : "W²", value: r.statistic };
       row.exact = exactOf(r);
-      if (Number.isFinite(r.statistic)) row.approx = { ...weightedChi2Sf(ordWeights(p, id), r.statistic), label: "limit law" };
     } else if (id === "watson") {
       const r = ec.watson_test(x, p, opts);
       row.stat = { label: "U²", value: r.statistic };
       row.exact = exactOf(r);
-      if (Number.isFinite(r.statistic)) row.approx = { ...weightedChi2Sf(ordWeights(p, "watson"), r.statistic), label: "limit law" };
     }
   }
 }
 
-// Facts about the data, shown above the results: [{ label, value, warn }]
+// Facts about the data, shown above the results: [{ label, value, digits }]
 export function describe(kind, data) {
   const out = [];
   if (kind === "t22" || kind === "rxc" || kind === "ord2k") {
@@ -204,7 +170,7 @@ export function describe(kind, data) {
       const E = expected(t).flat();
       const below = E.filter((e) => e < 5).length;
       out.push({ label: "Smallest expected count", value: Math.min(...E), digits: 3 });
-      if (below) out.push({ label: "Expected counts below 5", value: `${below} of ${E.length}`, warn: true });
+      if (below) out.push({ label: "Expected counts below 5", value: `${below} of ${E.length}` });
     }
     if (kind === "t22") {
       const [[a, b], [c, d]] = t;
@@ -220,7 +186,7 @@ export function describe(kind, data) {
     if (kind === "mult") {
       const below = E.filter((e) => e < 5).length;
       out.push({ label: "Smallest expected count", value: Math.min(...E), digits: 3 });
-      if (below) out.push({ label: "Expected counts below 5", value: `${below} of ${E.length}`, warn: true });
+      if (below) out.push({ label: "Expected counts below 5", value: `${below} of ${E.length}` });
     }
   }
   return out;
@@ -228,11 +194,7 @@ export function describe(kind, data) {
 
 // The decision at alpha: "reject", "keep" or "undecided" (an interval that
 // contains alpha), or null.
-export function decision(row, alpha, which) {
-  if (which === "approx") {
-    if (!row.approx || Number.isNaN(row.approx.p)) return null;
-    return row.approx.p < alpha ? "reject" : "keep";
-  }
+export function decision(row, alpha) {
   if (!row.exact) return null;
   if (row.exact.p_upper < alpha) return "reject";
   if (row.exact.p_lower >= alpha) return "keep";
