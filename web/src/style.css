@@ -20,23 +20,21 @@
   color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #171716;
-    --field: #1f1f1e;
-    --hover: #2a2a28;
-    --text: #e7e5df;
-    --muted: #a9a69e;
-    --rule: #3b3a37;
-    --strong-rule: #e7e5df;
-    --input-border: #7a7872;
-    --accent: #93b7e3;
-    --accent-hover: #b6cff0;
-    --on-accent: #10161f;
-    --error: #f09389;
-    --error-bg: #2d1b19;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --bg: #171716;
+  --field: #1f1f1e;
+  --hover: #2a2a28;
+  --text: #e7e5df;
+  --muted: #a9a69e;
+  --rule: #3b3a37;
+  --strong-rule: #e7e5df;
+  --input-border: #7a7872;
+  --accent: #93b7e3;
+  --accent-hover: #b6cff0;
+  --on-accent: #10161f;
+  --error: #f09389;
+  --error-bg: #2d1b19;
+  color-scheme: dark;
 }
 
 * {
@@ -143,6 +141,57 @@ p {
 }
 .topnav a:hover {
   text-decoration: underline;
+}
+
+/* The theme switch: light by default, dark when switched on (remembered in localStorage). */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.theme-switch:hover {
+  color: var(--text);
+}
+.theme-switch:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.theme-switch .track {
+  position: relative;
+  width: 2rem;
+  height: 1.125rem;
+  border: 1px solid var(--input-border);
+  border-radius: 0.5625rem;
+  background: var(--field);
+}
+.theme-switch .knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 50%;
+  background: var(--muted);
+  transition: left 0.15s;
+}
+.theme-switch[aria-checked="true"] .track {
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.theme-switch[aria-checked="true"] .knob {
+  left: calc(100% - 0.75rem - 2px);
+  background: var(--on-accent);
+}
+@media (prefers-reduced-motion: reduce) {
+  .theme-switch .knob {
+    transition: none;
+  }
 }
 
 h1,

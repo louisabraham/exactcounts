@@ -256,6 +256,25 @@ try {
   await phone.screenshot({ path: join(SHOTS, "phone-results.png") });
   await phone.close();
 
+  // ---- theme: light by default; the switch turns on the dark theme, which a reload keeps
+  const themed = await newPage({ width: 1280, height: 900 });
+  await results(themed);
+  const theme = () => themed.evaluate(() => document.documentElement.getAttribute("data-theme"));
+  assert.equal(await theme(), null, "light by default");
+  const bg = () => themed.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const light = await bg();
+  await themed.click("#theme-switch");
+  assert.equal(await theme(), "dark");
+  assert.equal(await themed.getAttribute("#theme-switch", "aria-checked"), "true");
+  assert.notEqual(await bg(), light, "the background changes");
+  await themed.reload();
+  await results(themed);
+  assert.equal(await theme(), "dark", "the choice survives a reload");
+  await shot(themed, "desktop-dark.png", "#results");
+  await themed.click("#theme-switch");
+  assert.equal(await theme(), null, "the switch turns the dark theme off");
+  await themed.close();
+
   assert.deepEqual(problems, []);
   console.log("browser checks: all passed; screenshots in", SHOTS);
 } catch (e) {

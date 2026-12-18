@@ -17,6 +17,7 @@
       content="Exact p-values for tests on counts: Fisher, X², G, multinomial, Barnard, Boschloo, Kolmogorov–Smirnov, Cramér–von Mises, Mann–Whitney. The tests run in your browser."
     />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="style.css" />
     <script type="module" src="app.js"></script>
     <script defer src="/assets/js/ph.js"></script>
@@ -28,6 +29,10 @@
         <nav class="topnav" aria-label="Links">
           <a href="#cite">How to cite</a>
           <a href="https://github.com/louisabraham/exactcounts" rel="noopener noreferrer">Source code</a>
+          <button type="button" class="theme-switch" id="theme-switch" role="switch" aria-checked="false">
+            <span class="track" aria-hidden="true"><span class="knob"></span></span>
+            <span>Dark</span>
+          </button>
         </nav>
       </div>
     </header>
