@@ -236,10 +236,8 @@ using detail_rxc::up_end;
 // min(s - x) (min(t) = the smallest T of the later columns with total t,
 // greedy on the convex increments) is convex in x, so the values x with
 // all completions in the tail are two outer intervals (their mass is two
-// hypergeometric tails); only the values between them are listed.
-// Truncation: a branch with probability below theta = 1e-17 P(x_obs) /
-// (k prod_j (c_j + 1)) is not listed; all these branches together have a
-// mass below 1e-17 P(x_obs) <= 1e-17 p.
+// hypergeometric tails); only the values between them are listed. No
+// branch is left out because of its probability.
 // T: "prob": -sum log C(c_j, x_j) (+ a constant); "chisq": Pearson X^2.
 // Ties: T >= T_obs - tau, as table_2xk.
 struct Small2k {
@@ -248,7 +246,7 @@ struct Small2k {
   int k = 0, n1 = 0, N = 0;
   std::vector<int> c, capR;       // capR[j] = sum of c_l, l >= j
   std::vector<double> e, lfc;     // chisq: expected counts; prob: log c_j!
-  double K = 0, lim = 0, logth = 0;
+  double K = 0, lim = 0;
   bool big = false;               // N > 1e6: precise log C (no lgamma)
   std::vector<std::vector<double>> mn;  // mn[j][t]: min of sum_{l >= j} phi_l, total t
   std::vector<int> ha, hb, hm;     // hints of the searches, per level
@@ -364,13 +362,8 @@ struct Small2k {
     ha[j] = xa; hb[j] = xb;
     const double out = (xa >= h.lo || xb <= h.hi) ? h.tails(xa, xb, work) : 0.0;
     if (out > 0) acc.add(std::exp(lw) * out);
-    // listed: x in (xa, xb) with lw + log P(x) >= logth (log-concave: an interval)
-    const double need = logth - lw;
-    auto lp = [&](int x) { ++work; return h.lp(x); };
-    if (lp(h.mode) < need) return;
-    auto neg = [&](int x) { return -lp(x); };  // convex
-    const int lo = std::max(xa + 1, down_end(neg, h.lo, h.mode, -need, h.mode) + 1);
-    const int hi = std::min(xb - 1, up_end(neg, h.mode, h.hi, -need, h.mode) - 1);
+    // listed: the values x in (xa, xb), which have completions on both sides of lim
+    const int lo = std::max(xa + 1, h.lo), hi = std::min(xb - 1, h.hi);
     for (int x = lo; x <= hi; ++x) level(j + 1, s - x, past + phi(j, x), lw + h.lp(x));
   }
 };
@@ -414,9 +407,6 @@ inline TestResult small_2xk(std::vector<int> c, std::vector<int> x, int n1, int 
   const double statistic = chisq ? Tobs : llr ? std::max(0.0, Gobs) : -lpobs;
   S.lim = Tobs - (chisq ? 1e-8 * std::max(std::fabs(Tobs), 1.0)
                   : llr ? 1e-8 * std::max(Gobs / 2, 1.0) + 1e-13 * std::fabs(Tobs) : 1e-7);
-  double lcount = std::log(double(k));
-  for (int j = 0; j + 2 < k; ++j) lcount += std::log(cs[j] + 1.0);
-  S.logth = std::log(1e-17) + lpobs - lcount;
   // A = log(n1! n2! prod c_j! / N!), for the certified bound of a stopped search
   double A = std::lgamma(n1 + 1.0) + std::lgamma(S.N - n1 + 1.0) - std::lgamma(S.N + 1.0);
   for (int v : cs) A += std::lgamma(v + 1.0);
