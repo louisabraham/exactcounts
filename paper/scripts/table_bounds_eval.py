@@ -347,9 +347,9 @@ ax.set_xlabel("time limit (s)")
 ax.set_ylabel(r"$(p_+ - p_-)/p_+$ (Fourier)")
 ax.set_title(r"(b) Width, $p$ near $0.05$", fontsize=8, loc="left")
 hs = [Line2D([], [], color=col[s], lw=0.9, label=f"{s[0]}\u00d7{s[1]}, N = {nmin[s]}") for s in order]
-hs += [Line2D([], [], color=INK2, lw=0.9, ls="-", label=r"$X^2$"), Line2D([], [], color=INK2, lw=0.9, ls="--",
-                                                                         label="probability")]
-ax.legend(handles=hs, **LEG)
+hs += [Line2D([], [], color=INK, lw=1.6, ls="-", label=r"$X^2$ (solid)"),
+       Line2D([], [], color=INK, lw=1.6, ls=(0, (3, 1.5)), label="probability (dashed)")]
+ax.legend(handles=hs, **dict(LEG, handlelength=2.6))
 ax.grid(True, which="major", color=GRID, lw=0.4)
 
 # (c) decisions: share settled, by band of p
@@ -373,7 +373,7 @@ ax.set_xlim(0, 1)
 ax.set_xticks([0, 0.5, 1])
 ax.set_xticklabels(["0", "50%", "100%"])
 ax.set_xlabel(r"share of the tables ($\alpha = 0.05$)")
-ax.set_title(r"(c) Decisions, by band of $p$", fontsize=8, loc="left")
+ax.set_title(r"(c) Decisions, by range of $p$", fontsize=8, loc="left")
 for b, yv in zip(BARS, ypos):
     ax.text(1.02, yv, f"{rows[b]['n']}", va="center", ha="left", fontsize=6, color=INK2,
             transform=ax.get_yaxis_transform())

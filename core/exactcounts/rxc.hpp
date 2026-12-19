@@ -374,6 +374,10 @@ inline int close2_max_c = 3;
 // Rows with equal totals (Net::split_run): 0 = the cheaper listing, 1 = always as
 // a run, 2 = always one row at a time (1 and 2: for the tests).
 inline int run_option = 0;
+// Bounds of the rest of T that resolve a past (Net::node): 0 = lb and ub (the
+// default), 1 = no lb (no early accept), 2 = no ub (no early drop), 3 = neither.
+// The p-value does not change, only the cost (experiments/bench/review5_tables).
+inline int bounds_option = 0;
 // The search stops ("memory limit") when it has more transitions (24 bytes each;
 // smaller values: for the tests).
 inline size_t max_transitions = 30000000;
@@ -576,6 +580,8 @@ struct Net {
         s.lb.push_back(bound(y, k, s.th.data() + o, s.m0.data() + o));
         s.ub.push_back(upper(y, k, s.tu.data() + o, s.cm.data() + o));
         s.ubl.push_back(ubl_v);
+        if (bounds_option & 1) s.lb.back() = -1e300;
+        if (bounds_option & 2) s.ub.back() = s.ubl.back() = 1e300;
       }
     }
     return pr.first;

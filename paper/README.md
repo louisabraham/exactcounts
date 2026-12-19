@@ -34,6 +34,8 @@ is lost: `python3 scripts/split_check.py OLD_main.tex methods.tex review.tex`.
 | `scripts/section3_numbers.py` | `generated/numbers_dp.tex` (Section 3.4: exact lists, Watson, $X^2$ with equal probabilities; Section 5.1: checks of the protocol) | `experiments/bench/section3_numbers/results/` |
 | `scripts/table_bounds_eval.py` | `figures/fig_tbounds.pdf`, `generated/numbers_tbounds.tex` (Section 4.4: evaluation of the certified bounds of tables) | `experiments/bench/table_bounds/results/` |
 | `scripts/small_p_numbers.py` | `generated/table_smallp.tex`, `numbers_smallp.tex` (Sections 4.1 and 5: small p-values against exact enumeration) | `experiments/bench/small_p/results/` |
+| `scripts/fisher_exponents_numbers.py` | `generated/numbers_fisherexp.tex` (Section 5.2: fitted exponents of the time of `fisher.test` for many r x c shapes, and their growth with (r-1)(c-1)) | `experiments/bench/fisher_exponents/results/points.jsonl`, `experiments/bench/results/frontier.jsonl`, `frontier_errors.json` |
+| `scripts/review5_tables_numbers.py` | `generated/numbers_review5tables.tex` (Section 3.1: the last-level bypass against meet in the middle for $2 \times 4$ and $2 \times 5$ tables; Section 3.3: meet in the middle for tables with and without the bounds that prune the lists) | `experiments/bench/review5_tables/results/summary.json` (written by `analyze.py` there) |
 
 `figures/fig_dpmitm.pdf` is a copy of
 `experiments/bench/dpmitm_dev/figures/fig_dpmitm_scaling.pdf` (written by

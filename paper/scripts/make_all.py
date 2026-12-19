@@ -20,6 +20,8 @@ SCRIPTS = [
     "section3_numbers.py",  # Section 3.4 and 5.1: exact lists, Watson, X^2 with equal probabilities, checks of the protocol
     "table_bounds_eval.py",  # Section 4.4: evaluation of the certified bounds of tables, fig_tbounds.pdf
     "small_p_numbers.py",  # Sections 4.1 and 5: small p-values against exact enumeration, table_smallp.tex
+    "fisher_exponents_numbers.py",  # Section 5.2: fitted exponents of the time of fisher.test for many r x c shapes
+    "review5_tables_numbers.py",  # Sections 3.1 and 3.3: bypass or meet in the middle for 2 x 4 and 2 x 5; the pruning bounds
 ]
 
 for s in SCRIPTS:

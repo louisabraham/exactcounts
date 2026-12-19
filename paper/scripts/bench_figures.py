@@ -23,6 +23,10 @@ REPO = Path(__file__).resolve().parents[2]
 RES = REPO / "experiments" / "bench" / "results"
 FIG = REPO / "paper" / "figures"
 GEN = REPO / "paper" / "generated"
+import sys as _sys
+_sys.path.insert(0, str(Path(__file__).resolve().parent))
+from fisher_exponents_numbers import exponents as _fisher_exponents  # noqa: E402
+FISHER_EXP = _fisher_exponents()
 
 INK, INK2, MUTED, GRID = "#1d1d1b", "#52514e", "#898781", "#e4e4e0"
 OURS, EXIST = "#2a78d6", "#eb6834"
@@ -310,6 +314,8 @@ def table_exponents(pts):
             s = json.loads(k)
             ours, ex = pts.get((fam, k, "ours"), []), pts.get((fam, k, "existing"), [])
             fo, fe = slope(ours), slope(ex)
+            if fam in ("t2k", "rxc"):  # fisher.test: the fit on the finer grid of fisher_exponents_numbers.py
+                fe = FISHER_EXP.get((2, s) if fam == "t2k" else tuple(s), fe)
             if fo is None and fe is None:
                 continue
             ns = [d["n"] for d in fit_points(ours)]
@@ -385,9 +391,9 @@ def main():
         json.dump(sl, open(GEN / "bench_slopes.json", "w"), indent=1)
         # fitted exponents of fisher.test (no bound is known): Table tab:map and Section 5.2
         for k, nm in ((3, "TwoThree"), (4, "TwoFour"), (5, "TwoFive"), (6, "TwoSix")):
-            put(M, f"ExpFisher{nm}", f"{sl[f't2k|{k}|existing']:.1f}", f"fitted exponent of the time of fisher.test, 2 x {k} tables")
+            put(M, f"ExpFisher{nm}", f"{FISHER_EXP.get((2, k), sl[f't2k|{k}|existing']):.1f}", f"fitted exponent of the time of fisher.test, 2 x {k} tables")
         for s, nm in (([3, 3], "ThreeThree"), ([4, 4], "FourFour")):
-            put(M, f"ExpFisher{nm}", f"{sl[f'rxc|{json.dumps(s)}|existing']:.1f}", f"fitted exponent of fisher.test, {s[0]} x {s[1]} tables")
+            put(M, f"ExpFisher{nm}", f"{FISHER_EXP.get(tuple(s), sl[f'rxc|{json.dumps(s)}|existing']):.1f}", f"fitted exponent of fisher.test, {s[0]} x {s[1]} tables")
         # fitted exponents of our time against the slope of the bound (idea: table_exponents)
         ex = table_exponents(pts)
         TOL = 0.3

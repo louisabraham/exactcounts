@@ -1,0 +1,762 @@
+/Users/louis/.pyenv/versions/3.14.8/lib/python3.14/site-packages/numpy/_core/fromnumeric.py:3862: RuntimeWarning: Mean of empty slice
+  return _methods._mean(a, axis=axis, dtype=dtype,
+/Users/louis/.pyenv/versions/3.14.8/lib/python3.14/site-packages/numpy/_core/_methods.py:142: RuntimeWarning: invalid value encountered in scalar divide
+  ret = ret.dtype.type(ret / rcount)
+== part a: bypass / mitm (median over the cases)
+4|chisq|1e-08: N up to 4194304, ratio at the last N 0.88, mitm faster from N = None, bypass faster from N = 4194304; exponents (N [524288, 4194304]): t_bypass 0.99, t_mitm 1.17, work_bypass 1.00, work_mitm 1.02
+   N=      64  bypass 4.39e-05 s  mitm 2.19e-05 s  ratio 2.01  work 4.02e+03 / 348
+   N=     128  bypass 0.000147 s  mitm 5.33e-05 s  ratio 2.75  work 1.46e+04 / 1.73e+03
+   N=     256  bypass 0.000351 s  mitm 0.000106 s  ratio 3.30  work 3.34e+04 / 4.11e+03
+   N=     512  bypass 0.000654 s  mitm 0.00021 s  ratio 3.12  work 6.25e+04 / 7.97e+03
+   N=    1024  bypass 0.0012 s  mitm 0.000408 s  ratio 2.95  work 1.18e+05 / 1.57e+04
+   N=    2048  bypass 0.00246 s  mitm 0.00094 s  ratio 2.62  work 2.46e+05 / 3.2e+04
+   N=    4096  bypass 0.00447 s  mitm 0.00223 s  ratio 2.00  work 4.65e+05 / 6.27e+04
+   N=    8192  bypass 0.00866 s  mitm 0.00489 s  ratio 1.77  work 9.25e+05 / 1.26e+05
+   N=   16384  bypass 0.0168 s  mitm 0.0102 s  ratio 1.64  work 1.82e+06 / 2.49e+05
+   N=   32768  bypass 0.0329 s  mitm 0.0206 s  ratio 1.60  work 3.64e+06 / 5.03e+05
+   N=   65536  bypass 0.0635 s  mitm 0.0423 s  ratio 1.50  work 7.2e+06 / 1e+06
+   N=  131072  bypass 0.123 s  mitm 0.0857 s  ratio 1.43  work 1.44e+07 / 2.01e+06
+   N=  262144  bypass 0.244 s  mitm 0.18 s  ratio 1.35  work 2.87e+07 / 4.03e+06
+   N=  524288  bypass 0.479 s  mitm 0.373 s  ratio 1.28  work 5.7e+07 / 8.07e+06
+   N= 1048576  bypass 0.963 s  mitm 0.846 s  ratio 1.14  work 1.14e+08 / 1.62e+07
+   N= 2097152  bypass 1.89 s  mitm 1.86 s  ratio 1.02  work 2.28e+08 / 3.28e+07
+   N= 4194304  bypass 3.73 s  mitm 4.24 s  ratio 0.88  work 4.55e+08 / 6.78e+07
+4|chisq|0.001: N up to 8388608, ratio at the last N 0.88, mitm faster from N = None, bypass faster from N = 8388608; exponents (N [1048576, 8388608]): t_bypass 0.98, t_mitm 1.20, work_bypass 1.00, work_mitm 1.10
+   N=      64  bypass 4.16e-05 s  mitm 2.31e-05 s  ratio 1.80  work 4.16e+03 / 405
+   N=     128  bypass 7.74e-05 s  mitm 3.44e-05 s  ratio 2.25  work 7.68e+03 / 847
+   N=     256  bypass 0.000164 s  mitm 6.24e-05 s  ratio 2.63  work 1.52e+04 / 1.7e+03
+   N=     512  bypass 0.000295 s  mitm 9.86e-05 s  ratio 2.99  work 2.74e+04 / 3.05e+03
+   N=    1024  bypass 0.000588 s  mitm 0.00019 s  ratio 3.09  work 5.6e+04 / 6.55e+03
+   N=    2048  bypass 0.00115 s  mitm 0.000358 s  ratio 3.21  work 1.12e+05 / 1.32e+04
+   N=    4096  bypass 0.00208 s  mitm 0.000756 s  ratio 2.76  work 2.07e+05 / 2.54e+04
+   N=    8192  bypass 0.00394 s  mitm 0.00176 s  ratio 2.24  work 4.05e+05 / 5.04e+04
+   N=   16384  bypass 0.00769 s  mitm 0.00407 s  ratio 1.89  work 8.16e+05 / 1.02e+05
+   N=   32768  bypass 0.0148 s  mitm 0.00855 s  ratio 1.73  work 1.61e+06 / 2.04e+05
+   N=   65536  bypass 0.0287 s  mitm 0.0171 s  ratio 1.68  work 3.17e+06 / 4.07e+05
+   N=  131072  bypass 0.056 s  mitm 0.0351 s  ratio 1.60  work 6.28e+06 / 8.12e+05
+   N=  262144  bypass 0.11 s  mitm 0.0715 s  ratio 1.54  work 1.25e+07 / 1.63e+06
+   N=  524288  bypass 0.215 s  mitm 0.151 s  ratio 1.42  work 2.5e+07 / 3.27e+06
+   N= 1048576  bypass 0.428 s  mitm 0.311 s  ratio 1.38  work 4.99e+07 / 6.6e+06
+   N= 2097152  bypass 0.851 s  mitm 0.697 s  ratio 1.22  work 9.95e+07 / 1.34e+07
+   N= 4194304  bypass 1.68 s  mitm 1.59 s  ratio 1.06  work 1.99e+08 / 2.83e+07
+   N= 8388608  bypass 3.31 s  mitm 3.77 s  ratio 0.88  work 3.97e+08 / 6.47e+07
+4|chisq|0.5: N up to 8388608, ratio at the last N 1.42, mitm faster from N = 128, bypass faster from N = None; exponents (N [1048576, 8388608]): t_bypass 1.15, t_mitm 1.21, work_bypass 1.18, work_mitm 1.39
+   N=      64  bypass 1.26e-05 s  mitm 1.14e-05 s  ratio 1.11  work 1.15e+03 / 91
+   N=     128  bypass 2.19e-05 s  mitm 1.59e-05 s  ratio 1.38  work 2.09e+03 / 168
+   N=     256  bypass 3.65e-05 s  mitm 2.07e-05 s  ratio 1.76  work 3.16e+03 / 276
+   N=     512  bypass 5.72e-05 s  mitm 3.02e-05 s  ratio 1.90  work 4.99e+03 / 452
+   N=    1024  bypass 0.000111 s  mitm 4.57e-05 s  ratio 2.43  work 9.32e+03 / 830
+   N=    2048  bypass 0.00016 s  mitm 6.4e-05 s  ratio 2.50  work 1.35e+04 / 1.25e+03
+   N=    4096  bypass 0.000443 s  mitm 0.000169 s  ratio 2.63  work 4.1e+04 / 4.17e+03
+   N=    8192  bypass 0.000664 s  mitm 0.000272 s  ratio 2.44  work 6.08e+04 / 6.26e+03
+   N=   16384  bypass 0.0011 s  mitm 0.000438 s  ratio 2.51  work 1.04e+05 / 1.08e+04
+   N=   32768  bypass 0.00402 s  mitm 0.00186 s  ratio 2.17  work 4.05e+05 / 4.52e+04
+   N=   65536  bypass 0.00485 s  mitm 0.00237 s  ratio 2.04  work 4.68e+05 / 5.11e+04
+   N=  131072  bypass 0.00828 s  mitm 0.00482 s  ratio 1.72  work 8.15e+05 / 9.02e+04
+   N=  262144  bypass 0.0181 s  mitm 0.011 s  ratio 1.64  work 1.85e+06 / 2.09e+05
+   N=  524288  bypass 0.0453 s  mitm 0.028 s  ratio 1.62  work 4.84e+06 / 5.61e+05
+   N= 1048576  bypass 0.0554 s  mitm 0.0353 s  ratio 1.57  work 5.5e+06 / 6.44e+05
+   N= 2097152  bypass 0.125 s  mitm 0.0883 s  ratio 1.42  work 1.32e+07 / 1.63e+06
+   N= 4194304  bypass 0.263 s  mitm 0.209 s  ratio 1.26  work 2.79e+07 / 3.94e+06
+   N= 8388608  bypass 0.61 s  mitm 0.429 s  ratio 1.42  work 6.55e+07 / 1.18e+07
+4|prob|1e-08: N up to 4194304, ratio at the last N 2.37, mitm faster from N = 64, bypass faster from N = None; exponents (N [524288, 4194304]): t_bypass 0.97, t_mitm 1.18, work_bypass 1.00, work_mitm 1.05
+   N=      64  bypass 0.000132 s  mitm 2.26e-05 s  ratio 5.84  work 4.17e+03 / 307
+   N=     128  bypass 0.000451 s  mitm 5.49e-05 s  ratio 8.21  work 1.44e+04 / 1.62e+03
+   N=     256  bypass 0.00104 s  mitm 0.000111 s  ratio 9.39  work 3.34e+04 / 3.89e+03
+   N=     512  bypass 0.00188 s  mitm 0.00021 s  ratio 8.93  work 6.19e+04 / 7.69e+03
+   N=    1024  bypass 0.00347 s  mitm 0.000443 s  ratio 7.83  work 1.18e+05 / 1.53e+04
+   N=    2048  bypass 0.00694 s  mitm 0.000979 s  ratio 7.09  work 2.46e+05 / 3.12e+04
+   N=    4096  bypass 0.0128 s  mitm 0.0022 s  ratio 5.81  work 4.65e+05 / 6.17e+04
+   N=    8192  bypass 0.025 s  mitm 0.00502 s  ratio 4.98  work 9.24e+05 / 1.24e+05
+   N=   16384  bypass 0.0479 s  mitm 0.0106 s  ratio 4.54  work 1.82e+06 / 2.47e+05
+   N=   32768  bypass 0.0945 s  mitm 0.0204 s  ratio 4.64  work 3.64e+06 / 4.98e+05
+   N=   65536  bypass 0.183 s  mitm 0.0428 s  ratio 4.29  work 7.2e+06 / 9.95e+05
+   N=  131072  bypass 0.364 s  mitm 0.0865 s  ratio 4.21  work 1.44e+07 / 2e+06
+   N=  262144  bypass 0.725 s  mitm 0.184 s  ratio 3.95  work 2.87e+07 / 4.02e+06
+   N=  524288  bypass 1.42 s  mitm 0.376 s  ratio 3.77  work 5.71e+07 / 8.07e+06
+   N= 1048576  bypass 2.69 s  mitm 0.857 s  ratio 3.14  work 1.14e+08 / 1.64e+07
+   N= 2097152  bypass 5.33 s  mitm 1.89 s  ratio 2.81  work 2.28e+08 / 3.36e+07
+   N= 4194304  bypass 10.5 s  mitm 4.44 s  ratio 2.37  work 4.55e+08 / 7.12e+07
+4|prob|0.001: N up to 8388608, ratio at the last N 2.91, mitm faster from N = 64, bypass faster from N = None; exponents (N [1048576, 8388608]): t_bypass 0.98, t_mitm 1.09, work_bypass 1.00, work_mitm 1.19
+   N=      64  bypass 0.000116 s  mitm 2.22e-05 s  ratio 5.23  work 3.91e+03 / 363
+   N=     128  bypass 0.000236 s  mitm 3.63e-05 s  ratio 6.48  work 7.56e+03 / 795
+   N=     256  bypass 0.000461 s  mitm 6.14e-05 s  ratio 7.50  work 1.52e+04 / 1.65e+03
+   N=     512  bypass 0.000816 s  mitm 9.85e-05 s  ratio 8.28  work 2.75e+04 / 2.94e+03
+   N=    1024  bypass 0.00164 s  mitm 0.000191 s  ratio 8.61  work 5.59e+04 / 6.34e+03
+   N=    2048  bypass 0.00316 s  mitm 0.000378 s  ratio 8.36  work 1.12e+05 / 1.29e+04
+   N=    4096  bypass 0.00568 s  mitm 0.000799 s  ratio 7.11  work 2.08e+05 / 2.5e+04
+   N=    8192  bypass 0.0108 s  mitm 0.0018 s  ratio 5.97  work 4.05e+05 / 4.96e+04
+   N=   16384  bypass 0.0212 s  mitm 0.00405 s  ratio 5.23  work 8.16e+05 / 1.01e+05
+   N=   32768  bypass 0.041 s  mitm 0.00868 s  ratio 4.73  work 1.61e+06 / 2.01e+05
+   N=   65536  bypass 0.0795 s  mitm 0.0172 s  ratio 4.63  work 3.17e+06 / 4.03e+05
+   N=  131072  bypass 0.156 s  mitm 0.0353 s  ratio 4.42  work 6.28e+06 / 8.06e+05
+   N=  262144  bypass 0.303 s  mitm 0.0739 s  ratio 4.10  work 1.25e+07 / 1.63e+06
+   N=  524288  bypass 0.599 s  mitm 0.15 s  ratio 4.00  work 2.5e+07 / 3.28e+06
+   N= 1048576  bypass 1.13 s  mitm 0.319 s  ratio 3.54  work 4.99e+07 / 6.7e+06
+   N= 2097152  bypass 2.25 s  mitm 0.739 s  ratio 3.04  work 9.95e+07 / 1.4e+07
+   N= 4194304  bypass 4.42 s  mitm 1.67 s  ratio 2.65  work 1.99e+08 / 3.05e+07
+   N= 8388608  bypass 8.74 s  mitm 3 s  ratio 2.91  work 3.97e+08 / 8.08e+07
+4|prob|0.5: N up to 8388608, ratio at the last N 3.21, mitm faster from N = 64, bypass faster from N = None; exponents (N [1048576, 8388608]): t_bypass 1.14, t_mitm 1.17, work_bypass 1.18, work_mitm 1.38
+   N=      64  bypass 3.07e-05 s  mitm 1.14e-05 s  ratio 2.70  work 1.15e+03 / 88
+   N=     128  bypass 6.27e-05 s  mitm 1.62e-05 s  ratio 3.88  work 2.09e+03 / 158
+   N=     256  bypass 9.73e-05 s  mitm 2.12e-05 s  ratio 4.59  work 3.18e+03 / 262
+   N=     512  bypass 0.000152 s  mitm 3.12e-05 s  ratio 4.87  work 4.99e+03 / 431
+   N=    1024  bypass 0.00028 s  mitm 4.64e-05 s  ratio 6.04  work 9.32e+03 / 790
+   N=    2048  bypass 0.000423 s  mitm 6.53e-05 s  ratio 6.47  work 1.35e+04 / 1.21e+03
+   N=    4096  bypass 0.00118 s  mitm 0.00017 s  ratio 6.95  work 4.1e+04 / 4.05e+03
+   N=    8192  bypass 0.00176 s  mitm 0.000262 s  ratio 6.72  work 6.08e+04 / 6.08e+03
+   N=   16384  bypass 0.003 s  mitm 0.000445 s  ratio 6.73  work 1.04e+05 / 1.05e+04
+   N=   32768  bypass 0.0106 s  mitm 0.00186 s  ratio 5.69  work 4.05e+05 / 4.45e+04
+   N=   65536  bypass 0.0127 s  mitm 0.00231 s  ratio 5.50  work 4.68e+05 / 5.03e+04
+   N=  131072  bypass 0.0216 s  mitm 0.0048 s  ratio 4.51  work 8.15e+05 / 8.92e+04
+   N=  262144  bypass 0.0471 s  mitm 0.0109 s  ratio 4.34  work 1.85e+06 / 2.08e+05
+   N=  524288  bypass 0.119 s  mitm 0.0285 s  ratio 4.18  work 4.84e+06 / 5.67e+05
+   N= 1048576  bypass 0.132 s  mitm 0.0369 s  ratio 3.59  work 5.5e+06 / 6.82e+05
+   N= 2097152  bypass 0.297 s  mitm 0.0955 s  ratio 3.11  work 1.32e+07 / 1.82e+06
+   N= 4194304  bypass 0.619 s  mitm 0.178 s  ratio 3.48  work 2.79e+07 / 4.96e+06
+   N= 8388608  bypass 1.45 s  mitm 0.452 s  ratio 3.21  work 6.55e+07 / 1.17e+07
+5|chisq|1e-08: N up to 32768, ratio at the last N 8.45, mitm faster from N = 64, bypass faster from N = None; exponents (N [4096, 32768]): t_bypass 1.45, t_mitm 1.58, work_bypass 1.49, work_mitm 1.50
+   N=      64  bypass 0.000415 s  mitm 3.81e-05 s  ratio 10.90  work 3.96e+04 / 1.44e+03
+   N=     128  bypass 0.00197 s  mitm 9.59e-05 s  ratio 20.55  work 1.88e+05 / 7.39e+03
+   N=     256  bypass 0.00857 s  mitm 0.00043 s  ratio 19.93  work 7.99e+05 / 3.48e+04
+   N=     512  bypass 0.0208 s  mitm 0.00143 s  ratio 14.58  work 1.97e+06 / 8.21e+04
+   N=    1024  bypass 0.0604 s  mitm 0.00486 s  ratio 12.44  work 5.97e+06 / 2.58e+05
+   N=    2048  bypass 0.163 s  mitm 0.0142 s  ratio 11.51  work 1.68e+07 / 7.23e+05
+   N=    4096  bypass 0.433 s  mitm 0.0391 s  ratio 11.10  work 4.43e+07 / 1.93e+06
+   N=    8192  bypass 1.18 s  mitm 0.117 s  ratio 10.06  work 1.27e+08 / 5.58e+06
+   N=   16384  bypass 3.22 s  mitm 0.343 s  ratio 9.40  work 3.48e+08 / 1.53e+07
+   N=   32768  bypass 8.89 s  mitm 1.05 s  ratio 8.45  work 9.86e+08 / 4.36e+07
+5|chisq|0.001: N up to 65536, ratio at the last N 9.12, mitm faster from N = 64, bypass faster from N = None; exponents (N [8192, 65536]): t_bypass 1.44, t_mitm 1.55, work_bypass 1.47, work_mitm 1.48
+   N=      64  bypass 0.000418 s  mitm 3.63e-05 s  ratio 11.53  work 3.91e+04 / 1.42e+03
+   N=     128  bypass 0.000919 s  mitm 6.11e-05 s  ratio 15.05  work 8.67e+04 / 3.34e+03
+   N=     256  bypass 0.00305 s  mitm 0.000122 s  ratio 25.08  work 2.78e+05 / 9.45e+03
+   N=     512  bypass 0.00807 s  mitm 0.000401 s  ratio 20.11  work 7.55e+05 / 3.04e+04
+   N=    1024  bypass 0.0195 s  mitm 0.00131 s  ratio 14.89  work 1.88e+06 / 7.49e+04
+   N=    2048  bypass 0.053 s  mitm 0.00396 s  ratio 13.39  work 5.29e+06 / 2.12e+05
+   N=    4096  bypass 0.142 s  mitm 0.0112 s  ratio 12.60  work 1.46e+07 / 5.83e+05
+   N=    8192  bypass 0.371 s  mitm 0.0323 s  ratio 11.47  work 3.93e+07 / 1.59e+06
+   N=   16384  bypass 1 s  mitm 0.0919 s  ratio 10.89  work 1.07e+08 / 4.38e+06
+   N=   32768  bypass 2.68 s  mitm 0.268 s  ratio 9.98  work 2.99e+08 / 1.23e+07
+   N=   65536  bypass 7.44 s  mitm 0.816 s  ratio 9.12  work 8.34e+08 / 3.44e+07
+5|chisq|0.5: N up to 262144, ratio at the last N 9.63, mitm faster from N = 64, bypass faster from N = None; exponents (N [32768, 262144]): t_bypass 1.40, t_mitm 1.50, work_bypass 1.43, work_mitm 1.44
+   N=      64  bypass 4.49e-05 s  mitm 1.65e-05 s  ratio 2.72  work 4.23e+03 / 190
+   N=     128  bypass 0.000113 s  mitm 2.54e-05 s  ratio 4.44  work 1.05e+04 / 545
+   N=     256  bypass 0.000254 s  mitm 3.24e-05 s  ratio 7.83  work 2.16e+04 / 857
+   N=     512  bypass 0.00084 s  mitm 6.29e-05 s  ratio 13.36  work 7.46e+04 / 2.84e+03
+   N=    1024  bypass 0.00162 s  mitm 0.0001 s  ratio 16.16  work 1.49e+05 / 5.77e+03
+   N=    2048  bypass 0.00723 s  mitm 0.000347 s  ratio 20.85  work 7.07e+05 / 2.6e+04
+   N=    4096  bypass 0.0165 s  mitm 0.00105 s  ratio 15.77  work 1.63e+06 / 5.98e+04
+   N=    8192  bypass 0.0641 s  mitm 0.00482 s  ratio 13.31  work 6.63e+06 / 2.45e+05
+   N=   16384  bypass 0.0793 s  mitm 0.00629 s  ratio 12.61  work 8.44e+06 / 3.11e+05
+   N=   32768  bypass 0.401 s  mitm 0.0334 s  ratio 12.01  work 4.35e+07 / 1.64e+06
+   N=   65536  bypass 0.734 s  mitm 0.064 s  ratio 11.47  work 8.13e+07 / 3.03e+06
+   N=  131072  bypass 2.23 s  mitm 0.206 s  ratio 10.83  work 2.51e+08 / 9.42e+06
+   N=  262144  bypass 7.03 s  mitm 0.731 s  ratio 9.63  work 8.17e+08 / 3.1e+07
+5|prob|1e-08: N up to 32768, ratio at the last N 23.66, mitm faster from N = 64, bypass faster from N = None; exponents (N [4096, 32768]): t_bypass 1.46, t_mitm 1.58, work_bypass 1.49, work_mitm 1.50
+   N=      64  bypass 0.00116 s  mitm 3.9e-05 s  ratio 29.77  work 4.06e+04 / 1.46e+03
+   N=     128  bypass 0.00591 s  mitm 0.000104 s  ratio 56.68  work 1.91e+05 / 7.1e+03
+   N=     256  bypass 0.0246 s  mitm 0.000459 s  ratio 53.53  work 8.08e+05 / 3.49e+04
+   N=     512  bypass 0.0559 s  mitm 0.00148 s  ratio 37.79  work 1.93e+06 / 8.28e+04
+   N=    1024  bypass 0.171 s  mitm 0.00501 s  ratio 34.06  work 5.97e+06 / 2.59e+05
+   N=    2048  bypass 0.463 s  mitm 0.014 s  ratio 33.02  work 1.68e+07 / 7.23e+05
+   N=    4096  bypass 1.2 s  mitm 0.039 s  ratio 30.90  work 4.43e+07 / 1.93e+06
+   N=    8192  bypass 3.33 s  mitm 0.118 s  ratio 28.24  work 1.27e+08 / 5.58e+06
+   N=   16384  bypass 9.01 s  mitm 0.343 s  ratio 26.28  work 3.48e+08 / 1.53e+07
+   N=   32768  bypass 25 s  mitm 1.06 s  ratio 23.66  work 9.86e+08 / 4.36e+07
+5|prob|0.001: N up to 65536, ratio at the last N 24.79, mitm faster from N = 64, bypass faster from N = None; exponents (N [8192, 65536]): t_bypass 1.45, t_mitm 1.56, work_bypass 1.47, work_mitm 1.48
+   N=      64  bypass 0.0011 s  mitm 3.75e-05 s  ratio 29.33  work 3.94e+04 / 1.45e+03
+   N=     128  bypass 0.00267 s  mitm 5.93e-05 s  ratio 45.13  work 8.42e+04 / 3.2e+03
+   N=     256  bypass 0.00841 s  mitm 0.000125 s  ratio 67.41  work 2.76e+05 / 9.95e+03
+   N=     512  bypass 0.0217 s  mitm 0.000369 s  ratio 59.01  work 7.45e+05 / 3.02e+04
+   N=    1024  bypass 0.0533 s  mitm 0.0013 s  ratio 41.00  work 1.88e+06 / 7.64e+04
+   N=    2048  bypass 0.144 s  mitm 0.00399 s  ratio 35.96  work 5.28e+06 / 2.12e+05
+   N=    4096  bypass 0.39 s  mitm 0.0114 s  ratio 34.06  work 1.46e+07 / 5.84e+05
+   N=    8192  bypass 0.992 s  mitm 0.0322 s  ratio 30.85  work 3.92e+07 / 1.59e+06
+   N=   16384  bypass 2.7 s  mitm 0.0926 s  ratio 29.18  work 1.07e+08 / 4.38e+06
+   N=   32768  bypass 7.44 s  mitm 0.269 s  ratio 27.67  work 2.99e+08 / 1.23e+07
+   N=   65536  bypass 20.4 s  mitm 0.821 s  ratio 24.79  work 8.34e+08 / 3.44e+07
+5|prob|0.5: N up to 131072, ratio at the last N 28.09, mitm faster from N = 64, bypass faster from N = None; exponents (N [16384, 131072]): t_bypass 1.53, t_mitm 1.61, work_bypass 1.56, work_mitm 1.56
+   N=      64  bypass 0.000109 s  mitm 1.69e-05 s  ratio 6.43  work 4.23e+03 / 190
+   N=     128  bypass 0.000316 s  mitm 2.61e-05 s  ratio 12.08  work 1.05e+04 / 511
+   N=     256  bypass 0.000666 s  mitm 3.39e-05 s  ratio 19.61  work 2.16e+04 / 862
+   N=     512  bypass 0.00218 s  mitm 6.74e-05 s  ratio 32.32  work 7.45e+04 / 2.85e+03
+   N=    1024  bypass 0.00425 s  mitm 0.000104 s  ratio 41.08  work 1.49e+05 / 5.78e+03
+   N=    2048  bypass 0.0191 s  mitm 0.000355 s  ratio 53.60  work 7.07e+05 / 2.6e+04
+   N=    4096  bypass 0.0433 s  mitm 0.00107 s  ratio 40.26  work 1.63e+06 / 5.98e+04
+   N=    8192  bypass 0.169 s  mitm 0.00477 s  ratio 35.50  work 6.63e+06 / 2.45e+05
+   N=   16384  bypass 0.207 s  mitm 0.0062 s  ratio 33.39  work 8.44e+06 / 3.11e+05
+   N=   32768  bypass 1.07 s  mitm 0.0336 s  ratio 31.71  work 4.35e+07 / 1.64e+06
+   N=   65536  bypass 1.92 s  mitm 0.0637 s  ratio 30.09  work 8.13e+07 / 3.03e+06
+   N=  131072  bypass 5.86 s  mitm 0.209 s  ratio 28.09  work 2.51e+08 / 9.41e+06
+p agreement: {'n_agree': 32768, 'max_rel_above': 1.2447888727509157e-06, 'first_n_above_1e9': 65536, 'worst': {'k': 4, 'stat': 'prob', 'level': 0.001, 'n': 4194304, 'rel': 1.2447888727509157e-06}, 'pairs': 522, 'max_rel_by': {'4|chisq': 1.189255657085107e-08, '4|prob': 1.2447888727509157e-06, '5|chisq': 4.469244040151034e-10, '5|prob': 1.115387002564123e-09}, 'mitm_memory_stops': [{'k': 4, 'stat': 'chisq', 'level': 1e-08, 'seed': 0, 'n': 8388608, 't_mitm': 10.5335, 'bound_how': 'chernoff', 't_bypass': 7.35181, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 0.001, 'seed': 0, 'n': 131072, 't_mitm': 2.97852, 'bound_how': 'fourier', 't_bypass': 20.4585, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 1e-08, 'seed': 0, 'n': 65536, 't_mitm': 3.16357, 'bound_how': 'chernoff', 't_bypass': 24.5366, 'bypass_status': 'ok'}, {'k': 4, 'stat': 'chisq', 'level': 1e-08, 'seed': 1, 'n': 8388608, 't_mitm': 10.8044, 'bound_how': 'chernoff', 't_bypass': 7.46284, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 0.5, 'seed': 1, 'n': 524288, 't_mitm': 4.11187, 'bound_how': 'fourier', 't_bypass': 29.555, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 0.001, 'seed': 1, 'n': 131072, 't_mitm': 3.02857, 'bound_how': 'fourier', 't_bypass': 20.7418, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 1e-08, 'seed': 1, 'n': 65536, 't_mitm': 3.15401, 'bound_how': 'chernoff', 't_bypass': 24.3031, 'bypass_status': 'ok'}, {'k': 4, 'stat': 'chisq', 'level': 1e-08, 'seed': 2, 'n': 8388608, 't_mitm': 10.8319, 'bound_how': 'chernoff', 't_bypass': 7.4504, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 0.001, 'seed': 2, 'n': 131072, 't_mitm': 3.07112, 'bound_how': 'fourier', 't_bypass': 20.8003, 'bypass_status': 'ok'}, {'k': 5, 'stat': 'chisq', 'level': 1e-08, 'seed': 2, 'n': 65536, 't_mitm': 3.14153, 'bound_how': 'chernoff', 't_bypass': 24.2364, 'bypass_status': 'ok'}]}
+== part b
+2x6|chisq|1e-30|0 (both): N up to 4096, exponents (N [512, 4096]): t 1.74, entries 1.68, nodes 0.58, trans 1.06, work 1.67; stops: [(8192, 'memory limit')]
+   N=     64  t 5.5e-05 s  entries 1.2e+03 (max 711)  nodes 46  trans 322  work 3.03e+03
+   N=    128  t 0.000139 s  entries 4.62e+03 (max 2.24e+03)  nodes 79  trans 1.01e+03  work 1.16e+04
+   N=    256  t 0.00249 s  entries 6.37e+04 (max 4.46e+04)  nodes 171  trans 4.78e+03  work 1.39e+05
+   N=    512  t 0.0149 s  entries 3.52e+05 (max 1.95e+05)  nodes 292  trans 1.57e+04  work 7.26e+05
+   N=   1024  t 0.0644 s  entries 1.45e+06 (max 8.57e+05)  nodes 457  trans 3.57e+04  work 2.99e+06
+   N=   2048  t 0.195 s  entries 4.29e+06 (max 2.51e+06)  nodes 693  trans 7.28e+04  work 8.73e+06
+   N=   4096  t 0.574 s  entries 1.19e+07 (max 6.92e+06)  nodes 971  trans 1.44e+05  work 2.4e+07
+2x6|chisq|1e-30|2 (no upper bound): N up to 4096, exponents (N [512, 4096]): t 1.74, entries 1.68, nodes 0.58, trans 1.06, work 1.67; stops: [(8192, 'memory limit')]
+   N=     64  t 5.39e-05 s  entries 1.24e+03 (max 752)  nodes 46  trans 322  work 3.11e+03
+   N=    128  t 0.000141 s  entries 4.62e+03 (max 2.24e+03)  nodes 79  trans 1.01e+03  work 1.16e+04
+   N=    256  t 0.00269 s  entries 7.05e+04 (max 5.46e+04)  nodes 171  trans 4.78e+03  work 1.58e+05
+   N=    512  t 0.015 s  entries 3.52e+05 (max 1.95e+05)  nodes 292  trans 1.57e+04  work 7.26e+05
+   N=   1024  t 0.0643 s  entries 1.45e+06 (max 8.57e+05)  nodes 457  trans 3.57e+04  work 2.99e+06
+   N=   2048  t 0.195 s  entries 4.29e+06 (max 2.51e+06)  nodes 693  trans 7.28e+04  work 8.73e+06
+   N=   4096  t 0.577 s  entries 1.19e+07 (max 6.92e+06)  nodes 971  trans 1.44e+05  work 2.4e+07
+2x6|chisq|1e-08|0 (both): N up to 16384, exponents (N [2048, 16384]): t 1.56, entries 1.52, nodes 0.50, trans 1.00, work 1.50; stops: [(32768, 'memory limit')]
+   N=     64  t 5.35e-05 s  entries 1.2e+03 (max 711)  nodes 46  trans 322  work 3.03e+03
+   N=    128  t 0.000137 s  entries 4.62e+03 (max 2.24e+03)  nodes 79  trans 1.01e+03  work 1.16e+04
+   N=    256  t 0.00117 s  entries 3.1e+04 (max 1.93e+04)  nodes 133  trans 2.82e+03  work 6.72e+04
+   N=    512  t 0.00367 s  entries 8.84e+04 (max 4.74e+04)  nodes 189  trans 5.49e+03  work 1.87e+05
+   N=   1024  t 0.0103 s  entries 2.41e+05 (max 1.41e+05)  nodes 269  trans 1.08e+04  work 5.08e+05
+   N=   2048  t 0.031 s  entries 6.83e+05 (max 4.05e+05)  nodes 382  trans 2.21e+04  work 1.44e+06
+   N=   4096  t 0.0882 s  entries 1.98e+06 (max 1.16e+06)  nodes 536  trans 4.35e+04  work 4.04e+06
+   N=   8192  t 0.261 s  entries 5.65e+06 (max 3.32e+06)  nodes 758  trans 8.76e+04  work 1.15e+07
+   N=  16384  t 0.789 s  entries 1.6e+07 (max 9.33e+06)  nodes 1.07e+03  trans 1.75e+05  work 3.23e+07
+2x6|chisq|1e-08|2 (no upper bound): N up to 16384, exponents (N [2048, 16384]): t 1.56, entries 1.52, nodes 0.50, trans 1.00, work 1.50; stops: [(32768, 'memory limit')]
+   N=     64  t 5.44e-05 s  entries 1.24e+03 (max 752)  nodes 46  trans 322  work 3.11e+03
+   N=    128  t 0.00014 s  entries 4.62e+03 (max 2.24e+03)  nodes 79  trans 1.01e+03  work 1.16e+04
+   N=    256  t 0.00118 s  entries 3.1e+04 (max 1.93e+04)  nodes 133  trans 2.82e+03  work 6.72e+04
+   N=    512  t 0.00371 s  entries 8.84e+04 (max 4.74e+04)  nodes 189  trans 5.49e+03  work 1.87e+05
+   N=   1024  t 0.0103 s  entries 2.41e+05 (max 1.41e+05)  nodes 269  trans 1.08e+04  work 5.08e+05
+   N=   2048  t 0.0309 s  entries 6.83e+05 (max 4.05e+05)  nodes 382  trans 2.21e+04  work 1.44e+06
+   N=   4096  t 0.0875 s  entries 1.98e+06 (max 1.16e+06)  nodes 536  trans 4.35e+04  work 4.04e+06
+   N=   8192  t 0.26 s  entries 5.65e+06 (max 3.32e+06)  nodes 758  trans 8.76e+04  work 1.15e+07
+   N=  16384  t 0.784 s  entries 1.6e+07 (max 9.33e+06)  nodes 1.07e+03  trans 1.75e+05  work 3.23e+07
+2x6|chisq|0.001|0 (both): N up to 32768, exponents (N [4096, 32768]): t 1.57, entries 1.51, nodes 0.50, trans 1.01, work 1.50; stops: [(65536, 'memory limit')]
+   N=     64  t 4.68e-05 s  entries 981 (max 581)  nodes 42  trans 268  work 2.43e+03
+   N=    128  t 9.28e-05 s  entries 2.53e+03 (max 1.23e+03)  nodes 66  trans 665  work 6.5e+03
+   N=    256  t 0.000254 s  entries 9.53e+03 (max 5.58e+03)  nodes 94  trans 1.28e+03  work 2.21e+04
+   N=    512  t 0.00096 s  entries 2.64e+04 (max 1.4e+04)  nodes 130  trans 2.44e+03  work 5.72e+04
+   N=   1024  t 0.0032 s  entries 7.69e+04 (max 4.39e+04)  nodes 183  trans 5.01e+03  work 1.64e+05
+   N=   2048  t 0.00961 s  entries 2.23e+05 (max 1.32e+05)  nodes 260  trans 1.02e+04  work 4.67e+05
+   N=   4096  t 0.0254 s  entries 5.91e+05 (max 3.42e+05)  nodes 360  trans 1.94e+04  work 1.22e+06
+   N=   8192  t 0.0746 s  entries 1.67e+06 (max 9.71e+05)  nodes 504  trans 3.88e+04  work 3.42e+06
+   N=  16384  t 0.22 s  entries 4.75e+06 (max 2.76e+06)  nodes 715  trans 7.79e+04  work 9.65e+06
+   N=  32768  t 0.67 s  entries 1.37e+07 (max 7.99e+06)  nodes 1.02e+03  trans 1.58e+05  work 2.77e+07
+2x6|chisq|0.001|1 (no lower bound): N up to 4096, exponents (N [512, 4096]): t 2.09, entries 1.99, nodes 1.00, trans 1.99, work 1.99; stops: [(8192, 'memory limit')]
+   N=     64  t 6.21e-05 s  entries 1.58e+03 (max 1.09e+03)  nodes 52  trans 393  work 3.95e+03
+   N=    128  t 0.000166 s  entries 5.98e+03 (max 4.4e+03)  nodes 95  trans 1.45e+03  work 1.5e+04
+   N=    256  t 0.00165 s  entries 3.88e+04 (max 3.34e+04)  nodes 181  trans 5.51e+03  work 1.03e+05
+   N=    512  t 0.00925 s  entries 2.33e+05 (max 2.16e+05)  nodes 364  trans 2.18e+04  work 5.11e+05
+   N=   1024  t 0.0382 s  entries 9.47e+05 (max 8.92e+05)  nodes 712  trans 8.65e+04  work 2.07e+06
+   N=   2048  t 0.169 s  entries 3.92e+06 (max 3.74e+06)  nodes 1.46e+03  trans 3.43e+05  work 8.44e+06
+   N=   4096  t 0.706 s  entries 1.44e+07 (max 1.38e+07)  nodes 2.91e+03  trans 1.37e+06  work 3.16e+07
+2x6|chisq|0.001|2 (no upper bound): N up to 32768, exponents (N [4096, 32768]): t 1.57, entries 1.51, nodes 0.50, trans 1.01, work 1.50; stops: [(65536, 'memory limit')]
+   N=     64  t 4.8e-05 s  entries 981 (max 581)  nodes 42  trans 268  work 2.43e+03
+   N=    128  t 9.87e-05 s  entries 2.53e+03 (max 1.23e+03)  nodes 66  trans 665  work 6.5e+03
+   N=    256  t 0.000252 s  entries 9.53e+03 (max 5.58e+03)  nodes 94  trans 1.28e+03  work 2.21e+04
+   N=    512  t 0.000955 s  entries 2.64e+04 (max 1.4e+04)  nodes 130  trans 2.44e+03  work 5.72e+04
+   N=   1024  t 0.0032 s  entries 7.69e+04 (max 4.39e+04)  nodes 183  trans 5.01e+03  work 1.64e+05
+   N=   2048  t 0.00962 s  entries 2.23e+05 (max 1.32e+05)  nodes 260  trans 1.02e+04  work 4.67e+05
+   N=   4096  t 0.0253 s  entries 5.91e+05 (max 3.42e+05)  nodes 360  trans 1.94e+04  work 1.22e+06
+   N=   8192  t 0.0747 s  entries 1.67e+06 (max 9.71e+05)  nodes 504  trans 3.88e+04  work 3.42e+06
+   N=  16384  t 0.22 s  entries 4.75e+06 (max 2.76e+06)  nodes 715  trans 7.79e+04  work 9.65e+06
+   N=  32768  t 0.666 s  entries 1.37e+07 (max 7.99e+06)  nodes 1.02e+03  trans 1.58e+05  work 2.77e+07
+2x6|chisq|0.001|3 (neither): N up to 4096, exponents (N [512, 4096]): t 2.08, entries 1.99, nodes 1.00, trans 1.99, work 1.99; stops: [(8192, 'memory limit')]
+   N=     64  t 6.36e-05 s  entries 1.58e+03 (max 1.09e+03)  nodes 52  trans 393  work 3.95e+03
+   N=    128  t 0.00017 s  entries 5.98e+03 (max 4.4e+03)  nodes 95  trans 1.45e+03  work 1.5e+04
+   N=    256  t 0.00165 s  entries 3.88e+04 (max 3.34e+04)  nodes 181  trans 5.51e+03  work 1.03e+05
+   N=    512  t 0.00924 s  entries 2.33e+05 (max 2.16e+05)  nodes 364  trans 2.18e+04  work 5.11e+05
+   N=   1024  t 0.0385 s  entries 9.47e+05 (max 8.92e+05)  nodes 712  trans 8.65e+04  work 2.07e+06
+   N=   2048  t 0.167 s  entries 3.92e+06 (max 3.74e+06)  nodes 1.46e+03  trans 3.43e+05  work 8.44e+06
+   N=   4096  t 0.69 s  entries 1.44e+07 (max 1.38e+07)  nodes 2.91e+03  trans 1.37e+06  work 3.16e+07
+2x6|chisq|0.5|0 (both): N up to 131072, exponents (N [16384, 131072]): t 1.55, entries 1.50, nodes 0.50, trans 1.00, work 1.49; stops: [(262144, 'memory limit')]
+   N=     64  t 2.03e-05 s  entries 90 (max 38)  nodes 21  trans 57  work 283
+   N=    128  t 3.14e-05 s  entries 230 (max 96)  nodes 33  trans 127  work 724
+   N=    256  t 3.68e-05 s  entries 397 (max 201)  nodes 34  trans 146  work 1.08e+03
+   N=    512  t 9.11e-05 s  entries 2.26e+03 (max 1.21e+03)  nodes 58  trans 469  work 5.44e+03
+   N=   1024  t 0.000216 s  entries 7.65e+03 (max 4.16e+03)  nodes 87  trans 1.08e+03  work 1.75e+04
+   N=   2048  t 0.000999 s  entries 2.71e+04 (max 1.49e+04)  nodes 129  trans 2.48e+03  work 5.88e+04
+   N=   4096  t 0.00305 s  entries 7.41e+04 (max 4.19e+04)  nodes 180  trans 4.84e+03  work 1.57e+05
+   N=   8192  t 0.00865 s  entries 2.01e+05 (max 1.16e+05)  nodes 250  trans 9.45e+03  work 4.21e+05
+   N=  16384  t 0.0204 s  entries 4.66e+05 (max 2.67e+05)  nodes 332  trans 1.66e+04  work 9.63e+05
+   N=  32768  t 0.0551 s  entries 1.23e+06 (max 7.14e+05)  nodes 458  trans 3.17e+04  work 2.52e+06
+   N=  65536  t 0.12 s  entries 2.64e+06 (max 1.52e+06)  nodes 588  trans 5.27e+04  work 5.38e+06
+   N= 131072  t 0.559 s  entries 1.17e+07 (max 6.83e+06)  nodes 967  trans 1.42e+05  work 2.37e+07
+2x6|chisq|0.5|1 (no lower bound): N up to 16384, exponents (N [2048, 16384]): t 2.02, entries 1.90, nodes 0.99, trans 2.00, work 1.95; stops: [(32768, 'memory limit')]
+   N=     64  t 3.98e-05 s  entries 107 (max 62)  nodes 52  trans 392  work 915
+   N=    128  t 9.58e-05 s  entries 709 (max 378)  nodes 95  trans 1.45e+03  work 4.44e+03
+   N=    256  t 0.000239 s  entries 721 (max 538)  nodes 181  trans 5.5e+03  work 1.18e+04
+   N=    512  t 0.00104 s  entries 1.29e+04 (max 6.36e+03)  nodes 364  trans 2.18e+04  work 6.95e+04
+   N=   1024  t 0.00489 s  entries 6.12e+04 (max 3.7e+04)  nodes 712  trans 8.65e+04  work 2.97e+05
+   N=   2048  t 0.0222 s  entries 3.08e+05 (max 2.05e+05)  nodes 1.46e+03  trans 3.43e+05  work 1.31e+06
+   N=   4096  t 0.0902 s  entries 1.22e+06 (max 8.34e+05)  nodes 2.91e+03  trans 1.37e+06  work 5.19e+06
+   N=   8192  t 0.37 s  entries 4.7e+06 (max 3.23e+06)  nodes 5.8e+03  trans 5.49e+06  work 2.04e+07
+   N=  16384  t 1.47 s  entries 1.6e+07 (max 1.02e+07)  nodes 1.16e+04  trans 2.2e+07  work 7.59e+07
+2x6|chisq|0.5|2 (no upper bound): N up to 131072, exponents (N [16384, 131072]): t 1.56, entries 1.50, nodes 0.50, trans 1.00, work 1.49; stops: [(262144, 'memory limit')]
+   N=     64  t 2.01e-05 s  entries 90 (max 38)  nodes 21  trans 57  work 283
+   N=    128  t 3.21e-05 s  entries 230 (max 96)  nodes 33  trans 127  work 724
+   N=    256  t 3.79e-05 s  entries 397 (max 201)  nodes 34  trans 146  work 1.08e+03
+   N=    512  t 9.32e-05 s  entries 2.26e+03 (max 1.21e+03)  nodes 58  trans 469  work 5.44e+03
+   N=   1024  t 0.000217 s  entries 7.65e+03 (max 4.16e+03)  nodes 87  trans 1.08e+03  work 1.75e+04
+   N=   2048  t 0.00105 s  entries 2.71e+04 (max 1.49e+04)  nodes 129  trans 2.48e+03  work 5.88e+04
+   N=   4096  t 0.00308 s  entries 7.41e+04 (max 4.19e+04)  nodes 180  trans 4.84e+03  work 1.57e+05
+   N=   8192  t 0.00858 s  entries 2.01e+05 (max 1.16e+05)  nodes 250  trans 9.45e+03  work 4.21e+05
+   N=  16384  t 0.0202 s  entries 4.66e+05 (max 2.67e+05)  nodes 332  trans 1.66e+04  work 9.63e+05
+   N=  32768  t 0.0551 s  entries 1.23e+06 (max 7.14e+05)  nodes 458  trans 3.17e+04  work 2.52e+06
+   N=  65536  t 0.118 s  entries 2.64e+06 (max 1.52e+06)  nodes 588  trans 5.27e+04  work 5.38e+06
+   N= 131072  t 0.57 s  entries 1.17e+07 (max 6.83e+06)  nodes 967  trans 1.42e+05  work 2.37e+07
+2x6|chisq|0.5|3 (neither): N up to 16384, exponents (N [2048, 16384]): t 2.02, entries 1.90, nodes 0.99, trans 2.00, work 1.95; stops: [(32768, 'memory limit')]
+   N=     64  t 4.16e-05 s  entries 107 (max 62)  nodes 52  trans 392  work 915
+   N=    128  t 0.000103 s  entries 709 (max 378)  nodes 95  trans 1.45e+03  work 4.44e+03
+   N=    256  t 0.000245 s  entries 721 (max 538)  nodes 181  trans 5.5e+03  work 1.18e+04
+   N=    512  t 0.00107 s  entries 1.29e+04 (max 6.36e+03)  nodes 364  trans 2.18e+04  work 6.95e+04
+   N=   1024  t 0.00496 s  entries 6.12e+04 (max 3.7e+04)  nodes 712  trans 8.65e+04  work 2.97e+05
+   N=   2048  t 0.0222 s  entries 3.08e+05 (max 2.05e+05)  nodes 1.46e+03  trans 3.43e+05  work 1.31e+06
+   N=   4096  t 0.0896 s  entries 1.22e+06 (max 8.34e+05)  nodes 2.91e+03  trans 1.37e+06  work 5.19e+06
+   N=   8192  t 0.373 s  entries 4.7e+06 (max 3.23e+06)  nodes 5.8e+03  trans 5.49e+06  work 2.04e+07
+   N=  16384  t 1.47 s  entries 1.6e+07 (max 1.02e+07)  nodes 1.16e+04  trans 2.2e+07  work 7.59e+07
+2x6|prob|1e-30|0 (both): N up to 4096, exponents (N [512, 4096]): t 1.71, entries 1.64, nodes 0.57, trans 1.07, work 1.63; stops: [(8192, 'memory limit')]
+   N=     64  t 5.62e-05 s  entries 1.23e+03 (max 766)  nodes 46  trans 324  work 3.07e+03
+   N=    128  t 0.000145 s  entries 4.9e+03 (max 2.35e+03)  nodes 80  trans 1.02e+03  work 1.19e+04
+   N=    256  t 0.00271 s  entries 6.81e+04 (max 5.24e+04)  nodes 172  trans 4.83e+03  work 1.52e+05
+   N=    512  t 0.0157 s  entries 3.79e+05 (max 2.14e+05)  nodes 299  trans 1.52e+04  work 7.82e+05
+   N=   1024  t 0.0634 s  entries 1.46e+06 (max 8.76e+05)  nodes 467  trans 3.54e+04  work 2.99e+06
+   N=   2048  t 0.191 s  entries 4.24e+06 (max 2.54e+06)  nodes 695  trans 7.2e+04  work 8.62e+06
+   N=   4096  t 0.567 s  entries 1.18e+07 (max 6.95e+06)  nodes 972  trans 1.43e+05  work 2.39e+07
+2x6|prob|1e-30|2 (no upper bound): N up to 4096, exponents (N [512, 4096]): t 1.71, entries 1.64, nodes 0.57, trans 1.07, work 1.63; stops: [(8192, 'memory limit')]
+   N=     64  t 5.54e-05 s  entries 1.25e+03 (max 784)  nodes 46  trans 324  work 3.11e+03
+   N=    128  t 0.000143 s  entries 4.9e+03 (max 2.35e+03)  nodes 80  trans 1.02e+03  work 1.19e+04
+   N=    256  t 0.00278 s  entries 7.05e+04 (max 5.96e+04)  nodes 172  trans 4.83e+03  work 1.58e+05
+   N=    512  t 0.0158 s  entries 3.79e+05 (max 2.14e+05)  nodes 299  trans 1.52e+04  work 7.82e+05
+   N=   1024  t 0.0634 s  entries 1.46e+06 (max 8.76e+05)  nodes 467  trans 3.54e+04  work 2.99e+06
+   N=   2048  t 0.19 s  entries 4.24e+06 (max 2.54e+06)  nodes 695  trans 7.2e+04  work 8.62e+06
+   N=   4096  t 0.564 s  entries 1.18e+07 (max 6.95e+06)  nodes 972  trans 1.43e+05  work 2.39e+07
+2x6|prob|1e-08|0 (both): N up to 16384, exponents (N [2048, 16384]): t 1.55, entries 1.50, nodes 0.49, trans 1.00, work 1.49; stops: [(32768, 'memory limit')]
+   N=     64  t 5.57e-05 s  entries 1.23e+03 (max 766)  nodes 46  trans 324  work 3.07e+03
+   N=    128  t 0.000141 s  entries 4.9e+03 (max 2.35e+03)  nodes 80  trans 1.02e+03  work 1.19e+04
+   N=    256  t 0.00125 s  entries 3.02e+04 (max 2.01e+04)  nodes 132  trans 2.75e+03  work 6.56e+04
+   N=    512  t 0.00376 s  entries 8.89e+04 (max 4.84e+04)  nodes 189  trans 5.47e+03  work 1.88e+05
+   N=   1024  t 0.0105 s  entries 2.47e+05 (max 1.43e+05)  nodes 270  trans 1.09e+04  work 5.16e+05
+   N=   2048  t 0.0308 s  entries 7.16e+05 (max 4.07e+05)  nodes 383  trans 2.21e+04  work 1.47e+06
+   N=   4096  t 0.0895 s  entries 1.97e+06 (max 1.16e+06)  nodes 537  trans 4.34e+04  work 4.04e+06
+   N=   8192  t 0.26 s  entries 5.66e+06 (max 3.32e+06)  nodes 758  trans 8.76e+04  work 1.15e+07
+   N=  16384  t 0.783 s  entries 1.6e+07 (max 9.33e+06)  nodes 1.07e+03  trans 1.75e+05  work 3.23e+07
+2x6|prob|1e-08|2 (no upper bound): N up to 16384, exponents (N [2048, 16384]): t 1.56, entries 1.50, nodes 0.49, trans 1.00, work 1.49; stops: [(32768, 'memory limit')]
+   N=     64  t 5.61e-05 s  entries 1.25e+03 (max 784)  nodes 46  trans 324  work 3.11e+03
+   N=    128  t 0.000144 s  entries 4.9e+03 (max 2.35e+03)  nodes 80  trans 1.02e+03  work 1.19e+04
+   N=    256  t 0.00124 s  entries 3.02e+04 (max 2.01e+04)  nodes 132  trans 2.75e+03  work 6.56e+04
+   N=    512  t 0.00375 s  entries 8.89e+04 (max 4.84e+04)  nodes 189  trans 5.47e+03  work 1.88e+05
+   N=   1024  t 0.0106 s  entries 2.47e+05 (max 1.43e+05)  nodes 270  trans 1.09e+04  work 5.16e+05
+   N=   2048  t 0.0307 s  entries 7.16e+05 (max 4.07e+05)  nodes 383  trans 2.21e+04  work 1.47e+06
+   N=   4096  t 0.088 s  entries 1.97e+06 (max 1.16e+06)  nodes 537  trans 4.34e+04  work 4.04e+06
+   N=   8192  t 0.263 s  entries 5.66e+06 (max 3.32e+06)  nodes 758  trans 8.76e+04  work 1.15e+07
+   N=  16384  t 0.778 s  entries 1.6e+07 (max 9.33e+06)  nodes 1.07e+03  trans 1.75e+05  work 3.23e+07
+2x6|prob|0.001|0 (both): N up to 32768, exponents (N [4096, 32768]): t 1.57, entries 1.51, nodes 0.50, trans 1.01, work 1.50; stops: [(65536, 'memory limit')]
+   N=     64  t 4.87e-05 s  entries 874 (max 516)  nodes 41  trans 264  work 2.29e+03
+   N=    128  t 9.67e-05 s  entries 2.68e+03 (max 1.27e+03)  nodes 66  trans 668  work 6.81e+03
+   N=    256  t 0.000248 s  entries 9.73e+03 (max 5.79e+03)  nodes 93  trans 1.26e+03  work 2.2e+04
+   N=    512  t 0.000984 s  entries 2.65e+04 (max 1.41e+04)  nodes 129  trans 2.46e+03  work 5.74e+04
+   N=   1024  t 0.00317 s  entries 7.67e+04 (max 4.39e+04)  nodes 183  trans 5e+03  work 1.64e+05
+   N=   2048  t 0.00948 s  entries 2.23e+05 (max 1.32e+05)  nodes 260  trans 1.01e+04  work 4.66e+05
+   N=   4096  t 0.0257 s  entries 5.91e+05 (max 3.42e+05)  nodes 360  trans 1.94e+04  work 1.22e+06
+   N=   8192  t 0.0742 s  entries 1.67e+06 (max 9.71e+05)  nodes 504  trans 3.88e+04  work 3.42e+06
+   N=  16384  t 0.217 s  entries 4.75e+06 (max 2.76e+06)  nodes 715  trans 7.79e+04  work 9.65e+06
+   N=  32768  t 0.669 s  entries 1.37e+07 (max 7.99e+06)  nodes 1.02e+03  trans 1.58e+05  work 2.77e+07
+2x6|prob|0.001|1 (no lower bound): N up to 4096, exponents (N [512, 4096]): t 2.09, entries 2.00, nodes 1.00, trans 1.99, work 1.99; stops: [(8192, 'memory limit')]
+   N=     64  t 6.18e-05 s  entries 1.56e+03 (max 1.16e+03)  nodes 52  trans 393  work 3.91e+03
+   N=    128  t 0.000171 s  entries 6.2e+03 (max 4.56e+03)  nodes 95  trans 1.45e+03  work 1.53e+04
+   N=    256  t 0.00205 s  entries 5.33e+04 (max 4.78e+04)  nodes 181  trans 5.51e+03  work 1.19e+05
+   N=    512  t 0.0091 s  entries 2.3e+05 (max 2.13e+05)  nodes 364  trans 2.18e+04  work 5.07e+05
+   N=   1024  t 0.0382 s  entries 9.44e+05 (max 8.89e+05)  nodes 712  trans 8.65e+04  work 2.06e+06
+   N=   2048  t 0.166 s  entries 3.92e+06 (max 3.74e+06)  nodes 1.46e+03  trans 3.43e+05  work 8.43e+06
+   N=   4096  t 0.692 s  entries 1.44e+07 (max 1.38e+07)  nodes 2.91e+03  trans 1.37e+06  work 3.16e+07
+2x6|prob|0.001|2 (no upper bound): N up to 32768, exponents (N [4096, 32768]): t 1.56, entries 1.51, nodes 0.50, trans 1.01, work 1.50; stops: [(65536, 'memory limit')]
+   N=     64  t 4.81e-05 s  entries 874 (max 516)  nodes 41  trans 264  work 2.29e+03
+   N=    128  t 9.72e-05 s  entries 2.68e+03 (max 1.27e+03)  nodes 66  trans 668  work 6.81e+03
+   N=    256  t 0.000244 s  entries 9.73e+03 (max 5.79e+03)  nodes 93  trans 1.26e+03  work 2.2e+04
+   N=    512  t 0.000977 s  entries 2.65e+04 (max 1.41e+04)  nodes 129  trans 2.46e+03  work 5.74e+04
+   N=   1024  t 0.0032 s  entries 7.67e+04 (max 4.39e+04)  nodes 183  trans 5e+03  work 1.64e+05
+   N=   2048  t 0.00939 s  entries 2.23e+05 (max 1.32e+05)  nodes 260  trans 1.01e+04  work 4.66e+05
+   N=   4096  t 0.0255 s  entries 5.91e+05 (max 3.42e+05)  nodes 360  trans 1.94e+04  work 1.22e+06
+   N=   8192  t 0.0747 s  entries 1.67e+06 (max 9.71e+05)  nodes 504  trans 3.88e+04  work 3.42e+06
+   N=  16384  t 0.214 s  entries 4.75e+06 (max 2.76e+06)  nodes 715  trans 7.79e+04  work 9.65e+06
+   N=  32768  t 0.661 s  entries 1.37e+07 (max 7.99e+06)  nodes 1.02e+03  trans 1.58e+05  work 2.77e+07
+2x6|prob|0.001|3 (neither): N up to 4096, exponents (N [512, 4096]): t 2.10, entries 2.00, nodes 1.00, trans 1.99, work 1.99; stops: [(8192, 'memory limit')]
+   N=     64  t 6.21e-05 s  entries 1.56e+03 (max 1.16e+03)  nodes 52  trans 393  work 3.91e+03
+   N=    128  t 0.000173 s  entries 6.2e+03 (max 4.56e+03)  nodes 95  trans 1.45e+03  work 1.53e+04
+   N=    256  t 0.00201 s  entries 5.33e+04 (max 4.78e+04)  nodes 181  trans 5.51e+03  work 1.19e+05
+   N=    512  t 0.00912 s  entries 2.3e+05 (max 2.13e+05)  nodes 364  trans 2.18e+04  work 5.07e+05
+   N=   1024  t 0.0369 s  entries 9.44e+05 (max 8.89e+05)  nodes 712  trans 8.65e+04  work 2.06e+06
+   N=   2048  t 0.169 s  entries 3.92e+06 (max 3.74e+06)  nodes 1.46e+03  trans 3.43e+05  work 8.43e+06
+   N=   4096  t 0.699 s  entries 1.44e+07 (max 1.38e+07)  nodes 2.91e+03  trans 1.37e+06  work 3.16e+07
+2x6|prob|0.5|0 (both): N up to 131072, exponents (N [16384, 131072]): t 1.56, entries 1.50, nodes 0.50, trans 1.00, work 1.49; stops: [(262144, 'memory limit')]
+   N=     64  t 2.11e-05 s  entries 90 (max 40)  nodes 21  trans 55  work 281
+   N=    128  t 3.24e-05 s  entries 232 (max 100)  nodes 31  trans 125  work 717
+   N=    256  t 3.75e-05 s  entries 407 (max 208)  nodes 33  trans 147  work 1.08e+03
+   N=    512  t 9.34e-05 s  entries 2.26e+03 (max 1.21e+03)  nodes 58  trans 466  work 5.42e+03
+   N=   1024  t 0.00022 s  entries 7.66e+03 (max 4.16e+03)  nodes 87  trans 1.08e+03  work 1.75e+04
+   N=   2048  t 0.00101 s  entries 2.71e+04 (max 1.49e+04)  nodes 129  trans 2.48e+03  work 5.88e+04
+   N=   4096  t 0.00312 s  entries 7.41e+04 (max 4.19e+04)  nodes 180  trans 4.85e+03  work 1.57e+05
+   N=   8192  t 0.00865 s  entries 2.01e+05 (max 1.16e+05)  nodes 250  trans 9.45e+03  work 4.21e+05
+   N=  16384  t 0.0203 s  entries 4.66e+05 (max 2.67e+05)  nodes 332  trans 1.66e+04  work 9.63e+05
+   N=  32768  t 0.0546 s  entries 1.23e+06 (max 7.14e+05)  nodes 458  trans 3.17e+04  work 2.52e+06
+   N=  65536  t 0.121 s  entries 2.63e+06 (max 1.52e+06)  nodes 588  trans 5.27e+04  work 5.38e+06
+   N= 131072  t 0.568 s  entries 1.17e+07 (max 6.8e+06)  nodes 967  trans 1.42e+05  work 2.36e+07
+2x6|prob|0.5|1 (no lower bound): N up to 16384, exponents (N [2048, 16384]): t 2.02, entries 1.90, nodes 0.99, trans 2.00, work 1.95; stops: [(32768, 'memory limit')]
+   N=     64  t 4.05e-05 s  entries 105 (max 60)  nodes 52  trans 392  work 914
+   N=    128  t 0.000106 s  entries 721 (max 386)  nodes 95  trans 1.45e+03  work 4.45e+03
+   N=    256  t 0.00025 s  entries 739 (max 553)  nodes 181  trans 5.5e+03  work 1.18e+04
+   N=    512  t 0.00107 s  entries 1.28e+04 (max 6.33e+03)  nodes 364  trans 2.18e+04  work 6.94e+04
+   N=   1024  t 0.00501 s  entries 6.38e+04 (max 3.95e+04)  nodes 712  trans 8.65e+04  work 2.99e+05
+   N=   2048  t 0.0222 s  entries 3.08e+05 (max 2.07e+05)  nodes 1.46e+03  trans 3.43e+05  work 1.31e+06
+   N=   4096  t 0.0894 s  entries 1.23e+06 (max 8.48e+05)  nodes 2.91e+03  trans 1.37e+06  work 5.21e+06
+   N=   8192  t 0.369 s  entries 4.7e+06 (max 3.23e+06)  nodes 5.8e+03  trans 5.49e+06  work 2.04e+07
+   N=  16384  t 1.47 s  entries 1.6e+07 (max 1.02e+07)  nodes 1.16e+04  trans 2.2e+07  work 7.59e+07
+2x6|prob|0.5|2 (no upper bound): N up to 131072, exponents (N [16384, 131072]): t 1.55, entries 1.50, nodes 0.50, trans 1.00, work 1.49; stops: [(262144, 'memory limit')]
+   N=     64  t 2.1e-05 s  entries 90 (max 40)  nodes 21  trans 55  work 281
+   N=    128  t 3.17e-05 s  entries 232 (max 100)  nodes 31  trans 125  work 717
+   N=    256  t 3.9e-05 s  entries 407 (max 208)  nodes 33  trans 147  work 1.08e+03
+   N=    512  t 9.42e-05 s  entries 2.26e+03 (max 1.21e+03)  nodes 58  trans 466  work 5.42e+03
+   N=   1024  t 0.000214 s  entries 7.66e+03 (max 4.16e+03)  nodes 87  trans 1.08e+03  work 1.75e+04
+   N=   2048  t 0.00103 s  entries 2.71e+04 (max 1.49e+04)  nodes 129  trans 2.48e+03  work 5.88e+04
+   N=   4096  t 0.00309 s  entries 7.41e+04 (max 4.19e+04)  nodes 180  trans 4.85e+03  work 1.57e+05
+   N=   8192  t 0.00871 s  entries 2.01e+05 (max 1.16e+05)  nodes 250  trans 9.45e+03  work 4.21e+05
+   N=  16384  t 0.0206 s  entries 4.66e+05 (max 2.67e+05)  nodes 332  trans 1.66e+04  work 9.63e+05
+   N=  32768  t 0.0543 s  entries 1.23e+06 (max 7.14e+05)  nodes 458  trans 3.17e+04  work 2.52e+06
+   N=  65536  t 0.121 s  entries 2.63e+06 (max 1.52e+06)  nodes 588  trans 5.27e+04  work 5.38e+06
+   N= 131072  t 0.566 s  entries 1.17e+07 (max 6.8e+06)  nodes 967  trans 1.42e+05  work 2.36e+07
+2x6|prob|0.5|3 (neither): N up to 16384, exponents (N [2048, 16384]): t 2.02, entries 1.90, nodes 0.99, trans 2.00, work 1.95; stops: [(32768, 'memory limit')]
+   N=     64  t 4.07e-05 s  entries 105 (max 60)  nodes 52  trans 392  work 914
+   N=    128  t 9.92e-05 s  entries 721 (max 386)  nodes 95  trans 1.45e+03  work 4.45e+03
+   N=    256  t 0.000239 s  entries 739 (max 553)  nodes 181  trans 5.5e+03  work 1.18e+04
+   N=    512  t 0.00107 s  entries 1.28e+04 (max 6.33e+03)  nodes 364  trans 2.18e+04  work 6.94e+04
+   N=   1024  t 0.00497 s  entries 6.38e+04 (max 3.95e+04)  nodes 712  trans 8.65e+04  work 2.99e+05
+   N=   2048  t 0.0223 s  entries 3.08e+05 (max 2.07e+05)  nodes 1.46e+03  trans 3.43e+05  work 1.31e+06
+   N=   4096  t 0.0896 s  entries 1.23e+06 (max 8.48e+05)  nodes 2.91e+03  trans 1.37e+06  work 5.21e+06
+   N=   8192  t 0.365 s  entries 4.7e+06 (max 3.23e+06)  nodes 5.8e+03  trans 5.49e+06  work 2.04e+07
+   N=  16384  t 1.49 s  entries 1.6e+07 (max 1.02e+07)  nodes 1.16e+04  trans 2.2e+07  work 7.59e+07
+3x4|chisq|1e-30|0 (both): N up to 512, exponents (N [64, 512]): t 4.54, entries 4.13, nodes 1.94, trans 3.97, work 3.95
+   N=     64  t 0.000698 s  entries 1.8e+03 (max 1.68e+03)  nodes 272  trans 6.77e+03  work 1.95e+04
+   N=    128  t 0.0114 s  entries 1.35e+04 (max 1.32e+04)  nodes 960  trans 8.13e+04  work 2.25e+05
+   N=    256  t 0.24 s  entries 4.06e+05 (max 4.05e+05)  nodes 3.53e+03  trans 1.28e+06  work 3.58e+06
+   N=    512  t 9.04 s  entries 7.97e+06 (max 7.96e+06)  nodes 1.56e+04  trans 2.63e+07  work 7.13e+07
+3x4|chisq|1e-30|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 4.54, entries 4.13, nodes 1.94, trans 3.97, work 3.95
+   N=     64  t 0.000696 s  entries 1.8e+03 (max 1.68e+03)  nodes 272  trans 6.77e+03  work 1.95e+04
+   N=    128  t 0.0113 s  entries 1.35e+04 (max 1.32e+04)  nodes 960  trans 8.13e+04  work 2.25e+05
+   N=    256  t 0.241 s  entries 4.06e+05 (max 4.05e+05)  nodes 3.53e+03  trans 1.28e+06  work 3.58e+06
+   N=    512  t 9.01 s  entries 7.97e+06 (max 7.96e+06)  nodes 1.56e+04  trans 2.63e+07  work 7.13e+07
+3x4|chisq|1e-08|0 (both): N up to 1024, exponents (N [128, 1024]): t 2.82, entries 2.89, nodes 1.28, trans 2.41, work 2.50; stops: [(2048, 'memory limit')]
+   N=     64  t 0.000745 s  entries 1.8e+03 (max 1.68e+03)  nodes 291  trans 7.51e+03  work 2.01e+04
+   N=    128  t 0.0114 s  entries 1.12e+04 (max 1.09e+04)  nodes 960  trans 8.13e+04  work 2.25e+05
+   N=    256  t 0.154 s  entries 2.81e+05 (max 2.8e+05)  nodes 2.97e+03  trans 8.02e+05  work 2.38e+06
+   N=    512  t 0.937 s  entries 1.33e+06 (max 1.32e+06)  nodes 6.99e+03  trans 3.54e+06  work 1.16e+07
+   N=   1024  t 4.19 s  entries 5.26e+06 (max 5.26e+06)  nodes 1.39e+04  trans 1.31e+07  work 4.31e+07
+3x4|chisq|1e-08|2 (no upper bound): N up to 1024, exponents (N [128, 1024]): t 2.82, entries 2.89, nodes 1.28, trans 2.41, work 2.50; stops: [(2048, 'memory limit')]
+   N=     64  t 0.000734 s  entries 1.8e+03 (max 1.68e+03)  nodes 291  trans 7.51e+03  work 2.01e+04
+   N=    128  t 0.0114 s  entries 1.12e+04 (max 1.09e+04)  nodes 960  trans 8.13e+04  work 2.25e+05
+   N=    256  t 0.152 s  entries 2.81e+05 (max 2.8e+05)  nodes 2.97e+03  trans 8.02e+05  work 2.38e+06
+   N=    512  t 0.903 s  entries 1.33e+06 (max 1.32e+06)  nodes 6.99e+03  trans 3.54e+06  work 1.16e+07
+   N=   1024  t 4.25 s  entries 5.26e+06 (max 5.26e+06)  nodes 1.39e+04  trans 1.31e+07  work 4.31e+07
+3x4|chisq|0.001|0 (both): N up to 2048, exponents (N [256, 2048]): t 2.24, entries 2.05, nodes 1.01, trans 2.01, work 2.01; stops: [(4096, 'memory limit')]
+   N=     64  t 0.000671 s  entries 1.8e+03 (max 1.68e+03)  nodes 272  trans 6.77e+03  work 1.95e+04
+   N=    128  t 0.0073 s  entries 1.35e+04 (max 1.32e+04)  nodes 718  trans 4.15e+04  work 1.26e+05
+   N=    256  t 0.0352 s  entries 6.87e+04 (max 6.8e+04)  nodes 1.61e+03  trans 1.81e+05  work 6.02e+05
+   N=    512  t 0.163 s  entries 2.58e+05 (max 2.57e+05)  nodes 3.29e+03  trans 7.09e+05  work 2.35e+06
+   N=   1024  t 0.748 s  entries 1.14e+06 (max 1.14e+06)  nodes 6.66e+03  trans 2.96e+06  work 9.85e+06
+   N=   2048  t 3.79 s  entries 4.76e+06 (max 4.75e+06)  nodes 1.32e+04  trans 1.17e+07  work 3.86e+07
+3x4|chisq|0.001|1 (no lower bound): N up to 256, exponents (N [64, 256]): t 3.83, entries 2.57, nodes 1.89, trans 3.86, work 3.82; stops: [(512, 'memory limit')]
+   N=     64  t 0.00123 s  entries 1.99e+03 (max 1.8e+03)  nodes 348  trans 1.92e+04  work 4.08e+04
+   N=    128  t 0.0189 s  entries 1.42e+04 (max 1.35e+04)  nodes 1.21e+03  trans 2.56e+05  work 5.25e+05
+   N=    256  t 0.249 s  entries 7.06e+04 (max 6.86e+04)  nodes 4.79e+03  trans 4.04e+06  work 8.16e+06
+3x4|chisq|0.001|2 (no upper bound): N up to 2048, exponents (N [256, 2048]): t 2.24, entries 2.05, nodes 1.01, trans 2.01, work 2.01; stops: [(4096, 'memory limit')]
+   N=     64  t 0.000681 s  entries 1.8e+03 (max 1.68e+03)  nodes 272  trans 6.77e+03  work 1.95e+04
+   N=    128  t 0.00733 s  entries 1.35e+04 (max 1.32e+04)  nodes 718  trans 4.15e+04  work 1.26e+05
+   N=    256  t 0.0359 s  entries 6.87e+04 (max 6.8e+04)  nodes 1.61e+03  trans 1.81e+05  work 6.02e+05
+   N=    512  t 0.161 s  entries 2.58e+05 (max 2.57e+05)  nodes 3.29e+03  trans 7.09e+05  work 2.35e+06
+   N=   1024  t 0.74 s  entries 1.14e+06 (max 1.14e+06)  nodes 6.66e+03  trans 2.96e+06  work 9.85e+06
+   N=   2048  t 3.82 s  entries 4.76e+06 (max 4.75e+06)  nodes 1.32e+04  trans 1.17e+07  work 3.86e+07
+3x4|chisq|0.001|3 (neither): N up to 256, exponents (N [64, 256]): t 3.83, entries 2.57, nodes 1.89, trans 3.86, work 3.82; stops: [(512, 'memory limit')]
+   N=     64  t 0.00124 s  entries 1.99e+03 (max 1.8e+03)  nodes 348  trans 1.92e+04  work 4.08e+04
+   N=    128  t 0.0189 s  entries 1.42e+04 (max 1.35e+04)  nodes 1.21e+03  trans 2.56e+05  work 5.25e+05
+   N=    256  t 0.249 s  entries 7.06e+04 (max 6.86e+04)  nodes 4.79e+03  trans 4.04e+06  work 8.16e+06
+3x4|chisq|0.5|0 (both): N up to 8192, exponents (N [1024, 8192]): t 2.06, entries 1.91, nodes 0.94, trans 1.89, work 1.89; stops: [(16384, 'memory limit')]
+   N=     64  t 0.00011 s  entries 328 (max 285)  nodes 106  trans 786  work 2.51e+03
+   N=    128  t 0.000326 s  entries 739 (max 672)  nodes 203  trans 2.25e+03  work 7.45e+03
+   N=    256  t 0.00177 s  entries 3.42e+03 (max 3.26e+03)  nodes 396  trans 9.55e+03  work 3.13e+04
+   N=    512  t 0.00926 s  entries 1.56e+04 (max 1.53e+04)  nodes 800  trans 4.05e+04  work 1.34e+05
+   N=   1024  t 0.0429 s  entries 7.58e+04 (max 7.52e+04)  nodes 1.71e+03  trans 1.9e+05  work 6.31e+05
+   N=   2048  t 0.197 s  entries 2.96e+05 (max 2.95e+05)  nodes 3.44e+03  trans 7.58e+05  work 2.54e+06
+   N=   4096  t 0.76 s  entries 1.14e+06 (max 1.13e+06)  nodes 6.56e+03  trans 2.82e+06  work 9.52e+06
+   N=   8192  t 3.23 s  entries 4.02e+06 (max 4.01e+06)  nodes 1.2e+04  trans 9.68e+06  work 3.21e+07
+3x4|chisq|0.5|1 (no lower bound): N up to 256, exponents (N [64, 256]): t 3.90, entries 1.79, nodes 1.89, trans 3.86, work 3.86; stops: [(512, 'memory limit')]
+   N=     64  t 0.000974 s  entries 450 (max 340)  nodes 348  trans 1.92e+04  work 3.85e+04
+   N=    128  t 0.015 s  entries 1.25e+03 (max 722)  nodes 1.21e+03  trans 2.56e+05  work 5.14e+05
+   N=    256  t 0.218 s  entries 5.38e+03 (max 3.38e+03)  nodes 4.79e+03  trans 4.04e+06  work 8.09e+06
+3x4|chisq|0.5|2 (no upper bound): N up to 8192, exponents (N [1024, 8192]): t 2.05, entries 1.91, nodes 0.94, trans 1.89, work 1.89; stops: [(16384, 'memory limit')]
+   N=     64  t 0.000116 s  entries 328 (max 285)  nodes 106  trans 786  work 2.51e+03
+   N=    128  t 0.00033 s  entries 739 (max 672)  nodes 203  trans 2.25e+03  work 7.45e+03
+   N=    256  t 0.00174 s  entries 3.42e+03 (max 3.26e+03)  nodes 396  trans 9.55e+03  work 3.13e+04
+   N=    512  t 0.00922 s  entries 1.56e+04 (max 1.53e+04)  nodes 800  trans 4.05e+04  work 1.34e+05
+   N=   1024  t 0.0442 s  entries 7.58e+04 (max 7.52e+04)  nodes 1.71e+03  trans 1.9e+05  work 6.31e+05
+   N=   2048  t 0.198 s  entries 2.96e+05 (max 2.95e+05)  nodes 3.44e+03  trans 7.58e+05  work 2.54e+06
+   N=   4096  t 0.745 s  entries 1.14e+06 (max 1.13e+06)  nodes 6.56e+03  trans 2.82e+06  work 9.52e+06
+   N=   8192  t 3.24 s  entries 4.02e+06 (max 4.01e+06)  nodes 1.2e+04  trans 9.68e+06  work 3.21e+07
+3x4|chisq|0.5|3 (neither): N up to 256, exponents (N [64, 256]): t 3.92, entries 1.79, nodes 1.89, trans 3.86, work 3.86; stops: [(512, 'memory limit')]
+   N=     64  t 0.000955 s  entries 450 (max 340)  nodes 348  trans 1.92e+04  work 3.85e+04
+   N=    128  t 0.0149 s  entries 1.25e+03 (max 722)  nodes 1.21e+03  trans 2.56e+05  work 5.14e+05
+   N=    256  t 0.219 s  entries 5.38e+03 (max 3.38e+03)  nodes 4.79e+03  trans 4.04e+06  work 8.09e+06
+3x4|prob|1e-30|0 (both): N up to 512, exponents (N [64, 512]): t 4.35, entries 4.26, nodes 1.88, trans 3.87, work 4.02; stops: [(1024, 'memory limit')]
+   N=     64  t 0.00027 s  entries 2.41e+03 (max 1.51e+03)  nodes 104  trans 2.61e+03  work 1.27e+04
+   N=    128  t 0.00672 s  entries 6.12e+04 (max 5.16e+04)  nodes 345  trans 3.23e+04  work 2.11e+05
+   N=    256  t 0.108 s  entries 9.89e+05 (max 8.46e+05)  nodes 1.26e+03  trans 4.67e+05  work 3.19e+06
+   N=    512  t 2.5 s  entries 1.79e+07 (max 1.51e+07)  nodes 5.16e+03  trans 8.12e+06  work 5.58e+07
+3x4|prob|1e-30|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 4.35, entries 4.26, nodes 1.88, trans 3.87, work 4.02; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000272 s  entries 2.41e+03 (max 1.51e+03)  nodes 104  trans 2.61e+03  work 1.27e+04
+   N=    128  t 0.00677 s  entries 6.12e+04 (max 5.16e+04)  nodes 345  trans 3.23e+04  work 2.11e+05
+   N=    256  t 0.108 s  entries 9.89e+05 (max 8.46e+05)  nodes 1.26e+03  trans 4.67e+05  work 3.19e+06
+   N=    512  t 2.51 s  entries 1.79e+07 (max 1.51e+07)  nodes 5.16e+03  trans 8.12e+06  work 5.58e+07
+3x4|prob|1e-08|0 (both): N up to 1024, exponents (N [128, 1024]): t 2.52, entries 2.34, nodes 1.23, trans 2.30, work 2.34; stops: [(2048, 'memory limit')]
+   N=     64  t 0.000294 s  entries 3.08e+03 (max 1.91e+03)  nodes 111  trans 2.76e+03  work 1.27e+04
+   N=    128  t 0.0066 s  entries 6.12e+04 (max 5.16e+04)  nodes 345  trans 3.23e+04  work 2.11e+05
+   N=    256  t 0.0646 s  entries 5.66e+05 (max 4.73e+05)  nodes 1.12e+03  trans 2.77e+05  work 1.89e+06
+   N=    512  t 0.309 s  entries 2.28e+06 (max 1.85e+06)  nodes 2.34e+03  trans 1.11e+06  work 7.78e+06
+   N=   1024  t 1.33 s  entries 8.51e+06 (max 6.83e+06)  nodes 4.59e+03  trans 4.14e+06  work 2.91e+07
+3x4|prob|1e-08|2 (no upper bound): N up to 1024, exponents (N [128, 1024]): t 2.51, entries 2.34, nodes 1.23, trans 2.30, work 2.34; stops: [(2048, 'memory limit')]
+   N=     64  t 0.000298 s  entries 3.08e+03 (max 1.91e+03)  nodes 111  trans 2.76e+03  work 1.27e+04
+   N=    128  t 0.00665 s  entries 6.12e+04 (max 5.16e+04)  nodes 345  trans 3.23e+04  work 2.11e+05
+   N=    256  t 0.0647 s  entries 5.66e+05 (max 4.73e+05)  nodes 1.12e+03  trans 2.77e+05  work 1.89e+06
+   N=    512  t 0.308 s  entries 2.28e+06 (max 1.85e+06)  nodes 2.34e+03  trans 1.11e+06  work 7.78e+06
+   N=   1024  t 1.29 s  entries 8.51e+06 (max 6.83e+06)  nodes 4.59e+03  trans 4.14e+06  work 2.91e+07
+3x4|prob|0.001|0 (both): N up to 2048, exponents (N [256, 2048]): t 2.14, entries 2.04, nodes 0.98, trans 2.00, work 2.02; stops: [(4096, 'memory limit')]
+   N=     64  t 0.000263 s  entries 2.41e+03 (max 1.51e+03)  nodes 104  trans 2.61e+03  work 1.27e+04
+   N=    128  t 0.003 s  entries 2.61e+04 (max 2.38e+04)  nodes 271  trans 1.47e+04  work 9.82e+04
+   N=    256  t 0.0153 s  entries 1.21e+05 (max 9.77e+04)  nodes 593  trans 6.26e+04  work 4.26e+05
+   N=    512  t 0.0584 s  entries 4.32e+05 (max 3.46e+05)  nodes 1.09e+03  trans 2.2e+05  work 1.52e+06
+   N=   1024  t 0.282 s  entries 1.97e+06 (max 1.57e+06)  nodes 2.25e+03  trans 9.79e+05  work 6.82e+06
+   N=   2048  t 1.28 s  entries 8.14e+06 (max 6.57e+06)  nodes 4.47e+03  trans 3.9e+06  work 2.77e+07
+3x4|prob|0.001|1 (no lower bound): N up to 512, exponents (N [64, 512]): t 3.87, entries 3.42, nodes 1.86, trans 3.87, work 3.72; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000494 s  entries 2.12e+03 (max 1.57e+03)  nodes 136  trans 6.98e+03  work 2.03e+04
+   N=    128  t 0.00862 s  entries 3.72e+04 (max 3.24e+04)  nodes 429  trans 8.74e+04  work 2.91e+05
+   N=    256  t 0.112 s  entries 4.3e+05 (max 4.06e+05)  nodes 1.67e+03  trans 1.39e+06  work 3.72e+06
+   N=    512  t 1.62 s  entries 2.53e+06 (max 2.44e+06)  nodes 6.41e+03  trans 2.11e+07  work 4.75e+07
+3x4|prob|0.001|2 (no upper bound): N up to 2048, exponents (N [256, 2048]): t 2.14, entries 2.04, nodes 0.98, trans 2.00, work 2.02; stops: [(4096, 'memory limit')]
+   N=     64  t 0.000268 s  entries 2.41e+03 (max 1.51e+03)  nodes 104  trans 2.61e+03  work 1.27e+04
+   N=    128  t 0.00297 s  entries 2.61e+04 (max 2.38e+04)  nodes 271  trans 1.47e+04  work 9.82e+04
+   N=    256  t 0.0152 s  entries 1.21e+05 (max 9.77e+04)  nodes 593  trans 6.26e+04  work 4.26e+05
+   N=    512  t 0.0589 s  entries 4.32e+05 (max 3.46e+05)  nodes 1.09e+03  trans 2.2e+05  work 1.52e+06
+   N=   1024  t 0.287 s  entries 1.97e+06 (max 1.57e+06)  nodes 2.25e+03  trans 9.79e+05  work 6.82e+06
+   N=   2048  t 1.26 s  entries 8.14e+06 (max 6.57e+06)  nodes 4.47e+03  trans 3.9e+06  work 2.77e+07
+3x4|prob|0.001|3 (neither): N up to 512, exponents (N [64, 512]): t 3.89, entries 3.42, nodes 1.86, trans 3.87, work 3.72; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000472 s  entries 2.12e+03 (max 1.57e+03)  nodes 136  trans 6.98e+03  work 2.03e+04
+   N=    128  t 0.00861 s  entries 3.72e+04 (max 3.24e+04)  nodes 429  trans 8.74e+04  work 2.91e+05
+   N=    256  t 0.113 s  entries 4.3e+05 (max 4.06e+05)  nodes 1.67e+03  trans 1.39e+06  work 3.72e+06
+   N=    512  t 1.62 s  entries 2.53e+06 (max 2.44e+06)  nodes 6.41e+03  trans 2.11e+07  work 4.75e+07
+3x4|prob|0.5|0 (both): N up to 8192, exponents (N [1024, 8192]): t 1.95, entries 1.90, nodes 0.92, trans 1.86, work 1.88; stops: [(16384, 'memory limit'), (32768, 'memory limit')]
+   N=     64  t 5.93e-05 s  entries 287 (max 146)  nodes 47  trans 333  work 1.65e+03
+   N=    128  t 0.000164 s  entries 1.04e+03 (max 752)  nodes 83  trans 957  work 4.9e+03
+   N=    256  t 0.00068 s  entries 5.66e+03 (max 4.43e+03)  nodes 148  trans 3.46e+03  work 2.21e+04
+   N=    512  t 0.00373 s  entries 2.54e+04 (max 1.98e+04)  nodes 285  trans 1.4e+04  work 9.27e+04
+   N=   1024  t 0.0192 s  entries 1.32e+05 (max 1.05e+05)  nodes 610  trans 6.86e+04  work 4.72e+05
+   N=   2048  t 0.0803 s  entries 5.41e+05 (max 4.36e+05)  nodes 1.2e+03  trans 2.66e+05  work 1.88e+06
+   N=   4096  t 0.309 s  entries 2.01e+06 (max 1.62e+06)  nodes 2.26e+03  trans 9.71e+05  work 6.94e+06
+   N=   8192  t 1.11 s  entries 6.81e+06 (max 5.46e+06)  nodes 4.1e+03  trans 3.28e+06  work 2.32e+07
+3x4|prob|0.5|1 (no lower bound): N up to 512, exponents (N [64, 512]): t 3.98, entries 2.60, nodes 1.86, trans 3.87, work 3.84; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000372 s  entries 396 (max 187)  nodes 136  trans 6.97e+03  work 1.5e+04
+   N=    128  t 0.00535 s  entries 1.58e+03 (max 819)  nodes 429  trans 8.74e+04  work 1.79e+05
+   N=    256  t 0.0866 s  entries 1.15e+04 (max 8.47e+03)  nodes 1.67e+03  trans 1.39e+06  work 2.78e+06
+   N=    512  t 1.44 s  entries 8.24e+04 (max 7.01e+04)  nodes 6.41e+03  trans 2.11e+07  work 4.24e+07
+3x4|prob|0.5|2 (no upper bound): N up to 8192, exponents (N [1024, 8192]): t 1.95, entries 1.90, nodes 0.92, trans 1.86, work 1.88; stops: [(16384, 'memory limit'), (32768, 'memory limit')]
+   N=     64  t 5.74e-05 s  entries 287 (max 146)  nodes 47  trans 333  work 1.65e+03
+   N=    128  t 0.000163 s  entries 1.04e+03 (max 752)  nodes 83  trans 957  work 4.9e+03
+   N=    256  t 0.00069 s  entries 5.66e+03 (max 4.43e+03)  nodes 148  trans 3.46e+03  work 2.21e+04
+   N=    512  t 0.00371 s  entries 2.54e+04 (max 1.98e+04)  nodes 285  trans 1.4e+04  work 9.27e+04
+   N=   1024  t 0.0195 s  entries 1.32e+05 (max 1.05e+05)  nodes 610  trans 6.86e+04  work 4.72e+05
+   N=   2048  t 0.0811 s  entries 5.41e+05 (max 4.36e+05)  nodes 1.2e+03  trans 2.66e+05  work 1.88e+06
+   N=   4096  t 0.309 s  entries 2.01e+06 (max 1.62e+06)  nodes 2.26e+03  trans 9.71e+05  work 6.94e+06
+   N=   8192  t 1.13 s  entries 6.81e+06 (max 5.46e+06)  nodes 4.1e+03  trans 3.28e+06  work 2.32e+07
+3x4|prob|0.5|3 (neither): N up to 512, exponents (N [64, 512]): t 3.98, entries 2.60, nodes 1.86, trans 3.87, work 3.84; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000374 s  entries 396 (max 187)  nodes 136  trans 6.97e+03  work 1.5e+04
+   N=    128  t 0.00531 s  entries 1.58e+03 (max 819)  nodes 429  trans 8.74e+04  work 1.79e+05
+   N=    256  t 0.087 s  entries 1.15e+04 (max 8.47e+03)  nodes 1.67e+03  trans 1.39e+06  work 2.78e+06
+   N=    512  t 1.44 s  entries 8.24e+04 (max 7.01e+04)  nodes 6.41e+03  trans 2.11e+07  work 4.24e+07
+3x6|chisq|0.001|0 (both): N up to 256, exponents (N [64, 256]): t 3.83, entries 3.81, nodes 1.30, trans 2.55, work 3.63; stops: [(512, 'memory limit')]
+   N=     64  t 0.00718 s  entries 1.43e+05 (max 1.23e+05)  nodes 436  trans 1.27e+04  work 3.76e+05
+   N=    128  t 0.117 s  entries 2.5e+06 (max 1.99e+06)  nodes 1.08e+03  trans 8.05e+04  work 5.47e+06
+   N=    256  t 1.45 s  entries 2.79e+07 (max 2.24e+07)  nodes 2.65e+03  trans 4.33e+05  work 5.74e+07
+3x6|chisq|0.001|1 (no lower bound): N up to 128, exponents (N [64, 128]): t 6.65, entries 6.75, nodes 1.83, trans 3.75, work 6.28
+   N=     64  t 0.00965 s  entries 1.96e+05 (max 1.77e+05)  nodes 518  trans 2.13e+04  work 5.72e+05
+   N=    128  t 0.968 s  entries 2.11e+07 (max 2.06e+07)  nodes 1.85e+03  trans 2.86e+05  work 4.43e+07
+3x6|chisq|0.001|2 (no upper bound): N up to 256, exponents (N [64, 256]): t 3.81, entries 3.81, nodes 1.30, trans 2.55, work 3.63; stops: [(512, 'memory limit')]
+   N=     64  t 0.00725 s  entries 1.43e+05 (max 1.23e+05)  nodes 436  trans 1.27e+04  work 3.76e+05
+   N=    128  t 0.117 s  entries 2.5e+06 (max 1.99e+06)  nodes 1.08e+03  trans 8.05e+04  work 5.47e+06
+   N=    256  t 1.42 s  entries 2.79e+07 (max 2.24e+07)  nodes 2.65e+03  trans 4.33e+05  work 5.74e+07
+3x6|chisq|0.001|3 (neither): N up to 128, exponents (N [64, 128]): t 6.64, entries 6.75, nodes 1.83, trans 3.75, work 6.28
+   N=     64  t 0.00971 s  entries 1.96e+05 (max 1.77e+05)  nodes 518  trans 2.13e+04  work 5.72e+05
+   N=    128  t 0.97 s  entries 2.11e+07 (max 2.06e+07)  nodes 1.85e+03  trans 2.86e+05  work 4.43e+07
+3x6|chisq|0.5|0 (both): N up to 512, exponents (N [64, 512]): t 3.22, entries 3.30, nodes 1.06, trans 2.10, work 3.08; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000414 s  entries 6.98e+03 (max 5.11e+03)  nodes 196  trans 2.3e+03  work 2.57e+04
+   N=    128  t 0.00664 s  entries 1.31e+05 (max 8.99e+04)  nodes 445  trans 1.15e+04  work 2.95e+05
+   N=    256  t 0.062 s  entries 1.28e+06 (max 1.13e+06)  nodes 994  trans 5.57e+04  work 2.92e+06
+   N=    512  t 0.336 s  entries 6.63e+06 (max 4.41e+06)  nodes 1.72e+03  trans 1.73e+05  work 1.48e+07
+3x6|chisq|0.5|1 (no lower bound): N up to 256, exponents (N [64, 256]): t 4.06, entries 4.16, nodes 1.87, trans 3.81, work 4.01; stops: [(512, 'memory limit')]
+   N=     64  t 0.00202 s  entries 2.27e+04 (max 1.39e+04)  nodes 518  trans 2.13e+04  work 9.25e+04
+   N=    128  t 0.046 s  entries 7.85e+05 (max 6.56e+05)  nodes 1.85e+03  trans 2.86e+05  work 2.23e+06
+   N=    256  t 0.56 s  entries 7.26e+06 (max 5.42e+06)  nodes 6.92e+03  trans 4.17e+06  work 2.4e+07
+3x6|chisq|0.5|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 3.20, entries 3.30, nodes 1.06, trans 2.10, work 3.08; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000433 s  entries 6.98e+03 (max 5.11e+03)  nodes 196  trans 2.3e+03  work 2.57e+04
+   N=    128  t 0.00679 s  entries 1.31e+05 (max 8.99e+04)  nodes 445  trans 1.15e+04  work 2.95e+05
+   N=    256  t 0.0624 s  entries 1.28e+06 (max 1.13e+06)  nodes 994  trans 5.57e+04  work 2.92e+06
+   N=    512  t 0.335 s  entries 6.63e+06 (max 4.41e+06)  nodes 1.72e+03  trans 1.73e+05  work 1.48e+07
+3x6|chisq|0.5|3 (neither): N up to 256, exponents (N [64, 256]): t 4.05, entries 4.16, nodes 1.87, trans 3.81, work 4.01; stops: [(512, 'memory limit')]
+   N=     64  t 0.00207 s  entries 2.27e+04 (max 1.39e+04)  nodes 518  trans 2.13e+04  work 9.25e+04
+   N=    128  t 0.0456 s  entries 7.85e+05 (max 6.56e+05)  nodes 1.85e+03  trans 2.86e+05  work 2.23e+06
+   N=    256  t 0.566 s  entries 7.26e+06 (max 5.42e+06)  nodes 6.92e+03  trans 4.17e+06  work 2.4e+07
+3x6|prob|0.001|0 (both): N up to 256, exponents (N [64, 256]): t 4.77, entries 4.86, nodes 1.21, trans 2.47, work 4.29; stops: [(512, 'memory limit')]
+   N=     64  t 0.00106 s  entries 1.49e+04 (max 8.75e+03)  nodes 172  trans 5.01e+03  work 9.99e+04
+   N=    128  t 0.029 s  entries 4.37e+05 (max 3.7e+05)  nodes 402  trans 2.86e+04  work 2.11e+06
+   N=    256  t 0.789 s  entries 1.26e+07 (max 1.15e+07)  nodes 925  trans 1.54e+05  work 3.82e+07
+3x6|prob|0.001|1 (no lower bound): N up to 256, exponents (N [64, 256]): t 5.17, entries 4.91, nodes 1.79, trans 3.75, work 5.31; stops: [(512, 'memory limit')]
+   N=     64  t 0.00129 s  entries 1.83e+04 (max 8.75e+03)  nodes 200  trans 7.87e+03  work 1.12e+05
+   N=    128  t 0.0375 s  entries 4.6e+05 (max 3.35e+05)  nodes 656  trans 9.83e+04  work 4.13e+06
+   N=    256  t 1.68 s  entries 1.66e+07 (max 1.44e+07)  nodes 2.4e+03  trans 1.43e+06  work 1.77e+08
+3x6|prob|0.001|2 (no upper bound): N up to 256, exponents (N [64, 256]): t 4.77, entries 4.86, nodes 1.21, trans 2.47, work 4.29; stops: [(512, 'memory limit')]
+   N=     64  t 0.00107 s  entries 1.49e+04 (max 8.75e+03)  nodes 172  trans 5.01e+03  work 9.99e+04
+   N=    128  t 0.0287 s  entries 4.37e+05 (max 3.7e+05)  nodes 402  trans 2.86e+04  work 2.11e+06
+   N=    256  t 0.793 s  entries 1.26e+07 (max 1.15e+07)  nodes 925  trans 1.54e+05  work 3.82e+07
+3x6|prob|0.001|3 (neither): N up to 256, exponents (N [64, 256]): t 5.19, entries 4.91, nodes 1.79, trans 3.75, work 5.31; stops: [(512, 'memory limit')]
+   N=     64  t 0.00125 s  entries 1.83e+04 (max 8.75e+03)  nodes 200  trans 7.87e+03  work 1.12e+05
+   N=    128  t 0.0376 s  entries 4.6e+05 (max 3.35e+05)  nodes 656  trans 9.83e+04  work 4.13e+06
+   N=    256  t 1.67 s  entries 1.66e+07 (max 1.44e+07)  nodes 2.4e+03  trans 1.43e+06  work 1.77e+08
+3x6|prob|0.5|0 (both): N up to 512, exponents (N [64, 512]): t 3.39, entries 3.64, nodes 0.99, trans 2.03, work 3.34; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000147 s  entries 1.58e+03 (max 733)  nodes 79  trans 910  work 8.06e+03
+   N=    128  t 0.00164 s  entries 2.02e+04 (max 1.5e+04)  nodes 167  trans 4e+03  work 9.17e+04
+   N=    256  t 0.0244 s  entries 4.22e+05 (max 3.75e+05)  nodes 355  trans 1.88e+04  work 1.35e+06
+   N=    512  t 0.151 s  entries 2.59e+06 (max 2.1e+06)  nodes 611  trans 5.96e+04  work 7.43e+06
+3x6|prob|0.5|1 (no lower bound): N up to 256, exponents (N [64, 256]): t 4.26, entries 5.19, nodes 1.79, trans 3.75, work 4.24; stops: [(512, 'memory limit')]
+   N=     64  t 0.000485 s  entries 1.55e+03 (max 733)  nodes 200  trans 7.87e+03  work 2.3e+04
+   N=    128  t 0.00815 s  entries 2.83e+04 (max 1.28e+04)  nodes 656  trans 9.83e+04  work 3.84e+05
+   N=    256  t 0.177 s  entries 2.06e+06 (max 1.58e+06)  nodes 2.4e+03  trans 1.43e+06  work 8.21e+06
+3x6|prob|0.5|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 3.41, entries 3.64, nodes 0.99, trans 2.03, work 3.34; stops: [(1024, 'memory limit')]
+   N=     64  t 0.000145 s  entries 1.58e+03 (max 733)  nodes 79  trans 910  work 8.06e+03
+   N=    128  t 0.00158 s  entries 2.02e+04 (max 1.5e+04)  nodes 167  trans 4e+03  work 9.17e+04
+   N=    256  t 0.0247 s  entries 4.22e+05 (max 3.75e+05)  nodes 355  trans 1.88e+04  work 1.35e+06
+   N=    512  t 0.152 s  entries 2.59e+06 (max 2.1e+06)  nodes 611  trans 5.96e+04  work 7.43e+06
+3x6|prob|0.5|3 (neither): N up to 256, exponents (N [64, 256]): t 4.23, entries 5.19, nodes 1.79, trans 3.75, work 4.24; stops: [(512, 'memory limit')]
+   N=     64  t 0.000504 s  entries 1.55e+03 (max 733)  nodes 200  trans 7.87e+03  work 2.3e+04
+   N=    128  t 0.00824 s  entries 2.83e+04 (max 1.28e+04)  nodes 656  trans 9.83e+04  work 3.84e+05
+   N=    256  t 0.179 s  entries 2.06e+06 (max 1.58e+06)  nodes 2.4e+03  trans 1.43e+06  work 8.21e+06
+4x4|chisq|0.001|0 (both): N up to 512, exponents (N [64, 512]): t 3.73, entries 3.57, nodes 1.78, trans 3.28, work 3.46
+   N=     64  t 0.00475 s  entries 5.32e+03 (max 5.22e+03)  nodes 265  trans 2.78e+04  work 7.52e+04
+   N=    128  t 0.0494 s  entries 2.46e+04 (max 2.43e+04)  nodes 943  trans 2.23e+05  work 7.35e+05
+   N=    256  t 1.12 s  entries 8.91e+05 (max 8.89e+05)  nodes 3.81e+03  trans 3.53e+06  work 1.3e+07
+   N=    512  t 9.36 s  entries 6.2e+06 (max 6.2e+06)  nodes 1.01e+04  trans 2.17e+07  work 8.63e+07
+4x4|chisq|0.001|1 (no lower bound): N up to 128, exponents (N [64, 128]): t 5.07, entries 2.21, nodes 2.66, trans 5.56, work 5.48; stops: [(256, 'memory limit')]
+   N=     64  t 0.00667 s  entries 5.43e+03 (max 5.31e+03)  nodes 284  trans 5.96e+04  work 1.28e+05
+   N=    128  t 0.225 s  entries 2.52e+04 (max 2.45e+04)  nodes 1.79e+03  trans 2.81e+06  work 5.73e+06
+4x4|chisq|0.001|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 3.75, entries 3.57, nodes 1.78, trans 3.28, work 3.46
+   N=     64  t 0.00463 s  entries 5.32e+03 (max 5.22e+03)  nodes 265  trans 2.78e+04  work 7.52e+04
+   N=    128  t 0.0506 s  entries 2.46e+04 (max 2.43e+04)  nodes 943  trans 2.23e+05  work 7.35e+05
+   N=    256  t 1.12 s  entries 8.91e+05 (max 8.89e+05)  nodes 3.81e+03  trans 3.53e+06  work 1.3e+07
+   N=    512  t 9.46 s  entries 6.2e+06 (max 6.2e+06)  nodes 1.01e+04  trans 2.17e+07  work 8.63e+07
+4x4|chisq|0.001|3 (neither): N up to 128, exponents (N [64, 128]): t 5.12, entries 2.21, nodes 2.66, trans 5.56, work 5.48; stops: [(256, 'memory limit')]
+   N=     64  t 0.00684 s  entries 5.43e+03 (max 5.31e+03)  nodes 284  trans 5.96e+04  work 1.28e+05
+   N=    128  t 0.237 s  entries 2.52e+04 (max 2.45e+04)  nodes 1.79e+03  trans 2.81e+06  work 5.73e+06
+4x4|chisq|0.5|0 (both): N up to 512, exponents (N [64, 512]): t 3.50, entries 3.15, nodes 1.48, trans 3.17, work 3.19
+   N=     64  t 0.000227 s  entries 447 (max 415)  nodes 97  trans 1.18e+03  work 4.5e+03
+   N=    128  t 0.00299 s  entries 2.63e+03 (max 2.54e+03)  nodes 260  trans 1.01e+04  work 3.91e+04
+   N=    256  t 0.0149 s  entries 1.42e+04 (max 1.4e+04)  nodes 506  trans 4.04e+04  work 1.55e+05
+   N=    512  t 0.428 s  entries 3.7e+05 (max 3.69e+05)  nodes 2.38e+03  trans 1.12e+06  work 4.48e+06
+4x4|chisq|0.5|1 (no lower bound): N up to 128, exponents (N [64, 128]): t 5.58, entries 2.57, nodes 2.66, trans 5.56, work 5.55; stops: [(256, 'memory limit')]
+   N=     64  t 0.00451 s  entries 538 (max 436)  nodes 284  trans 5.96e+04  work 1.2e+05
+   N=    128  t 0.216 s  entries 3.19e+03 (max 2.59e+03)  nodes 1.79e+03  trans 2.81e+06  work 5.63e+06
+4x4|chisq|0.5|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 3.50, entries 3.15, nodes 1.48, trans 3.17, work 3.19
+   N=     64  t 0.00022 s  entries 447 (max 415)  nodes 97  trans 1.18e+03  work 4.5e+03
+   N=    128  t 0.00298 s  entries 2.63e+03 (max 2.54e+03)  nodes 260  trans 1.01e+04  work 3.91e+04
+   N=    256  t 0.0141 s  entries 1.42e+04 (max 1.4e+04)  nodes 506  trans 4.04e+04  work 1.55e+05
+   N=    512  t 0.424 s  entries 3.7e+05 (max 3.69e+05)  nodes 2.38e+03  trans 1.12e+06  work 4.48e+06
+4x4|chisq|0.5|3 (neither): N up to 128, exponents (N [64, 128]): t 5.57, entries 2.57, nodes 2.66, trans 5.56, work 5.55; stops: [(256, 'memory limit')]
+   N=     64  t 0.00456 s  entries 538 (max 436)  nodes 284  trans 5.96e+04  work 1.2e+05
+   N=    128  t 0.217 s  entries 3.19e+03 (max 2.59e+03)  nodes 1.79e+03  trans 2.81e+06  work 5.63e+06
+4x4|prob|0.001|0 (both): N up to 256, exponents (N [64, 256]): t 3.90, entries 3.83, nodes 1.91, trans 3.44, work 3.65
+   N=     64  t 0.00504 s  entries 5.52e+03 (max 5.42e+03)  nodes 265  trans 3.05e+04  work 8.27e+04
+   N=    128  t 0.0608 s  entries 6.47e+04 (max 6.44e+04)  nodes 923  trans 2.51e+05  work 8.46e+05
+   N=    256  t 1.13 s  entries 1.11e+06 (max 1.11e+06)  nodes 3.77e+03  trans 3.6e+06  work 1.3e+07
+4x4|prob|0.001|1 (no lower bound): N up to 128, exponents (N [64, 128]): t 5.17, entries 3.54, nodes 2.66, trans 5.56, work 5.47; stops: [(256, 'memory limit')]
+   N=     64  t 0.00645 s  entries 5.62e+03 (max 5.49e+03)  nodes 284  trans 6.01e+04  work 1.3e+05
+   N=    128  t 0.232 s  entries 6.52e+04 (max 6.45e+04)  nodes 1.79e+03  trans 2.84e+06  work 5.76e+06
+4x4|prob|0.001|2 (no upper bound): N up to 256, exponents (N [64, 256]): t 3.91, entries 3.83, nodes 1.91, trans 3.44, work 3.65
+   N=     64  t 0.00503 s  entries 5.52e+03 (max 5.42e+03)  nodes 265  trans 3.06e+04  work 8.28e+04
+   N=    128  t 0.0603 s  entries 6.47e+04 (max 6.44e+04)  nodes 923  trans 2.52e+05  work 8.46e+05
+   N=    256  t 1.14 s  entries 1.11e+06 (max 1.11e+06)  nodes 3.77e+03  trans 3.6e+06  work 1.3e+07
+4x4|prob|0.001|3 (neither): N up to 128, exponents (N [64, 128]): t 5.13, entries 3.54, nodes 2.66, trans 5.56, work 5.47; stops: [(256, 'memory limit')]
+   N=     64  t 0.0067 s  entries 5.62e+03 (max 5.49e+03)  nodes 284  trans 6.01e+04  work 1.3e+05
+   N=    128  t 0.234 s  entries 6.52e+04 (max 6.45e+04)  nodes 1.79e+03  trans 2.84e+06  work 5.76e+06
+4x4|prob|0.5|0 (both): N up to 512, exponents (N [64, 512]): t 3.43, entries 3.23, nodes 1.47, trans 3.12, work 3.14
+   N=     64  t 0.000228 s  entries 348 (max 317)  nodes 94  trans 1.18e+03  work 4.46e+03
+   N=    128  t 0.00368 s  entries 3.23e+03 (max 3.14e+03)  nodes 273  trans 1.17e+04  work 4.5e+04
+   N=    256  t 0.014 s  entries 1.34e+04 (max 1.32e+04)  nodes 505  trans 4.18e+04  work 1.6e+05
+   N=    512  t 0.405 s  entries 3.76e+05 (max 3.75e+05)  nodes 2.3e+03  trans 1.05e+06  work 4.18e+06
+4x4|prob|0.5|1 (no lower bound): N up to 128, exponents (N [64, 128]): t 5.59, entries 3.14, nodes 2.66, trans 5.56, work 5.55; stops: [(256, 'memory limit')]
+   N=     64  t 0.00456 s  entries 428 (max 326)  nodes 284  trans 6.01e+04  work 1.21e+05
+   N=    128  t 0.22 s  entries 3.76e+03 (max 3.17e+03)  nodes 1.79e+03  trans 2.84e+06  work 5.68e+06
+4x4|prob|0.5|2 (no upper bound): N up to 512, exponents (N [64, 512]): t 3.44, entries 3.23, nodes 1.47, trans 3.12, work 3.14
+   N=     64  t 0.000226 s  entries 348 (max 317)  nodes 94  trans 1.19e+03  work 4.47e+03
+   N=    128  t 0.00341 s  entries 3.23e+03 (max 3.14e+03)  nodes 273  trans 1.18e+04  work 4.5e+04
+   N=    256  t 0.0144 s  entries 1.34e+04 (max 1.32e+04)  nodes 505  trans 4.18e+04  work 1.6e+05
+   N=    512  t 0.397 s  entries 3.76e+05 (max 3.75e+05)  nodes 2.3e+03  trans 1.05e+06  work 4.18e+06
+4x4|prob|0.5|3 (neither): N up to 128, exponents (N [64, 128]): t 5.59, entries 3.14, nodes 2.66, trans 5.56, work 5.55; stops: [(256, 'memory limit')]
+   N=     64  t 0.00446 s  entries 428 (max 326)  nodes 284  trans 6.01e+04  work 1.21e+05
+   N=    128  t 0.215 s  entries 3.76e+03 (max 3.17e+03)  nodes 1.79e+03  trans 2.84e+06  work 5.68e+06
+factors (setting / both, at the largest common N):
+   2x6|chisq|1e-30|2: N=4096 time x1.01 entries x1 nodes x1 trans x1; N max 4096 against 4096
+   2x6|chisq|1e-08|2: N=16384 time x0.994 entries x1 nodes x1 trans x1; N max 16384 against 16384
+   2x6|chisq|0.001|1: N=4096 time x27.8 entries x24.4 nodes x8.08 trans x70.8; N max 4096 against 32768
+   2x6|chisq|0.001|2: N=32768 time x0.995 entries x1 nodes x1 trans x1; N max 32768 against 32768
+   2x6|chisq|0.001|3: N=4096 time x27.2 entries x24.4 nodes x8.08 trans x70.8; N max 4096 against 32768
+   2x6|chisq|0.5|1: N=16384 time x72.4 entries x34.3 nodes x34.8 trans x1.33e+03; N max 16384 against 131072
+   2x6|chisq|0.5|2: N=131072 time x1.02 entries x1 nodes x1 trans x1; N max 131072 against 131072
+   2x6|chisq|0.5|3: N=16384 time x72 entries x34.3 nodes x34.8 trans x1.33e+03; N max 16384 against 131072
+   2x6|prob|1e-30|2: N=4096 time x0.995 entries x1 nodes x1 trans x1; N max 4096 against 4096
+   2x6|prob|1e-08|2: N=16384 time x0.994 entries x1 nodes x1 trans x1; N max 16384 against 16384
+   2x6|prob|0.001|1: N=4096 time x26.9 entries x24.4 nodes x8.08 trans x70.8; N max 4096 against 32768
+   2x6|prob|0.001|2: N=32768 time x0.988 entries x1 nodes x1 trans x1; N max 32768 against 32768
+   2x6|prob|0.001|3: N=4096 time x27.2 entries x24.4 nodes x8.08 trans x70.8; N max 4096 against 32768
+   2x6|prob|0.5|1: N=16384 time x72.5 entries x34.3 nodes x34.8 trans x1.33e+03; N max 16384 against 131072
+   2x6|prob|0.5|2: N=131072 time x0.996 entries x1 nodes x1 trans x1; N max 131072 against 131072
+   2x6|prob|0.5|3: N=16384 time x73.1 entries x34.3 nodes x34.8 trans x1.33e+03; N max 16384 against 131072
+   3x4|chisq|1e-30|2: N=512 time x0.997 entries x1 nodes x1 trans x1; N max 512 against 512
+   3x4|chisq|1e-08|2: N=1024 time x1.01 entries x1 nodes x1 trans x1; N max 1024 against 1024
+   3x4|chisq|0.001|1: N=256 time x7.05 entries x1.03 nodes x2.98 trans x22.4; N max 256 against 2048
+   3x4|chisq|0.001|2: N=2048 time x1.01 entries x1 nodes x1 trans x1; N max 2048 against 2048
+   3x4|chisq|0.001|3: N=256 time x7.07 entries x1.03 nodes x2.98 trans x22.4; N max 256 against 2048
+   3x4|chisq|0.5|1: N=256 time x123 entries x1.57 nodes x12.1 trans x423; N max 256 against 8192
+   3x4|chisq|0.5|2: N=8192 time x1 entries x1 nodes x1 trans x1; N max 8192 against 8192
+   3x4|chisq|0.5|3: N=256 time x123 entries x1.57 nodes x12.1 trans x423; N max 256 against 8192
+   3x4|prob|1e-30|2: N=512 time x1.01 entries x1 nodes x1 trans x1; N max 512 against 512
+   3x4|prob|1e-08|2: N=1024 time x0.971 entries x1 nodes x1 trans x1; N max 1024 against 1024
+   3x4|prob|0.001|1: N=512 time x27.8 entries x5.86 nodes x5.9 trans x96.2; N max 512 against 2048
+   3x4|prob|0.001|2: N=2048 time x0.984 entries x1 nodes x1 trans x1; N max 2048 against 2048
+   3x4|prob|0.001|3: N=512 time x27.7 entries x5.86 nodes x5.9 trans x96.2; N max 512 against 2048
+   3x4|prob|0.5|1: N=512 time x384 entries x3.25 nodes x22.5 trans x1.51e+03; N max 512 against 8192
+   3x4|prob|0.5|2: N=8192 time x1.01 entries x1 nodes x1 trans x1; N max 8192 against 8192
+   3x4|prob|0.5|3: N=512 time x387 entries x3.25 nodes x22.5 trans x1.51e+03; N max 512 against 8192
+   3x6|chisq|0.001|1: N=128 time x8.26 entries x8.44 nodes x1.71 trans x3.55; N max 128 against 256
+   3x6|chisq|0.001|2: N=256 time x0.978 entries x1 nodes x1 trans x1; N max 256 against 256
+   3x6|chisq|0.001|3: N=128 time x8.28 entries x8.44 nodes x1.71 trans x3.55; N max 128 against 256
+   3x6|chisq|0.5|1: N=256 time x9.04 entries x5.69 nodes x6.96 trans x74.9; N max 256 against 512
+   3x6|chisq|0.5|2: N=512 time x0.995 entries x1 nodes x1 trans x1; N max 512 against 512
+   3x6|chisq|0.5|3: N=256 time x9.14 entries x5.69 nodes x6.96 trans x74.9; N max 256 against 512
+   3x6|prob|0.001|1: N=256 time x2.13 entries x1.31 nodes x2.59 trans x9.29; N max 256 against 256
+   3x6|prob|0.001|2: N=256 time x1.01 entries x1 nodes x1 trans x1; N max 256 against 256
+   3x6|prob|0.001|3: N=256 time x2.12 entries x1.31 nodes x2.59 trans x9.29; N max 256 against 256
+   3x6|prob|0.5|1: N=256 time x7.26 entries x4.89 nodes x6.76 trans x76.3; N max 256 against 512
+   3x6|prob|0.5|2: N=512 time x1.01 entries x1 nodes x1 trans x1; N max 512 against 512
+   3x6|prob|0.5|3: N=256 time x7.32 entries x4.89 nodes x6.76 trans x76.3; N max 256 against 512
+   4x4|chisq|0.001|1: N=128 time x4.55 entries x1.02 nodes x1.9 trans x12.6; N max 128 against 512
+   4x4|chisq|0.001|2: N=512 time x1.01 entries x1 nodes x1 trans x1; N max 512 against 512
+   4x4|chisq|0.001|3: N=128 time x4.8 entries x1.02 nodes x1.9 trans x12.6; N max 128 against 512
+   4x4|chisq|0.5|1: N=128 time x72.4 entries x1.22 nodes x6.88 trans x278; N max 128 against 512
+   4x4|chisq|0.5|2: N=512 time x0.99 entries x1 nodes x1 trans x1; N max 512 against 512
+   4x4|chisq|0.5|3: N=128 time x72.7 entries x1.22 nodes x6.88 trans x278; N max 128 against 512
+   4x4|prob|0.001|1: N=128 time x3.82 entries x1.01 nodes x1.94 trans x11.3; N max 128 against 256
+   4x4|prob|0.001|2: N=256 time x1.01 entries x1 nodes x1 trans x1; N max 256 against 256
+   4x4|prob|0.001|3: N=128 time x3.85 entries x1.01 nodes x1.94 trans x11.3; N max 128 against 256
+   4x4|prob|0.5|1: N=128 time x59.8 entries x1.17 nodes x6.55 trans x242; N max 128 against 512
+   4x4|prob|0.5|2: N=512 time x0.982 entries x1 nodes x1 trans x1; N max 512 against 512
+   4x4|prob|0.5|3: N=128 time x58.4 entries x1.17 nodes x6.55 trans x242; N max 128 against 512
+p agreement: {'max_rel': 3.26853150618016e-12, 'pairs': 852, 'upper_calls': {'calls': 462, 'changed': 40, 'max_work': 1.1527519286491064, 'max_entries_total': 1.1729573343088024, 'max_nodes': 1.0, 'max_ntrans': 1.03189935447392}}
