@@ -393,7 +393,7 @@ Our algorithms return three kinds of results. We count the operations in exact a
   \item A \emph{numerically exact} algorithm returns $\hat p$, or a narrow interval, with an error of at most $\varepsilon$, with certainty, for an absolute or relative $\varepsilon$ fixed in advance. Its cost grows only as a power of $\log(1/\varepsilon)$ (no bound is known for the value lists of Section~\ref{sec:cvm}), so $\varepsilon$ can be set below the rounding errors of floating-point numbers: for example $10^{-25}$ for the Mann--Whitney test. Most of these algorithms leave out improbable outcomes (Lemma~\ref{lem:ignore}); if they kept them, their cost would grow faster with $n$. When $\varepsilon$ is absolute, a p-value below $\varepsilon$ has no correct digit.
   \item \emph{Certified bounds} are an interval $p_- \le p \le p_+$. Its width is not fixed in advance: it depends on the time or the memory of the computation.
 \end{itemize}
-Some exact algorithms stop a sum of positive terms when a bound of the rest is below a very small share of the sum ($10^{-30}$ or $10^{-18}$). This error is relative and far below the rounding errors, and the cost does not need the stop (Section~\ref{sec:rows}), so we still call these algorithms exact. Table~\ref{tab:kinds}, at the end of Section~\ref{sec:extensions}, gives the kind of each algorithm of this paper.
+Some exact algorithms stop a sum of positive terms when a bound of the rest is below a very small share of the sum ($10^{-30}$ or $10^{-18}$). This error is relative and far below the rounding errors, and the cost does not need the stop (Remark~\ref{rem:delta}), so we still call these algorithms exact. Table~\ref{tab:kinds}, at the end of Section~\ref{sec:extensions}, gives the kind of each algorithm of this paper.
 
 
 
@@ -481,20 +481,22 @@ But consecutive rows of a loop are not independent: their sums are $M$ and $M \p
     \Pr(Z_{M+1} \le j) &= \Pr(Z_M \le j) - \tfrac{\pi_2}{\pi_1 + \pi_2}\Pr(Z_M = j)
   \end{aligned}
   \]
-  give the two tails of the new row from those of the previous row, with one term for each unit that $M$, $a$ or $b$ moves: $O(h + \rho)$ terms over a loop of $h$ rows. The same holds for the tails of $X_c$ at the other levels. Each level keeps its last two tails, also from one loop to the next. The loops visit their intervals upward and downward in turn, so the last call of a loop and the first call of the next loop are close. A tail is summed from its end only at the first call of each level, or when an update would be longer than a new sum. Such a sum stops when the rest is below a share $\delta$ of it ($\delta = 10^{-30}$ in our implementation).
+  give the two tails of the new row from those of the previous row, with one term for each unit that $M$, $a$ or $b$ moves: $O(h + \rho)$ terms over a loop of $h$ rows. The same holds for the tails of $X_c$ at the other levels. Each level keeps its last two tails, also from one loop to the next. The loops visit their intervals upward and downward in turn, so the last call of a loop and the first call of the next loop are close. A tail is computed anew only at the first call of each level, or when an update would be longer than a new computation. Then it is $1$ minus the probability of the interval $[a, b]$ of the call: a sum of $b - a + 1$ terms, which is $O(\rho)$, because the values of the interval are counts of outcomes of $\Omega_t$. (In floating-point arithmetic, our implementation sums the tail itself; Remark~\ref{rem:delta}.)
 \end{enumerate}
 So a loop of $h$ rows costs $O(h + \rho)$ operations, not $O(h(\log n + \sqrt n))$. With $O(\rho^{k-2})$ rows and $O(\rho^{k-3})$ loops of rows, the total is $O(\rho^{k-2})$, the bound on the number of rows. This is the meaning of ``$O(1)$ per row on average''. Some rows cost more: the first row of a loop, or a row where an end moves far. But the total is of the order of the number of rows. With the radius $\rho$ of Lemma~\ref{lem:pradius}, this gives the cost as a function of $n$ and $p$.
 
-\paragraph{The stop of a sum of a tail.} A tail of a binomial law of $M$ trials has up to $M + 1$ terms. After the mode, its terms decrease faster than a geometric series, so the rest after each term has a simple bound. After $O(\sqrt{M\log(1/\delta)})$ terms, this bound is below a share $\delta$ of the sum (Lemma~\ref{lem:tailsum}), and the sum stops. Each sum then leaves out at most a share $\delta$ of its tail. So the result has an error of at most $2(k-1)\delta$, far below the rounding errors of floating-point numbers for our $\delta = 10^{-30}$. The cost does not need this stop. In exact arithmetic, the algorithm can keep the probability $\Pr(a \le Z \le b)$ of the interval up to date with the same identities, and take each tail as $1$ minus this probability. The interval has $O(\rho)$ values, so its first sum costs $O(\rho)$ operations, and the result has no error. We sum the tail itself because, in floating-point arithmetic, the difference $1 - \Pr(a \le Z \le b)$ loses the relative precision of a small tail (Section~\ref{sec:smallp}).
-
 \begin{theorem}[Cost of the last-level bypass]\label{thm:cost}
-Let $X \sim \Mult(n, \pi)$ with $k \ge 3$ categories, and let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic. Let $p < 1$ be the p-value. Work in exact arithmetic, and stop each sum of a tail from its end when a bound of the rest is below a share $\delta$ of the sum, for a fixed $\delta \in (0, 1)$. Then Algorithm~\ref{alg:rows} with the three changes costs
+Let $X \sim \Mult(n, \pi)$ with $k \ge 3$ categories, and let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic. Let $p < 1$ be the p-value. In exact arithmetic, Algorithm~\ref{alg:rows} with the three changes returns $p$, and costs
 \[
   O\Bigl(\bigl(n\,(1 + \log(1/p))\bigr)^{(k-2)/2}\Bigr)
 \]
-operations: $O(n^{(k-2)/2})$ for a fixed $p$. The constant depends only on $k$, $\pi$, $\delta$ (and $\lambda$). The result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+operations: $O(n^{(k-2)/2})$ for a fixed $p$. The constant depends only on $k$ and $\pi$ (and $\lambda$).
 \end{theorem}
-The cost grows with $\log(1/p)$, not with $1/p$. The error $2(k-1)\delta$ is absolute: the updates keep the error of the first sum of a tail, also when the tail becomes smaller. Our implementation also keeps the error of each tail below $10^{-13}$ of its value (Section~\ref{sec:smallp}). Appendix~\ref{app:proofs-cost} proves a more general form, for any separable convex statistic and for the first row of a $2 \times k$ table (Proposition~\ref{prop:costgen}).
+The cost grows with $\log(1/p)$, not with $1/p$. Appendix~\ref{app:proofs-cost} proves a more general form, for any separable convex statistic and for the first row of a $2 \times k$ table (Proposition~\ref{prop:costgen}).
+
+\begin{remark}[The tails in floating-point arithmetic]\label{rem:delta}
+In floating-point arithmetic, $1 - \Pr(a \le Z \le b)$ loses the relative precision of a small tail (Section~\ref{sec:smallp}). So our implementation computes a new tail as a sum of the tail itself, from its end outward. After the mode, the terms decrease faster than a geometric series, so the rest after each term has a simple bound, and the sum stops when this bound is below a share $\delta$ of the sum ($\delta = 10^{-30}$). By Lemma~\ref{lem:tailsum}, such a sum has at most $3 + \sqrt{(M + 2)(\max(\log(1/\delta), 4) + 0.02)/2}$ terms after the mode: of order $\sqrt{n\log(1/\delta)} \le \rho\sqrt{\log(1/\delta)}$, in place of the $O(\rho)$ terms of the interval. So the stop changes the cost by at most a constant factor, of order $\sqrt{\log(1/\delta)}$ on the new tails only: the bound of Theorem~\ref{thm:cost} holds with a constant that depends also on $\delta$ (Proposition~\ref{prop:costgen}(b)). For $k \ge 4$, the new tails, $O(k)$ of them in a pass, are not even the main term of the cost. The result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$. This error is absolute, because the updates keep the error of the first sum of a tail, also when the tail becomes smaller; for our $\delta$, it is far below the rounding errors. Our implementation also keeps the rounding error of each tail below $10^{-13}$ of its value (Section~\ref{sec:smallp}).
+\end{remark}
 
 \paragraph{$2 \times 3$ and $3 \times 3$ tables.} For a table with fixed totals, fix all the cells except those of two rows of the table and two columns. The four free cells have fixed row and column sums, so one of them, $Z$, fixes the others, and $Z$ has a hypergeometric law. The bypass replaces the loop over $Z$ by this closed form. We sum the tail directly: for each row of outcomes, we add the probability of the values of $Z$ outside its interval $[a, b]$.
 
@@ -546,13 +548,13 @@ All the statistics of Table~\ref{tab:stats} for the multinomial law are also con
 This is the technique of \citet{horowitz1974} for the subset-sum and knapsack problems. It splits the items into two groups, lists the sums of each group, sorts one list, and searches it for each sum of the other list. The technique is general under the name ``meet in the middle'': for example, the attack of \citet{diffie1977} on double encryption uses it, and books on algorithms for programming contests teach it \citep[Section 8.2.4]{halim2013}. In statistics, the earliest use that we found is the split-up algorithm of \citet{vandewiel2001}, for the exact p-values of permutation tests on ranks or scores (in the R package \texttt{coin}, \citealp{hothorn2008}). We come back to it in Section~\ref{sec:mw}. \citet{abraham2020bloom} use it to decode group tests.
 
 \begin{theorem}[Cost of meet in the middle]\label{thm:mitm}
-Let $X \sim \Mult(n, \pi)$ with $k \ge 4$ categories, and let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic. Let $p < 1$ be the p-value. Work in exact arithmetic, and stop each sum of a tail from its end when a bound of the rest is below a share $\delta$ of the sum, for a fixed $\delta \in (0, 1)$. Then meet in the middle, with $\lceil k/2\rceil$ categories in group $A$, costs
+Let $X \sim \Mult(n, \pi)$ with $k \ge 4$ categories, and let $T$ be $X^2$, $G$, $\mathrm{CR}_\lambda$ with $\lambda > -1$, or the probability statistic. Let $p < 1$ be the p-value. In exact arithmetic, meet in the middle, with $\lceil k/2\rceil$ categories in group $A$, and with each new tail computed as $1$ minus the probability of the interval of its loop, returns $p$, and costs
 \[
   O\Bigl(\bigl(n\,(1 + \log(1/p))\bigr)^{\lceil k/2\rceil/2}\log n\Bigr)
 \]
-operations: $O(n^{\lceil k/2\rceil/2}\log n)$ for a fixed $p$. The constant depends only on $k$, $\pi$, $\delta$ (and $\lambda$). The result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+operations: $O(n^{\lceil k/2\rceil/2}\log n)$ for a fixed $p$. The constant depends only on $k$ and $\pi$ (and $\lambda$).
 \end{theorem}
-The exponent $\lceil k/2\rceil/2$ is smaller than the exponent $(k-2)/2$ of the last-level bypass from $k = 6$ ($1.5$ against $2$), and equal for $k = 4$ and $k = 5$. Our implementation uses meet in the middle from $k = 5$, where it was faster than the bypass in our measurements, although its bound has one more factor $\log n$.
+With the stop of the tails of Remark~\ref{rem:delta}, the same bound holds with a constant that depends also on $\delta$, and $p - 2(k-1)\delta \le \hat p \le p$ (Proposition~\ref{prop:mitmgen}(b)). The exponent $\lceil k/2\rceil/2$ is smaller than the exponent $(k-2)/2$ of the last-level bypass from $k = 6$ ($1.5$ against $2$), and equal for $k = 4$ and $k = 5$. Our implementation uses meet in the middle from $k = 5$, where it was faster than the bypass in our measurements, although its bound has one more factor $\log n$.
 
 \subsubsection{Is the exponent optimal?}\label{sec:lower}
 
@@ -1192,10 +1194,18 @@ Fix $k \ge 3$ and $\rho \ge \sqrt n$.
 \end{assumptionA}
 
 \begin{proposition}[General form of Theorem~\ref{thm:cost}]\label{prop:costgen}
-Under Assumption~A, in exact arithmetic, run Algorithm~\ref{alg:rows} with the three changes of Section~\ref{sec:rows}, with each sum of a tail from its end stopped at a relative precision $\delta \in (0, 1)$ as in Lemma~\ref{lem:tailsum}. It costs $O(\rho^{k-2})$ operations, with a constant that depends only on $k$ and $\delta$. Its result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+Under Assumption~A, in exact arithmetic, run Algorithm~\ref{alg:rows} with the three changes of Section~\ref{sec:rows}.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item If each new tail is $1$ minus the probability of the interval of its call, the result is $p$, and the cost is $O(\rho^{k-2})$ operations, with a constant that depends only on $k$.
+  \item If each new tail is summed from its end and stopped at a relative precision $\delta \in (0, 1)$ as in Lemma~\ref{lem:tailsum}, the cost is $O(\rho^{k-2})$ operations, with a constant that depends only on $k$ and $\delta$, and the result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+\end{enumerate}
 \end{proposition}
 \begin{proposition}[General form of Theorem~\ref{thm:mitm}]\label{prop:mitmgen}
-Let $k \ge 4$. Under Assumption~A, in exact arithmetic, run meet in the middle with $\lceil k/2\rceil$ categories in group $A$, with each sum of a tail from its end stopped at a relative precision $\delta \in (0, 1)$. It costs $O(\rho^{\lceil k/2\rceil}\log\rho)$ operations, with a constant that depends only on $k$ and $\delta$. Its result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+Let $k \ge 4$. Under Assumption~A, in exact arithmetic, run meet in the middle with $\lceil k/2\rceil$ categories in group $A$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item If each new tail is $1$ minus the probability of the interval of its loop, the result is $p$, and the cost is $O(\rho^{\lceil k/2\rceil}\log\rho)$ operations, with a constant that depends only on $k$.
+  \item If each new tail is summed from its end and stopped at a relative precision $\delta \in (0, 1)$, the cost is $O(\rho^{\lceil k/2\rceil}\log\rho)$ operations, with a constant that depends only on $k$ and $\delta$, and the result $\hat p$ has $p - 2(k-1)\delta \le \hat p \le p$.
+\end{enumerate}
 \end{proposition}
 
 \subsection{Intervals and smallest sums}\label{app:proofs-int}
@@ -1435,15 +1445,16 @@ By Lemma~\ref{lem:gallop}(b), the searches for the ends $a$ and $b$ cost $O(R + 
 \emph{Step 6: the tails.}
 A call with $j$ counts fixed and $M$ units left needs two tails of $Y = Y_{c,M}$, with $c = k - j$: $\Pr(Y < a)$ and $\Pr(Y > b)$. Each level keeps its last two tails.
 \begin{itemize}[nosep]
-  \item \emph{Updates.} When $a$ or $b$ moves by one unit, a tail changes by one term. When $M$ moves by one unit, it changes by one term, by (A2)(ii) read in one direction or the other. Each term follows from the last one by a ratio, in $O(1)$ operations. By Lemma~\ref{lem:gallop}(a), the calls with $j$ counts fixed need $O(N_j + \rho N_{j-1}) = O(C_k\rho^j)$ terms, for $1 \le j \le k - 2$. When an update would cost more than a new sum, the new sum costs less than the moves, which are already counted.
-  \item \emph{First tails.} The first two tails of each level are summed from their end, and stopped at the relative precision $\delta$; the updates keep the absolute error of this cut. The end is within $\rho + 1$ of $m_c$, and by (A2)(iv) and~\eqref{eq:Mrange}, a mode of $Y$ is within $\sqrt k\,\rho + 2$ of $m_c$. So $O(\rho)$ terms come before the mode, and $O\bigl(\sqrt{n\log(1/\delta)}\bigr)$ after it, by (A2)(iii) and Lemma~\ref{lem:tailsum}. With $\rho \ge \sqrt n$, the $2(k - 1)$ first tails cost $O(k\rho)$.
+  \item \emph{Updates.} When $a$ or $b$ moves by one unit, a tail changes by one term. When $M$ moves by one unit, it changes by one term, by (A2)(ii) read in one direction or the other. Each term follows from the last one by a ratio, in $O(1)$ operations. In case~(a), the level keeps the probability $\Pr(a \le Y \le b)$ of the interval in place of its two tails; it changes by one term when $a$ or $b$ moves, and by two terms when $M$ moves, because it is $\Pr(Y \le b) - \Pr(Y \le a - 1)$. By Lemma~\ref{lem:gallop}(a), the calls with $j$ counts fixed need $O(N_j + \rho N_{j-1}) = O(C_k\rho^j)$ terms, for $1 \le j \le k - 2$. When an update would cost more than a new computation, the new computation costs less than the moves, which are already counted.
+  \item \emph{New tails, case (a).} The interval of the call has its values within $\rho$ of $m_c$ (they are coordinates of points of $\Omega_t$), so it has at most $2\rho + 1$ values, and its probability is a sum of $O(\rho)$ terms. The $k - 1$ first new tails cost $O(k\rho)$.
+  \item \emph{New tails, case (b).} The first two tails of each level are summed from their end, and stopped at the relative precision $\delta$; the updates keep the absolute error of this cut. The end is within $\rho + 1$ of $m_c$, and by (A2)(iv) and~\eqref{eq:Mrange}, a mode of $Y$ is within $\sqrt k\,\rho + 2$ of $m_c$. So $O(\rho)$ terms come before the mode, and $O\bigl(\sqrt{n\log(1/\delta)}\bigr)$ after it, by (A2)(iii) and Lemma~\ref{lem:tailsum}. With $\rho \ge \sqrt n$, the $2(k - 1)$ first tails cost $O(k\rho\sqrt{\log(1/\delta)})$.
 \end{itemize}
 
 \emph{Step 7: total.}
-The tables and the first tails cost $O(k^{5/2}\rho)$ and $O(k\rho)$, and the other parts $O(C_k\rho^{k-2})$. Because $\rho \le \rho^{k-2}$ for $k \ge 3$, the total is $O(\rho^{k-2})$, with a constant that depends only on $k$ and $\delta$.
+The tables and the new tails cost $O(k^{5/2}\rho)$ and $O(k\rho)$ (case~(a)) or $O(k\rho\sqrt{\log(1/\delta)})$ (case~(b)), and the other parts $O(C_k\rho^{k-2})$. Because $\rho \le \rho^{k-2}$ for $k \ge 3$, the total is $O(\rho^{k-2})$, with a constant that depends only on $k$, and also on $\delta$ in case~(b).
 
 \emph{Step 8: the error.}
-A sum of a tail that is stopped at the share $\delta$ leaves out at most $\delta$ times the tail (Lemma~\ref{lem:tailsum}), so at most $\delta$. An update adds or removes a term of the exact tail, by the identities of (A2)(ii) and of the ratios. So it does not change the error of the tail. So every tail that the algorithm uses is at most its exact value, and at least this value minus $\delta$. The calls of one level have different fixed counts, so the sum of their probabilities $w$ is at most $1$, and each call uses two tails. So the error is at most $2\delta$ per level. There are $k - 1$ levels ($c = k, \dots, 2$), and all the terms are non-negative. This gives $p - 2(k-1)\delta \le \hat p \le p$.
+In case~(a), every tail is the exact value: the new tails are complements of exact sums, and the updates add or remove exact terms. So the result is $p$. In case~(b), a sum of a tail that is stopped at the share $\delta$ leaves out at most $\delta$ times the tail (Lemma~\ref{lem:tailsum}), so at most $\delta$. An update adds or removes a term of the exact tail, by the identities of (A2)(ii) and of the ratios. So it does not change the error of the tail. So every tail that the algorithm uses is at most its exact value, and at least this value minus $\delta$. The calls of one level have different fixed counts, so the sum of their probabilities $w$ is at most $1$, and each call uses two tails. So the error is at most $2\delta$ per level. There are $k - 1$ levels ($c = k, \dots, 2$), and all the terms are non-negative. This gives $p - 2(k-1)\delta \le \hat p \le p$.
 \end{proof}
 
 \subsection{Cost of meet in the middle}\label{app:proofs-mitm}
@@ -1473,14 +1484,14 @@ For one $r$ there are $O(\rho^{a-2})$ loops, one per listed prefix (Lemma~\ref{l
 So, for one $r$, the listing costs $O(|L_A| + |L_B| + \rho^{a-2}\log\rho)$, the sort of $L_B$ costs at most $O(|L_B|\log\rho)$, and each of the $|L_A|$ searches costs at most $O(\log\rho)$.
 Each listed outcome gets its probability from its prefix with one factor, in $O(1)$ operations, by (A2)(i).
 
-\emph{Step 3b: the tails.} Each call of the listing adds the probability of the outcomes that it prunes: two tails of the law of its count given the counts already fixed, as in Algorithm~\ref{alg:rows}. For group $B$, these are the laws of the counts of $B$ given $S_B$; for (M) and (H), they have the properties (A2)(i)--(iv), with sums over the categories of $B$ (Appendix~\ref{app:assA}). Each level keeps its last two tails, from one call to the next and from one value of $r$ to the next. The proof of Lemma~\ref{lem:gallop}(a) applies to the calls of a level over all the values of $r$, with $r$ as one more fixed count. So the updates cost $O(\rho^{j+1})$ terms at the level with $j$ counts of the group fixed, $O(\rho^{a-1})$ in all, and the first tails cost $O(k\rho)$, as in Step~6 of the proof of Proposition~\ref{prop:costgen}. The values of $r$ with no listed outcome are outside an interval, and their probability is two tails of $S_A$.
+\emph{Step 3b: the tails.} Each call of the listing adds the probability of the outcomes that it prunes: two tails of the law of its count given the counts already fixed, as in Algorithm~\ref{alg:rows}. For group $B$, these are the laws of the counts of $B$ given $S_B$; for (M) and (H), they have the properties (A2)(i)--(iv), with sums over the categories of $B$ (Appendix~\ref{app:assA}). Each level keeps its last two tails, from one call to the next and from one value of $r$ to the next. The proof of Lemma~\ref{lem:gallop}(a) applies to the calls of a level over all the values of $r$, with $r$ as one more fixed count. So the updates cost $O(\rho^{j+1})$ terms at the level with $j$ counts of the group fixed, $O(\rho^{a-1})$ in all, and the new tails cost $O(k\rho)$ in case~(a) and $O(k\rho\sqrt{\log(1/\delta)})$ in case~(b), as in Step~6 of the proof of Proposition~\ref{prop:costgen}. The values of $r$ with no listed outcome are outside an interval, and their probability is two tails of $S_A$.
 
 \emph{Step 4: total.}
 Steps~1 to~3 give $O(\rho \cdot \rho^{a-1}\log\rho) = O(\rho^{a}\log\rho)$.
 The tables of the $g_i$ and of the smallest sums $\Tmin_c$ of each group add $O(k^2 n)$.
 This is $O(\rho^2) \le O(\rho^a)$ for $k \ge 4$, because $\rho \ge \sqrt n$.
 
-\emph{Step 5: the error.} As in Step~8 of the proof of Proposition~\ref{prop:costgen}, each tail has an error between $0$ and $\delta$, and the calls of one level have a total weight of at most $1$. The tails of group $B$ go into $q'_r$, which is multiplied by the weights of the outcomes of $A$ and by $\Pr(S_A = r)$; these weights also sum to at most $1$. The levels are the $a - 1$ loops of $A$, the $b - 1$ loops of $B$ and the key $r$: $k - 1$ in all. This gives $p - 2(k-1)\delta \le \hat p \le p$.
+\emph{Step 5: the error.} In case~(a), the result is $p$, as in Step~8 of the proof of Proposition~\ref{prop:costgen}. In case~(b), as in that step, each tail has an error between $0$ and $\delta$, and the calls of one level have a total weight of at most $1$. The tails of group $B$ go into $q'_r$, which is multiplied by the weights of the outcomes of $A$ and by $\Pr(S_A = r)$; these weights also sum to at most $1$. The levels are the $a - 1$ loops of $A$, the $b - 1$ loops of $B$ and the key $r$: $k - 1$ in all. This gives $p - 2(k-1)\delta \le \hat p \le p$.
 \end{proof}
 
 \subsection{Law (M): radius, minimizers and most probable sets}\label{app:proofs-m}
@@ -1855,7 +1866,7 @@ so $\rho^2 \le Cn(1 + \log(1/p))$, with $N \le n/\gamma$ for (H).
 
 \begin{proof}[Proof of Theorems~\ref{thm:cost} and~\ref{thm:mitm}]
 By Lemma~\ref{lem:pradius}(a), $\Omega_t \subseteq B(\rho)$ with $\rho^2 = Cn(1 + \log(1/p)) \ge n$, and $\Omega_t$ is not empty, because $p < 1$. So (A3) holds. (A1) and (A2) hold (Appendix~\ref{app:assA}).
-Proposition~\ref{prop:costgen} gives the cost $O(\rho^{k-2})$ and the error, and Proposition~\ref{prop:mitmgen} gives the cost $O(\rho^{\lceil k/2\rceil}\log\rho)$ and the error. In the second one, we can take $\rho \le \sqrt 2\,n$, so $\log\rho = O(\log n)$.
+Proposition~\ref{prop:costgen}(a) gives the cost $O(\rho^{k-2})$ and the exact result, and Proposition~\ref{prop:mitmgen}(a) gives the cost $O(\rho^{\lceil k/2\rceil}\log\rho)$ and the exact result. In the second one, we can take $\rho \le \sqrt 2\,n$, so $\log\rho = O(\log n)$.
 \end{proof}
 
 \paragraph{$2 \times 3$ tables.}
@@ -1871,7 +1882,7 @@ Our implementation runs one loop over the count $x_1$ of the first row in column
 
 \emph{Step 1: start, $O(\log^2 n + \rho + \sqrt n)$.}
 Each value of $F$ is a search for the smallest minimizer from the last one (Lemma~\ref{lem:walk}), with $O(\log n)$ evaluations.
-The searches from the mode of the law of $x_1$ find three things, each with $O(\log n)$ evaluations of $F$: the minimizer of $x_1 \mapsto g_1(x_1) + F(n - x_1)$, the two ends of the interval of the loop, and the ends of the values of $x_1$ with a probability above the threshold of truncation. This gives $O(\log^2 n)$ in all.
+The searches from the mode of the law of $x_1$ find three things, each with $O(\log n)$ evaluations of $F$: the minimizer of $x_1 \mapsto g_1(x_1) + F(n - x_1)$, and the two ends of the interval of the loop. This gives $O(\log^2 n)$ in all.
 The values of $x_1$ outside the interval of the loop add two hypergeometric tails. When the values inside are at most $2\sqrt{\operatorname{Var}[x_1]} + 2 \le \sqrt n + 2$, they add instead one minus the sum of the values inside.
 Each tail is summed from its end. The ends are within $\rho + 1$ of $m_1$, and the mode $\lfloor (n + 1)(c_1 + 1)/(N + 2)\rfloor$ of the law of $x_1$ is within $1$ of $m_1$. So at most $2\rho + 3$ terms come before the terms decrease, and $O(\sqrt n)$ terms after them (Lemmas~\ref{lem:hterms}(b) and~\ref{lem:tailsum}).
 
@@ -1890,7 +1901,7 @@ The tails of the first row are summed from their ends. The interval of the row c
   \item For the probability statistic, $T$ on the row is a constant minus $\log\Pr(Z_M = x_2)$, so this minimizer is a mode of $Z_M$.
   \item For $X^2$, $T$ on the row is a constant plus $K\bigl(s^2/c_2 + (M - s)^2/c_3\bigr)$ at $x_2 = s$, with $K = N^2/(n(N - n))$. Its integer minimizers are within $1/2$ of $Mc_2/(c_2 + c_3)$, and the mode $\lfloor (M + 1)(c_2 + 1)/(c_2 + c_3 + 2)\rfloor$ of $Z_M$ is within $1$ of this value.
 \end{itemize}
-In both cases $a$ is at most a mode, and $b$ is at least a mode. So the terms of each sum decrease from its start, and it has $O(\sqrt n)$ terms (Lemma~\ref{lem:tailsum}).
+In both cases $a$ is at most a mode, and $b$ is at least a mode. So the terms of each sum decrease from its start, and it has $O(\sqrt n)$ terms (Lemma~\ref{lem:tailsum}). In exact arithmetic, the first tails can also be $1$ minus the sum over the interval, which has $O(\rho)$ terms (as in Section~\ref{sec:rows}); the bound is the same, and the result is $p$.
 
 \emph{Step 4: total.} Steps~1 to~3 give $O(\log^2 n + \rho + \sqrt n) = O(\rho)$, because $\rho \ge \sqrt n$. This holds for any margins. Under the condition of the proposition, Lemma~\ref{lem:pradius}(b) gives $\rho^2 = CN(1 + \log(1/p))$.
 \end{proof}
