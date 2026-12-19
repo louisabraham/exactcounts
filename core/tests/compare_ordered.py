@@ -50,14 +50,14 @@ int main() {
     if (f == "ks2" || f == "cvm2" || f == "boxh") y = rd<int>(in, k); else p = rd<double>(in, k);
     TestResult r;
     auto once = [&]() {
-      if (f == "ks1") r = ks_1sample(x, p);
-      else if (f == "ks2") r = ks_2sample(x, y);
-      else if (f == "cvm1") r = cvm_1sample(x, p, s1, s2, (int)a1, "grid");
-      else if (f == "cvm2") r = cvm_2sample(x, y, (int)a1, "grid");
-      else if (f == "watson") r = watson_1sample(x, p, a1, "grid");
+      if (f == "ks1") r = ks_counts(x, p);
+      else if (f == "ks2") r = ks_table(x, y);
+      else if (f == "cvm1") r = cvm_counts(x, p, s1, s2, (int)a1, "grid");
+      else if (f == "cvm2") r = cvm_table(x, y, (int)a1, "grid");
+      else if (f == "watson") r = watson_counts(x, p, a1, "grid");
       else if (f == "boxm") { double v = box_multinomial(x, p, (int)a1); r = exact_result(0, v, 0, ""); }
       else if (f == "boxh") { double v = box_hypergeometric(x, y, (int)a1); r = exact_result(0, v, 0, ""); }
-      else if (f == "maxz") r = maxz_1sample(x, p, a1 != 0);
+      else if (f == "maxz") r = maxz_counts(x, p, a1 != 0);
     };
     int reps = 0; double el = 0;
     auto t0 = std::chrono::steady_clock::now();

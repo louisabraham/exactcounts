@@ -138,5 +138,17 @@ put("NoUpperWorkMax", f"{uc['max_work']:.2f}", "largest ratio of the operations,
 put("NoUpperEntriesMax", f"{uc['max_entries_total']:.2f}", "the same for the list entries")
 put("BoundsAgreeMax", sci(ag["max_rel"]), "largest relative difference of p between a setting and both bounds")
 
+# wide check before the removal of the upper bound (experiments/bench/review5_tables/upper_bound_wide.py)
+WIDE = REPO / "experiments" / "bench" / "review5_tables" / "results" / "upper_bound_wide.json"
+if WIDE.exists():
+    rows = json.load(open(WIDE))
+    ok = [d for d in rows if d["0"].get("status") == "ok" and d["2"].get("status") == "ok" and d["0"]["t"] > 2e-3]
+    rat = sorted(d["2"]["t"] / d["0"]["t"] for d in ok)
+    put("WideUbCases", num(len(ok)), "wide check: cases where both settings end, with a time above 2 ms")
+    put("WideUbShapes", len({tuple(d["shape"]) for d in ok}), "wide check: shapes")
+    put("WideUbRatioLo", f"{rat[0]:.2f}", "wide check: time without the upper bound / with it, smallest")
+    put("WideUbRatioHi", f"{rat[-1]:.2f}", "the same, largest")
+    put("WideUbRatioMed", f"{rat[len(rat) // 2]:.2f}", "the same, median")
+
 OUT.write_text("\n".join(LINES) + "\n")
 print(f"{OUT}: {len(LINES) - 1} macros")

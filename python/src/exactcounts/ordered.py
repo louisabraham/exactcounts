@@ -31,8 +31,9 @@ def ks_test(x, p=None, *, y=None, max_seconds=60.0):
     With p (null probabilities, sum 1): the multinomial counts x against p.
     With y: x and y are the two rows of a 2 x k table, and the test is exact
     given the column totals (the permutation test with ties).
-    max_seconds: time limit (default 60 s; math.inf or None: no limit); the
-    test has no certified bounds, so the time limit gives an error.
+    max_seconds: time limit (default 60 s; math.inf or None: no limit); at the
+    time limit, the test gives an error. For p below about 1e-300, the result
+    is the certified interval [0, p_upper] (exact is False).
     """
     _one_or_two(p, y)
     ms = _max_seconds(max_seconds)

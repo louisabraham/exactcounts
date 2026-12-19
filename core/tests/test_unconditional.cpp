@@ -156,6 +156,14 @@ int main() {
           "boschloo example %.6g %.6g", b.statistic, b.pvalue);
     auto z = exactcounts::barnard({{0, 3}, {0, 4}});
     CHECK(std::isnan(z.statistic) && z.pvalue == 1.0, "empty column");
+    // the maximum over the nuisance parameter is not certified: every result says so in its
+    // note (the p-value is the value found, as in SciPy)
+    const std::vector<std::vector<int>> t{{7, 12}, {8, 3}};
+    for (const auto& u : {exactcounts::barnard(t), exactcounts::barnard(t, "less", false),
+                          exactcounts::boschloo(t), exactcounts::boschloo(t, "greater")})
+      CHECK(u.note.find("not certified") != std::string::npos && u.method == "bypass" &&
+                u.p_lower == u.pvalue && u.p_upper == u.pvalue,
+            "note of the unconditional tests: '%s'", u.note.c_str());
   }
 
   // 5. Large n: no overflow, p in [0, 1].

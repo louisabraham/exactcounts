@@ -155,8 +155,8 @@ boschloo_test <- function(table, alternative = c("two.sided", "less", "greater")
 #' @param p Null probabilities (multinomial counts), with a sum of 1.
 #' @param y Second row of a 2 x k table; \code{x} is the first row.
 #' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
-#'   limit); the test has no certified bounds, so the time limit gives an
-#'   error.
+#'   limit); at the time limit, the test gives an error. For a p-value below
+#'   about 1e-300, the result is the certified interval [0, p_upper].
 #' @return An object of class \code{c("ectest", "htest")}.
 #' @examples
 #' ks_test(c(12, 20, 25, 18, 5), p = rep(0.2, 5))

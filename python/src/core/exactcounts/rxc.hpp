@@ -28,19 +28,17 @@
 // A path from the root to a node has a "past" value (the sum of T over the
 // filled cells) and a mass (product of the hypergeometric probabilities).
 //
-// Bounds. For each node, a lower bound lb and an upper bound ub of the rest
-// of T (the columns not yet filled):
-//   lb: Lagrange bound of min sum_ij g_ij(x_ij) with the row and column
-//       totals as constraints: the minimum is found for each cell apart. Any
-//       multipliers give a valid bound. They have a closed form: those of the
-//       best table of real numbers ("chisq"), or nearly those ("prob").
-//   ub: each convex cell function is below its chord on [0, cap]; any dual
-//       point of the resulting transportation LP bounds the max. For "prob"
-//       also min(sum_i log rho_i!, sum_j log C_j!).
-// Both bounds are sums over the cells, so a partial column x_0..x_i adds a
-// non-negative penalty per filled cell. A past value P is "resolved" when
-// P + lb >= T_obs - tau (all completions in the tail: its mass goes to the
-// p-value) or P + ub < T_obs - tau (no completion in the tail: dropped).
+// Bound. For each node, a lower bound lb of the rest of T (the columns not
+// yet filled): the Lagrange bound of min sum_ij g_ij(x_ij) with the row and
+// column totals as constraints: the minimum is found for each cell apart. Any
+// multipliers give a valid bound. They have a closed form: those of the best
+// table of real numbers ("chisq"), or nearly those ("prob"). The bound is a
+// sum over the cells, so a partial column x_0..x_i adds a non-negative
+// penalty per filled cell. A past value P is "resolved" when
+// P + lb >= T_obs - tau: all its completions are in the tail, and its mass
+// goes to the p-value. (An upper bound of the rest, to drop the pasts with no
+// completion in the tail, made no measurable difference, and was removed in
+// December 2026: experiments/bench/review5_tables.)
 //
 // Discovery. From the root, stage by stage, each node u gets the range
 // [pmin, pmax] of its past values that are not resolved. The columns of u
@@ -49,8 +47,7 @@
 // penalty shows that all its completions are in the tail for P = pmin is
 // not listed: its mass is summed directly from the hypergeometric terms (or
 // as 1 - listed mass when that mass is < 1/2), so no mass is dropped and
-// there is no truncation parameter. A branch with no completion in the tail
-// for P = pmax is dropped. The other columns are the transitions of u.
+// there is no truncation parameter. The other columns are the transitions of u.
 //
 // Lists and meet in the middle. Forward lists L(u) hold the distinct past
 // values of node u with their masses (only values not resolved). Backward
@@ -58,9 +55,11 @@
 // conditional probabilities, only in the window [lim - pmax, lim - pmin]
 // (lim = T_obs - tau); the mass above the window is one number Fin(u) (in the
 // tail for every past of u), the mass below is dropped. Values of T closer
-// than eps = 1e-13 max(1, |T_obs|) are merged (a hash on T rounded to eps);
-// a merge moves a value by at most eps, so only a table with T within
-// c * eps of lim can change side (eps is 1e6 times smaller than tau). At
+// than eps = min(1e-13 a, max(1e-3 tau, 1e-15 a)), a = max(1, |T_obs|), are
+// merged (a hash on T rounded to eps); a merge moves a value by at most eps,
+// so only a table with T within c * eps of lim can change side. eps is 1000
+// times smaller than tau, except for "prob" when N is above about 10^6: then
+// 1e-15 a, about 5 units of the last place of T, is the floor. At
 // each step, the side (forward or backward) with the smaller number of new
 // entries moves one stage; when both sides are at the same stage, each
 // forward entry is joined with the sorted backward list of its node (suffix
@@ -106,6 +105,7 @@
 #include <cmath>
 #include <cstdint>
 #include <exception>
+#include <functional>
 #include <stdexcept>
 #include <string>
 #include <thread>
@@ -203,10 +203,8 @@ struct Stage {
   std::vector<int> st;          // node u: st[u r .. u r + r)
   std::vector<int> slot;        // hash table of the nodes
   size_t mask = 0;
-  std::vector<double> lb, ub;   // bounds of the rest of T
-  std::vector<double> ubl;      // LP part of ub (a sum over the cells)
+  std::vector<double> lb;       // lower bound of the rest of T
   std::vector<double> th, m0;   // lb terms of the cells of this column (r per node)
-  std::vector<double> tu, cm;   // ubl terms of the cells of this column (r per node)
   std::vector<double> pmin, pmax, bulk;
   std::vector<size_t> tb;       // transitions of u: tr[tb[u] .. tb[u + 1])
   std::vector<Trans> tr;
@@ -374,9 +372,10 @@ inline int close2_max_c = 3;
 // Rows with equal totals (Net::split_run): 0 = the cheaper listing, 1 = always as
 // a run, 2 = always one row at a time (1 and 2: for the tests).
 inline int run_option = 0;
-// Bounds of the rest of T that resolve a past (Net::node): 0 = lb and ub (the
-// default), 1 = no lb (no early accept), 2 = no ub (no early drop), 3 = neither.
-// The p-value does not change, only the cost (experiments/bench/review5_tables).
+// Lower bound of the rest of T that resolves a past (Net::node): 0 = lb (the
+// default), 1 = no lb (no early accept; for the measurements of
+// experiments/bench/review5_tables, where 2 and 3 were the upper bound, now
+// removed: 2 = 0, 3 = 1). The p-value does not change, only the cost.
 inline int bounds_option = 0;
 // The search stops ("memory limit") when it has more transitions (24 bytes each;
 // smaller values: for the tests).
@@ -425,8 +424,7 @@ struct Net {
   int kend = 0;         // the discovery expands the stages k < kend
   std::vector<int> R, C, grp, gstart;  // rows sorted by group; gstart: first row of each group, then r
   std::vector<double> lf;              // lf[k] = log k!
-  // gsup[k]: the cell function g(k) (log k! or k log k), superadditive:
-  // g(a) + g(b) <= g(a + b) (upper bound of the rest, prob and llr)
+  // gsup[k]: the cell function g(k) (log k! or k log k)
   std::vector<double> gsup;
   double node_bytes = 0;               // memory of the nodes
   std::vector<std::vector<std::vector<double>>> g;  // g[i][k][x]: T of cell (i, k) with value x
@@ -513,90 +511,34 @@ struct Net {
     return v;
   }
 
-  // Upper bound of the rest of T. Returns min(LP bound, simple bound) and
-  // sets ubl_v = LP bound; tu, cm: the terms of the cells of column k.
-  std::vector<std::pair<double, int>> bp_;
-  std::vector<double> ul_, um_;
-  double ubl_v = 0;
-  double upper(const int* rho, int k, double* tu, double* cm) {
-    ul_.assign(r, 0.0); um_.assign(c, 0.0);
-    auto cap = [&](int i, int j) { return std::min(rho[i], C[j]); };
-    auto sl = [&](int i, int j) { const int cp = cap(i, j); return cp ? (g[i][j][cp] - g[i][j][0]) / cp : 0.0; };
-    // the minimizer over l of l * tot + sum max(0, (s - l) cap): walk the sorted breakpoints
-    auto best = [&](double tot) {
-      std::sort(bp_.begin(), bp_.end());
-      double slope = tot;
-      for (auto& q : bp_) slope -= q.second;
-      double l = 0;
-      for (size_t q = 0; q < bp_.size() && slope < 0; ++q) { slope += bp_[q].second; l = bp_[q].first; }
-      return l;
-    };
-    for (int it = 0; it < 2; ++it) {
-      for (int i = 0; i < r; ++i) {
-        bp_.clear();
-        for (int j = k; j < c; ++j)
-          if (cap(i, j)) bp_.push_back({sl(i, j) - um_[j], cap(i, j)});
-        ul_[i] = best(rho[i]);
-      }
-      for (int j = k; j < c; ++j) {
-        bp_.clear();
-        for (int i = 0; i < r; ++i)
-          if (cap(i, j)) bp_.push_back({sl(i, j) - ul_[i], cap(i, j)});
-        um_[j] = best(C[j]);
-      }
-    }
-    double v = 0;
-    for (int i = 0; i < r; ++i) v += ul_[i] * rho[i];
-    for (int j = k; j < c; ++j) v += um_[j] * C[j];
-    for (int i = 0; i < r; ++i)
-      for (int j = k; j < c; ++j) {
-        const double t = ul_[i] + um_[j];
-        v += g[i][j][0] + std::max(0.0, (sl(i, j) - t) * cap(i, j));
-        if (j == k) { tu[i] = t; cm[i] = std::max(g[i][j][0], g[i][j][cap(i, j)] - t * cap(i, j)); }
-      }
-    v += 1e-9 * (std::fabs(v) + 1);  // rounding of the sums
-    ubl_v = v;
-    if (!chisq) {  // g(a) + g(b) <= g(a + b) for g = log x! and g = x log x
-      double a = 0, b = 0;
-      for (int i = 0; i < r; ++i) a += gsup[rho[i]];
-      for (int j = k; j < c; ++j) b += gsup[C[j]];
-      v = std::min(v, std::min(a, b) + 1e-12 * (std::fabs(a) + std::fabs(b) + 1));
-    }
-    return v;
-  }
-
   // index of node y at stage k (made, with its bounds, if new)
   int node(int k, const int* y) {
     Stage& s = S[k];
     auto pr = s.add(y);
     if (pr.second) {
-      node_bytes += 40.0 * r + 72;  // st, th, m0, tu, cm; slot, lb, ub, ubl, pmin, pmax, bulk, tb
+      node_bytes += 24.0 * r + 56;  // st, th, m0; slot, lb, pmin, pmax, bulk, tb
       if (node_bytes > kMaxNodeBytes) throw std::runtime_error("memory limit");
       if (k == c) {
-        s.lb.push_back(0); s.ub.push_back(0); s.ubl.push_back(0);
+        s.lb.push_back(0);
       } else {
         const size_t o = (size_t)pr.first * r;
-        s.th.resize(o + r); s.m0.resize(o + r); s.tu.resize(o + r); s.cm.resize(o + r);
+        s.th.resize(o + r); s.m0.resize(o + r);
         s.lb.push_back(bound(y, k, s.th.data() + o, s.m0.data() + o));
-        s.ub.push_back(upper(y, k, s.tu.data() + o, s.cm.data() + o));
-        s.ubl.push_back(ubl_v);
         if (bounds_option & 1) s.lb.back() = -1e300;
-        if (bounds_option & 2) s.ub.back() = s.ubl.back() = 1e300;
       }
     }
     return pr.first;
   }
 
   // ---- listing of the columns of one node
-  // Penalties of a filled cell (i, k) with value x (both >= 0):
+  // Penalty of a filled cell (i, k) with value x (>= 0):
   //   pen(x) = g(x) - th_i x - m0_i  (in-tail test: acc + pen >= slack)
-  //   qd(x)  = cm_i - (g(x) - tu_i x) (out-of-tail test: aq + qd > bo)
   std::vector<int> xv, yv, runl_;
   std::vector<Trans> tmp;
   Neu bulkacc;
   const int* rho_ = nullptr;
-  const double *th_ = nullptr, *m0_ = nullptr, *tu_ = nullptr, *cm_ = nullptr;
-  double slack_ = 0, bo_ = 0;
+  const double *th_ = nullptr, *m0_ = nullptr;
+  double slack_ = 0;
   int k_ = 0;
 
   long long nleaf_ = 0;
@@ -610,15 +552,13 @@ struct Net {
     tmp.push_back({node(k_ + 1, yv.data()), gg, lh});
   }
   // rows i.. of the column; pop = sum of rho over rows i.., rem = rest of C_k,
-  // lh = log mass, acc / aq = penalties, gg = T of the filled cells
-  void rec(int i, int pop, int rem, double lh, double acc, double gg, double aq) {
-    if (runl_[i] > 1) { run(i, runl_[i], pop, rem, lh, acc, gg, aq); return; }
+  // lh = log mass, acc = penalty, gg = T of the filled cells
+  void rec(int i, int pop, int rem, double lh, double acc, double gg) {
+    if (runl_[i] > 1) { run(i, runl_[i], pop, rem, lh, acc, gg); return; }
     const double* gi = g[i][k_].data();
     auto pen = [&](int x) { return gi[x] - th_[i] * x - m0_[i]; };
-    auto qd = [&](int x) { return cm_[i] - (gi[x] - tu_[i] * x); };
     if (i == r - 1) {  // last row: forced
       if (acc + pen(rem) >= slack_) { bulkacc.add(std::exp(lh)); return; }
-      if (aq + qd(rem) > bo_) return;
       xv[i] = rem;
       leaf(lh, gg + gi[rem]);
       return;
@@ -634,10 +574,8 @@ struct Net {
       if ((++nleaf_ & 4095) == 0) tick();
       const double l = d.lh(x);
       kept += std::exp(l);
-      const double q = aq + qd(x);
-      if (q > bo_) continue;
       xv[i] = x;
-      rec(i + 1, pop - rho_[i], rem - x, lh + l, acc + pen(x), gg + gi[x], q);
+      rec(i + 1, pop - rho_[i], rem - x, lh + l, acc + pen(x), gg + gi[x]);
     }
     const double out = d.outside(a, b, kept);
     if (out > 0) bulkacc.add(std::exp(lh) * out);
@@ -648,9 +586,9 @@ struct Net {
   // values are listed as non-increasing sequences with their number of
   // orderings. State of the run being listed:
   int ri_ = 0, rL_ = 0, rpop_ = 0, rrem_ = 0, rt_ = 0;
-  double rlh_ = 0, racc_ = 0, rgg_ = 0, rlt_ = 0, raq_ = 0;
+  double rlh_ = 0, racc_ = 0, rgg_ = 0, rlt_ = 0;
   bool rlast_ = false;
-  void parts(int l, int s, int maxv, double lp, double P, double G, double Q) {
+  void parts(int l, int s, int maxv, double lp, double P, double G) {
     const int rho = rho_[ri_];
     const double* gi = g[ri_][k_].data();
     if (l == rL_) {
@@ -663,9 +601,8 @@ struct Net {
       }
       const double lt = rlh_ + rlt_ + lp + lm;
       if (racc_ + P >= slack_) { bulkacc.add(std::exp(lt)); return; }
-      if (raq_ + Q > bo_) return;
       if (rlast_) leaf(lt, rgg_ + G);
-      else rec(ri_ + rL_, rpop_ - rL_ * rho, rrem_ - rt_, lt, racc_ + P, rgg_ + G, raq_ + Q);
+      else rec(ri_ + rL_, rpop_ - rL_ * rho, rrem_ - rt_, lt, racc_ + P, rgg_ + G);
       return;
     }
     const int left = rL_ - l;
@@ -673,23 +610,16 @@ struct Net {
     for (int x = hi; x >= lo; --x) {
       xv[ri_ + l] = x;
       parts(l + 1, s - x, x, lp + lf[rho] - lf[x] - lf[rho - x], P + gi[x] - th_[ri_] * x - m0_[ri_],
-            G + gi[x], Q + cm_[ri_] - (gi[x] - tu_[ri_] * x));
+            G + gi[x]);
     }
   }
-  void run(int i, int L, int pop, int rem, double lh, double acc, double gg, double aq) {
+  void run(int i, int L, int pop, int rem, double lh, double acc, double gg) {
     const int rho = rho_[i];
     const int cp = std::min(rho, C[k_]);
     const double* gi = g[i][k_].data();
     auto pen = [&](int x) { return gi[x] - th_[i] * x - m0_[i]; };
-    auto qd = [&](int x) { return cm_[i] - (gi[x] - tu_[i] * x); };
     // min over the run values with sum t of the sum of pen (convex): even spread
     auto D = [&](int t) { const int q = t / L, rr = t % L; return (L - rr) * pen(q) + (rr ? rr * pen(q + 1) : 0.0); };
-    // min of the sum of qd (concave): a vertex (values cp, .., cp, t mod cp, 0, .., 0)
-    auto Qmin = [&](int t) {
-      if (cp == 0) return L * qd(0);
-      const int j = std::min(L, t / cp), rr = t - j * cp;
-      return j * qd(cp) + (j < L ? qd(rr) + (L - j - 1) * qd(0) : 0.0);
-    };
     const bool last = i + L == r;
     const Draw d(lf.data(), pop, L * rho, rem);
     const int lo = last ? rem : d.lo, hi = last ? rem : d.hi;
@@ -704,17 +634,16 @@ struct Net {
     for (int t = a; t <= b; ++t) {
       const double lt = last ? 0.0 : d.lh(t);
       kept += std::exp(lt);
-      if (aq + Qmin(t) > bo_) continue;
       // parts() can call rec() and run() again: keep the state of this run
       const int s_ri = ri_, s_rL = rL_, s_pop = rpop_, s_rem = rrem_, s_t = rt_;
-      const double s_lh = rlh_, s_acc = racc_, s_gg = rgg_, s_lt = rlt_, s_aq = raq_;
+      const double s_lh = rlh_, s_acc = racc_, s_gg = rgg_, s_lt = rlt_;
       const bool s_last = rlast_;
       ri_ = i; rL_ = L; rpop_ = pop; rrem_ = rem; rt_ = t;
-      rlh_ = lh; racc_ = acc; rgg_ = gg; raq_ = aq; rlast_ = last;
+      rlh_ = lh; racc_ = acc; rgg_ = gg; rlast_ = last;
       rlt_ = lt - (lf[L * rho] - lf[t] - lf[L * rho - t]);  // P(values | t) = prod C(rho, x) / C(L rho, t)
-      parts(0, t, std::min(rho, t), 0.0, 0.0, 0.0, 0.0);
+      parts(0, t, std::min(rho, t), 0.0, 0.0, 0.0);
       ri_ = s_ri; rL_ = s_rL; rpop_ = s_pop; rrem_ = s_rem; rt_ = s_t;
-      rlh_ = s_lh; racc_ = s_acc; rgg_ = s_gg; rlt_ = s_lt; raq_ = s_aq; rlast_ = s_last;
+      rlh_ = s_lh; racc_ = s_acc; rgg_ = s_gg; rlt_ = s_lt; rlast_ = s_last;
     }
     if (!last) {
       const double out = d.outside(a, b, kept);
@@ -749,36 +678,31 @@ struct Net {
   // Returns the mass of the columns with all completions in the tail; the
   // other columns go to tmp (merged by child and T; h = probability).
   std::vector<int> x_rho;
-  std::vector<double> x_th, x_m0, x_tu, x_cm;
-  double expand(int k, int u, double pmin, double pmax) {
+  std::vector<double> x_th, x_m0;
+  double expand(int k, int u, double pmin) {
     const Stage& s = S[k];
     const size_t o = (size_t)u * r;
     k_ = k;
     // local copies of the node data (the listing reads them many times)
     std::vector<int>& rho = x_rho;
-    std::vector<double>&th = x_th, &m0 = x_m0, &tu = x_tu, &cm = x_cm;
+    std::vector<double>&th = x_th, &m0 = x_m0;
     rho.assign(s.s(u), s.s(u) + r);
     th.assign(s.th.begin() + o, s.th.begin() + o + r); m0.assign(s.m0.begin() + o, s.m0.begin() + o + r);
-    tu.assign(s.tu.begin() + o, s.tu.begin() + o + r); cm.assign(s.cm.begin() + o, s.cm.begin() + o + r);
-    rho_ = rho.data(); th_ = th.data(); m0_ = m0.data(); tu_ = tu.data(); cm_ = cm.data();
+    rho_ = rho.data(); th_ = th.data(); m0_ = m0.data();
     slack_ = lim + margin - pmin - s.lb[u];
-    bo_ = pmax + s.ubl[u] - lim + margin;
     runl_.assign(r + 1, 1);
     for (int i = 0; i < r;) {
       int j = i + 1;
-      while (j < r && grp[j] == grp[i] && rho[j] == rho[i] && th[j] == th[i] && m0[j] == m0[i] && tu[j] == tu[i] &&
-             cm[j] == cm[i])
-        ++j;
+      while (j < r && grp[j] == grp[i] && rho[j] == rho[i] && th[j] == th[i] && m0[j] == m0[i]) ++j;
       if (!split_run(i, j - i)) runl_[i] = j - i;
       i = j;
     }
     tmp.clear();
     bulkacc = Neu();
     if (slack_ <= 0) return 1.0;
-    if (bo_ < 0) return 0.0;
     int pop = 0;
     for (int i = 0; i < r; ++i) pop += rho[i];
-    rec(0, pop, C[k], 0.0, 0.0, 0.0, 0.0);
+    rec(0, pop, C[k], 0.0, 0.0, 0.0);
     // two columns go to the same child only when exchangeable rows are
     // permuted (canon); without such rows, there is nothing to merge
     if (gstart.size() == (size_t)r + 1) {
@@ -815,13 +739,12 @@ struct Net {
         if (!(cur.pmin[u] <= cur.pmax[u])) { cur.tb.push_back(cur.tr.size()); continue; }
         if ((u & 255) == 0) tick();
         Neu bk;
-        bk.add(expand(k, u, cur.pmin[u], cur.pmax[u]));
+        bk.add(expand(k, u, cur.pmin[u]));
         nx.pmin.resize(nx.size(), 1e300); nx.pmax.resize(nx.size(), -1e300);
         for (const Trans& e : tmp) {
-          const double inT = lim + margin - nx.lb[e.child], outT = lim - margin - nx.ub[e.child];
+          const double inT = lim + margin - nx.lb[e.child];
           if (cur.pmin[u] + e.g >= inT) { bk.add(e.h); continue; }  // in the tail for every past
-          if (cur.pmax[u] + e.g < outT) continue;                    // out of the tail for every past
-          nx.pmin[e.child] = std::min(nx.pmin[e.child], std::max(cur.pmin[u] + e.g, outT));
+          nx.pmin[e.child] = std::min(nx.pmin[e.child], cur.pmin[u] + e.g);
           nx.pmax[e.child] = std::max(nx.pmax[e.child], std::min(cur.pmax[u] + e.g, inT));
           cur.tr.push_back(e);
         }
@@ -862,8 +785,7 @@ struct Net {
       if (A.empty()) continue;
       for (size_t q = s.tb[u]; q < s.tb[u + 1]; ++q) {
         const Trans& e = s.tr[q];
-        cost += std::lower_bound(A.begin(), A.end(), Ent{lim + margin - e.g - s1.lb[e.child], -1e300}) -
-                std::lower_bound(A.begin(), A.end(), Ent{lim - margin - e.g - s1.ub[e.child], -1e300});
+        cost += std::lower_bound(A.begin(), A.end(), Ent{lim + margin - e.g - s1.lb[e.child], -1e300}) - A.begin();
       }
     }
     return cost;
@@ -892,11 +814,14 @@ struct Net {
   // hypergeometric draw per row); for rows r-2 and r-1, x_{r-2} = y and
   // x_{r-1} = rem - y: psi(y) = phi_{r-2}(y) + phi_{r-1}(rem - y) is convex, so
   // the tail is y <= a or y >= b, two sums of the hypergeometric law of y.
-  // A listing of a row goes out from the mode and stops when the rest of
-  // the mass is below 1e-18 of the sum found, or below 1e-300 of the mass
-  // listed (geometric bound): at most O(sqrt N) values per row. From one value
-  // to the next, rem changes by 1 and a, b by a few units, so the two tails
-  // are changed from the last ones (tail_update.hpp): O(1) terms per value.
+  // Row r - 3 (rows3): only the interval of the values with a completion
+  // below the threshold is listed; the other values go to the tail as two
+  // tails of the draw. Rows before it (r > 3; not used, the closed form is
+  // for 3 columns): a listing goes out from the mode and stops when the rest
+  // of the mass is below 1e-18 of the sum found, or below 1e-300 of the mass
+  // listed (geometric bound). From one value to the next, rem changes by 1
+  // and a, b by a few units, so the two tails are changed from the last ones
+  // (tail_update.hpp): O(1) terms per value.
   const int* q_rho = nullptr;
   std::vector<int> q_ha, q_hb, q_hm;  // hints of the searches
   TableTails q_low, q_up;             // tails of the last draw of the last two rows
@@ -927,6 +852,7 @@ struct Net {
   double rows2(int i, int pop, int rem, double thr) {
     if (i == r - 2) return pair2(pop, rem, thr);
     const Draw d(lf.data(), pop, q_rho[i], rem);
+    if (i == r - 3) return rows3(i, pop, rem, thr, d);
     Neu acc;
     auto one = [&](int x) {
       const double t = std::exp(d.lh(x));
@@ -950,6 +876,40 @@ struct Net {
         prev = t;
       }
     }
+    return acc.val();
+  }
+  // Row r - 3 (the row before the last two), with no stop of the listing by
+  // probability. F(x) = phi2(i, x) + min_y psi(y), with psi of the last two
+  // rows for the total rem - x, is convex in x (a minimum over y of a sum of
+  // convex functions of x, y and x + y). So the values x with a completion
+  // below thr are an interval [a, b]; every completion of the other values is
+  // in the tail, and their mass is two tails of the draw (or 1 - listed).
+  int q_hx = -1, q_hy = -1, q_hxa = -1, q_hxb = -1;
+  double rows3(int i, int pop, int rem, double thr, const Draw& d) {
+    const int pop2 = pop - q_rho[i];
+    auto F = [&](int x) {
+      const Draw d2(lf.data(), pop2, q_rho[i + 1], rem - x);
+      auto psi = [&](int y) { return phi2(i + 1, y) + phi2(i + 2, rem - x - y); };
+      ++work;
+      const int m = argmin(psi, d2.lo, d2.hi, q_hy >= 0 ? q_hy : d2.mode);
+      q_hy = m;
+      return phi2(i, x) + psi(m);
+    };
+    const int m = argmin(F, d.lo, d.hi, q_hx >= 0 ? q_hx : d.mode);
+    q_hx = m;
+    if (F(m) >= thr) return 1.0;
+    const int xa = down_end(F, d.lo, m, thr, q_hxa >= 0 ? q_hxa : m);
+    const int xb = up_end(F, m, d.hi, thr, q_hxb >= 0 ? q_hxb : m);
+    q_hxa = xa; q_hxb = xb;
+    const int a = std::max(xa + 1, d.lo), b = std::min(xb - 1, d.hi);
+    Neu acc;
+    double kept = 0;
+    for (int x = a; x <= b; ++x) {
+      const double t = std::exp(d.lh(x));
+      kept += t;
+      acc.add(t * rows2(i + 1, pop2, rem - x, thr - phi2(i, x)));
+    }
+    acc.add(d.outside(a, b, kept));
     return acc.val();
   }
   double last2(int u, double P) {
@@ -1023,10 +983,9 @@ struct Net {
             const Trans& e = cur.tr[it[p]];
             const auto& A = L[par[p]];
             const size_t hi = std::lower_bound(A.begin(), A.end(), Ent{lim + margin - e.g - nx.lb[v], -1e300}) - A.begin();
-            const size_t lo = std::lower_bound(A.begin(), A.begin() + hi, Ent{lim - margin - e.g - nx.ub[v], -1e300}) - A.begin();
             if (hi < A.size()) w.tail.add(e.h * Ls[par[p]][hi]);
-            for (size_t q = lo; q < hi; ++q) w.acc.add(A[q].first + e.g, A[q].second * e.h);
-            tick_work(w, hi - lo + 1);
+            for (size_t q = 0; q < hi; ++q) w.acc.add(A[q].first + e.g, A[q].second * e.h);
+            tick_work(w, hi + 1);
           }
           w.acc.take(nxL[v], eps);
         });
@@ -1077,6 +1036,7 @@ struct Net {
     }
     if (close2) {  // each forward entry at stage c - 2: closed form of the rest
       q_ha.assign(1, -1); q_hb.assign(1, -1); q_hm.assign(1, -1);
+      q_hx = q_hy = q_hxa = q_hxb = -1;
       for (int u = 0; u < (int)std::min(L.size(), (size_t)S[a].size()); ++u) {
         Neu s;
         for (const auto& e : L[u]) s.add(e.second * last2(u, e.first));
@@ -1255,7 +1215,13 @@ inline bool setup_net(const std::vector<std::vector<int>>& table, int kind, int 
                    : kind == kLlr ? 1e-8 * std::max(Gobs / 2, 1.0) + 1e-13 * std::fabs(Tobs)
                                   : 1e-7;
   P.lim = Tobs - tau;
-  P.eps = 1e-13 * std::max(1.0, std::fabs(Tobs));
+  // merge margin: below tau. For "prob" at large N, |Tobs| = sum log x! is
+  // above 1e6, and 1e-13 |Tobs| alone would be larger than tau = 1e-7. It is
+  // not below 1e-15 |Tobs| (about 5 units of the last place of T: the values
+  // of the lists are at most about |Tobs|, so T / eps fits in the int64 key of
+  // Acc, and a smaller eps would be below the rounding errors of T).
+  const double aT = std::max(1.0, std::fabs(Tobs));
+  P.eps = std::min(1e-13 * aT, std::max(1e-3 * tau, 1e-15 * aT));
   // safety margin of the bound tests (rounding of the bounds and of the sums)
   P.margin = 1e-11 * (std::fabs(Tobs) + P.N * std::log(P.N + 1.0) + 1);
   P.close2 = c <= d::close2_max_c;
@@ -1290,8 +1256,23 @@ inline detail_rxcb::Prob bounds_problem(const Net& P) {
 // and the bounds used).
 // Rows and columns with zero total are dropped; a table that then has fewer
 // than 2 rows or columns gives p = 1.
+namespace detail_rxc {
+// Called when the exact search stops at its memory limit, with the time left
+// for it (0: no limit). Returns true and sets the result if it found the exact
+// p-value (table_2xk: the last-level bypass, which needs no memory).
+using MemoryFallback = std::function<bool(double, TestResult&)>;
+}  // namespace detail_rxc
+
+inline TestResult table_rxc_with(const std::vector<std::vector<int>>& table, const std::string& stat, int threads,
+                                 double max_seconds, const detail_rxc::MemoryFallback& fallback);
+
 inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const std::string& stat = "prob",
                             int threads = 1, double max_seconds = 0) {
+  return table_rxc_with(table, stat, threads, max_seconds, nullptr);
+}
+
+inline TestResult table_rxc_with(const std::vector<std::vector<int>>& table, const std::string& stat, int threads,
+                                 double max_seconds, const detail_rxc::MemoryFallback& fallback) {
   namespace d = detail_rxc;
   namespace b = detail_rxcb;
   const int kind = d::table_stat(stat);
@@ -1375,6 +1356,12 @@ inline TestResult table_rxc(const std::vector<std::vector<int>>& table, const st
       stop = "memory limit";
     }
     std::vector<d::Stage>().swap(P.S);  // the memory of the search
+  }
+  if (stop == "memory limit" && fallback) {
+    const double since = std::chrono::duration<double>(std::chrono::steady_clock::now() - start).count();
+    const double left = max_seconds - since;
+    TestResult fr;
+    if ((!timed || left > 0) && fallback(timed ? 0.5 * left : 0.0, fr)) return fr;
   }
   if (!timed) young();
   if (plan.ok) b::fourier_bounds(bp, plan, opt, bd);

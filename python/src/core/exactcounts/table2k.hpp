@@ -20,9 +20,10 @@
 //     no table of log factorials; fast for any n and any p). For k = 3, the
 //     two tails change from one total of the pair to the next by a few
 //     terms (tail_update.hpp): O(sqrt N) in all, instead of O(N).
-//   k >= 4: the network method of rxc.hpp (table_rxc): its nodes (the
-//     remaining total) are shared, while the work of Small2k grows as the
-//     product of the column ranges.
+//   k >= 4: the network method of rxc.hpp (table_rxc, meet in the middle):
+//     faster than Small2k, which has the same exponent for k = 4, 5 but a
+//     larger constant. For k = 4, 5, when meet in the middle stops at its
+//     memory limit, Small2k (no memory) runs with half of the time left.
 // max_seconds > 0: the result after this time is a certified bound
 // (exact = false, p_lower <= p <= p_upper).
 // The method names are those of the paper: "bypass" (k = 2, 3: the closed form
@@ -484,7 +485,17 @@ inline TestResult table_2xk(const std::vector<int>& x, const std::vector<int>& y
   if (c.size() >= 4 && n1 > 0 && n1 < N) {
     std::vector<std::vector<int>> t(2);
     for (const auto& p : col) { t[0].push_back(p.first); t[1].push_back(p.second); }
-    return table_rxc(t, stat, 1, max_seconds);
+    if (c.size() > 5) return table_rxc(t, stat, 1, max_seconds);
+    // k = 4, 5: meet in the middle is faster, but it can stop at its memory
+    // limit; then the last-level bypass (no memory) gets half of the time left
+    detail_rxc::MemoryFallback fb = [&](double secs, TestResult& out) {
+      TestResult r = d::small_2xk(c, xs, n1, kind, secs);
+      if (!r.exact) return false;
+      r.note = "meet in the middle stopped at its memory limit; last-level bypass";
+      out = r;
+      return true;
+    };
+    return table_rxc_with(t, stat, 1, max_seconds, fb);
   }
   return exact_result(0.0, 1.0, 0, "trivial");  // one column left: p = 1
 }

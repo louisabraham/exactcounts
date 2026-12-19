@@ -64,10 +64,12 @@ class TestResult:
         if self.exact or self.below_theta or not self.p_upper - self.p_lower > tol * self.p_upper:
             return
         why = f" ({self.note})" if self.note else ""
+        hint = ("The p-value is below about 1e-300, the limit of the computation."
+                if self.p_upper < 1e-290 else "Increase max_seconds for a narrower interval.")
         warnings.warn(
             f"{test}: the p-value is not exact; it is in the certified interval "
             f"[{self.p_lower:.4g}, {self.p_upper:.4g}]{why}. pvalue = p_upper is a valid "
-            "but conservative p-value. Increase max_seconds for a narrower interval.",
+            f"but conservative p-value. {hint}",
             WideIntervalWarning, stacklevel=3)
 
 

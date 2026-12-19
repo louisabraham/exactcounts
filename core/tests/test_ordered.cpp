@@ -521,6 +521,13 @@ int main() {
               tag + " err=" + std::to_string(d1.fft_err));
         check(d2.lo <= d0.hi + 1e-12 && d0.lo <= d2.hi + 1e-12, tag + " auto overlaps");
         n_auto_fft += d2.fft;
+        // the automatic choice intersects the interval of its trial run with grid / 16 bins
+        // (direct sums: d4) with that of the final grid (d0 when it uses the direct sums)
+        const auto d3 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048, "binning", wk, -1);
+        const auto d4 = detail_ordered::cvm1_bounds(wv, q, a, n, 2048 / 16, "binning", wk, 0);
+        check(d3.lo <= d3.hi && d3.lo >= d4.lo && d3.hi <= d4.hi &&
+                  (d3.fft || (d3.lo >= d0.lo && d3.hi <= d0.hi)),
+              tag + " auto: intersection [" + std::to_string(d3.lo) + ", " + std::to_string(d3.hi) + "]");
       }
       IVec y = rand_x(p, n / 2 + 37, 0.0);
       double wv = 0;
@@ -552,6 +559,82 @@ int main() {
             "cvm fft small p [" + std::to_string(d0.lo) + ", " + std::to_string(d0.hi) + "]");
     }
     std::printf("cvm, grid with FFT: %d cases of the automatic choice used the FFT\n", n_auto_fft);
+  }
+
+  // ---- KS, small p-values: relative error against the enumeration (log scale). The first run
+  // of the DP leaves out the transitions below 1e-40; for these cases it was wrong by 1e-6 to
+  // 1, and the bound of the mass left out makes the DP run again with a smaller cut.
+  {
+    auto sci = [](double v) {
+      char b[32];
+      std::snprintf(b, sizeof b, "%.3e", v);
+      return std::string(b);
+    };
+    double max_rel = 0;
+    for (const Vec &p : {Vec{0.2, 0.3, 0.5}, Vec{1.0 / 3, 1.0 / 3, 1.0 / 3}, Vec{0.1, 0.1, 0.8}}) {
+      const int n = 100;
+      std::vector<std::pair<IVec, double>> all;  // outcome, log probability
+      enum_mult(p, n, [&](const IVec &z, double) {
+        double l = std::lgamma(n + 1.0);
+        for (size_t i = 0; i < z.size(); ++i) l += z[i] * std::log(p[i]) - std::lgamma(z[i] + 1.0);
+        all.push_back({z, l});
+      });
+      std::sort(all.begin(), all.end(), [&](const auto &a, const auto &b) {
+        return st_ks(a.first, p) < st_ks(b.first, p);
+      });
+      for (size_t i = all.size() - 1; i > all.size() / 2; i -= all.size() / 25) {
+        const IVec &x = all[i].first;
+        const TestResult r = ks_counts(x, p);
+        long double e = 0;
+        for (const auto &a : all)
+          if (st_ks(a.first, p) >= r.statistic * (1 - 1e-9)) e += std::exp(static_cast<long double>(a.second));
+        const double rel = std::fabs(r.pvalue - static_cast<double>(e)) / static_cast<double>(e);
+        max_rel = std::max(max_rel, rel);
+        check(r.exact && rel <= 1e-11,
+              "ks_counts small p x=" + desc(x) + " p=" + sci(r.pvalue) + " rel=" + sci(rel));
+      }
+    }
+    for (int k : {3, 4}) {
+      const int n1 = 120, N = 240;
+      IVec x(k, 0), y(k, 0), K(k);
+      x[0] = 105;
+      x[1] = 15;
+      y[k - 1] = 105;
+      y[k - 2] = 15;
+      for (int i = 0; i < k; ++i) K[i] = x[i] + y[i];
+      const TestResult r = ks_table(x, y);
+      auto lch = [](int a, int b) { return std::lgamma(a + 1.0) - std::lgamma(b + 1.0) - std::lgamma(a - b + 1.0); };
+      long double e = 0;
+      IVec z(k);
+      std::function<void(int, int)> rec = [&](int c, int left) {
+        if (c == k - 1) {
+          if (left > K[c]) return;
+          z[c] = left;
+          IVec w(k);
+          for (int i = 0; i < k; ++i) w[i] = K[i] - z[i];
+          if (st_ks2(z, w) < r.statistic * (1 - 1e-9)) return;
+          double l = -lch(N, n1);
+          for (int i = 0; i < k; ++i) l += lch(K[i], z[i]);
+          e += std::exp(static_cast<long double>(l));
+          return;
+        }
+        for (int v = 0; v <= std::min(left, K[c]); ++v) {
+          z[c] = v;
+          rec(c + 1, left - v);
+        }
+      };
+      rec(0, n1);
+      const double rel = std::fabs(r.pvalue - static_cast<double>(e)) / static_cast<double>(e);
+      max_rel = std::max(max_rel, rel);
+      check(r.exact && rel <= 1e-11,
+            "ks_table small p k=" + std::to_string(k) + " p=" + sci(r.pvalue) + " rel=" + sci(rel));
+    }
+    // a p-value below 1e-300: certified bounds
+    const TestResult r = ks_counts({500, 300, 100, 50, 50, 0, 0, 0, 0, 0}, Vec(10, 0.1));
+    check(!r.exact && r.p_lower <= r.p_upper && r.pvalue == r.p_upper && r.p_upper < 1e-290 &&
+              !r.note.empty(),
+          "ks_counts p below 1e-300 [" + sci(r.p_lower) + ", " + sci(r.p_upper) + "]");
+    std::printf("ks, small p-values: max relative error %.2e\n", max_rel);
   }
 
   // ---- bad input

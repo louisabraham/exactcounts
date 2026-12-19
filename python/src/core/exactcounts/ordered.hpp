@@ -1,9 +1,10 @@
 // Tests for ordered categories (header-only, C++17).
 //
-// Multinomial counts, X ~ Mult(n, p): discrete Kolmogorov-Smirnov (exact), Cramer-von Mises
-// and Anderson-Darling (exact or certified bounds), Watson U^2 (exact for small cases, else
-// certified bounds), largest |z| (exact).  2 x k tables, conditional on the column totals:
-// KS (exact), CvM (exact or certified bounds).
+// Multinomial counts, X ~ Mult(n, p): discrete Kolmogorov-Smirnov (exact; certified bounds
+// for a p-value near 1e-300 or below), Cramer-von Mises and Anderson-Darling (exact or
+// certified bounds), Watson U^2 (exact for small cases, else certified bounds), largest |z|
+// (exact).  2 x k tables, conditional on the column totals: KS (exact, as above), CvM (exact
+// or certified bounds).
 // Boxes: P(X_i <= b_i for all i) for the multinomial and the multivariate hypergeometric law.
 //
 // Method (paper, Section "Ordered categories"): the cumulative counts S_c form a Markov
@@ -25,6 +26,7 @@
 #include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdio>
 #include <cstring>
 #include <functional>
 #include <stdexcept>
@@ -142,26 +144,47 @@ struct Row {
   std::vector<double> f;
 };
 
+// Upper bound of the sum of cnt terms of a unimodal pmf that start at t and move away from
+// the mode, q = the ratio of the second term to the first: the pmfs here are log-concave, so
+// the next ratios are at most q (geometric rule: t / (1 - q)), and each term is at most t.
+inline double geo_sum(double t, double q, double cnt) {
+  if (!(cnt > 0) || !(t > 0)) return 0.0;
+  const double b = t * cnt;
+  return q >= 0 && q < 1 ? std::min(b, t / (1 - q)) : b;
+}
+
 // Fills a unimodal pmf on the window [wlo, whi]: start at the window point nearest to the
 // mode, move outward with the ratios, stop below `cut`.  The exact pmf is used again every
-// 32 steps, so the error of the recurrence does not grow.
+// 32 steps, so the error of the recurrence does not grow.  left_out (if not null): adds an
+// upper bound of the mass of the window that the row leaves out (the values below cut).
 template <class Pmf, class Up, class Down>
 inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, Up up,
-                     Down down) {
+                     Down down, double *left_out = nullptr) {
   row.f.clear();
   row.lo = 0;
   row.hi = -1;
   if (wlo > whi) return;
   int a = std::min(std::max(mode, wlo), whi);
   double fa = pmf(a);
-  if (!(fa >= cut)) return;
+  if (!(fa >= cut)) {
+    // fa is the largest value of the window, below cut
+    if (left_out) {
+      const double t = std::fmin(fa, cut);
+      *left_out += t + (a > wlo ? geo_sum(t * down(a), down(a), a - wlo) : 0.0) +
+                   (a < whi ? geo_sum(t * up(a), up(a), whi - a) : 0.0);
+    }
+    return;
+  }
   std::vector<double> &f = row.f;
   f.push_back(fa);
   int lo = a;
   double v = fa;
   for (int j = a; j > wlo; --j) {
     double nv = ((a - (j - 1)) % 32 == 0) ? pmf(j - 1) : v * down(j);
-    if (!(nv >= cut)) break;
+    if (!(nv >= cut)) {  // the values j - 1, ..., wlo are left out
+      if (left_out) *left_out += geo_sum(std::fmin(nv, cut), j - 1 > wlo ? down(j - 1) : 0.0, j - wlo);
+      break;
+    }
     f.push_back(nv);
     v = nv;
     lo = j - 1;
@@ -171,7 +194,10 @@ inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, 
   v = fa;
   for (int j = a; j < whi; ++j) {
     double nv = ((j + 1 - a) % 32 == 0) ? pmf(j + 1) : v * up(j);
-    if (!(nv >= cut)) break;
+    if (!(nv >= cut)) {  // the values j + 1, ..., whi are left out
+      if (left_out) *left_out += geo_sum(std::fmin(nv, cut), j + 1 < whi ? up(j + 1) : 0.0, whi - j);
+      break;
+    }
     f.push_back(nv);
     v = nv;
     hi = j + 1;
@@ -190,7 +216,8 @@ inline void delta_row(Row &row, int at, int wlo, int whi) {
 }
 
 // Bin(m, r) on [wlo, whi].
-inline void binom_row(Row &row, int m, double r, int wlo, int whi, double cut) {
+inline void binom_row(Row &row, int m, double r, int wlo, int whi, double cut,
+                      double *left_out = nullptr) {
   double q = 1.0 - r;
   wlo = std::max(wlo, 0);
   whi = std::min(whi, m);
@@ -202,11 +229,12 @@ inline void binom_row(Row &row, int m, double r, int wlo, int whi, double cut) {
   fill_row(
       row, wlo, whi, mode, cut, [&](int j) { return dbinom_raw(j, md, r, q); },
       [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); },
-      [&](int j) { return (j * q) / ((md - j + 1.0) * r); });
+      [&](int j) { return (j * q) / ((md - j + 1.0) * r); }, left_out);
 }
 
 // Hypergeometric: `left` items, `cc` marked, `dr` draws, on [wlo, whi].
-inline void hyper_row(Row &row, int cc, int left, int dr, int wlo, int whi, double cut) {
+inline void hyper_row(Row &row, int cc, int left, int dr, int wlo, int whi, double cut,
+                      double *left_out = nullptr) {
   int other = left - cc;
   wlo = std::max(wlo, std::max(0, dr - other));
   whi = std::min(whi, std::min(cc, dr));
@@ -216,7 +244,7 @@ inline void hyper_row(Row &row, int cc, int left, int dr, int wlo, int whi, doub
   fill_row(
       row, wlo, whi, mode, cut, [&](int j) { return dhyper_raw(j, C, O, D); },
       [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); },
-      [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); });
+      [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); }, left_out);
 }
 
 // Pois(lam) on [wlo, whi].
@@ -233,44 +261,63 @@ inline void pois_row(Row &row, double lam, int wlo, int whi, double cut) {
 // ---------------------------------------------------------------- tails of a unimodal pmf
 // Sums of a unimodal pmf on [lo, hi] over j >= j0 (up) or j <= j0 (down), summed from j0
 // outward, so a small tail has full relative precision; a tail that contains the mode is
-// 1 minus the other (small) tail. The exact pmf is used again every 32 steps.
+// 1 minus the other (small) tail. The exact pmf is used again every 32 steps.  The sum
+// stops at the first term t <= 1e-18 of the sum; rest (if not null): adds an upper bound of
+// the terms after it (geo_sum), so the error of the result is at most this bound, with
+// either sign (1 minus a tail is too large by the rest of that tail).
 template <class Pmf, class Up, class Down>
-inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down);
+inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down,
+                        double *rest = nullptr);
 
 template <class Pmf, class Up, class Down>
-inline double tail_up(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down) {
+inline double tail_up(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down,
+                      double *rest = nullptr) {
   if (j0 > hi) return 0.0;
   if (j0 <= lo) return 1.0;
-  if (j0 <= mode) return std::max(0.0, 1.0 - tail_down(j0 - 1, lo, hi, mode, pmf, up, down));
+  if (j0 <= mode) return std::max(0.0, 1.0 - tail_down(j0 - 1, lo, hi, mode, pmf, up, down, rest));
   double t = pmf(j0), sum = t, c = 0.0;
   for (int j = j0; j < hi; ++j) {
     t = ((j + 1 - j0) % 32 == 0) ? pmf(j + 1) : t * up(j);
     double y = t - c, z = sum + y;
     c = (z - sum) - y;
     sum = z;
-    if (!(t > sum * 1e-18)) break;
+    if (!(t > sum * 1e-18)) {  // the terms j + 2, ..., hi are left out
+      if (rest && j + 1 < hi) {
+        const double q = up(j + 1);
+        *rest += geo_sum(t * q, q, hi - j - 1);
+      }
+      break;
+    }
   }
   return sum;
 }
 
 template <class Pmf, class Up, class Down>
-inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down) {
+inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down down,
+                        double *rest) {
   if (j0 < lo) return 0.0;
   if (j0 >= hi) return 1.0;
-  if (j0 >= mode) return std::max(0.0, 1.0 - tail_up(j0 + 1, lo, hi, mode, pmf, up, down));
+  if (j0 >= mode) return std::max(0.0, 1.0 - tail_up(j0 + 1, lo, hi, mode, pmf, up, down, rest));
   double t = pmf(j0), sum = t, c = 0.0;
   for (int j = j0; j > lo; --j) {
     t = ((j0 - (j - 1)) % 32 == 0) ? pmf(j - 1) : t * down(j);
     double y = t - c, z = sum + y;
     c = (z - sum) - y;
     sum = z;
-    if (!(t > sum * 1e-18)) break;
+    if (!(t > sum * 1e-18)) {  // the terms j - 2, ..., lo are left out
+      if (rest && j - 1 > lo) {
+        const double q = down(j - 1);
+        *rest += geo_sum(t * q, q, j - 1 - lo);
+      }
+      break;
+    }
   }
   return sum;
 }
 
-// P(Bin(m, r) < a) + P(Bin(m, r) > b): the mass that leaves the window [a, b].
-inline double binom_outside(int m, double r, int a, int b) {
+// P(Bin(m, r) < a) + P(Bin(m, r) > b): the mass that leaves the window [a, b].  rest: see
+// tail_up.
+inline double binom_outside(int m, double r, int a, int b, double *rest = nullptr) {
   const double q = 1.0 - r, md = m;
   if (r <= 0) return (0 < a || 0 > b) ? 1.0 : 0.0;
   if (q <= 0) return (m < a || m > b) ? 1.0 : 0.0;
@@ -279,7 +326,8 @@ inline double binom_outside(int m, double r, int a, int b) {
   auto pmf = [&](int j) { return dbinom_raw(j, md, r, q); };
   auto up = [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); };
   auto down = [&](int j) { return (j * q) / ((md - j + 1.0) * r); };
-  return tail_down(a - 1, 0, m, mode, pmf, up, down) + tail_up(b + 1, 0, m, mode, pmf, up, down);
+  return tail_down(a - 1, 0, m, mode, pmf, up, down, rest) +
+         tail_up(b + 1, 0, m, mode, pmf, up, down, rest);
 }
 
 // P(a <= Bin(m, r) <= b), summed from the end nearest the mode, so a small
@@ -318,7 +366,7 @@ inline double binom_between(int m, double r, int a, int b) {
 }
 
 // The same for the hypergeometric law of hyper_row.
-inline double hyper_outside(int cc, int left, int dr, int a, int b) {
+inline double hyper_outside(int cc, int left, int dr, int a, int b, double *rest = nullptr) {
   const int other = left - cc;
   const int lo = std::max(0, dr - other), hi = std::min(cc, dr);
   if (dr == 0 || left == 0 || lo == hi) return (lo < a || lo > b) ? 1.0 : 0.0;
@@ -328,7 +376,8 @@ inline double hyper_outside(int cc, int left, int dr, int a, int b) {
   auto pmf = [&](int j) { return dhyper_raw(j, C, O, D); };
   auto up = [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); };
   auto down = [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); };
-  return tail_down(a - 1, lo, hi, mode, pmf, up, down) + tail_up(b + 1, lo, hi, mode, pmf, up, down);
+  return tail_down(a - 1, lo, hi, mode, pmf, up, down, rest) +
+         tail_up(b + 1, lo, hi, mode, pmf, up, down, rest);
 }
 
 // ---------------------------------------------------------------- small helpers
@@ -547,10 +596,24 @@ inline double zstat(int j, double p, double n, bool cc) {
 }
 
 // ---------------------------------------------------------------- exact KS
+//
+// The DP keeps, inside the band, the transitions with a probability of at least `cut`; it
+// leaves out the others, and their mass could leave the band at a later step.  The mass
+// that leaves the band is a sum of tails (binom_outside, hyper_outside), summed to 1e-18 of
+// their value.  KsRun has bounds of these two errors.
+struct KsRun {
+  double exit = 0;  // sum of the masses that leave the band
+  double comp = 0;  // 1 - the mass in the band at the end
+  double cut = 0;   // the mass left out (upper bound): exit <= p <= exit + cut (up to `tail`),
+                    // comp - cut <= p <= comp
+  double tail = 0;  // bound of the error of exit from the rest of the tails (either sign)
+};
 
-// P(D >= d), X ~ Mult(n, p) (dp.ks1_pvalue).
-inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int64_t &work,
-                         const Deadline *dl = nullptr) {
+constexpr double kKsMinCut = 1e-300;  // the smallest cut of a run again
+
+// P(D >= d), X ~ Mult(n, p) (dp.ks1_pvalue), with the transitions below `cut` left out.
+inline KsRun ks1_run(double d, const std::vector<double> &p, int n, double cut,
+                     std::int64_t &work, const Deadline *dl = nullptr) {
   const std::size_t k = p.size();
   std::vector<double> P = cumsum(p), r = chain_ratios(p);
   const double lim = d * n * (1 - kRtol);
@@ -559,6 +622,7 @@ inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int
   Row row;
   double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
   auto add = [&](double t) { double y = t - exit_c, z = exit_sum + y; exit_c = (z - exit_sum) - y; exit_sum = z; };
+  KsRun out;
   for (std::size_t c = 0; c + 1 < k; ++c) {
     long long lo = std::max<long long>(static_cast<long long>(std::floor(n * P[c] - lim)) + 1, 0);
     long long hi = std::min<long long>(static_cast<long long>(std::ceil(n * P[c] + lim)) - 1, n);
@@ -568,22 +632,26 @@ inline double ks1_pvalue(double d, const std::vector<double> &p, int n, std::int
       if (!(v[s] > 0)) continue;
       const double vs = v[s];
       // mass that leaves the band at this step: summed directly (small p-values)
-      add(vs * binom_outside(n - s, r[c], static_cast<int>(lo - s), static_cast<int>(hi - s)));
+      double rest = 0, left_out = 0;
+      add(vs * binom_outside(n - s, r[c], static_cast<int>(lo - s), static_cast<int>(hi - s), &rest));
+      out.tail += vs * rest;
       if (lo > hi || s > hi) continue;
       binom_row(row, n - s, r[c], static_cast<int>(std::max<long long>(lo - s, 0)),
-                static_cast<int>(hi - s), kPmfCut);
+                static_cast<int>(hi - s), cut, &left_out);
+      out.cut += vs * left_out;
       for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
       work += row.hi - row.lo + 1;
     }
     std::swap(v, nv);
   }
-  const double comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
-  return comp < 1e-2 ? std::min(1.0, exit_sum) : comp;
+  out.exit = exit_sum;
+  out.comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
+  return out;
 }
 
-// P(D >= d_obs | pooled counts) (dp.ks2_pvalue).
-inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
-                         std::int64_t &work, const Deadline *dl = nullptr) {
+// P(D >= d_obs | pooled counts) (dp.ks2_pvalue), with the transitions below `cut` left out.
+inline KsRun ks2_run(const std::vector<int> &x, const std::vector<int> &y, double cut,
+                     std::int64_t &work, const Deadline *dl = nullptr) {
   const std::size_t k = x.size();
   int n1 = 0, n2 = 0;
   for (int v : x) n1 += v;
@@ -593,6 +661,7 @@ inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
   v[0] = 1.0;
   double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
   auto add = [&](double t) { double y = t - exit_c, z = exit_sum + y; exit_c = (z - exit_sum) - y; exit_sum = z; };
+  KsRun out;
   int left = n1 + n2, C = 0;
   Row row;
   const double dn1 = n1, dn2 = n2;
@@ -611,9 +680,12 @@ inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
       if ((s & 255) == 0) check_time(dl, "ks_test");
       if (!(v[s] > 0)) continue;
       const double vs = v[s];
-      add(vs * hyper_outside(cc, left, n1 - s, glo - s, ghi - s));
+      double rest = 0, left_out = 0;
+      add(vs * hyper_outside(cc, left, n1 - s, glo - s, ghi - s, &rest));
+      out.tail += vs * rest;
       if (glo > ghi || s > ghi) continue;
-      hyper_row(row, cc, left, n1 - s, glo - s, ghi - s, kPmfCut);
+      hyper_row(row, cc, left, n1 - s, glo - s, ghi - s, cut, &left_out);
+      out.cut += vs * left_out;
       for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
       work += row.hi - row.lo + 1;
     }
@@ -627,8 +699,58 @@ inline double ks2_pvalue(const std::vector<int> &x, const std::vector<int> &y,
     left -= cc;
     std::swap(v, nv);
   }
-  const double comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
-  return comp < 1e-2 ? std::min(1.0, exit_sum) : comp;
+  out.exit = exit_sum;
+  out.comp = std::max(0.0, 1.0 - sum_range(v.data(), v.size()));
+  return out;
+}
+
+struct KsP {
+  double lo = 0, hi = 1;
+  bool exact = false;  // lo == hi == the p-value
+  double cut = 0;      // the cut of the last run
+};
+
+// The KS p-value from run(cut) -> KsRun: exit (comp from 1e-2).  It is exact when the bound
+// of its error (the mass left out, the rest of the tails, and 5e-324 per operation for the
+// underflow) is at most 1e-12 of it.  Else the DP runs again with a cut at least 100 times
+// smaller, aimed at a mass left out below 1e-13 of the p-value (this mass is about
+// proportional to the cut), at most twice, down to kKsMinCut; if the last run is not exact,
+// the result has certified bounds, widened by `rel` (relative rounding of the probabilities).
+template <class Run>
+inline KsP ks_pvalue(Run run, double rel, std::int64_t &work) {
+  double cut = kPmfCut;
+  KsP res;
+  for (int pass = 0;; ++pass) {
+    const KsRun o = run(cut);
+    res.cut = cut;
+    const double under = 5e-324 * static_cast<double>(work);
+    if (o.comp >= 1e-2) {
+      res.hi = o.comp;
+      res.lo = std::max(0.0, o.comp - o.cut - under);
+      res.exact = o.cut + under <= 1e-12 * o.comp;
+    } else {
+      const double p = std::min(1.0, o.exit);
+      res.lo = std::max(0.0, p - o.tail - under);
+      res.hi = std::min(1.0, p + o.cut + o.tail + under);
+      res.exact = o.cut + o.tail + under <= 1e-12 * p;
+    }
+    if (res.exact) {
+      res.lo = res.hi = o.comp >= 1e-2 ? o.comp : std::min(1.0, o.exit);
+      return res;
+    }
+    const double p = res.lo;
+    if (pass == 2 || cut <= kKsMinCut || !(o.cut > 0.5e-12 * p)) break;
+    cut = std::max(kKsMinCut, cut * std::min(1e-2, 1e-13 * p / o.cut));
+  }
+  res.lo = res.lo * (1 - rel);
+  res.hi = std::min(1.0, res.hi * (1 + rel));
+  return res;
+}
+
+// Relative rounding bound of a KS DP: per step, the values of the rows (row_rel, with
+// |log value| <= 700 for the small cuts) and the sums of a destination (fan-in m + 1).
+inline double ks_rel(int steps, int m) {
+  return (steps + 1.0) * (7 * row_rel(m + 1.0) + gam_n(m + 2.0));
 }
 
 // ---------------------------------------------------------------- grid DP (CvM, AD, Watson)
@@ -1500,7 +1622,8 @@ inline std::string binning_note(int grid, bool time_limit) {
 // product form `law`). fft = 0: direct sums; 1: FFT; -1 (automatic): for grid >= 1024, both
 // with grid / 16 bins first (about 1/8 of the time); the FFT is used if its work was smaller
 // (kFftButterfly), and if its error bound, which grows about as sqrt(grid), stays below 5% of
-// the width expected with `grid` bins.
+// the width expected with `grid` bins.  The certified intervals of these trial runs are
+// intersected with the interval of the final grid.
 //
 // max_seconds (0: no limit): the lists stop at half of it, and binning continues from their
 // states; binning that does not end in time throws TimeLimit.
@@ -1544,6 +1667,8 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
   }
   const ChainStart *st = lists ? &start : nullptr;
   bool use_fft = law != nullptr && fft == 1;
+  // [tlo, thi]: the intersection of the certified intervals of the trial runs
+  double tlo = 0, thi = 1;
   if (law != nullptr && fft == -1 && grid >= 1024) {
     // the two methods with grid / 16 bins: work, width and error of the FFT
     const int g0 = grid / 16;
@@ -1551,18 +1676,34 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     start.h = h0;
     auto q0 = [&](int c, int j) { return tfn(c, j) / h0; };
     std::int64_t wd = 0, wf = 0;
-    grid_bounds(steps, g0, cutmass, rowfn, q0, wd, st, pdl, test);
+    const auto b0 = grid_bounds(steps, g0, cutmass, rowfn, q0, wd, st, pdl, test);
+    tlo = b0.first;
+    thi = b0.second;
     if (wd > 10000000) {  // more than about 2 ms
       try {
         const FftGrid r0 = grid_bounds_fft(steps, g0, *law, q0, wf, st, kFftMaxCells, 0, pdl, test);
         const double width = std::max(0.0, r0.hi - r0.lo - 2 * r0.err) / 16;
         use_fft = wf < wd && r0.err * 4 <= 0.05 * width;
+        tlo = std::max(tlo, r0.lo);
+        thi = std::min(thi, r0.hi);
       } catch (const std::length_error &) {
       } catch (const std::bad_alloc &) {
       }
     }
     work += wd + wf;
   }
+  // each interval contains p, so the intersection does too, and it can only be narrower than
+  // the interval of the final grid (if two intervals do not meet, a bound is wrong: the final
+  // interval stays as it is)
+  const auto intersect = [&](double lo, double hi) {
+    res.lo = lo;
+    res.hi = hi;
+    const double l = std::max(lo, tlo), u = std::min(hi, thi);
+    if (l <= u) {
+      res.lo = l;
+      res.hi = u;
+    }
+  };
   const double h = wt / grid;
   start.h = h;
   auto qfn = [&](int c, int j) { return tfn(c, j) / h; };
@@ -1572,8 +1713,7 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     try {
       const FftGrid r = grid_bounds_fft(steps, grid, *law, qfn, work, st, kFftMaxCells,
                                         fft == 1 ? 1 : 0, pdl, test);
-      res.lo = r.lo;
-      res.hi = r.hi;
+      intersect(r.lo, r.hi);
       res.fft = r.fft;
       res.fft_err = r.err;
       return res;
@@ -1582,8 +1722,7 @@ inline SumBounds sum_bounds(int steps, double wt, int grid, double cutmass, RowF
     }
   }
   const auto b = grid_bounds(steps, grid, cutmass, rowfn, qfn, work, st, pdl, test);
-  res.lo = b.first;
-  res.hi = b.second;
+  intersect(b.first, b.second);
   return res;
 }
 
@@ -2248,6 +2387,11 @@ inline bool impossible(const std::vector<int> &x, const std::vector<double> &q) 
   return false;
 }
 constexpr const char *kImpossible = "a category with p = 0 has a positive count";
+inline std::string ks_note(const KsP &r) {
+  char buf[96];
+  std::snprintf(buf, sizeof buf, "transitions with a probability below %.0e left out", r.cut);
+  return buf;
+}
 }  // namespace detail_ordered
 
 // Discrete Kolmogorov-Smirnov of multinomial counts, exact P(D >= d_obs), X ~ Mult(n, p).
@@ -2261,8 +2405,12 @@ inline TestResult ks_counts(const std::vector<int> &x, const std::vector<double>
   if (d::impossible(x, q)) return exact_result(D, 0.0, 0, "trivial", d::kImpossible);
   std::int64_t work = 0;
   const Deadline dl(max_seconds);
-  const double pv = d::ks1_pvalue(D, q, n, work, dl.active ? &dl : nullptr);
-  return exact_result(D, pv, work, "dp");
+  const Deadline *pdl = dl.active ? &dl : nullptr;
+  const d::KsP r = d::ks_pvalue(
+      [&](double cut) { return d::ks1_run(D, q, n, cut, work, pdl); },
+      d::ks_rel(static_cast<int>(x.size()) - 1, n), work);
+  if (r.exact) return exact_result(D, r.hi, work, "dp");
+  return bounds_result(D, r.lo, r.hi, work, "dp", d::ks_note(r));
 }
 
 // Discrete KS of a 2 x k table (rows x and y), exact, conditional on the column totals.
@@ -2276,8 +2424,12 @@ inline TestResult ks_table(const std::vector<int> &x, const std::vector<int> &y,
     throw std::invalid_argument("ks_test: total count too large");
   std::int64_t work = 0;
   const Deadline dl(max_seconds);
-  const double pv = d::ks2_pvalue(x, y, work, dl.active ? &dl : nullptr);
-  return exact_result(d::ks2_stat(x, y), pv, work, "dp");
+  const Deadline *pdl = dl.active ? &dl : nullptr;
+  const d::KsP r = d::ks_pvalue([&](double cut) { return d::ks2_run(x, y, cut, work, pdl); },
+                                d::ks_rel(static_cast<int>(x.size()) - 1, n1), work);
+  const double D = d::ks2_stat(x, y);
+  if (r.exact) return exact_result(D, r.hi, work, "dp");
+  return bounds_result(D, r.lo, r.hi, work, "dp", d::ks_note(r));
 }
 
 // Cramer-von Mises (stat = "cvm") or Anderson-Darling ("ad") of multinomial counts, of
