@@ -28,7 +28,7 @@ Tests on counts are among the most frequent tests in applied research.
 A geneticist compares genotype counts with Hardy--Weinberg proportions; an auditor compares the first digits of reported numbers with Benford's law; a clinician compares the outcomes of two groups in a $2 \times k$ table; a psychologist compares two groups on a five-level scale.
 For each of these tests, the usual software gives an approximate p-value: a limit law, or a Monte Carlo estimate.
 The approximations can be poor when some expected counts are small, when the p-value is small, and when the data are discrete but the limit law is continuous.
-Exact p-values have none of these errors, but they are thought to be slow, and applied research seldom uses them. In a random sample of published biomedical papers, most tests on counts use an approximate p-value \citep{abraham2026review}.
+Exact p-values have none of these errors, but they are thought to be slow, and applied research seldom uses them.
 For the test of Hardy--Weinberg equilibrium, many geneticists use the $\chi^2$ law, because no efficient exact tool was available \citep{wigginton2005}; with many alleles, full enumeration is too slow, and Monte Carlo estimates replace it \citep{guo1992}.
 For contingency tables, the $\chi^2$ law is the common practice \citep{kroonenberg2018}, and reviews of medical research list its use with expected counts below $5$ as a common error \citep{strasak2007}.
 For discrete data, analysts use the $\chi^2$ test, or a Kolmogorov--Smirnov test made for continuous data \citep{arnold2011}. For the Mann--Whitney test with many ties, the p-value often comes from the normal law, because the exact computation is costly \citep{marx2016}.

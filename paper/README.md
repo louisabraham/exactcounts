@@ -9,7 +9,7 @@ generated numbers:
   enough" (the dataset and what it shows).
 
 The methods paper stands alone: it uses no result of the dataset of published
-tests, and cites the review paper once, in its introduction. The review paper uses
+tests, and does not cite the review paper. The review paper uses
 the methods. Neither refers to a section of the other, so each one builds on its own:
 
 ```
