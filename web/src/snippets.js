@@ -7,7 +7,7 @@
 import { planTests } from "./suite.js";
 
 const INSTALL_R = 'remotes::install_github("louisabraham/exactcounts", subdir = "R/ExactCounts")';
-const INSTALL_PY = 'pip install "git+https://github.com/louisabraham/exactcounts#subdirectory=python"';
+const INSTALL_PY = 'pip install exactcounts';
 
 // A table or a list larger than this has a one-line placeholder
 const MAX_CELLS = 60;

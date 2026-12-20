@@ -16,12 +16,14 @@ order.
 
 ## Install
 
-The packages are not yet on PyPI or CRAN. Install them from GitHub (a C++17
-compiler is needed):
+Python (wheels for Linux, macOS and Windows, Python 3.10 and later):
 
 ```
-pip install "git+https://github.com/louisabraham/exactcounts#subdirectory=python"
+pip install exactcounts
 ```
+
+R: the package is not yet on CRAN. Install it from GitHub (a C++17 compiler
+is needed):
 
 ```r
 remotes::install_github("louisabraham/exactcounts", subdir = "R/ExactCounts")
