@@ -34,7 +34,7 @@ def slope(ds):
 def fmt_t(t):
     """A time with two significant digits, in ms below 1 s."""
     if t is None:
-        return "---"
+        return "$> 10$~s"
     v, unit = (t, "s") if t >= 0.9995 else (1e3 * t, "ms")
     digits = max(0, 1 - math.floor(math.log10(v)))
     return f"{float(f'{v:.2g}'):.{digits}f}~{unit}"

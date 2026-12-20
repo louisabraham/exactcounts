@@ -116,8 +116,8 @@ Test & & Usual approximate method & Exact option \\
 Multinomial tests & R & \texttt{chisq.test(x, p = )}: $\chi^2$, or Monte Carlo & packages \texttt{EMT}, \texttt{XNomial} (full enumeration), \texttt{ExactMultinom} \citep{resin2023} \\
  & Python & \texttt{chisquare}, \texttt{power\_divergence}: $\chi^2$ & none \\
 \addlinespace
-$2 \times k$, $r \times c$ tables & R & \texttt{chisq.test}: $\chi^2$, or Monte Carlo & \texttt{fisher.test}: network algorithm, or Monte Carlo \\
- & Python & \texttt{chi2\_contingency}: $\chi^2$, or Monte Carlo (since 1.15) & \texttt{fisher\_exact}: $2 \times 2$; $r \times c$ since 1.15, by Monte Carlo by default \\
+$2 \times k$, $r \times c$ tables & R & \texttt{chisq.test}: $\chi^2$, or Monte Carlo; \texttt{fisher.test} with \texttt{simulate.p.value}: Monte Carlo & \texttt{fisher.test}: network algorithm \\
+ & Python & \texttt{chi2\_contingency}: $\chi^2$, or Monte Carlo (since 1.15); \texttt{fisher\_exact} for $r \times c$ (since 1.15): Monte Carlo by default & \texttt{fisher\_exact}: $2 \times 2$; $r \times c$ with \texttt{PermutationMethod}: enumeration of the permutations of the observations (small tables only) \\
 \addlinespace
 KS, ordered categories & R & \texttt{ks.test}: law for continuous data & $2 \times k$ tables: \texttt{ks.test} (with ties since R 4.2.0); multinomial counts: \texttt{dgof::ks.test} \citep{arnold2011}, \texttt{KSgeneral::disc\_ks\_test} \\
  & Python & \texttt{kstest}, \texttt{ks\_2samp}: law for continuous data & none \\
@@ -128,8 +128,8 @@ Cram\'er--von Mises, Anderson--Darling, Watson & R & \texttt{dgof::cvm.test} \ci
 Mann--Whitney with ties & R & \texttt{wilcox.test}: normal law (always, with ties, up to R 4.5) & \texttt{wilcox.test}: with ties since R 4.6.0, when both rows have fewer than $50$ observations; \texttt{coin::wilcox\_test} \citep{hothorn2006} \\
  & Python & \texttt{mannwhitneyu}: normal law when there are ties & none (\texttt{method = "exact"} ignores the ties) \\
 \addlinespace
-Barnard, Boschloo & R & -- & packages \texttt{Exact}, \texttt{Barnard} \\
- & Python & -- & \texttt{barnard\_exact}, \texttt{boschloo\_exact} (since 1.7) \\
+Barnard, Boschloo & R & none & packages \texttt{Exact}, \texttt{Barnard} \\
+ & Python & none & \texttt{barnard\_exact}, \texttt{boschloo\_exact} (since 1.7) \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -771,7 +771,7 @@ When the exact p-value is too slow, an interval $p_- \le p \le p_+$ that is cert
 
 \begin{table}[!htbp]
 \centering
-\caption{The certified bounds of this paper: the state of the art and our results. ``No'': no existing implementation in the papers and software that we searched (December 2026).}
+\caption{The certified bounds of this paper: the state of the art and our results. ``none'': no existing implementation in the papers and software that we searched (December 2026).}
 \label{tab:boundsnew}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -782,15 +782,15 @@ Bound & Existing & Existing implementation & Our contribution \\
 \midrule
 \multicolumn{4}{l}{\emph{Multinomial tests}} \\
 Binning (Sec.~\ref{sec:binmult}) & Grid with dynamic programming \citep{rahmann2003} or a Fourier transform \citep{baglivo1992}; FFT, lower and upper bounds for $G$ \citep{keich2006} & Yes, for $G$: \texttt{bagFFT} \citep{keich2006}; its web page is no longer online & Every separable statistic; only the likely values of $S_c$; FFT steps with a bound of the rounding error \\
-Chernoff (Sec.~\ref{sec:chernoff}) & Chernoff's inequality; Poisson form of the law; closed-form bounds for $G$, the same for every $\pi$ \citep{agrawal2020,guo2021} & No & Bound computed for the given $n$ and $\pi$, for every separable statistic \\
+Chernoff (Sec.~\ref{sec:chernoff}) & Chernoff's inequality; Poisson form of the law; closed-form bounds for $G$, the same for every $\pi$ \citep{agrawal2020,guo2021} & none & Bound computed for the given $n$ and $\pi$, for every separable statistic \\
 \addlinespace
 \multicolumn{4}{l}{\emph{Contingency tables}} \\
-Chernoff, Young (Sec.~\ref{sec:chernoff}) & The two inequalities; for $2 \times 2$ tables, upper bounds of Fisher's p-value \citep{hamalainen2016} & No, for $r \times c$ tables & Use for $r \times c$ tables with fixed totals; windows \\
+Chernoff, Young (Sec.~\ref{sec:chernoff}) & The two inequalities; for $2 \times 2$ tables, upper bounds of Fisher's p-value \citep{hamalainen2016} & none for $r \times c$ tables & Use for $r \times c$ tables with fixed totals; windows \\
 Fourier method (Sec.~\ref{sec:fourier}) & Characteristic function for tables, and an approximate p-value \citep{dwyer2026}; polynomials of \citet{vaaler1985}; bounds of a law on $\R$ from its characteristic function \citep{prawitz1972} & Only the approximate p-value \citep{dwyer2026} & Lower and upper bounds of the p-value, with all the errors \\
 \addlinespace
 \multicolumn{4}{l}{\emph{Ordered categories}} \\
-Binning (Sec.~\ref{sec:binning}) & The grid, for multinomial tests & No & Bounds for Cram\'er--von Mises, Anderson--Darling and Watson; FFT steps for the first two \\
-Inequality for KS & \citet{dvoretzky1956,massart1990} & Not needed (one formula) & --- \\
+Binning (Sec.~\ref{sec:binning}) & The grid, for multinomial tests & none & Bounds for Cram\'er--von Mises, Anderson--Darling and Watson; FFT steps for the first two \\
+Inequality for KS & \citet{dvoretzky1956,massart1990} & Not needed (one formula) & none \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -962,7 +962,7 @@ Our optimizer is not perfect. On $100$ larger tables for each $n$, it misses no 
 
 \begin{table}[!htbp]
 \centering
-\caption{Barnard's test with the two sums and the two optimizers. Time per p-value: median of $5$ cases of the benchmark; ---: more than $10$~s. Missed maxima: calls where the p-value is below the true maximum by more than $10^{-8}$, out of \AbCalls{} (\AbTables{} random tables with at most $400$ observations, three alternatives, the two variances of Wald's statistic). SciPy~\AbScipyVersion.}
+\caption{Barnard's test with the two sums and the two optimizers. Time per p-value: median of $5$ cases of the benchmark. Missed maxima: calls where the p-value is below the true maximum by more than $10^{-8}$, out of \AbCalls{} (\AbTables{} random tables with at most $400$ observations, three alternatives, the two variances of Wald's statistic). SciPy~\AbScipyVersion.}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
@@ -975,7 +975,7 @@ Table~\ref{tab:kinds} gives the kind of result (Section~\ref{sec:kinds}) of each
 
 \begin{table}[!htbp]
 \centering
-\caption{The kind of result of each algorithm. ``Left out'': the outcomes or states that a numerically exact algorithm leaves out because of their probability. Last column: the cost of the same algorithm if it leaves out nothing, for a fixed $p$.}
+\caption{The kind of result of each algorithm. ``Left out'': the outcomes or states that a numerically exact algorithm leaves out because of their probability. Last column: the cost of the same algorithm if it leaves out nothing, for a fixed $p$ (empty when the question does not apply).}
 \label{tab:kinds}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -984,19 +984,19 @@ Table~\ref{tab:kinds} gives the kind of result (Section~\ref{sec:kinds}) of each
 \toprule
 Algorithm (section) & Kind & Left out; error & Cost if nothing is left out \\
 \midrule
-Last-level bypass: multinomial tests, $2 \times 3$ and $3 \times 3$ tables (\ref{sec:rows}) & Exact & --- & --- \\
-Meet in the middle: multinomial tests, tables (\ref{sec:groups}, \ref{sec:mitmtables}) & Exact & --- & --- \\
-KS, dynamic programming (\ref{sec:ks}) & Exact & --- & --- \\
-Barnard, Boschloo: $P_\theta$ for one $\theta$ (\ref{sec:unconditional}) & Exact & ---; the maximum over $\theta$ is a search, not certified & --- \\
+Last-level bypass: multinomial tests, $2 \times 3$ and $3 \times 3$ tables (\ref{sec:rows}) & Exact & none & \\
+Meet in the middle: multinomial tests, tables (\ref{sec:groups}, \ref{sec:mitmtables}) & Exact & none & \\
+KS, dynamic programming (\ref{sec:ks}) & Exact & none & \\
+Barnard, Boschloo: $P_\theta$ for one $\theta$ (\ref{sec:unconditional}) & Exact & none; the maximum over $\theta$ is a search, not certified & \\
 \addlinespace
 Mann--Whitney, few levels (\ref{sec:mwfew}) & Numerically exact & Outcomes of probability below $e^{-L}$; $\varepsilon = 10^{-25}$ for each tail & $O(N^{\lceil k/2\rceil}\log N)$ \\
 Mann--Whitney, many levels (\ref{sec:mw}) & Numerically exact & States and steps below $\eta = 10^{-33}$; $\varepsilon = 10^{-25}$ for each tail & $O(N^4)$ \\
 Value lists: multinomial tests, Cram\'er--von Mises, Anderson--Darling, Watson (\ref{sec:manycat}, \ref{sec:cvm}) & Numerically exact & States of probability below $10^{-18}$ (ordered categories) or $10^{-22}$ (multinomial tests); an interval, of width at most $10^{-12}p$ & No bound \\
 Probability of any event (\ref{sec:eps}) & Numerically exact & Outcomes of probability below $u$; $\varepsilon$ chosen by the user & $O(n^{k-1})$ \\
-Five categories (\ref{sec:lower}; not implemented) & Numerically exact & Relative error $\varepsilon$ & --- \\
+Five categories (\ref{sec:lower}; not implemented) & Numerically exact & Relative error $\varepsilon$ & \\
 \addlinespace
-Binning, with direct sums or the FFT (\ref{sec:binning}, \ref{sec:binmult}) & Certified bounds & Width set by the grid & --- \\
-Chernoff and Young; Fourier method (\ref{sec:chernoff}, \ref{sec:fourier}) & Certified bounds & Width set by the time & --- \\
+Binning, with direct sums or the FFT (\ref{sec:binning}, \ref{sec:binmult}) & Certified bounds & Width set by the grid & \\
+Chernoff and Young; Fourier method (\ref{sec:chernoff}, \ref{sec:fourier}) & Certified bounds & Width set by the time & \\
 \bottomrule
 \end{tabular}
 \end{table}
