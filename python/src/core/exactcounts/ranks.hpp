@@ -66,6 +66,10 @@ struct RankSum : Groups {
   const Deadline* dl = nullptr;   // throws ListStop when passed
   mutable std::int64_t ticks = 0;
   std::vector<std::vector<double>> FL, FP;  // group minima of G and of -sum lchoose
+  // E[j][s] = C(c_j, s) q^s (1 - q)^(c_j - s), q = n1 / N (binomial, <= 1):
+  // P(x) = prod_j E[j][x_j] / K, K = C(N, n1) q^n1 (1 - q)^(N - n1)
+  std::vector<std::vector<double>> E;
+  double lK = 0;
 
   explicit RankSum(int N_) : lc(N_) {}
 
@@ -74,6 +78,11 @@ struct RankSum : Groups {
     S = SS;
     Lcut = Lgap - lc(N, n1);  // log P >= -Lgap  <=>  -sum lchoose < Lgap - lchoose(N, n1)
     FP = greedy_min(neg_lchoose(lc));
+    const double lq = std::log(double(n1) / N), lq1 = std::log(double(N - n1) / N);
+    E.assign(k, {});
+    for (int j = 0; j < k; ++j)
+      for (int s = 0; s <= c[j]; ++s) E[j].push_back(std::exp(lc(c[j], s) + s * lq + (c[j] - s) * lq1));
+    lK = lc(N, n1) + n1 * lq + (N - n1) * lq1;
   }
   void setSign(double s) {
     sgn = s;
@@ -98,9 +107,9 @@ struct RankSum : Groups {
   double fL(int i, int r) const { return at_or_inf(FL, i, r); }
 
   // Points of the group ending at i with sum M, G < limG, -sum lchoose < limP:
-  // out(G, sum lchoose).
+  // out(G, sum lchoose, prod E).
   template <class Out>
-  void list(int i, int M, double pG, double pC, double limG, double limP, Out& out) const {
+  void list(int i, int M, double pG, double pC, double pW, double limG, double limP, Out& out) const {
     if (i == start[i]) {
       if ((++ticks & 4095) == 0) {
         check_interrupt();
@@ -108,7 +117,7 @@ struct RankSum : Groups {
       }
       if (M > c[i]) return;
       const double G = pG + sgn * S[i] * M, C = pC + lc(c[i], M);
-      if (G < limG && -C < limP) out(G, C);
+      if (G < limG && -C < limP) out(G, C, pW * E[i][M]);
       return;
     }
     const int slo = std::max(0, M - cap[i - 1]), shi = std::min(c[i], M);
@@ -119,58 +128,81 @@ struct RankSum : Groups {
     s0 = std::min(shi, std::max(slo, s0));
     while (s0 + 1 <= shi && phiP(s0 + 1) < phiP(s0)) ++s0;
     while (s0 - 1 >= slo && phiP(s0 - 1) < phiP(s0)) --s0;
+    auto next = [&](int s) {
+      list(i - 1, M - s, pG + sgn * S[i] * s, pC + lc(c[i], s), pW * E[i][s], limG, limP, out);
+    };
     for (int s = s0; s <= shi && phiP(s) < limP; ++s)
-      if (okL(s)) list(i - 1, M - s, pG + sgn * S[i] * s, pC + lc(c[i], s), limG, limP, out);
+      if (okL(s)) next(s);
     for (int s = s0 - 1; s >= slo && phiP(s) < limP; --s)
-      if (okL(s)) list(i - 1, M - s, pG + sgn * S[i] * s, pC + lc(c[i], s), limG, limP, out);
+      if (okL(s)) next(s);
   }
 
   // P(G < lim) restricted to the high-probability region. If m2 is given,
   // also P(G < lim - 1) in *m2.
   double mass(double lim, std::int64_t& points, double* m2 = nullptr) const {
     const int CA = cap[a - 1], CB = cap[k - 1];
-    const double lN = lc(N, n1);
     std::vector<std::pair<double, double>> B;
-    std::vector<double> cum;
+    std::vector<double> g, cum;
+    std::vector<int> bk;
     double total = 0, comp = 0, total2 = 0;
     for (int r = std::max(0, n1 - CB); r <= std::min(CA, n1); ++r) {
       const int rb = n1 - r;
       const double pa = fP(a - 1, r), pb = fP(k - 1, rb), la = fL(a - 1, r), lb = fL(k - 1, rb);
       if (!(pa + pb < Lcut) || !(la + lb < lim)) continue;
-      const double lA = lc(CA, r), lB = lc(CB, rb);
       B.clear();
-      auto pushB = [&](double G, double C) {
+      auto pushB = [&](double G, double, double W) {
         if (B.size() >= kMaxListPoints) throw ListStop();
-        B.push_back({G, std::exp(C - lB)});
+        B.push_back({G, W});
       };
-      list(k - 1, rb, 0.0, 0.0, lim - la, Lcut - pa, pushB);
+      list(k - 1, rb, 0.0, 0.0, 1.0, lim - la, Lcut - pa, pushB);
       if (B.empty()) continue;
+      const std::int64_t nB = (std::int64_t)B.size();
       std::sort(B.begin(), B.end(), [](const auto& p, const auto& q) { return p.first < q.first; });
-      cum.assign(B.size() + 1, 0.0);
-      for (size_t j = 0; j < B.size(); ++j) cum[j + 1] = cum[j] + B[j].second;
+      // G is an integer: one entry per value of G (g, cum), and a table of
+      // buckets of width wb over the values: P(G_B < v) without a search
+      // over all of B
+      g.clear();
+      cum.assign(1, 0.0);
+      for (const auto& p : B) {
+        if (g.empty() || p.first != g.back()) {
+          g.push_back(p.first);
+          cum.push_back(cum.back());
+        }
+        cum.back() += p.second;
+      }
+      const double g0 = g.front();
+      const std::int64_t nG = (std::int64_t)g.size(), wb = (std::int64_t)(g.back() - g0) / nG + 1;
+      bk.assign((std::size_t)nG + 1, 0);
+      for (std::int64_t b = 1, i = 0; b <= nG; ++b) {  // bk[b] = first entry with g >= g0 + b wb
+        while (i < nG && g[i] < g0 + double(b * wb)) ++i;
+        bk[b] = (int)i;
+      }
       double sA = 0, sA2 = 0;
       std::int64_t nA = 0;
-      auto visitA = [&](double G, double C) {
+      auto visitA = [&](double G, double, double wA) {
         ++nA;
-        const double wA = std::exp(C - lA);
-        const size_t idx = std::lower_bound(B.begin(), B.end(), lim - G,
-                                            [](const auto& p, double x) { return p.first < x; }) -
-                           B.begin();
-        sA += wA * cum[idx];
-        if (m2) {  // also {G < lim - 1}
-          const size_t i2 = std::lower_bound(B.begin(), B.begin() + idx, lim - 1 - G,
-                                             [](const auto& p, double x) { return p.first < x; }) -
-                            B.begin();
-          sA2 += wA * cum[i2];
+        const double v = lim - G + 0.5;  // an integer: the first entry with g >= v
+        std::int64_t idx;
+        if (v <= g0) {
+          idx = 0;
+        } else if (v > g.back()) {
+          idx = nG;
+        } else {
+          const std::int64_t b = (std::int64_t)(v - g0) / wb;
+          idx = bk[b];
+          while (g[idx] < v) ++idx;
         }
+        sA += wA * cum[idx];
+        if (m2)  // also {G < lim - 1}: one value of G less
+          sA2 += wA * cum[idx > 0 && g[idx - 1] == v - 1 ? idx - 1 : idx];
       };
-      list(a - 1, r, 0.0, 0.0, lim - lb, Lcut - pb, visitA);
-      points += nA + (std::int64_t)B.size();
-      total2 += std::exp(lA + lB - lN) * sA2;
-      add_comp(total, comp, std::exp(lA + lB - lN) * sA);
+      list(a - 1, r, 0.0, 0.0, 1.0, lim - lb, Lcut - pb, visitA);
+      points += nA + nB;
+      total2 += sA2;
+      add_comp(total, comp, sA);
     }
-    if (m2) *m2 = total2;
-    return total + comp;
+    if (m2) *m2 = total2 * std::exp(-lK);
+    return (total + comp) * std::exp(-lK);
   }
 
   // P(W2 >= w) if upper, else P(W2 <= w); uses the complement when the tail
@@ -190,12 +222,18 @@ struct RankSum : Groups {
 
 // ---------------------------------------------------------------- DP method
 // State after a run of levels: (j, s) = (number of sample-1 items in the
-// run, sum of their scores). Row j holds P(J = j, S = lo[j] + t) at index t,
-// under H0 (true probabilities, not scaled).
+// run, sum of their scores). Row r (j = j0 + r) holds P(J = j, S = lo[r] + t)
+// at index t, under H0 (true probabilities, not scaled). All the rows are in
+// one buffer: row r is buf[b[r]] .. buf[e[r] - 1].
 struct Rows {
-  int j0 = 0;  // row r is j = j0 + r
+  int j0 = 0;
   std::vector<std::int64_t> lo;
-  std::vector<std::vector<double>> v;
+  std::vector<std::size_t> b, e;
+  std::vector<double> buf;
+  int rows() const { return (int)lo.size(); }
+  std::int64_t len(int r) const { return (std::int64_t)(e[r] - b[r]); }
+  double* row(int r) { return buf.data() + b[r]; }
+  const double* row(int r) const { return buf.data() + b[r]; }
 };
 
 struct Tails {
@@ -208,6 +246,17 @@ struct Tails {
   double rest = 0;
   std::string why;
 };
+
+// Sum of a row: 8 partial sums (no chain of dependent additions).
+inline double row_sum(const double* v, std::int64_t n) {
+  double p[8] = {0, 0, 0, 0, 0, 0, 0, 0};
+  const std::int64_t n8 = n - n % 8;
+  for (std::int64_t u = 0; u < n8; u += 8)
+    for (int z = 0; z < 8; ++z) p[z] += v[u + z];
+  double s = ((p[0] + p[1]) + (p[2] + p[3])) + ((p[4] + p[5]) + (p[6] + p[7]));
+  for (std::int64_t u = n8; u < n; ++u) s += v[u];
+  return s;
+}
 
 // One pass over the levels, in value order. Transition of level i from row
 // j: x_i ~ hypergeometric (c_i items of the R items left, n1 - j to take),
@@ -231,9 +280,11 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
   std::vector<std::int64_t> G(N + 1, 0);  // G[m] = sum of the m smallest scores of the N items
   for (int i = 0, m = 0; i < (int)c.size(); ++i)
     for (int t = 0; t < c[i]; ++t, ++m) G[m + 1] = G[m] + T[i];
-  Rows cur;
+  Rows cur, nx;  // the two buffers are used again at each level
   cur.lo = {0};
-  cur.v = {{1.0}};
+  cur.b = {0};
+  cur.e = {1};
+  cur.buf = {1.0};
   int R = N;
   struct Move {
     int r, x;
@@ -243,8 +294,7 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
   // a stop: the states of cur are not decided
   auto stop = [&](const char* why) {
     double rest = 0;
-    for (const auto& row : cur.v)
-      for (double e : row) rest += e;
+    for (int r = 0; r < cur.rows(); ++r) rest += row_sum(cur.row(r), cur.len(r));
     res.lower = std::min(1.0, below + belowc);
     res.upper = std::min(1.0, above + abovec);
     res.rest = rest * (1 + 1e-12);
@@ -258,12 +308,10 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
     if (dl ? dl->passed() : (check_interrupt(), false)) return stop("time limit");
     mv.clear();
     int jlo = INT_MAX, jhi = INT_MIN;
-    for (int r = 0; r < (int)cur.v.size(); ++r) {
-      const auto& row = cur.v[r];
-      if (row.empty()) continue;
+    for (int r = 0; r < cur.rows(); ++r) {
+      if (!cur.len(r)) continue;
       const int j = cur.j0 + r, need = n1 - j;
-      double mass = 0;
-      for (double e : row) mass += e;
+      const double mass = row_sum(cur.row(r), cur.len(r));
       const int xlo = std::max(0, need - (R - ci)), xhi = std::min(ci, need);
       const double lden = lc(R, need);
       for (int x = xlo; x <= xhi; ++x) {
@@ -277,9 +325,8 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
         jhi = std::max(jhi, j + x);
       }
     }
-    Rows nx;
     if (mv.empty()) {  // every state is decided or dropped
-      cur = nx;
+      cur.lo.clear();
       break;
     }
     nx.j0 = jlo;
@@ -290,7 +337,7 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
       const int t = cur.j0 + m.r + m.x - jlo;
       const std::int64_t a = cur.lo[m.r] + Ti * m.x;
       nx.lo[t] = std::min(nx.lo[t], a);
-      hi[t] = std::max(hi[t], a + (std::int64_t)cur.v[m.r].size());
+      hi[t] = std::max(hi[t], a + cur.len(m.r));
     }
     {
       double cells = 0;
@@ -298,35 +345,50 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
         if (hi[t] > nx.lo[t]) cells += double(hi[t] - nx.lo[t]);
       if (cells > kMaxStates) return stop("memory limit");
     }
-    nx.v.resize(nr);
-    for (int t = 0; t < nr; ++t)
-      if (hi[t] > nx.lo[t]) nx.v[t].assign(hi[t] - nx.lo[t], 0.0);
-    // multiply-adds, target row by target row and in blocks of the row (the
-    // block stays in the L1 cache)
+    nx.b.resize(nr);
+    nx.e.resize(nr);
+    std::size_t tot = 0;
+    for (int t = 0; t < nr; ++t) {
+      nx.b[t] = tot;
+      if (hi[t] > nx.lo[t]) tot += (std::size_t)(hi[t] - nx.lo[t]);
+      nx.e[t] = tot;
+    }
+    nx.buf.assign(tot, 0.0);
+    // multiply-adds, target row by target row, in blocks of sigma = s - Ti j
+    // (j: row). A move keeps sigma: in one block, all the target rows read
+    // the same part of the source rows, which stays in the cache.
     std::stable_sort(mv.begin(), mv.end(), [&](const Move& p, const Move& q) {
       return p.r + p.x < q.r + q.x;
     });
-    constexpr std::int64_t BLK = 2048;
-    for (size_t m0 = 0; m0 < mv.size();) {
-      size_t m1 = m0;
-      while (m1 < mv.size() && mv[m1].r + mv[m1].x == mv[m0].r + mv[m0].x) ++m1;
-      const int t = cur.j0 + mv[m0].r + mv[m0].x - jlo;
+    std::int64_t smin = INT64_MAX, smax = INT64_MIN;  // range of sigma
+    for (int t = 0; t < nr; ++t)
+      if (nx.len(t)) {
+        smin = std::min(smin, nx.lo[t] - Ti * (jlo + t));
+        smax = std::max(smax, nx.lo[t] - Ti * (jlo + t) + nx.len(t));
+      }
+    constexpr std::int64_t BLK = 4096;
+    for (std::int64_t S0 = smin; S0 < smax; S0 += BLK) {
       if (dl ? dl->passed() : (check_interrupt(), false)) return stop("time limit");
-      double* row = nx.v[t].data();
-      const std::int64_t Lt = (std::int64_t)nx.v[t].size();
-      for (std::int64_t b0 = 0; b0 < Lt; b0 += BLK) {
-        const std::int64_t b1 = std::min(Lt, b0 + BLK);
+      for (size_t m0 = 0, m1; m0 < mv.size(); m0 = m1) {
+        m1 = m0;
+        while (m1 < mv.size() && mv[m1].r + mv[m1].x == mv[m0].r + mv[m0].x) ++m1;
+        const int t = cur.j0 + mv[m0].r + mv[m0].x - jlo;
+        double* row = nx.row(t);
+        const std::int64_t sg = nx.lo[t] - Ti * (jlo + t);  // sigma of index 0 of the row
+        const std::int64_t b0 = std::max<std::int64_t>(0, S0 - sg);
+        const std::int64_t b1 = std::min(nx.len(t), S0 + BLK - sg);
+        if (b0 >= b1) continue;
         // two sources at a time on their common range: fewer loads and
         // stores of the target
         size_t q = m0;
         auto span = [&](const Move& m, std::int64_t& off, std::int64_t& u0, std::int64_t& u1) {
           off = cur.lo[m.r] + Ti * m.x - nx.lo[t];  // source index u -> row index off + u
           u0 = std::max<std::int64_t>(b0, off);
-          u1 = std::min<std::int64_t>(b1, off + (std::int64_t)cur.v[m.r].size());
+          u1 = std::min(b1, off + cur.len(m.r));
         };
         auto one = [&](const Move& m, std::int64_t off, std::int64_t u0, std::int64_t u1) {
           if (u0 >= u1) return;
-          const double* sp = cur.v[m.r].data() + (u0 - off);
+          const double* sp = cur.row(m.r) + (u0 - off);
           double* dp = row + u0;
           const double w = m.w;
           for (std::int64_t u = 0; u < u1 - u0; ++u) dp[u] += w * sp[u];
@@ -346,8 +408,8 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
           one(mv[q], oa, i1, a1);
           one(mv[q + 1], ob, c0, i0);
           one(mv[q + 1], ob, i1, c1);
-          const double* pa = cur.v[mv[q].r].data() + (i0 - oa);
-          const double* pb = cur.v[mv[q + 1].r].data() + (i0 - ob);
+          const double* pa = cur.row(mv[q].r) + (i0 - oa);
+          const double* pb = cur.row(mv[q + 1].r) + (i0 - ob);
           double* dp = row + i0;
           const double wa = mv[q].w, wb = mv[q + 1].w;
           for (std::int64_t u = 0; u < i1 - i0; ++u) dp[u] += wa * pa[u] + wb * pb[u];
@@ -359,38 +421,30 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
           one(mv[q], o, u0, u1);
         }
       }
-      m0 = m1;
     }
     R -= ci;
     // prune the two ends of each row: decided states, then negligible ones
     for (int t = 0; t < nr; ++t) {
-      auto& row = nx.v[t];
-      size_t b = 0, e = row.size();
+      const double* row = nx.row(t);
+      std::int64_t b = 0, e = nx.len(t);
       const int left = n1 - (jlo + t);  // items still to take, from the R last ones
       const std::int64_t least = G[N - R + left] - G[N - R], most = G[N] - G[N - left];
       double lo = 0, up = 0;
-      while (b < e && nx.lo[t] + (std::int64_t)b + most < w) lo += row[b++];
-      while (e > b && nx.lo[t] + (std::int64_t)e - 1 + least > w) up += row[--e];
+      while (b < e && nx.lo[t] + b + most < w) lo += row[b++];
+      while (e > b && nx.lo[t] + e - 1 + least > w) up += row[--e];
       add_comp(below, belowc, lo);
       add_comp(above, abovec, up);
       while (b < e && row[b] < tau) drop += row[b++];
       while (e > b && row[e - 1] < tau) drop += row[--e];
-      if (b == e) {
-        std::vector<double>().swap(row);
-        continue;
-      }
-      if (b > 0 || e < row.size()) {
-        row.erase(row.begin() + e, row.end());
-        row.erase(row.begin(), row.begin() + b);
-        nx.lo[t] += (std::int64_t)b;
-      }
-      res.states += (std::int64_t)row.size();
+      nx.e[t] = nx.b[t] + e;
+      nx.b[t] += b;
+      nx.lo[t] += b;
+      res.states += e - b;
     }
-    cur = std::move(nx);
+    std::swap(cur, nx);
   }
   double equal = 0;  // the states left have W2 = w
-  for (const auto& row : cur.v)
-    for (double e : row) equal += e;
+  for (int r = 0; r < cur.rows(); ++r) equal += row_sum(cur.row(r), cur.len(r));
   res.lower = std::min(1.0, below + belowc + equal);
   res.upper = std::min(1.0, above + abovec + equal);
   return res;
