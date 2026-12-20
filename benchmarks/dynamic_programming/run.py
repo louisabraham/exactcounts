@@ -226,9 +226,13 @@ def child_time3(method, x):
     import exactcounts as ec
     from tools import _timed
     p = [1.0 / K3] * K3
-    f = lambda: ec.multinomial_test(x, p, "chisq", method=method)  # noqa: E731
+    # the time limit of part 3 (the default of the library is 60 s)
+    f = lambda: ec.multinomial_test(x, p, "chisq", method=method, max_seconds=CALL3)  # noqa: E731
     t0 = time.perf_counter()
-    r = f()
+    try:
+        r = f()
+    except RuntimeError:  # method 'mitm' did not end within CALL3
+        return {"status": "timeout"}
     first = time.perf_counter() - t0
     if first > 0.5:
         t = first
@@ -269,7 +273,7 @@ def part3(jobs):
             t0 = time.time()
             try:
                 d = run_child("time3", m, x, timeout=CALL3 + 5)
-                d["status"] = "ok"
+                d.setdefault("status", "ok")
             except subprocess.TimeoutExpired:
                 d = dict(status="timeout")
             d.update(key=key, target=tg, method_arg=m, x=x, k=K3, n=N3, load=ld, wall=time.time() - t0)

@@ -148,9 +148,9 @@ def small_cases():
         ex = existing_pvalues(fam, cases)
         for (n, seed), c, pe in zip(keys, cases, ex):
             if fam == "gof":
-                po = ec.multinomial_test(c["x"], c["p"], "chisq").pvalue
+                po = ec.multinomial_test(c["x"], c["p"], "chisq", max_seconds=None).pvalue
             else:
-                po = ec.table_test(as_table(fam, c), "prob").pvalue
+                po = ec.table_test(as_table(fam, c), "prob", max_seconds=None).pvalue
             rows.append(dict(family=fam, shape=list(shape) if isinstance(shape, tuple) else shape, n=n, seed=seed,
                              case=c, p_ours=po, p_existing=pe, diff=abs(po - pe) if math.isfinite(pe) else None))
         print(f"{fam} {shape}: {len(cases)} cases, largest difference "

@@ -41,6 +41,11 @@ static std::vector<int> shares(int N, int k, double ratio, std::mt19937_64& g) {
 
 int main(int argc, char** argv) {
   if (argc < 6) return 2;
+  // The memory budgets of the library stop the search of large tables (since
+  // 2026-12-17); these measurements count the operations of the method itself.
+  exactcounts::detail_rxc::max_transitions = 600000000;
+  exactcounts::detail_rxc::kMaxNodeBytes = 1.6e10;
+  exactcounts::detail_rxc::kMaxEntries = 6e8;
   const int r = std::atoi(argv[1]), c = std::atoi(argv[2]), max_n = std::atoi(argv[5]);
   const std::string margins = argv[3], stat = argv[4];
   for (int N = 48; N <= max_n; N *= 2)

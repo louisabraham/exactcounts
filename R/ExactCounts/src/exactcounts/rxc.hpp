@@ -381,9 +381,10 @@ inline int bounds_option = 0;
 // smaller values: for the tests).
 inline size_t max_transitions = 30000000;
 // Memory budget of the nodes (bytes) and of the entries of the lists (16 bytes
-// each, and 8 for their suffix sums).
-constexpr double kMaxNodeBytes = 5e8;
-constexpr double kMaxEntries = 3e7;
+// each, and 8 for their suffix sums); larger values: for the benchmarks that
+// count the operations of the method itself.
+inline double kMaxNodeBytes = 5e8;
+inline double kMaxEntries = 3e7;
 
 // Runs f(worker, i) for i in [0, n) on `threads` threads.
 template <class F>

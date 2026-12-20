@@ -101,24 +101,31 @@ def make_case(family, shape, n, seed=0):
 
 # ------------------------------------------------------------------ Python tools
 def _ours(family, case):
+    """Our test with no time limit of its own (max_seconds=None): the protocol stops the call
+    after CALL_LIMIT seconds, as for the other tools. A result that is not exact (or numerically
+    exact) is a failure: since 2026-12-17 the default limit of 60 s can return certified bounds."""
     import exactcounts as ec
     if family == "gof":
-        return ec.multinomial_test(case["x"], case["p"], "chisq").pvalue
-    if family == "t2k":
-        return ec.table_test([case["x"], case["y"]], "prob").pvalue
-    if family == "rxc":
-        return ec.table_test(case["table"], "prob").pvalue
-    if family == "ranks":
+        r = ec.multinomial_test(case["x"], case["p"], "chisq", max_seconds=None)
+    elif family == "t2k":
+        r = ec.table_test([case["x"], case["y"]], "prob", max_seconds=None)
+    elif family == "rxc":
+        r = ec.table_test(case["table"], "prob", max_seconds=None)
+    elif family == "ranks":
         # the memory budget of the dynamic programming (default 1 GB) is raised, so
         # that the time is the limit, as for the other tools (paper, Section 5.1)
-        return ec.mann_whitney_test(case["x"], case["y"], max_memory_gb=8).pvalue
-    if family == "ks1":
-        return ec.ks_test(case["x"], case["p"]).pvalue
-    if family == "ks2":
-        return ec.ks_test(case["x"], y=case["y"]).pvalue
-    if family == "barnard":
-        return ec.barnard_test(case["table"]).pvalue
-    raise ValueError(family)
+        r = ec.mann_whitney_test(case["x"], case["y"], max_seconds=None, max_memory_gb=8)
+    elif family == "ks1":
+        r = ec.ks_test(case["x"], case["p"], max_seconds=None)
+    elif family == "ks2":
+        r = ec.ks_test(case["x"], y=case["y"], max_seconds=None)
+    elif family == "barnard":
+        r = ec.barnard_test(case["table"], max_seconds=None)
+    else:
+        raise ValueError(family)
+    if not r.exact:
+        raise RuntimeError(f"not exact ({r.method}): {r.note}")
+    return r.pvalue
 
 
 def _scipy_barnard(case):

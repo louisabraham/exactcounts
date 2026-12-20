@@ -56,7 +56,7 @@ def main_count(d):
     """(name, value) of the main operation count of a point."""
     if d["family"] != "ranks":
         return "entries", d.get("entries_total")
-    if d.get("method") == "dp-ranksum":
+    if d.get("method") == "dp":
         return "states", d.get("states_total")
     return "searches", d.get("mitm_searches")
 
@@ -64,7 +64,7 @@ def main_count(d):
 def join_count(d):
     if d["family"] != "ranks":
         return d.get("join_searches")
-    if d.get("method") == "dp-ranksum":
+    if d.get("method") == "dp":
         return None
     return d.get("mitm_listB")
 
@@ -73,7 +73,7 @@ def aux_count(d):
     """tables: transitions of the network (discovery); ranks MITM: keys."""
     if d["family"] != "ranks":
         return d.get("trans_total")
-    if d.get("method") == "dp-ranksum":
+    if d.get("method") == "dp":
         return None
     return d.get("mitm_keys")
 
@@ -84,7 +84,7 @@ def conj(fam, shape, method):
     if fam == "rxc":
         r, c = shape
         return f"{(r - 1) * math.ceil(c / 2) / 2:g} / {(r - 1) * (c - 1) / 2:g}"
-    if method == "dp-ranksum":
+    if method == "dp":
         return "2.5 (n > k)"
     return f"{math.ceil(shape / 2) / 2:g} (+log)"
 
@@ -151,7 +151,7 @@ def summary(pts):
         fn = fit([d["n"] for d in vc], [aux_count(d) for d in vc])
         ps = [d["p"] for d in vc] or [d["p"] for d in v]
         rows.append(dict(family=fam, shape=shape_s(fam, shape), stat=stat, level=level,
-                         method=method.replace("-ranksum", "").replace("rxc-network", "dp+mitm"),
+                         method=method,
                          t_exp=fmt(ft)[0], t_loc=fmt(ft)[1], t_range=fmt(ft)[2],
                          count=cname, c_exp=fmt(fc)[0], c_loc=fmt(fc)[1], c_range=fmt(fc)[2],
                          join_exp=fmt(fj)[0], aux_exp=fmt(fn)[0], work_exp=fmt(fw)[0],
@@ -280,7 +280,7 @@ RATIO_PANELS = [
      r"$N^2L\min(N, \sqrt{kLN})$", r"($L = \log(2/\eta)$, 73 to 95)",
      "N^2 L min(N, sqrt(k N L)), L = log(2/eta), eta = 1e-25 / D"),
 ]
-PANEL_METHOD = {"t2k": "rxc-network", "rxc": "rxc-network", "mw_mitm": "mitm-ranksum", "mw_dp": "dp-ranksum"}
+PANEL_METHOD = {"t2k": "mitm", "rxc": "mitm", "mw_mitm": "mitm", "mw_dp": "dp"}
 MARKERS = ["o", "s", "^", "D"]
 
 
@@ -295,12 +295,12 @@ def op_count(d):
     """Tables: list entries; meet in the middle: searches; dynamic programming: multiply-adds."""
     if d["family"] != "ranks":
         return d["entries_total"]
-    return d["work"] if d["method"] == "dp-ranksum" else d["mitm_searches"]
+    return d["work"] if d["method"] == "dp" else d["mitm_searches"]
 
 
 def op_bound(d):
     N, fam, s = d["n"], d["family"], d["shape"]
-    if fam == "ranks" and d["method"] == "dp-ranksum":
+    if fam == "ranks" and d["method"] == "dp":
         L = mw_L(s, N, d.get("n1", N // 2))
         return N ** 2 * L * min(N, math.sqrt(s * N * L))
     e = bound_exp(fam, s)

@@ -119,6 +119,11 @@ inline void mitm_counts(const std::vector<int>& c, const std::vector<double>& S,
 }  // namespace cnt
 
 int main(int argc, char** argv) {
+  // The memory budgets of the library stop the search of large tables (since
+  // 2026-12-17); these measurements count the operations of the method itself.
+  exactcounts::detail_rxc::max_transitions = 600000000;
+  exactcounts::detail_rxc::kMaxNodeBytes = 1.6e10;
+  exactcounts::detail_rxc::kMaxEntries = 6e8;
   if (argc < 3) { std::fprintf(stderr, "usage: driver table STAT TRACEFILE | driver ranks METHOD\n"); return 2; }
   const std::string mode = argv[1], arg = argv[2];
   try {
@@ -178,7 +183,7 @@ int main(int argc, char** argv) {
       for (size_t j = 0; j < cc.size(); ++j) W2 += S[j] * xs[j];
       const double E2 = double(n1) * (N + 1);
       if (cc.size() > 1) {
-        if (res.method == "dp-ranksum") cnt::dp_counts(cc, S, n1, W2);
+        if (res.method == "dp") cnt::dp_counts(cc, S, n1, W2);
         else cnt::mitm_counts(cc, S, n1, W2, E2);
       }
       std::printf("}\n");
