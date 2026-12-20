@@ -8,7 +8,6 @@
 
 * local macOS 27 (arm64), R 4.6.2, `R CMD check --as-cran`
 * GitHub Actions (R release): ubuntu-latest, macos-latest, windows-latest
-* win-builder: R-devel
 
 ## Notes
 

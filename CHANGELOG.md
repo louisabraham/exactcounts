@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.3.0 (unreleased)
+## 0.3.0 (2026-12-20)
 
 - Mann-Whitney test, dynamic programming: the threshold of the improbable
   states is 1e-25 / D, with D the number of states and steps that can be
