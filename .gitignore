@@ -51,3 +51,5 @@ paper/*.review*.pdf
 # full texts downloaded while the published tests were collected (not redistributable)
 data/published_tests/protocol/revision/*/src/
 data/published_tests/protocol/revision/*/work/dump/
+# logs of the data collection
+data/published_tests/**/*.log
