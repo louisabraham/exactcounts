@@ -325,14 +325,16 @@ def table_exponents(pts):
             rng = f"{fmt_n(ns[0])}--{fmt_n(ns[-1])}" if fo is not None else ""
             f2 = (lambda v: "---" if v is None else f"{v:.2f}")
             eb = EXISTING_BOUND.get(fam, lambda s: "---")(s)
-            rows.append(f"{TEXNAMES[fam] if first else ''} & {sl} & {rng} & {f2(fo)} & {bound_tex(fam, s) if fo is not None else ''}"
-                        f" & {f2(bs)} & {f2(fe)} & {eb} \\\\")
+            # columns: range, bound, slope of the bound, measured slope (ours) | measured slope, bound (existing):
+            # each comparison (bound against time, ours against existing) is between two adjacent columns
+            rows.append(f"{TEXNAMES[fam] if first else ''} & {sl} & {rng} & {bound_tex(fam, s) if fo is not None else ''}"
+                        f" & {f2(bs)} & {f2(fo)} & {f2(fe)} & {eb} \\\\")
             first = False
         rows.append("\\addlinespace")
-    tex = ("\\begin{tabular}{llrrlrrl}\n\\toprule\n"
+    tex = ("\\begin{tabular}{llrlrrrl}\n\\toprule\n"
            "Test & Shape & \\multicolumn{4}{c}{Ours} & \\multicolumn{2}{c}{Existing tool} \\\\\n"
            "\\cmidrule(lr){3-6}\\cmidrule(lr){7-8}\n"
-           " & & range of $n$ & \\shortstack{measured\\\\slope} & bound & \\shortstack{slope of\\\\the bound} & \\shortstack{measured\\\\slope} & bound \\\\\n\\midrule\n"
+           " & & range of $n$ & bound & \\shortstack{slope of\\\\the bound} & \\shortstack{measured\\\\slope} & \\shortstack{measured\\\\slope} & bound \\\\\n\\midrule\n"
            + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
     (GEN / "table_exponents.tex").write_text(tex)
     return out
