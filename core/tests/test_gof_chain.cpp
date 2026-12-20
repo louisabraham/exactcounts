@@ -311,7 +311,7 @@ int main() {
       ch.fft_cells = 1 << 17;  // N_s at most 128: several pairs of strips
       const auto many = ch.run_fft(512, work, none, 1, &e2);
       const auto dir = ch.run(512, work, none);
-      char what[96];
+      char what[160];
       std::snprintf(what, sizeof what, "Benford n=3170 %s, strips: [%.10g, %.10g], one [%.10g, %.10g]",
                     stat, many.first, many.second, one.first, one.second);
       check(std::abs(one.first - many.first) <= 2 * (e1 + e2) &&

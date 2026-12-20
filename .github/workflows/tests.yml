@@ -60,6 +60,10 @@ jobs:
         env:
           CIBW_BUILD: "cp310-* cp313-*"
           CIBW_SKIP: "*-musllinux_* *-win32 *_i686"
+          # the tests of the cp313 wheel need NumPy: pip found no NumPy wheel for
+          # the manylinux2014 image and built NumPy 2.5.5 from source, which needs
+          # GCC >= 10.3 (manylinux2014 has 10.2)
+          CIBW_MANYLINUX_X86_64_IMAGE: manylinux_2_28
           CIBW_TEST_REQUIRES: pytest numpy scipy
           CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests
       - uses: actions/upload-artifact@v4

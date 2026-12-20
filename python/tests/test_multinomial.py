@@ -346,11 +346,15 @@ def test_chain_benford_k9_large_n():
     assert not r.exact and r.method == "dp"
     assert 0.3 < r.p_lower <= r.p_upper < 0.4 and r.p_upper - r.p_lower < 1e-3
     assert r.pvalue == r.p_upper
-    # a small p-value with full relative precision; the Chernoff bound is 0.05
+    # a small p-value with full relative precision; the Chernoff bound is 0.05.
+    # tol = 0.05: the grids stop at this width, not at the time limit, so the
+    # result does not depend on the speed of the machine (about 1.4 s on an M4;
+    # max_seconds = 10 alone stopped at a width of 6.6% on the CI runners)
     r = multinomial_test([1060, 596, 383, 257, 238, 199, 153, 138, 59], BENFORD,
-                 method="dp", max_seconds=10)
+                 method="dp", tol=0.05, max_seconds=120)
+    assert r.note != "time limit"
     assert 1e-14 < r.p_lower <= r.p_upper < 1e-13
-    assert r.p_upper - r.p_lower < 0.05 * r.p_upper
+    assert r.p_upper - r.p_lower <= 0.05 * r.p_upper
 
 
 def test_auto_stays_exact_when_fast():
