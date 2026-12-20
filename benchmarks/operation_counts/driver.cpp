@@ -27,8 +27,13 @@
 #include <vector>
 
 #include "exactcounts/ranks.hpp"
+
 #include "exactcounts/rxc.hpp"
 #include "exactcounts/table2k.hpp"
+
+// memory budget of the Mann-Whitney methods here (the default of the library is 1 GB): the
+// series stop at about 20 s per call, before this budget
+constexpr double kMemoryGb = 16;
 
 using namespace exactcounts;
 
@@ -66,7 +71,8 @@ inline void dp_counts(const std::vector<int>& c, const std::vector<double>& S, i
   for (int v : c) N += v;
   std::vector<std::int64_t> T;
   for (double v : S) T.push_back((std::int64_t)std::llround(v) - (N + 1));
-  const dr::Tails t = dr::dp_tails(c, T, n1, N, (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1);
+  const dr::Tails t = dr::dp_tails(c, T, n1, N, (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1,
+                                   nullptr, dr::dp_max_cells(kMemoryGb));
   std::printf(", \"states_total\": %lld, \"count_work\": %lld", (long long)t.states, (long long)t.work);
 }
 
@@ -97,11 +103,11 @@ inline void mitm_counts(const std::vector<int>& c, const std::vector<double>& S,
     const double pa = t.fP(a - 1, r), pb = t.fP(k - 1, rb), la = t.fL(a - 1, r), lb = t.fL(k - 1, rb);
     if (!(pa + pb < t.Lcut) || !(la + lb < lim)) continue;
     long long nB = 0, nA = 0;
-    auto pushB = [&](double, double) { ++nB; };
-    t.list(k - 1, rb, 0.0, 0.0, lim - la, t.Lcut - pa, pushB);
+    auto pushB = [&](double, double, double) { ++nB; };
+    t.list(k - 1, rb, 0.0, 0.0, 1.0, lim - la, t.Lcut - pa, pushB);
     if (!nB) continue;
-    auto visitA = [&](double, double) { ++nA; };
-    t.list(a - 1, r, 0.0, 0.0, lim - lb, t.Lcut - pb, visitA);
+    auto visitA = [&](double, double, double) { ++nA; };
+    t.list(a - 1, r, 0.0, 0.0, 1.0, lim - lb, t.Lcut - pb, visitA);
     ++keys;
     sumB += nB; sumA += nA;
     maxB = std::max(maxB, nB); maxA = std::max(maxA, nA);
@@ -150,7 +156,7 @@ int main(int argc, char** argv) {
       std::vector<int> x(k), y(k);
       for (int& v : x) std::cin >> v;
       for (int& v : y) std::cin >> v;
-      auto call = [&] { return detail_ranks::rank_sum_impl(x, y, "two-sided", arg); };
+      auto call = [&] { return detail_ranks::rank_sum_impl(x, y, "two-sided", arg, 0, kMemoryGb); };
       double t0 = now();
       const TestResult res = call();
       const double first = now() - t0;

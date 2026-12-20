@@ -160,8 +160,10 @@ SEXP ec_table_rxc(SEXP t, SEXP stat, SEXP threads, SEXP max_seconds) {
     return rlist(ec::table_rxc(imat(t), str(stat), Rf_asInteger(threads), Rf_asReal(max_seconds)));
   });
 }
-SEXP ec_rank_sum_ties(SEXP x, SEXP y, SEXP alt, SEXP max_seconds) {
-  return guard([&] { return rlist(ec::rank_sum_ties(ivec(x), ivec(y), str(alt), Rf_asReal(max_seconds))); });
+SEXP ec_rank_sum_ties(SEXP x, SEXP y, SEXP alt, SEXP max_seconds, SEXP max_memory_gb) {
+  return guard([&] {
+    return rlist(ec::rank_sum_ties(ivec(x), ivec(y), str(alt), Rf_asReal(max_seconds), Rf_asReal(max_memory_gb)));
+  });
 }
 SEXP ec_barnard(SEXP t, SEXP alt, SEXP pooled, SEXP n, SEXP max_seconds) {
   return guard([&] {
@@ -218,7 +220,7 @@ static const R_CallMethodDef call_methods[] = {
     {"ec_high_mass", (DL_FUNC)&ec_high_mass, 4},
     {"ec_table_2xk", (DL_FUNC)&ec_table_2xk, 5},
     {"ec_table_rxc", (DL_FUNC)&ec_table_rxc, 4},
-    {"ec_rank_sum_ties", (DL_FUNC)&ec_rank_sum_ties, 4},
+    {"ec_rank_sum_ties", (DL_FUNC)&ec_rank_sum_ties, 5},
     {"ec_barnard", (DL_FUNC)&ec_barnard, 5},
     {"ec_boschloo", (DL_FUNC)&ec_boschloo, 4},
     {"ec_ks_counts", (DL_FUNC)&ec_ks_counts, 3},

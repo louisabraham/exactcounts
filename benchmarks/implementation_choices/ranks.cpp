@@ -68,7 +68,8 @@ static int run_dp(int k, const std::string& levels, double f1) {
       if (last[nodrop] > 0 && prev[nodrop] > 0 && last[nodrop] * last[nodrop] / prev[nodrop] > 25) continue;
       dr::Tails t;
       const double t0 = now();
-      const double tm = timed([&] { t = dr::dp_pass(lc, c, T, n1, N, w, nodrop ? 0.0 : 1e-33); });
+      const double tm = timed([&] { t = dr::dp_pass(lc, c, T, n1, N, w, nodrop ? 0.0 : dr::dp_tau(c, n1, N), nullptr,
+                                                  dr::dp_max_cells(64)); });
       prev[nodrop] = last[nodrop];
       last[nodrop] = now() - t0;
       std::printf("{\"k\": %d, \"levels\": \"%s\", \"f1\": %g, \"N\": %d, \"drop\": %s, \"work\": %lld, \"states\": %lld, "
@@ -108,8 +109,8 @@ static int run_choice() {
     for (int i = 0; i < (k + 1) / 2; ++i) lpts += std::log10(c[i] + 1.0);
     const bool list = k <= 6 || lpts < 7;
     double p[2] = {0, 0}, t[2] = {0, 0};
-    t[0] = timed([&] { p[0] = dr::rank_sum_impl(v[0], v[1], "two-sided", "dp").pvalue; });
-    if (list) t[1] = timed([&] { p[1] = dr::rank_sum_impl(v[0], v[1], "two-sided", "mitm").pvalue; });
+    t[0] = timed([&] { p[0] = dr::rank_sum_impl(v[0], v[1], "two-sided", "dp", 0, 64).pvalue; });
+    if (list) t[1] = timed([&] { p[1] = dr::rank_sum_impl(v[0], v[1], "two-sided", "mitm", 0, 64).pvalue; });
     std::printf("{\"tag\": \"%s\", \"k\": %d, \"N\": %d, \"t_dp\": %.6g, \"p\": %.17g", tag.c_str(), k, N, t[0], p[0]);
     if (list) std::printf(", \"t_list\": %.6g, \"p_list\": %.17g", t[1], p[1]);
     std::printf("}\n");

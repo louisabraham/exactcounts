@@ -82,19 +82,25 @@ table_test <- function(table, stat = c("prob", "chisq", "llr"),
 #' @param x,y Counts per level.
 #' @param alternative \code{"two.sided"}, \code{"less"} or \code{"greater"}.
 #' @param max_seconds Time limit in seconds (default 60; \code{Inf}: no
-#'   limit). When the time or the memory (about 3 GB) is not enough, the
-#'   result has certified bounds.
+#'   limit).
+#' @param max_memory_gb Memory budget in GB (default 1; \code{Inf}: no limit).
+#'   With 7 levels or more, 1 GB is enough up to about 1800 observations
+#'   (2000 with 30 levels). When the time or the memory is not enough, the result has
+#'   certified bounds.
 #' @return An object of class \code{c("ectest", "htest")}; the statistic is U
 #'   of \code{x}.
 #' @examples
 #' mann_whitney_test(c(5, 10, 12, 8, 3), c(2, 6, 10, 12, 9))
 #' @export
 mann_whitney_test <- function(x, y, alternative = c("two.sided", "less", "greater"),
-                              max_seconds = 60) {
+                              max_seconds = 60, max_memory_gb = 1) {
   a <- .alt(alternative)
   dname <- paste(deparse1(substitute(x)), "and", deparse1(substitute(y)))
+  if (!is.numeric(max_memory_gb) || length(max_memory_gb) != 1L || is.na(max_memory_gb) ||
+      !(max_memory_gb > 0))
+    stop("max_memory_gb must be > 0 (Inf: no limit)", call. = FALSE)
   r <- .Call(ec_rank_sum_ties, .counts(x, "x", 1L), .counts(y, "y", 1L), .alt_c(a),
-             .max_seconds(max_seconds))
+             .max_seconds(max_seconds), as.double(max_memory_gb))
   .result(r, "U", "Mann-Whitney test with ties", dname, "mann_whitney_test", list(alternative = a))
 }
 

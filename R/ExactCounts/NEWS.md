@@ -1,5 +1,9 @@
 # ExactCounts 0.3.0
 
+* `mann_whitney_test` has `max_memory_gb` (default 1 GB; `Inf`: no limit). Its
+  dynamic programming has a cost of O(N^3 log N) and an error of at most 1e-25
+  for each tail, in one pass.
+
 * Every test has `max_seconds` (default 60): the p-value is exact if the
   computation ends in time; otherwise the result has certified bounds, or the
   call stops with an error that names the option to change. `max_seconds = Inf`:

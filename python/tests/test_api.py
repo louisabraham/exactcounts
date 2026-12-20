@@ -115,6 +115,17 @@ def test_method_names_of_the_paper():
     assert table_test([[3, 1, 2, 4], [1, 3, 2, 1], [2, 2, 1, 3]]).method == "mitm"
     assert ks_test([3, 4, 5], [0.2, 0.3, 0.5]).method == "dp"
     assert mann_whitney_test([3, 4, 5], [5, 4, 3]).method == "mitm"
+
+
+def test_mann_whitney_memory():
+    x, y = [30, 25, 20, 15, 10, 5, 8, 12], [10, 15, 20, 25, 30, 35, 9, 11]
+    exact = mann_whitney_test(x, y)
+    small = mann_whitney_test(x, y, max_memory_gb=1e-6)
+    assert exact.exact and not small.exact
+    assert small.p_lower <= exact.pvalue <= small.p_upper
+    assert mann_whitney_test(x, y, max_memory_gb=None).pvalue == exact.pvalue
+    with pytest.raises(ValueError, match="max_memory_gb"):
+        mann_whitney_test(x, y, max_memory_gb=0)
     assert barnard_test([[7, 12], [8, 3]]).method == "bypass"
     assert "not certified" in barnard_test([[7, 12], [8, 3]]).note
 

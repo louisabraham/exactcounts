@@ -178,6 +178,33 @@ int main() {
     }
   }
   std::printf("%d medium cases (dp vs listing), smallest p %.3g\n", n_med, pmin);
+
+  // max_memory_gb: a tiny budget stops both methods; the bounds contain the exact p-value
+  {
+    const IVec x{30, 25, 20, 15, 10, 5, 8, 12}, y{10, 15, 20, 25, 30, 35, 9, 11};
+    for (const char* meth : {"dp", "auto"}) {
+      const auto ex = exactcounts::detail_ranks::rank_sum_impl(x, y, "two-sided", meth);
+      const auto small = exactcounts::detail_ranks::rank_sum_impl(x, y, "two-sided", meth, 0, 1e-6);
+      ++checks;
+      if (!ex.exact || small.exact || !(small.p_lower <= ex.pvalue && ex.pvalue <= small.p_upper) ||
+          small.note.find("max_memory_gb") == std::string::npos) {
+        ++failures;
+        std::printf("FAIL max_memory_gb %s: exact %d p %.6g, small exact %d [%.6g, %.6g] note '%s'\n", meth,
+                    (int)ex.exact, ex.pvalue, (int)small.exact, small.p_lower, small.p_upper, small.note.c_str());
+      }
+    }
+    ++checks;
+    bool threw = false;
+    try {
+      exactcounts::rank_sum_ties(x, y, "two-sided", 0, 0);
+    } catch (const std::invalid_argument&) {
+      threw = true;
+    }
+    if (!threw) {
+      ++failures;
+      std::printf("FAIL max_memory_gb = 0 is not an error\n");
+    }
+  }
   std::printf("%d cases, %d checks, %d failures, max relative error %.3g\n", n_cases, checks, failures, max_rel);
   return failures;
 }

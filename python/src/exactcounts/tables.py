@@ -6,7 +6,7 @@ given its margins is a product of hypergeometric draws.
 from __future__ import annotations
 
 from . import _core
-from ._result import TestResult, counts, max_seconds as _max_seconds
+from ._result import TestResult, counts, max_memory_gb as _max_memory_gb, max_seconds as _max_seconds
 
 _TABLE_STATS = ("prob", "chisq", "llr")
 _ALT = ("two-sided", "less", "greater")
@@ -84,7 +84,7 @@ def table_test(table, stat="prob", *, alternative="two-sided", threads=1, max_se
     return TestResult._from_core(_core.table_rxc(t, stat, int(threads), ms), "table_test")
 
 
-def mann_whitney_test(x, y, alternative="two-sided", *, max_seconds=60.0):
+def mann_whitney_test(x, y, alternative="two-sided", *, max_seconds=60.0, max_memory_gb=1.0):
     """Exact Mann-Whitney / Wilcoxon rank-sum test with ties, for counts.
 
     x and y are the counts of the two groups at each level of an ordered
@@ -96,14 +96,17 @@ def mann_whitney_test(x, y, alternative="two-sided", *, max_seconds=60.0):
     The p-value is exact given the ties. statistic is U of the row x (as
     scipy.stats.mannwhitneyu); two-sided is twice the smaller one-sided
     p-value, capped at 1.
-    max_seconds: time limit (default 60 s; math.inf or None: no limit). When
-    the time or the memory (about 3 GB) is not enough, the result has
+    max_seconds: time limit (default 60 s; math.inf or None: no limit).
+    max_memory_gb: memory budget in GB (default 1; math.inf or None: no
+    limit). With 7 levels or more, 1 GB is enough up to about 1800
+    observations (2000 with 30 levels). When the time or the memory is not enough, the result has
     certified bounds (exact is False).
     """
     alternative = _alt(alternative)
     ms = _max_seconds(max_seconds)
+    mem = _max_memory_gb(max_memory_gb)
     return TestResult._from_core(
-        _core.rank_sum_ties(counts(x, "x", kmin=1), counts(y, "y", kmin=1), alternative, ms),
+        _core.rank_sum_ties(counts(x, "x", kmin=1), counts(y, "y", kmin=1), alternative, ms, mem),
         "mann_whitney_test")
 
 

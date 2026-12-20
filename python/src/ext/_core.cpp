@@ -111,8 +111,9 @@ NB_MODULE(_core, m) {
   m.def("table_rxc", [](const ITable &t, const std::string &stat, int threads, double max_seconds) {
     return to_dict(run([&] { return ec::table_rxc(t, stat, threads, max_seconds); }));
   });
-  m.def("rank_sum_ties", [](const IVec &x, const IVec &y, const std::string &alt, double max_seconds) {
-    return to_dict(run([&] { return ec::rank_sum_ties(x, y, alt, max_seconds); }));
+  m.def("rank_sum_ties", [](const IVec &x, const IVec &y, const std::string &alt, double max_seconds,
+                            double max_memory_gb) {
+    return to_dict(run([&] { return ec::rank_sum_ties(x, y, alt, max_seconds, max_memory_gb); }));
   });
   m.def("barnard", [](const ITable &t, const std::string &alt, bool pooled, int n, double max_seconds) {
     return to_dict(run([&] { return ec::barnard(t, alt, pooled, n, max_seconds); }));

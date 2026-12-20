@@ -98,7 +98,8 @@ computation ends in time. Else the result has certified bounds (`exact` is
 false, and `pvalue` is the upper bound, a valid but conservative p-value),
 or, for a test with no bounds (KS, Barnard, Boschloo), the call stops with an
 error that names the option to change. A wide interval gives a warning.
-Ctrl-C stops a computation.
+Ctrl-C stops a computation. `mann_whitney_test` also has `max_memory_gb`
+(default 1 GB), with the same rule.
 
 ## How it works
 

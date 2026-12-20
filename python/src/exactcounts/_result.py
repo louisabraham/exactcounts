@@ -150,6 +150,16 @@ def max_seconds(v):
     return v
 
 
+def max_memory_gb(v):
+    """The memory budget for the C++ core, in GB: a float > 0, or inf for no limit (None too)."""
+    if v is None:
+        return math.inf
+    v = float(v)
+    if not v > 0:
+        raise ValueError("max_memory_gb must be > 0 (math.inf or None: no limit)")
+    return v
+
+
 def method_alias(method, old, new, test):
     """The new name of a method, with a DeprecationWarning for the old one."""
     if method == old:

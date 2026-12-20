@@ -8,6 +8,12 @@
   is O(N^3 log N) (it was O(N^3) only for a fixed threshold, and a second pass
   ran when the error was too large). Measured: 2 % to 11 % more work for N =
   512 to 2048.
+- Mann-Whitney test: the option `max_memory_gb` (Python and R; default 1 GB,
+  infinite: no limit) replaces the fixed memory limit of about 3 GB. The
+  dynamic programming now keeps its memory within the budget: its buffers
+  grow by doubling up to 64 MB and then take their half of the budget at once
+  (before, freed buffers could make the peak 2.4 times the limit). With 1 GB,
+  7 to 10 levels fit up to about 1 800 observations.
 
 Changes after a review of the library.
 

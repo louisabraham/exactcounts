@@ -25,12 +25,13 @@
 //    algorithm of R wilcox.test.
 // The limit of 6 levels is measured (benchmarks/implementation_choices, "choice").
 //
-// Limits (max_seconds, memory): the listing has half of the time and at most
-// kMaxListPoints points of one group; when it stops, the dynamic programming
-// has the time that is left. The dynamic programming keeps at most
-// kMaxStates states; when it stops (time or memory), the states that are not
-// decided give certified bounds: each tail is in [decided mass, decided mass
-// + mass of the other states + dropped mass].
+// Limits (max_seconds, max_memory_gb, default 1 GB): the listing has half of
+// the time and at most max_memory_gb / 24 bytes points of one group; when it
+// stops, the dynamic programming has the time that is left. The dynamic
+// programming keeps at most max_memory_gb / 16 bytes states in each of the two
+// steps that are in memory together; when it stops (time or memory), the states
+// that are not decided give certified bounds: each tail is in [decided mass,
+// decided mass + mass of the other states + dropped mass].
 // The result names the method as the paper does: "mitm" or "dp".
 #pragma once
 #include <algorithm>
@@ -55,9 +56,18 @@ using detail_table2k::Groups;
 using detail_table2k::LogFact;
 
 constexpr int kMaxListLevels = 6;  // listing up to 6 levels, dynamic programming above
-constexpr std::size_t kMaxListPoints = std::size_t(1) << 24;  // points of B (16 bytes + 8)
-constexpr double kMaxStates = 2e8;  // states of one step of the dynamic programming (8 bytes;
-                                    // two steps in memory: about 3 GB)
+constexpr double kDefaultMemoryGb = 1.0;  // max_memory_gb of mann_whitney_test
+
+// Points of one group that the listing keeps within max_memory_gb (16 bytes + 8 each).
+inline std::size_t list_max_points(double max_memory_gb) {
+  if (std::isinf(max_memory_gb)) return SIZE_MAX;
+  return (std::size_t)std::max(1.0, max_memory_gb * 1e9 / 24);
+}
+// States of the dynamic programming within max_memory_gb: the two steps in memory together,
+// 8 bytes each (half of the budget for each step).
+inline double dp_max_cells(double max_memory_gb) {
+  return std::isinf(max_memory_gb) ? INFINITY : max_memory_gb * 1e9 / 8;
+}
 
 struct ListStop {};  // the listing reached its time limit or its memory budget
 
@@ -66,6 +76,7 @@ struct RankSum : Groups {
   std::vector<double> S;          // integer scores (2 * midrank), same order as c
   double sgn = 1, Lcut = 0;       // G = sgn * W2; listing keeps -sum lchoose < Lcut
   const Deadline* dl = nullptr;   // throws ListStop when passed
+  std::size_t max_points = SIZE_MAX;  // points of one group (memory budget): throws ListStop
   mutable std::int64_t ticks = 0;
   std::vector<std::vector<double>> FL, FP;  // group minima of G and of -sum lchoose
   // E[j][s] = C(c_j, s) q^s (1 - q)^(c_j - s), q = n1 / N (binomial, <= 1):
@@ -153,7 +164,7 @@ struct RankSum : Groups {
       if (!(pa + pb < Lcut) || !(la + lb < lim)) continue;
       B.clear();
       auto pushB = [&](double G, double, double W) {
-        if (B.size() >= kMaxListPoints) throw ListStop();
+        if (B.size() >= max_points) throw ListStop();
         B.push_back({G, W});
       };
       list(k - 1, rb, 0.0, 0.0, 1.0, lim - la, Lcut - pa, pushB);
@@ -274,7 +285,8 @@ inline double row_sum(const double* v, std::int64_t n) {
 //   <= drop).
 // c, T: totals and scores of the levels; w: observed statistic.
 inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::vector<std::int64_t>& T,
-                     int n1, int N, std::int64_t w, double tau, const Deadline* dl = nullptr) {
+                     int n1, int N, std::int64_t w, double tau, const Deadline* dl = nullptr,
+                     double max_cells = dp_max_cells(kDefaultMemoryGb)) {
   Tails res;
   double& drop = res.drop;
   std::int64_t& work = res.work;
@@ -345,7 +357,8 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
       double cells = 0;
       for (int t = 0; t < nr; ++t)
         if (hi[t] > nx.lo[t]) cells += double(hi[t] - nx.lo[t]);
-      if (cells > kMaxStates) return stop("memory limit");
+      // the two steps are in memory together: each one has half of the budget
+      if (cells > max_cells / 2) return stop("memory limit (max_memory_gb)");
     }
     nx.b.resize(nr);
     nx.e.resize(nr);
@@ -354,6 +367,16 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
       nx.b[t] = tot;
       if (hi[t] > nx.lo[t]) tot += (std::size_t)(hi[t] - nx.lo[t]);
       nx.e[t] = tot;
+    }
+    if (tot > nx.buf.capacity()) {
+      // A freed buffer can stay in the memory of the process (macOS), so the
+      // buffers grow by doubling up to 64 MB, and then take their half of the
+      // budget at once. Only the cells that are written use physical memory.
+      constexpr double kSmall = 8e6;  // cells
+      double want = std::max((double)tot, 2.0 * (double)nx.buf.capacity());
+      if (want > kSmall && std::isfinite(max_cells)) want = std::max((double)tot, max_cells / 2);
+      std::vector<double>().swap(nx.buf);
+      nx.buf.reserve((std::size_t)want);
     }
     nx.buf.assign(tot, 0.0);
     // multiply-adds, target row by target row, in blocks of sigma = s - Ti j
@@ -463,14 +486,19 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
 // log(1/tau) = log(1e25) + O(log N), the pass costs O(N^3 log N) (paper,
 // Proposition prop:rankdp). The loop runs a second pass only if a rounding
 // error puts the dropped mass above 1e-25.
-inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
-                      std::int64_t w, const Deadline* dl = nullptr) {
-  const LogFact lc(N);
+inline double dp_tau(const std::vector<int>& c, int n1, int N) {
   const double levels = (double)c.size(), rows = n1 + 1.0;
   const double D = levels * rows * (2.0 * n1 * N + 1) + rows * (N + levels);
+  return 1e-25 / D;
+}
+
+inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
+                      std::int64_t w, const Deadline* dl = nullptr,
+                      double max_cells = dp_max_cells(kDefaultMemoryGb)) {
+  const LogFact lc(N);
   std::int64_t work = 0;
-  for (double tau = 1e-25 / D;; tau *= 1e-6) {
-    Tails t = dp_pass(lc, c, T, n1, N, w, tau, dl);
+  for (double tau = dp_tau(c, n1, N);; tau *= 1e-6) {
+    Tails t = dp_pass(lc, c, T, n1, N, w, tau, dl, max_cells);
     work += t.work;
     if (t.stopped || t.drop <= 1e-25 || tau < 1e-280) {
       t.work = work;
@@ -482,7 +510,8 @@ inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>
 // Listing method (meet in the middle over the 2 x k table): p-value of the
 // given alternative.
 inline double mitm_pvalue(const std::vector<int>& cs, const std::vector<double>& Ss, int n1, double W2,
-                          double E2, int alt, std::int64_t& pts, const Deadline* dl = nullptr) {
+                          double E2, int alt, std::int64_t& pts, const Deadline* dl = nullptr,
+                          std::size_t max_points = list_max_points(kDefaultMemoryGb)) {
   int N = 0;
   double lpts = 0;
   for (int v : cs) {
@@ -492,6 +521,7 @@ inline double mitm_pvalue(const std::vector<int>& cs, const std::vector<double>&
   const double Lgap = lpts + 25 * std::log(10.0);
   RankSum t(N);
   t.dl = dl;
+  t.max_points = max_points;
   t.init(cs, Ss, n1, Lgap);
   if (alt != 0) return t.tail(W2, alt > 0, E2, pts);
   // one listing of the observed side gives both one-sided p-values
@@ -511,16 +541,18 @@ inline double tails_pvalue(const Tails& t, int alt) {
 }
 
 // method: "auto" (by the number of levels), "dp" or "mitm" (to test each method).
-// max_seconds: 0 or infinite for no limit.
+// max_seconds: 0 or infinite for no limit. max_memory_gb: memory budget of
+// the listing and of the dynamic programming, in GB (infinite: no limit).
 inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int>& y,
                                 const std::string& alternative, const std::string& method,
-                                double max_seconds = 0) {
+                                double max_seconds = 0, double max_memory_gb = kDefaultMemoryGb) {
   namespace d = detail_ranks;
   if (alternative != "two-sided" && alternative != "greater" && alternative != "less")
     throw std::invalid_argument("alternative must be 'two-sided', 'greater' or 'less'");
   if (method != "auto" && method != "dp" && method != "mitm")
     throw std::invalid_argument("method must be 'auto', 'dp' or 'mitm'");
   check_max_seconds(max_seconds);
+  if (!(max_memory_gb > 0)) throw std::invalid_argument("max_memory_gb must be > 0 (infinite: no limit)");
   const int alt = alternative == "greater" ? 1 : alternative == "less" ? -1 : 0;
   detail_table2k::check_counts(x, y);
   // midrank scores in value order, drop empty columns
@@ -557,20 +589,21 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
     std::int64_t pts = 0;
     const Deadline half(method == "mitm" ? max_seconds : 0.5 * max_seconds);
     try {
-      const double pv = d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, pts, half.active ? &half : nullptr);
+      const double pv = d::mitm_pvalue(cs, Ss, n1, W2, E2, alt, pts, half.active ? &half : nullptr,
+                                       d::list_max_points(max_memory_gb));
       return exact_result(U1, pv, pts, "mitm");
     } catch (const d::ListStop&) {
       if (method == "mitm")
-        throw TimeLimit("mann_whitney_test: method 'mitm' did not end within max_seconds or its "
-                        "memory budget; use method = 'auto' or 'dp'");
-      why = half.active && half.passed() ? "time limit of the listing; " : "memory limit of the listing; ";
+        throw TimeLimit("mann_whitney_test: method 'mitm' did not end within max_seconds or "
+                        "max_memory_gb; use method = 'auto' or 'dp'");
+      why = half.active && half.passed() ? "time limit of the listing; " : "memory limit of the listing (max_memory_gb); ";
     }
   }
   // scores centered at N + 1 keep the sums small
   std::vector<std::int64_t> T(k);
   for (int i = 0; i < k; ++i) T[i] = (std::int64_t)std::llround(S[i]) - (N + 1);
   const std::int64_t w = (std::int64_t)std::llround(W2) - (std::int64_t)(N + 1) * n1;
-  const d::Tails t = d::dp_tails(c, T, n1, N, w, all.active ? &all : nullptr);
+  const d::Tails t = d::dp_tails(c, T, n1, N, w, all.active ? &all : nullptr, d::dp_max_cells(max_memory_gb));
   if (!t.stopped) return exact_result(U1, d::tails_pvalue(t, alt), t.work, "dp");
   // certified bounds from the states that are decided
   d::Tails hi = t;
@@ -585,11 +618,12 @@ inline TestResult rank_sum_impl(const std::vector<int>& x, const std::vector<int
 // table with ordered columns. alternative = "two-sided", "greater" (the first
 // row stochastically greater: P(U >= U_obs)) or "less" (P(U <= U_obs)).
 // statistic = U of the first row with mid-ranks (as scipy.stats.mannwhitneyu).
-// max_seconds: see rank_sum_impl; when the time or the memory is not enough,
-// the result has certified bounds (exact = false).
+// max_seconds, max_memory_gb: see rank_sum_impl; when the time or the memory is
+// not enough, the result has certified bounds (exact = false).
 inline TestResult rank_sum_ties(const std::vector<int>& x, const std::vector<int>& y,
-                                const std::string& alternative = "two-sided", double max_seconds = 0) {
-  return detail_ranks::rank_sum_impl(x, y, alternative, "auto", max_seconds);
+                                const std::string& alternative = "two-sided", double max_seconds = 0,
+                                double max_memory_gb = detail_ranks::kDefaultMemoryGb) {
+  return detail_ranks::rank_sum_impl(x, y, alternative, "auto", max_seconds, max_memory_gb);
 }
 
 }  // namespace exactcounts

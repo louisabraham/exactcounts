@@ -8,7 +8,8 @@ mann_whitney_test(
   x,
   y,
   alternative = c("two.sided", "less", "greater"),
-  max_seconds = 60
+  max_seconds = 60,
+  max_memory_gb = 1
 )
 }
 \arguments{
@@ -17,8 +18,12 @@ mann_whitney_test(
 \item{alternative}{\code{"two.sided"}, \code{"less"} or \code{"greater"}.}
 
 \item{max_seconds}{Time limit in seconds (default 60; \code{Inf}: no
-limit). When the time or the memory (about 3 GB) is not enough, the
-result has certified bounds.}
+limit).}
+
+\item{max_memory_gb}{Memory budget in GB (default 1; \code{Inf}: no limit).
+With 7 levels or more, 1 GB is enough up to about 1800 observations
+(2000 with 30 levels). When the time or the memory is not enough, the result has
+certified bounds.}
 }
 \value{
 An object of class \code{c("ectest", "htest")}; the statistic is U

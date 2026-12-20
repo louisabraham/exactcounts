@@ -71,3 +71,14 @@ test_that("cvm_test with a large n: the grid with the FFT overlaps a smaller gri
   expect_true(b[["upper"]] - b[["lower"]] > 0 &&
                 b[["upper"]] - b[["lower"]] < s[["upper"]] - s[["lower"]])
 })
+
+test_that("mann_whitney_test: max_memory_gb gives certified bounds", {
+  x <- c(30, 25, 20, 15, 10, 5, 8, 12)
+  y <- c(10, 15, 20, 25, 30, 35, 9, 11)
+  ex <- mann_whitney_test(x, y)
+  small <- suppressWarnings(mann_whitney_test(x, y, max_memory_gb = 1e-6))
+  expect_true(ex$exact)
+  expect_false(small$exact)
+  expect_true(small$p.bounds[[1]] <= ex$p.value && ex$p.value <= small$p.bounds[[2]])
+  expect_error(mann_whitney_test(x, y, max_memory_gb = 0), "max_memory_gb")
+})

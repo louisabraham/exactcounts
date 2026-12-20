@@ -109,7 +109,9 @@ def _ours(family, case):
     if family == "rxc":
         return ec.table_test(case["table"], "prob").pvalue
     if family == "ranks":
-        return ec.mann_whitney_test(case["x"], case["y"]).pvalue
+        # the memory budget of the dynamic programming (default 1 GB) is raised, so
+        # that the time is the limit, as for the other tools (paper, Section 5.1)
+        return ec.mann_whitney_test(case["x"], case["y"], max_memory_gb=8).pvalue
     if family == "ks1":
         return ec.ks_test(case["x"], case["p"]).pvalue
     if family == "ks2":

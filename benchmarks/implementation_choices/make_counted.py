@@ -91,7 +91,8 @@ PATCHES = {
          "tmp[t].g - tmp[n - 1].g <= eps) { tmp[n - 1].h += h; tmp[n - 1].n += tmp[t].n; }\n", 1),
         ("w.acc.add(A[q].first + e.g, A[q].second * e.h);", "w.acc.add(A[q].first + e.g, A[q].second * e.h, A[q].n * e.n);", 1),
         ("w.acc.add(B[q].first + e.g, B[q].second * e.h);", "w.acc.add(B[q].first + e.g, B[q].second * e.h, B[q].n * e.n);", 1),
-        ("            tick_work(w, hi - lo + 1);\n", "            tick_work(w, hi - lo + 1);\n            npairs_ += hi - lo;\n", 2),
+        ("            tick_work(w, hi - lo + 1);\n", "            tick_work(w, hi - lo + 1);\n            npairs_ += hi - lo;\n", 1),
+        ("            tick_work(w, hi + 1);\n", "            tick_work(w, hi + 1);\n            npairs_ += hi;\n", 1),
         ("  std::vector<Worker> W;\n",
          "  std::vector<Worker> W;\n  long long npairs_ = 0;\n"
          "  void note_step(bool fwd, int stage, const std::vector<std::vector<Ent>>& X) {\n"
