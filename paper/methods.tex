@@ -16,7 +16,7 @@ We give faster algorithms for multinomial tests, contingency tables, tests on or
 For multinomial tests with $k$ categories, the best existing exact method costs $O(n^{(k-1)/2})$. We give two methods, with the costs $O(n^{(k-2)/2})$ and $O(n^{\lceil k/2\rceil/2}\log n)$; the second is faster for $k \ge 5$. For an even $k$ and general statistics $\sum_i g_i(x_i)$, we prove that its exponent is optimal under the $k$-SUM hypothesis of complexity theory.
 For contingency tables with $N$ observations, the existing exact tool, R's \texttt{fisher.test}, has no proved cost; its measured time grows as $N^{\FeTwoThree}$ for $2 \times 3$ tables and $N^{\FeFourFour}$ for $4 \times 4$ tables. Our cost is $O(N^{1/2})$ for $2 \times 3$ tables, and $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$ on $r \times c$ tables with $r \le c$ and $c \ge 4$: $O(N^3\log N)$ for $4 \times 4$ tables.
 For ordered categories, we reduce the cost of the Kolmogorov--Smirnov test from $O(n^2\log n)$ to $O(kn)$, and we give numerically exact p-values or certified bounds for the Cram\'er--von Mises, Anderson--Darling and Watson tests.
-For the Mann--Whitney test with ties, a numerically exact p-value costs $O(N^3)$, against $O(N^4)$ for the existing exact tools. For Barnard's and Boschloo's tests, one value of the unknown parameter costs $O(n)$, against $O(n^2)$.
+For the Mann--Whitney test with ties, a numerically exact p-value costs $O(N^3\log N)$, against $O(N^4)$ for the existing exact tools. For Barnard's and Boschloo's tests, one value of the unknown parameter costs $O(n)$, against $O(n^2)$.
 We provide an implementation, \texttt{exactcounts}: a C++ library with bindings for Python and R, which also runs in the web browser. It is faster than the existing exact tools for every test and shape of our benchmark.
 \end{abstract}
 
@@ -172,7 +172,7 @@ KS, multinomial counts & Exact law for one case \citep{pettitt1977}; from the or
 KS, $2 \times k$ table & $O(N^2)$ \citep{schroer1995} & \texttt{ks.test} & $O(kN\log k)$ (dynamic programming, \ref{sec:ks}) \\
 Cram\'er--von Mises, Anderson--Darling, Watson & Limit law for ordered categories \citep{choulakian1994}; Monte Carlo & Limit law or Monte Carlo (\texttt{dgof}) & Numerically exact if small (value lists, \ref{sec:cvm}); certified bounds, of width $\varepsilon$ in about $n/\varepsilon$ operations (binning, \ref{sec:binning}) \\
 \addlinespace
-Mann--Whitney with ties, $k$ levels & Network algorithm on the counts and rank sums \citep{mehta1984}; shift algorithm \citep{streitberg1984}; characteristic function \citep{pagano1983} & \texttt{wilcox.test}, \texttt{coin}: $O(N^4)$; StatXact & Numerically exact: $O((N\log N)^{\lceil k/2\rceil/2}\log N)$ for few levels (meet in the middle, \ref{sec:mwfew}); $O(N^3)$ (dynamic programming, \ref{sec:mw}) \\
+Mann--Whitney with ties, $k$ levels & Network algorithm on the counts and rank sums \citep{mehta1984}; shift algorithm \citep{streitberg1984}; characteristic function \citep{pagano1983} & \texttt{wilcox.test}, \texttt{coin}: $O(N^4)$; StatXact & Numerically exact: $O((N\log N)^{\lceil k/2\rceil/2}\log N)$ for few levels (meet in the middle, \ref{sec:mwfew}); $O(N^3\log N)$ (dynamic programming, \ref{sec:mw}) \\
 \addlinespace
 Barnard, Boschloo ($2 \times 2$) & Sum of all the outcomes: $O(n^2)$ per value of $\theta$ & SciPy; R packages \texttt{Exact}, \texttt{Barnard} & $O(n)$ per value of $\theta$ (bypass, \ref{sec:unconditional}) \\
 Any event, to within $\varepsilon$ (multinomial law) & Greedy listing of the $N_\varepsilon$ most probable outcomes, with a priority queue and a hash table: $O(N_\varepsilon(k^2 + \log N_\varepsilon))$ \citep{lacki2017}; no bound on $N_\varepsilon$ & \texttt{IsoSpec} (mass spectrometry) & Numerically exact: threshold first, then listing; $N_\varepsilon = O((n\log\frac1\varepsilon)^{(k-1)/2})$, so a cost $O((n(\log\frac1\varepsilon + \log n))^{(k-1)/2})$ (\ref{sec:eps}) \\
@@ -716,16 +716,16 @@ The rank sum $W = \sum_js_jX_j$ is also a sum along the chain. The state after t
   \item \emph{Decided states.} The first row has $n_1 - j$ observations left for the last $k - c$ levels. Their rank sum is between the sum of the $n_1 - j$ smallest mid-ranks and the sum of the $n_1 - j$ largest mid-ranks of these levels. When all the completions of a state are in the tail, its probability is added to $p$ at once. When none is, the state is removed. This is the rule of the pruning bound of Section~\ref{sec:mitmtables}, with an upper bound in addition.
   \item \emph{Improbable states.} We drop the states and the steps of probability below a threshold $\eta$. This is Lemma~\ref{lem:ignore}: $C$ is the set of the outcomes that pass through no dropped state or step, so the error is at most the dropped probability.
 \end{itemize}
-The second rule changes the exponent of the cost, not only the constant. The number $j$ has a standard deviation of order $\sqrt N$, and for a given $j$ the rank sum $s$ has a standard deviation of order $N\sqrt N$. So of order $\sqrt N \cdot N\sqrt N = N^2$ states are left after each level, instead of $N^3$, and the cost goes from $N^4$ to $N^3$.
+The second rule changes the exponent of the cost, not only the constant. The number $j$ has a standard deviation of order $\sqrt N$, and for a given $j$ the rank sum $s$ has a standard deviation of order $N\sqrt N$. So of order $\sqrt N \cdot N\sqrt N = N^2$ states are left after each level, instead of $N^3$, and the cost goes from $N^4$ to $N^3$, times a factor $\log(2/\eta)$.
 
 \begin{proposition}[Mann--Whitney, many levels]\label{prop:rankdp}
-For a $2 \times k$ table with $k \le N$ levels and any totals, and for a threshold $0 < \eta < 1$, the dynamic programming on the states $(j, s)$ that drops the states and the steps of probability below $\eta$ costs
-\[
-  V = O\bigl(N^2\log(2/\eta)\,\min\bigl(N,\ \sqrt{kN\log(2/\eta)}\bigr)\bigr)
-\]
-operations, for every $p$: at most $O(N^3)$ for a fixed $\eta$. Its error is at most the dropped probability, which is at most $\eta V$.
+Consider a $2 \times k$ table with $k \le N$ levels, any totals, and $n_1$ observations in the first row, and the dynamic programming on the states $(j, s)$ that drops the states and the steps of probability below a threshold $0 < \eta < 1$.
+\begin{enumerate}[label=(\alph*),nosep]
+  \item It costs $V = O\bigl(N^2L\min(N, \sqrt{kNL})\bigr)$ operations, with $L = \log(2/\eta)$, for every $p$. The error of each tail is at most the dropped probability.
+  \item At most $D = k(n_1 + 1)(2n_1N + 1) + (n_1 + 1)(N + k)$ states and steps can be dropped. So, for $0 < \varepsilon < 1$ and $\eta = \varepsilon/D$, the error of each tail is at most $\varepsilon$, and the cost is $O\bigl(N^3\log(N/\varepsilon)\bigr)$: $O(N^3\log N)$ for a fixed $\varepsilon$.
+\end{enumerate}
 \end{proposition}
-In the second bound, $\sqrt{kN}$ is the number of likely values of the next count, summed over the levels. With the factor $\log(2/\eta) \approx 77$, the minimum is $N$ in practice ($N < 77k$). We use $\eta = 10^{-33}$. If the dropped probability is above $10^{-25}$, we compute again with $\eta$ divided by $10^6$. So the error is at most $10^{-25}$, as for few levels. At the time limit, our implementation returns certified bounds: the probability of the states already decided to be in the tail, and this probability plus the probability of the states not yet decided and of the dropped states.
+In the bound of~(a), $\sqrt{kN}$ is the number of likely values of the next count, summed over the levels. We use $\varepsilon = 10^{-25}$, as for few levels. Then $L = \log(2D/\varepsilon)$ is between $73$ and $95$ for $N$ from $100$ to $10^4$. The minimum in~(a) is $N$ when $N < kL$; for $k = 7$, this holds up to $N$ near $600$, and above, the bound grows as $N^{5/2}$, times $L^{3/2}$. At the time limit, our implementation returns certified bounds: the probability of the states already decided to be in the tail, and this probability plus the probability of the states not yet decided and of the dropped states.
 
 \paragraph{What the drop changes, in measurements.} We counted the operations with and without the drop of the improbable states, for $k = 10$ and $k = 30$ levels. Up to $N = 200$, the two counts are equal: no state has a probability below $\eta$. From $N = 200$ to $1\,000$, the count grows as $N^{\MrDpExpDropMidLo}$ to $N^{\MrDpExpDropMidHi}$ with the drop, and as $N^{\MrDpExpNodropMidLo}$ to $N^{\MrDpExpNodropMidHi}$ without it. At $N = 1\,000$, the count with the drop is \MrDropGainLoNthousand{} to \MrDropGainHiNthousand{} times smaller. From $N = 1\,000$ to $3\,000$, the count with the drop grows as $N^{\MrDpExpDropHighLo}$ to $N^{\MrDpExpDropHighHi}$, near the exponent $3$ of Proposition~\ref{prop:rankdp}. So the drop takes effect only from a few hundred observations, and the cost reaches the bound from below (Figure~\ref{fig:dpmitm}).
 
@@ -988,7 +988,7 @@ KS, dynamic programming (\ref{sec:ks}) & Exact & none & \\
 Barnard, Boschloo: $P_\theta$ for one $\theta$ (\ref{sec:unconditional}) & Exact & none; the maximum over $\theta$ is a search, not certified & \\
 \addlinespace
 Mann--Whitney, few levels (\ref{sec:mwfew}) & Numerically exact & Outcomes of probability below $e^{-L}$; $\varepsilon = 10^{-25}$ for each tail & $O(N^{\lceil k/2\rceil}\log N)$ \\
-Mann--Whitney, many levels (\ref{sec:mw}) & Numerically exact & States and steps below $\eta = 10^{-33}$; $\varepsilon = 10^{-25}$ for each tail & $O(N^4)$ \\
+Mann--Whitney, many levels (\ref{sec:mw}) & Numerically exact & States and steps below $\eta = \varepsilon/D$ (Proposition~\ref{prop:rankdp}); $\varepsilon = 10^{-25}$ for each tail & $O(N^4)$ \\
 Value lists: multinomial tests, Cram\'er--von Mises, Anderson--Darling, Watson (\ref{sec:manycat}, \ref{sec:cvm}) & Numerically exact & States of probability below $10^{-18}$ (ordered categories) or $10^{-22}$ (multinomial tests); an interval, of width at most $10^{-12}p$ & No bound \\
 Probability of any event (\ref{sec:eps}) & Numerically exact & Outcomes of probability below $u$; $\varepsilon$ chosen by the user & $O(n^{k-1})$ \\
 Five categories (\ref{sec:lower}; not implemented) & Numerically exact & Relative error $\varepsilon$ & \\
@@ -2145,7 +2145,7 @@ Steps 3 to 6 give the explicit bound. With $L_{\mathrm{gap}} \le k\log(N + 1) + 
 \end{proof}
 
 \begin{proof}[Proof of Proposition~\ref{prop:rankdp}]
-Let $n_\ast = \min(n_1, N - n_1)$ and $L_\eta = \log(2/\eta)$. We prove that the pass over the levels costs
+\emph{Part (a).} Let $n_\ast = \min(n_1, N - n_1)$ and $L_\eta = \log(2/\eta)$. We prove that the pass over the levels costs
 \[
   V = O\bigl(Nn_\ast L_\eta\,(k + \min(N, \sqrt{kNL_\eta}))\bigr)
 \]
@@ -2164,6 +2164,8 @@ Write $J_c$ and $S_c$ for the count of the first row and its partial score sum a
 \emph{Step 5: error.} The pass drops only steps with a probability below $\eta$ and end entries below $\eta$. Each is counted in the work of Step~4, so the dropped probability is at most $\eta V$. Every outcome is in exactly one of three cases: it passes through a dropped step or state; or it passes through a decided state, and its side of $w$ is known; or it reaches the end with $W = w$, because after the last level every state with $W \ne w$ is decided. The outcomes of the first case have together the dropped probability, because the steps of a row have probabilities that sum to $1$. So Lemma~\ref{lem:ignore}, with $C$ the outcomes of the two other cases, bounds the error of each tail by the dropped probability.
 
 \emph{Step 6: tables.} The tables of $\log j!$ and of $G$ cost $O(N)$, at most $O(V)$.
+
+\emph{Part (b).} A step or a state is dropped at most once. At each level, the steps are the pairs of a row $j \le n_1$ and a count $x \le c_i$: at most $(n_1 + 1)(c_i + 1)$, so at most $(n_1 + 1)(N + k)$ over the levels. The states of a level are the pairs $(j, s)$ with $j \le n_1$, and the scores of $j$ items have a sum in an interval of at most $2jN + 1$ integers: at most $(n_1 + 1)(2n_1N + 1)$ states, so at most $k(n_1 + 1)(2n_1N + 1)$ over the levels. So at most $D$ steps and states are dropped, each with a probability below $\eta$, and the dropped probability is at most $\eta D = \varepsilon$. Because $n_1 \le N$ and $k \le N$, $D \le N(N + 1)(2N^2 + 3) \le 10N^4$, so $L = \log(2D/\varepsilon) \le \log(20N^4/\varepsilon) = O(\log(N/\varepsilon))$ for $N \ge 2$. With $\min(N, \sqrt{kNL}) \le N$, Part~(a) gives the cost $O(N^3\log(N/\varepsilon))$.
 \end{proof}
 
 \subsection{Certified bounds for tables}\label{app:proofs-bounds}
@@ -2474,7 +2476,7 @@ For meet in the middle for tables, we counted the operations of our implementati
 
 \begin{table}[p]
 \centering
-\caption{Measured growth of the time against $n$ ($N$ for a table), and the bounds. Ours: ``range of $n$'': the $5$ largest values of $n$ among the powers of $2$ with a time of at least $1$~ms (at least $3$ values; ---: fewer values). ``Bound'': the bound of Section~\ref{sec:sum} for the statistic of the benchmark ($X^2$ for multinomial tests, the probability statistic for tables), for a fixed $p$, with its log factors. ``Slope of the bound'': the slope of $\log(\text{bound})$ against $\log n$ on these values of $n$; because of the log factors, it is larger than the exponent of $n$ in the bound. ``Measured slope'': the slope of $\log(\text{time})$ against $\log n$ on these values of $n$. A measured slope at most the slope of the bound means that the time grows no faster than the bound on these $n$. Existing tool: the measured slope on its own $5$ largest values of $n$, and the bound of Table~\ref{tab:map} (---: no bound known). For \texttt{fisher.test}, the fit uses a grid of four values of $N$ per doubling, with the values of $N$ within a factor $16$ of the largest one (Section~\ref{sec:scaling}); the shapes $2 \times 7$, $2 \times 9$ and $3 \times 7$ of that grid are not in this table.}
+\caption{Measured growth of the time against $n$ ($N$ for a table), and the bounds. Ours: ``range of $n$'': the $5$ largest values of $n$ among the powers of $2$ with a time of at least $1$~ms (at least $3$ values; ---: fewer values). ``Bound'': the bound of Section~\ref{sec:sum} for the statistic of the benchmark ($X^2$ for multinomial tests, the probability statistic for tables), for a fixed $p$, with its log factors; for the Mann--Whitney test with $k \ge 7$ levels, $L = \log(2/\eta)$ with the $\eta$ of Proposition~\ref{prop:rankdp}. ``Slope of the bound'': the slope of $\log(\text{bound})$ against $\log n$ on these values of $n$; because of the log factors, it is larger than the exponent of $n$ in the bound. ``Measured slope'': the slope of $\log(\text{time})$ against $\log n$ on these values of $n$. A measured slope at most the slope of the bound means that the time grows no faster than the bound on these $n$. Existing tool: the measured slope on its own $5$ largest values of $n$, and the bound of Table~\ref{tab:map} (---: no bound known). For \texttt{fisher.test}, the fit uses a grid of four values of $N$ per doubling, with the values of $N$ within a factor $16$ of the largest one (Section~\ref{sec:scaling}); the shapes $2 \times 7$, $2 \times 9$ and $3 \times 7$ of that grid are not in this table.}
 \label{tab:exponents}
 \scriptsize
 \setlength{\tabcolsep}{3pt}

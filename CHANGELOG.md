@@ -2,6 +2,13 @@
 
 ## 0.3.0 (unreleased)
 
+- Mann-Whitney test, dynamic programming: the threshold of the improbable
+  states is 1e-25 / D, with D the number of states and steps that can be
+  dropped, so one pass gives an error of at most 1e-25 for each tail. The cost
+  is O(N^3 log N) (it was O(N^3) only for a fixed threshold, and a second pass
+  ran when the error was too large). Measured: 2 % to 11 % more work for N =
+  512 to 2048.
+
 Changes after a review of the library.
 
 - Tables with a time limit: the exact search runs first for at most 1 s (or

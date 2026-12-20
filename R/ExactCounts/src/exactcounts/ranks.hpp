@@ -19,8 +19,10 @@
 //    probabilities (each level is a hypergeometric step). The states with a
 //    known result are counted and removed; the states below tau are dropped
 //    and their mass is counted: the error of each tail is at most the dropped
-//    mass, made <= 1e-25. Work about N^3 for any k (N = total count), against
-//    N^4 for the shift algorithm of R wilcox.test.
+//    mass. tau = 1e-25 / D, with D a bound on the number of dropped steps and
+//    states, so the dropped mass is at most 1e-25 after one pass. Work
+//    O(N^3 log N) for any k (N = total count), against N^4 for the shift
+//    algorithm of R wilcox.test.
 // The limit of 6 levels is measured (benchmarks/implementation_choices, "choice").
 //
 // Limits (max_seconds, memory): the listing has half of the time and at most
@@ -450,14 +452,24 @@ inline Tails dp_pass(const LogFact& lc, const std::vector<int>& c, const std::ve
   return res;
 }
 
-// P(W2 <= w) and P(W2 >= w) by dynamic programming. c, T: totals and
-// centered integer scores of the levels, in value order; w: centered statistic. Dropped mass <= 1e-25: tau = 1e-33 is enough up to
-// about 1e8 dropped entries; if not, run again with a smaller tau.
+// P(W2 <= w) and P(W2 >= w) by dynamic programming, with an error of at most
+// 1e-25 for each tail. c, T: totals and centered integer scores of the
+// levels, in value order; w: centered statistic.
+// A pass drops steps and end entries of probability below tau, and each one
+// at most once. At each level there are at most (n1 + 1)(c_i + 1) steps and
+// (n1 + 1)(2 n1 N + 1) entries (the scores of j items have a sum in an
+// interval of at most 2jN + 1 integers). So there are at most D drops, and
+// tau = 1e-25 / D makes the dropped mass at most 1e-25 in one pass. Since
+// log(1/tau) = log(1e25) + O(log N), the pass costs O(N^3 log N) (paper,
+// Proposition prop:rankdp). The loop runs a second pass only if a rounding
+// error puts the dropped mass above 1e-25.
 inline Tails dp_tails(const std::vector<int>& c, const std::vector<std::int64_t>& T, int n1, int N,
                       std::int64_t w, const Deadline* dl = nullptr) {
   const LogFact lc(N);
+  const double levels = (double)c.size(), rows = n1 + 1.0;
+  const double D = levels * rows * (2.0 * n1 * N + 1) + rows * (N + levels);
   std::int64_t work = 0;
-  for (double tau = 1e-33;; tau *= 1e-6) {
+  for (double tau = 1e-25 / D;; tau *= 1e-6) {
     Tails t = dp_pass(lc, c, T, n1, N, w, tau, dl);
     work += t.work;
     if (t.stopped || t.drop <= 1e-25 || tau < 1e-280) {

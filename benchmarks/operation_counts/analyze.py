@@ -262,8 +262,11 @@ def ref_line(ax, ns, y_end, slope, label):
 # No row of times: Figure fig:scaling gives the time per p-value against n, and the time divided
 # by the same bound shows the same curves with more noise and a fixed cost at small N.
 
-ETA = 1e-33  # the threshold of the dynamic programming (tau in core/exactcounts/ranks.hpp)
-L_ETA = math.log(2 / ETA)  # about 77
+def mw_L(k, N, n1):
+    """L = log(2/eta), eta = 1e-25 / D: the threshold of the dynamic programming (tau in
+    core/exactcounts/ranks.hpp, Proposition prop:rankdp)."""
+    D = k * (n1 + 1) * (2 * n1 * N + 1) + (n1 + 1) * (N + k)
+    return math.log(2 * D / 1e-25)
 
 # (key, family, statistic, shapes, title, count, bound for the figure, second line, bound in plain text)
 RATIO_PANELS = [
@@ -274,8 +277,8 @@ RATIO_PANELS = [
     ("mw_mitm", "ranks", "auto", [3, 5], "Mann\u2013Whitney, $k \\leq 6$", "searches",
      r"$(N\log N)^e$", r"$e = \lceil k/2\rceil/2$", "(N log N)^e, e = ceil(k/2)/2"),
     ("mw_dp", "ranks", "auto", [7, 10, 20, 50], "Mann\u2013Whitney, $k \\geq 7$", "multiply-adds",
-     r"$N^2\min(N, \sqrt{77kN})$", r"($N^3$ for $N < 77k$)",
-     "N^2 log(2/eta) min(N, sqrt(k N log(2/eta))), eta = 1e-33"),
+     r"$N^2L\min(N, \sqrt{kLN})$", r"($L = \log(2/\eta)$, 73 to 95)",
+     "N^2 L min(N, sqrt(k N L)), L = log(2/eta), eta = 1e-25 / D"),
 ]
 PANEL_METHOD = {"t2k": "rxc-network", "rxc": "rxc-network", "mw_mitm": "mitm-ranksum", "mw_dp": "dp-ranksum"}
 MARKERS = ["o", "s", "^", "D"]
@@ -298,7 +301,8 @@ def op_count(d):
 def op_bound(d):
     N, fam, s = d["n"], d["family"], d["shape"]
     if fam == "ranks" and d["method"] == "dp-ranksum":
-        return N ** 2 * L_ETA * min(N, math.sqrt(s * N * L_ETA))
+        L = mw_L(s, N, d.get("n1", N // 2))
+        return N ** 2 * L * min(N, math.sqrt(s * N * L))
     e = bound_exp(fam, s)
     if fam == "ranks":
         return (N * math.log(N)) ** e

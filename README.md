@@ -64,7 +64,7 @@ conditions and the costs of the existing methods.
 | Ordered categories: Kolmogorov-Smirnov (multinomial counts or 2 x k table) | `ks_test` | O(kn); O(kN log k) for a 2 x k table | exact |
 | Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` | | numerically exact, or certified bounds |
 | Categories on a circle: Watson | `watson_test` | | numerically exact, or certified bounds |
-| Mann-Whitney with ties | `mann_whitney_test` | O(N^3) | numerically exact |
+| Mann-Whitney with ties | `mann_whitney_test` | O(N^3 log N) | numerically exact |
 | Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | O(n) for one value of the unknown parameter | exact for each value; the maximum is a search |
 
 | For the multinomial law | Function |

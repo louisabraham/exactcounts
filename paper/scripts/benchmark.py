@@ -39,7 +39,12 @@ ORDER = list(NAMES)
 TOOLS = {"gof": "ExactMultinom", "t2k": r"\texttt{fisher.test}", "rxc": r"\texttt{fisher.test}",
          "ranks": r"\texttt{wilcox.test}, \texttt{coin}", "ks1": r"\texttt{KSgeneral}", "ks2": r"\texttt{ks.test}",
          "barnard": r"SciPy \texttt{barnard\_exact}"}
-ETA = 1e-33  # threshold of the dynamic programming of the Mann-Whitney test (ranks.hpp)
+def mw_L(k, N):
+    """L = log(2/eta) of the dynamic programming of the Mann-Whitney test, eta = 1e-25 / D
+    (core/exactcounts/ranks.hpp, Proposition prop:rankdp), with n1 = N/2 as in the benchmark."""
+    n1 = N // 2
+    D = k * (n1 + 1) * (2 * n1 * N + 1) + (n1 + 1) * (N + k)
+    return math.log(2 * D / 1e-25)
 
 
 def bound(fam, s):
@@ -76,8 +81,8 @@ def bound_log(fam, s, n):
     """log of the bound at n (up to a constant)."""
     b = bound(fam, s)
     if b == "dp":
-        L = math.log(2 / ETA)
-        return 2 * math.log(n) + math.log(min(n, math.sqrt(s * n * L)))
+        L = mw_L(s, n)
+        return 2 * math.log(n) + math.log(L) + math.log(min(n, math.sqrt(s * n * L)))
     a, e = b
     return a * math.log(n) + e * math.log(math.log(n))
 
@@ -88,7 +93,7 @@ def bound_tex(fam, s):
     if b is None:
         return "---"
     if b == "dp":
-        return f"${v}^2\\min({v}, \\sqrt{{{round(math.log(2 / ETA))}k{v}}})$"
+        return f"${v}^2L\\min({v}, \\sqrt{{kL{v}}})$"
     a, e = b
     pa = f"{v}^{{{a:g}}}" if a != 1 else v
     pe = "" if e == 0 else (f"\\log {v}" if e == 1 else f"\\log^{{{e:g}}} {v}")
