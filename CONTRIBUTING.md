@@ -38,6 +38,29 @@ the package (Python `exactcounts` or R `ExactCounts`) with its version.
 5. When a result changes on purpose, write the reference cases again:
    `python tools/make_reference_cases.py`, then `tools/sync_core.sh`.
 
+## Release
+
+Order: the paper on arXiv first (CRAN asks for the reference of the methods
+in `DESCRIPTION`), then the repository public, then PyPI and CRAN.
+
+1. Put the arXiv reference, `<doi:10.48550/arXiv.ID>`, in
+   `R/ExactCounts/DESCRIPTION` (in place of the GitHub URL),
+   `R/ExactCounts/inst/CITATION` and `CITATION.cff`. Put the date of the
+   release in `CHANGELOG.md` and `R/ExactCounts/NEWS.md`.
+2. PyPI. On pypi.org, add a trusted publisher: project `exactcounts`, owner
+   `louisabraham`, repository `exactcounts`, workflow `release.yml`,
+   environment `pypi`. Run the workflow `release` by hand with the target
+   `none` (it builds and tests the sdist and the wheels), then publish a
+   GitHub release with the tag `v0.3.0`: the workflow uploads to PyPI.
+3. CRAN. `R CMD build R/ExactCounts && R CMD check --as-cran
+   ExactCounts_*.tar.gz` (expected: one NOTE, "New submission"), then
+   `Rscript -e 'devtools::check_win_devel("R/ExactCounts")'` (the result comes
+   by e-mail to the maintainer). Submit the tarball at
+   https://cran.r-project.org/submit.html with the text of
+   `R/ExactCounts/cran-comments.md`, and confirm the link of the e-mail.
+4. In `README.md`, replace the installation from GitHub with
+   `pip install exactcounts` and `install.packages("ExactCounts")`.
+
 ## Rules of the interface
 
 - Every test takes counts (integers >= 0), with one rule in both languages.
