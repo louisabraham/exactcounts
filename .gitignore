@@ -8,8 +8,6 @@ dist/
 # R
 R/*.Rcheck/
 R/*.tar.gz
-R/FastMultinomial/src/*.o
-R/FastMultinomial/src/*.so
 # LaTeX build files
 paper/*.aux
 paper/*.log
@@ -43,3 +41,6 @@ data/published_tests/protocol/revision/*/src/
 data/published_tests/protocol/revision/*/work/dump/
 # logs of the data collection
 data/published_tests/**/*.log
+# drivers of the benchmarks and caches of the linters
+benchmarks/*/driver
+.ruff_cache/
