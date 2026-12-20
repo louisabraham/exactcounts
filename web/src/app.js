@@ -16,6 +16,7 @@ import {
   parseProb,
   parseSeconds,
 } from "./parse.js";
+import { snippets } from "./snippets.js";
 import { decision, describe, planTests } from "./suite.js";
 
 const $ = (id) => document.getElementById(id);
@@ -927,6 +928,22 @@ function renderResults() {
   if (marked) legend.push(`<span class="star">*</span> p-value below α = ${esc(String(alpha))}.`);
   if (run.done && run.ms !== undefined) legend.push(`Total time: ${esc(formatTime(run.ms))}.`);
   $("legend").innerHTML = legend.join(" ");
+  renderCode();
+}
+
+// ---------------------------------------------------------------- code for R and Python
+
+let codeLang = "r"; // kept in memory only: the page stores nothing
+
+function codeText() {
+  const run = S.runs[dataKey()];
+  if (!run) return "";
+  return snippets(run.key, run.data, run.settings, run.plan.map((t) => t.id))[codeLang];
+}
+
+function renderCode() {
+  for (const lang of ["r", "python"]) $(`code-tab-${lang}`).setAttribute("aria-selected", String(lang === codeLang));
+  $("code-text").textContent = codeText();
 }
 
 // ---------------------------------------------------------------- export
@@ -1238,6 +1255,12 @@ function bind() {
   });
   $("copy-btn").addEventListener("click", () => copyText(resultsText(), "The results were"));
   $("csv-btn").addEventListener("click", downloadCsv);
+  for (const lang of ["r", "python"])
+    $(`code-tab-${lang}`).addEventListener("click", () => {
+      codeLang = lang;
+      renderCode();
+    });
+  $("code-copy").addEventListener("click", () => copyText(codeText(), "The code was"));
   $("cite-copy").addEventListener("click", () => copyText($("citation-text").textContent.trim().replace(/\s+/g, " "), "The citation was"));
   $("bibtex-copy").addEventListener("click", () => copyText($("bibtex").textContent.trim(), "The BibTeX entry was"));
   $("power-btn").addEventListener("click", computePower);

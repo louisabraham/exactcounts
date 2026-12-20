@@ -151,6 +151,24 @@
         </div>
         <ol class="notes" id="notes"></ol>
         <p class="legend" id="legend"></p>
+        <div class="code-box" id="code-box">
+          <h3 id="h-code">The same tests in R or Python</h3>
+          <p class="hint">
+            The code runs these tests with the same options in the package <code>ExactCounts</code> (R) or
+            <code>exactcounts</code> (Python). It does not contain your counts: replace each <code>NA</code> (R) or
+            <code>None</code> (Python) with them.
+          </p>
+          <div class="tabs code-tabs" role="tablist" aria-label="Language of the code">
+            <button type="button" class="tab" role="tab" id="code-tab-r" data-lang="r" aria-controls="code-text">R</button>
+            <button type="button" class="tab" role="tab" id="code-tab-python" data-lang="python" aria-controls="code-text">
+              Python
+            </button>
+          </div>
+          <pre class="code" role="tabpanel" aria-labelledby="h-code"><code id="code-text"></code></pre>
+          <div class="run-row">
+            <button type="button" class="btn btn-small" id="code-copy">Copy the code</button>
+          </div>
+        </div>
       </section>
 
       <section class="ph-no-capture" aria-labelledby="h-power" id="power-card" hidden>

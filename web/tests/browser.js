@@ -144,6 +144,24 @@ try {
   await kind(page, "t22");
   await shot(page, "desktop-2x2.png");
 
+  // the code for R and Python: the tests of the page, with no count of the data
+  assert.equal(await page.getAttribute("#code-tab-r", "aria-selected"), "true");
+  let code = await page.textContent("#code-text");
+  assert.match(code, /library\(ExactCounts\)/);
+  assert.match(code, /"Fisher's exact test" = table_test\(table, stat = "prob", max_seconds = 10\)/);
+  assert.match(code, /"Barnard's test" = barnard_test\(t\(table\), max_seconds = 10\)/);
+  assert.match(code, /\n  NA, NA,  # Treatment\n  NA, NA   # Placebo\n/);
+  await page.click("#code-tab-python");
+  assert.equal(await page.getAttribute("#code-tab-python", "aria-selected"), "true");
+  code = await page.textContent("#code-text");
+  assert.match(code, /from exactcounts import table_test, barnard_test, boschloo_test/);
+  assert.match(code, /\[None, None\],  # Treatment/);
+  assert.doesNotMatch(code, /\[9, 3\]|c\(9, 3/);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"], { origin });
+  await page.click("#code-copy");
+  assert.equal(await page.evaluate(() => navigator.clipboard.readText()), code);
+  await page.click("#code-tab-r");
+
   // α changes the marks at once, with no new computation
   await page.fill("#alpha", "0.1");
   rows = await results(page);

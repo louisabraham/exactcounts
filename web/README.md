@@ -43,11 +43,12 @@ npm run browser          # headless Chrome: checks, and the screenshots of scree
   JavaScript, against SciPy and the module.
 - `tests/limits.test.js`: time limits, interrupts and memory limits in
   WebAssembly.
-- `tests/page.test.js`: the parsing of the data, the formats, every example, and
-  the head of `index.html` (the analytics script, the Content Security Policy).
+- `tests/page.test.js`: the parsing of the data, the formats, every example, the
+  code for R and Python of every example, and the head of `index.html` (the
+  analytics script, the Content Security Policy).
 - `tests/browser.js`: the page in headless Chrome: no console error, no request
   to another site, each kind of data, the checks of the inputs, paste, Cancel,
-  the power, the CSV file. The local server has no `/assets/js/ph.js`: its 404
+  the power, the CSV file, the code for R and Python. The local server has no `/assets/js/ph.js`: its 404
   is expected.
 
 After a change that moves a result on purpose, write the Python values again
@@ -89,6 +90,7 @@ deployed page is always built from the source of its commit.
 | `src/worker.js` | the Web Worker that runs the tests |
 | `src/suite.js` | the tests of each kind of data, and one row of results for each |
 | `src/tables.js` | the margins and the expected counts of a table, and Fisher's mid-p of a 2 × 2 table (the module has no mid-p) |
+| `src/snippets.js` | the code for R and Python that runs the tests of the results with the same options, with a placeholder for each count |
 | `src/app.js`, `index.html`, `style.css` | the page |
 | `src/parse.js`, `format.js`, `examples.js` | parsing of typed and pasted data, formats, examples |
 
@@ -128,7 +130,13 @@ sum), `threads` must be 1, `max_seconds = 0` is an error, and the errors are
   114).
 - The mid-p of a 2 × 2 table is computed in JavaScript (`src/tables.js`): a sum
   of the hypergeometric law, in logs. All the other p-values come from the
-  module.
+  module. The code for R and Python (`src/snippets.js`) has the same sum, with
+  `dhyper` (R) or `scipy.stats.hypergeom` (Python).
+- The code for R and Python under the results does not contain the counts: each
+  count is `NA` (R) or `None` (Python), with the names of the rows, columns or
+  categories in comments. The expected probabilities are in the code: they are
+  the null hypothesis, not the data. The code was checked by hand: with the
+  counts of each example, R and Python give the p-values of the page.
 - The page sets a Content Security Policy: scripts, styles and the worker come
   from the site of the page; the hosts of PostHog (US) are allowed for the
   analytics.

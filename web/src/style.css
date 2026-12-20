@@ -833,6 +833,34 @@ sup.ref {
   font-size: 0.875rem;
 }
 
+/* ---- code for R and Python */
+
+.code-box {
+  margin-top: 2rem;
+}
+.code-box h3 {
+  margin: 0 0 0.4rem;
+}
+.code-box .hint {
+  max-width: 44rem;
+  margin: 0 0 0.75rem;
+}
+.code-tabs {
+  margin-bottom: 0.6rem;
+}
+.code {
+  margin: 0;
+  padding: 0.2rem 0 0.2rem 0.9rem;
+  border-left: 3px solid var(--rule);
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  max-height: 32rem;
+}
+.code-box .run-row {
+  margin: 0.75rem 0 0;
+}
+
 /* ---- citation */
 
 #citation-text {

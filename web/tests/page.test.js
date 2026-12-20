@@ -12,6 +12,7 @@ const P = await import(join(DIST, "parse.js"));
 const F = await import(join(DIST, "format.js"));
 const { EXAMPLES } = await import(join(DIST, "examples.js"));
 const { planTests, runTest, decision, describe } = await import(join(DIST, "suite.js"));
+const { snippets } = await import(join(DIST, "snippets.js"));
 const ec = await loadApi();
 
 test("counts: integers >= 0, with clear messages", () => {
@@ -112,6 +113,39 @@ for (const [kind, list] of Object.entries(EXAMPLES))
         assert.ok(row.exact, t.id);
         assert.ok(row.exact.p_lower >= 0 && row.exact.p_upper <= 1 && row.exact.p_lower <= row.exact.p_upper);
         assert.equal("approx" in row, false);
+      }
+    });
+
+// the code for R and Python: one placeholder per count, the functions of the
+// packages, the options of the page, and none of the counts
+const FUNCTIONS = {
+  fisher: "table_test", fisher_greater: "table_test", fisher_less: "table_test", chisq: "table_test", g: "table_test",
+  midp: "fisher_midp", barnard: "barnard_test", boschloo: "boschloo_test", llr: "multinomial_test",
+  cressie_read: "multinomial_test", prob: "multinomial_test", mw: "mann_whitney_test", ks: "ks_test",
+  cvm: "cvm_test", ad: "cvm_test", watson: "watson_test",
+};
+for (const [kind, list] of Object.entries(EXAMPLES))
+  for (const ex of list)
+    test(`example ${kind}/${ex.id}: the code for R and Python`, () => {
+      const key = keyOf(kind, ex);
+      const data = exampleData(ex);
+      const ids = planTests(key, settings).map((t) => t.id);
+      const code = snippets(key, data, { maxSeconds: 7, lam: 0.5 }, ids);
+      const counts = ex.cells ? ex.cells.flat() : ex.counts;
+      const data_lines = (c, ph) => c.split("\n").filter((l) => !l.trimStart().startsWith("#") && l.includes(ph));
+      for (const [lang, ph, ms] of [["r", "NA", "max_seconds = 7"], ["python", "None", "max_seconds=7"]]) {
+        const c = code[lang];
+        const n = data_lines(c, ph).reduce((a, l) => a + (l.match(new RegExp(`\\b${ph}\\b`, "g")) ?? []).length, 0);
+        assert.equal(n, counts.length, `${lang}: one placeholder per count`);
+        for (const id of ids) {
+          const fn = FUNCTIONS[key === "mult" && id === "chisq" ? "prob" : id];
+          assert.ok(c.includes(`${fn}(`), `${lang}: ${fn}`);
+          assert.ok(c.includes(JSON.stringify(planTests(key, { lam: 0.5 }).find((t) => t.id === id).name)), `${lang}: name of ${id}`);
+        }
+        assert.ok(c.includes(ms), `${lang}: max_seconds`);
+        if (ids.includes("cressie_read")) assert.ok(c.includes(lang === "r" ? "lambda = 0.5" : "lam=0.5"), `${lang}: lambda`);
+        // no count of the data in the lines of the data
+        for (const l of data_lines(c, ph)) assert.doesNotMatch(l.replace(/#.*$/, ""), /\d/, `${lang}: ${l}`);
       }
     });
 
