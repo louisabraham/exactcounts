@@ -73,10 +73,10 @@ inline double gam_n(double m) { return detail_fft::gam(m); }
 
 // Relative rounding bound of one value of a transition row of `width` values (binom_row,
 // hyper_row, pois_row): Loader's form (|log value| <= 100 for the values above kPmfCut:
-// about 400 u), 31 steps of the ratio recurrence (186 u), and the rounding of the
+// about 400 u), 127 steps of the ratio recurrence (762 u), and the rounding of the
 // parameter r of the row, which moves log P(x) by about |x - m r| u / (1 - r) <= 2 width u
 // (r <= 1/2; |x - m r| <= width).
-inline double row_rel(double width) { return detail_fft::kU * (1000.0 + 2.0 * width); }
+inline double row_rel(double width) { return detail_fft::kU * (2000.0 + 2.0 * width); }
 
 // Memory budget of the transition rows of one step of the chain (all the sources): 400 MB.
 constexpr double kMaxRowCells = 5e7;
@@ -155,8 +155,12 @@ inline double geo_sum(double t, double q, double cnt) {
 
 // Fills a unimodal pmf on the window [wlo, whi]: start at the window point nearest to the
 // mode, move outward with the ratios, stop below `cut`.  The exact pmf is used again every
-// 32 steps, so the error of the recurrence does not grow.  left_out (if not null): adds an
-// upper bound of the mass of the window that the row leaves out (the values below cut).
+// kRowExact steps, so the error of the recurrence does not grow (each ratio adds about u at
+// random: about 11 u after 127 steps, less than the error of Loader's form far from the
+// mode).  left_out (if not null): adds an upper bound of the mass of the window that the
+// row leaves out (the values below cut).
+constexpr int kRowExact = 128;
+
 template <class Pmf, class Up, class Down>
 inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, Up up,
                      Down down, double *left_out = nullptr) {
@@ -180,7 +184,7 @@ inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, 
   int lo = a;
   double v = fa;
   for (int j = a; j > wlo; --j) {
-    double nv = ((a - (j - 1)) % 32 == 0) ? pmf(j - 1) : v * down(j);
+    double nv = ((a - (j - 1)) % kRowExact == 0) ? pmf(j - 1) : v * down(j);
     if (!(nv >= cut)) {  // the values j - 1, ..., wlo are left out
       if (left_out) *left_out += geo_sum(std::fmin(nv, cut), j - 1 > wlo ? down(j - 1) : 0.0, j - wlo);
       break;
@@ -193,7 +197,7 @@ inline void fill_row(Row &row, int wlo, int whi, int mode, double cut, Pmf pmf, 
   int hi = a;
   v = fa;
   for (int j = a; j < whi; ++j) {
-    double nv = ((j + 1 - a) % 32 == 0) ? pmf(j + 1) : v * up(j);
+    double nv = ((j + 1 - a) % kRowExact == 0) ? pmf(j + 1) : v * up(j);
     if (!(nv >= cut)) {  // the values j + 1, ..., whi are left out
       if (left_out) *left_out += geo_sum(std::fmin(nv, cut), j + 1 < whi ? up(j + 1) : 0.0, whi - j);
       break;
@@ -215,36 +219,68 @@ inline void delta_row(Row &row, int at, int wlo, int whi) {
   row.f.push_back(1.0);
 }
 
+// The laws of the transitions: the pmf, the ratios up(j) = f(j + 1) / f(j) and
+// down(j) = f(j - 1) / f(j), the support [lo, hi] (one point: a delta row), the mode, and
+// stay(j): the probability that one more draw adds 0 to a count j (ks_step).
+
+// Bin(m, r).
+struct BinomLaw {
+  double md, r, q;
+  int lo, hi, mode;
+  BinomLaw(int m, double r_) : md(m), r(r_), q(1.0 - r_), lo(0), hi(m) {
+    if (r <= 0) hi = 0;
+    else if (q <= 0) lo = m;
+    mode = std::min(std::max(static_cast<int>(std::floor((m + 1.0) * r)), lo), hi);
+  }
+  double pmf(int j) const { return dbinom_raw(j, md, r, q); }
+  double up(int j) const { return ((md - j) * r) / ((j + 1.0) * q); }
+  double down(int j) const { return (j * q) / ((md - j + 1.0) * r); }
+  double stay(int) const { return q; }
+};
+
+// Hypergeometric: `left` items, `cc` marked, `dr` draws (dhyper_raw, with its
+// denominator computed once).
+struct HyperLaw {
+  double C, O, D, N, p, q, den;
+  int lo, hi, mode;
+  HyperLaw(int cc, int left, int dr)
+      : C(cc), O(left - cc), D(dr), N(C + O), p(D / N), q((N - D) / N),
+        lo(std::max(0, dr - (left - cc))), hi(std::min(cc, dr)) {
+    if (dr == 0 || left == 0) lo = hi = 0;
+    den = lo == hi ? 1.0 : dbinom_raw(D, N, p, q);
+    mode = std::min(std::max(static_cast<int>(std::floor((dr + 1.0) * (cc + 1.0) / (left + 2.0))), lo), hi);
+  }
+  double pmf(int j) const {
+    if (lo == hi) return j == lo ? 1.0 : 0.0;
+    return dbinom_raw(j, C, p, q) * dbinom_raw(D - j, O, p, q) / den;
+  }
+  double up(int j) const { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); }
+  double down(int j) const { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); }
+  double stay(int j) const { return N > D ? (O - D + j) / (N - D) : 0.0; }
+};
+
+// The law L on [wlo, whi].
+template <class Law>
+inline void law_row(Row &row, const Law &L, int wlo, int whi, double cut,
+                    double *left_out = nullptr) {
+  wlo = std::max(wlo, L.lo);
+  whi = std::min(whi, L.hi);
+  if (L.lo == L.hi) return delta_row(row, L.lo, wlo, whi);
+  fill_row(
+      row, wlo, whi, L.mode, cut, [&](int j) { return L.pmf(j); },
+      [&](int j) { return L.up(j); }, [&](int j) { return L.down(j); }, left_out);
+}
+
 // Bin(m, r) on [wlo, whi].
 inline void binom_row(Row &row, int m, double r, int wlo, int whi, double cut,
                       double *left_out = nullptr) {
-  double q = 1.0 - r;
-  wlo = std::max(wlo, 0);
-  whi = std::min(whi, m);
-  if (r <= 0) return delta_row(row, 0, wlo, whi);
-  if (q <= 0) return delta_row(row, m, wlo, whi);
-  int mode = static_cast<int>(std::floor((m + 1.0) * r));
-  mode = std::min(std::max(mode, 0), m);
-  const double md = m;
-  fill_row(
-      row, wlo, whi, mode, cut, [&](int j) { return dbinom_raw(j, md, r, q); },
-      [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); },
-      [&](int j) { return (j * q) / ((md - j + 1.0) * r); }, left_out);
+  law_row(row, BinomLaw(m, r), wlo, whi, cut, left_out);
 }
 
 // Hypergeometric: `left` items, `cc` marked, `dr` draws, on [wlo, whi].
 inline void hyper_row(Row &row, int cc, int left, int dr, int wlo, int whi, double cut,
                       double *left_out = nullptr) {
-  int other = left - cc;
-  wlo = std::max(wlo, std::max(0, dr - other));
-  whi = std::min(whi, std::min(cc, dr));
-  if (dr == 0 || left == 0) return delta_row(row, 0, wlo, whi);
-  int mode = static_cast<int>(std::floor((dr + 1.0) * (cc + 1.0) / (left + 2.0)));
-  const double C = cc, D = dr, O = other;
-  fill_row(
-      row, wlo, whi, mode, cut, [&](int j) { return dhyper_raw(j, C, O, D); },
-      [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); },
-      [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); }, left_out);
+  law_row(row, HyperLaw(cc, left, dr), wlo, whi, cut, left_out);
 }
 
 // Pois(lam) on [wlo, whi].
@@ -315,19 +351,33 @@ inline double tail_down(int j0, int lo, int hi, int mode, Pmf pmf, Up up, Down d
   return sum;
 }
 
-// P(Bin(m, r) < a) + P(Bin(m, r) > b): the mass that leaves the window [a, b].  rest: see
-// tail_up.
-inline double binom_outside(int m, double r, int a, int b, double *rest = nullptr) {
-  const double q = 1.0 - r, md = m;
-  if (r <= 0) return (0 < a || 0 > b) ? 1.0 : 0.0;
-  if (q <= 0) return (m < a || m > b) ? 1.0 : 0.0;
+// P(X < a) and P(X > b), X of the law L.  rest: see tail_up.
+template <class Law>
+inline double law_below(const Law &L, int a, double *rest = nullptr) {
+  if (L.lo == L.hi) return L.lo < a ? 1.0 : 0.0;
+  return tail_down(
+      a - 1, L.lo, L.hi, L.mode, [&](int j) { return L.pmf(j); },
+      [&](int j) { return L.up(j); }, [&](int j) { return L.down(j); }, rest);
+}
+template <class Law>
+inline double law_above(const Law &L, int b, double *rest = nullptr) {
+  if (L.lo == L.hi) return L.lo > b ? 1.0 : 0.0;
+  return tail_up(
+      b + 1, L.lo, L.hi, L.mode, [&](int j) { return L.pmf(j); },
+      [&](int j) { return L.up(j); }, [&](int j) { return L.down(j); }, rest);
+}
+
+// P(X < a) + P(X > b): the mass that leaves the window [a, b].
+template <class Law>
+inline double law_outside(const Law &L, int a, int b, double *rest = nullptr) {
+  if (L.lo == L.hi) return (L.lo < a || L.lo > b) ? 1.0 : 0.0;
   if (a > b) return 1.0;
-  int mode = std::min(std::max(static_cast<int>(std::floor((m + 1.0) * r)), 0), m);
-  auto pmf = [&](int j) { return dbinom_raw(j, md, r, q); };
-  auto up = [&](int j) { return ((md - j) * r) / ((j + 1.0) * q); };
-  auto down = [&](int j) { return (j * q) / ((md - j + 1.0) * r); };
-  return tail_down(a - 1, 0, m, mode, pmf, up, down, rest) +
-         tail_up(b + 1, 0, m, mode, pmf, up, down, rest);
+  return law_below(L, a, rest) + law_above(L, b, rest);
+}
+
+// P(Bin(m, r) < a) + P(Bin(m, r) > b).
+inline double binom_outside(int m, double r, int a, int b, double *rest = nullptr) {
+  return law_outside(BinomLaw(m, r), a, b, rest);
 }
 
 // P(a <= Bin(m, r) <= b), summed from the end nearest the mode, so a small
@@ -367,17 +417,7 @@ inline double binom_between(int m, double r, int a, int b) {
 
 // The same for the hypergeometric law of hyper_row.
 inline double hyper_outside(int cc, int left, int dr, int a, int b, double *rest = nullptr) {
-  const int other = left - cc;
-  const int lo = std::max(0, dr - other), hi = std::min(cc, dr);
-  if (dr == 0 || left == 0 || lo == hi) return (lo < a || lo > b) ? 1.0 : 0.0;
-  if (a > b) return 1.0;
-  int mode = std::min(std::max(static_cast<int>(std::floor((dr + 1.0) * (cc + 1.0) / (left + 2.0))), lo), hi);
-  const double C = cc, D = dr, O = other;
-  auto pmf = [&](int j) { return dhyper_raw(j, C, O, D); };
-  auto up = [&](int j) { return ((C - j) * (D - j)) / ((j + 1.0) * (O - D + j + 1.0)); };
-  auto down = [&](int j) { return (j * (O - D + j)) / ((C - j + 1.0) * (D - j + 1.0)); };
-  return tail_down(a - 1, lo, hi, mode, pmf, up, down, rest) +
-         tail_up(b + 1, lo, hi, mode, pmf, up, down, rest);
+  return law_outside(HyperLaw(cc, left, dr), a, b, rest);
 }
 
 // ---------------------------------------------------------------- small helpers
@@ -599,8 +639,8 @@ inline double zstat(int j, double p, double n, bool cc) {
 //
 // The DP keeps, inside the band, the transitions with a probability of at least `cut`; it
 // leaves out the others, and their mass could leave the band at a later step.  The mass
-// that leaves the band is a sum of tails (binom_outside, hyper_outside), summed to 1e-18 of
-// their value.  KsRun has bounds of these two errors.
+// that leaves the band is a sum of tails (ks_step), summed to 1e-18 of their value.  KsRun
+// has bounds of these two errors.
 struct KsRun {
   double exit = 0;  // sum of the masses that leave the band
   double comp = 0;  // 1 - the mass in the band at the end
@@ -611,13 +651,76 @@ struct KsRun {
 
 constexpr double kKsMinCut = 1e-300;  // the smallest cut of a run again
 
+// One step of the KS DP: from the masses v of the sources to the masses nv of the
+// destinations in the band [lo, hi]; add(m) for the mass m that leaves the band.  law(s) is
+// the law of X_s, the transition of source s (BinomLaw, HyperLaw).  X_s is X_{s+1} plus one
+// more draw, which adds 0 with probability stay_{s+1}(x) when X_{s+1} = x.  So the tails
+// L_s = P(s + X_s < lo) and U_s = P(s + X_s > hi) follow from one value f_{s+1}(x) of the
+// pmf of the next source:
+//   U_{s+1} = U_s + f_{s+1}(hi - s) stay_{s+1}(hi - s),
+//   L_s = L_{s+1} + f_{s+1}(lo - s - 1) stay_{s+1}(lo - s - 1).
+// The terms are >= 0 (no cancellation): U goes up from the first source and L down from the
+// last, each from one tail summed directly (law_above, law_below), with compensated sums.
+// f_{s+1}(x) is the end of the row of source s + 1 when the row reaches x (with one more
+// ratio for hi - s), else a value of the pmf.  The error bound of the two direct tails
+// applies to all the tails of the step.  el: a buffer of size v.size().
+template <class LawOf, class Add>
+inline void ks_step(const std::vector<double> &v, std::vector<double> &nv, int lo, int hi,
+                    double cut, LawOf law, Add add, KsRun &out, Row &row, std::vector<double> &el,
+                    std::int64_t &work, const Deadline *dl) {
+  const int n = static_cast<int>(v.size()) - 1;
+  int sa = 0, sb = n;  // the sources with a mass > 0 are in [sa, sb]
+  while (sa <= sb && !(v[sa] > 0)) ++sa;
+  while (sb >= sa && !(v[sb] > 0)) --sb;
+  const int se = lo > hi ? sa - 1 : std::min(sb, hi);
+  for (int s = std::max(sa, se + 1); s <= sb; ++s) add(v[s]);  // all the mass leaves
+  if (se < sa) return;
+  CSum U;
+  double rest = 0, wsum = 0;
+  for (int s = sa; s <= se; ++s) {
+    if ((s & 255) == 0) check_time(dl, "ks_test");
+    const auto L = law(s);
+    const int a = lo - s, b = hi - s;  // the window of the source
+    const double vs = v[s];
+    double fa = -1, fb = -1;           // f_s(a) and f_s(b + 1) from the row (-1: not known)
+    if (vs > 0) {
+      double left_out = 0;
+      law_row(row, L, a, b, cut, &left_out);
+      out.cut += vs * left_out;
+      for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
+      work += row.hi - row.lo + 1;
+      if (row.lo <= row.hi) {
+        if (row.lo == a) fa = row.f.front();
+        if (row.hi == b) fb = b < L.hi ? row.f.back() * L.up(b) : 0.0;
+      }
+      wsum += vs;
+    }
+    if (s == sa) {
+      U.add(law_above(L, b, &rest));
+    } else {
+      const double f = fb >= 0 ? fb : L.pmf(b + 1);
+      if (f > 0) U.add(f * L.stay(b + 1));
+      const double g = fa >= 0 ? fa : L.pmf(a);
+      el[s] = g > 0 ? g * L.stay(a) : 0.0;
+    }
+    if (vs > 0) add(vs * U.val());
+  }
+  CSum D;
+  D.add(law_below(law(se), lo - se, &rest));
+  for (int s = se; s >= sa; --s) {
+    if (s < se) D.add(el[s + 1]);
+    if (v[s] > 0) add(v[s] * D.val());
+  }
+  out.tail += wsum * rest;
+}
+
 // P(D >= d), X ~ Mult(n, p) (dp.ks1_pvalue), with the transitions below `cut` left out.
 inline KsRun ks1_run(double d, const std::vector<double> &p, int n, double cut,
                      std::int64_t &work, const Deadline *dl = nullptr) {
   const std::size_t k = p.size();
   std::vector<double> P = cumsum(p), r = chain_ratios(p);
   const double lim = d * n * (1 - kRtol);
-  std::vector<double> v(n + 1, 0.0), nv(n + 1, 0.0);
+  std::vector<double> v(n + 1, 0.0), nv(n + 1, 0.0), el(n + 1, 0.0);
   v[0] = 1.0;
   Row row;
   double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
@@ -627,21 +730,9 @@ inline KsRun ks1_run(double d, const std::vector<double> &p, int n, double cut,
     long long lo = std::max<long long>(static_cast<long long>(std::floor(n * P[c] - lim)) + 1, 0);
     long long hi = std::min<long long>(static_cast<long long>(std::ceil(n * P[c] + lim)) - 1, n);
     std::fill(nv.begin(), nv.end(), 0.0);
-    for (int s = 0; s <= n; ++s) {
-      if ((s & 255) == 0) check_time(dl, "ks_test");
-      if (!(v[s] > 0)) continue;
-      const double vs = v[s];
-      // mass that leaves the band at this step: summed directly (small p-values)
-      double rest = 0, left_out = 0;
-      add(vs * binom_outside(n - s, r[c], static_cast<int>(lo - s), static_cast<int>(hi - s), &rest));
-      out.tail += vs * rest;
-      if (lo > hi || s > hi) continue;
-      binom_row(row, n - s, r[c], static_cast<int>(std::max<long long>(lo - s, 0)),
-                static_cast<int>(hi - s), cut, &left_out);
-      out.cut += vs * left_out;
-      for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
-      work += row.hi - row.lo + 1;
-    }
+    const double rc = r[c];
+    ks_step(v, nv, static_cast<int>(std::min<long long>(lo, n + 1)), static_cast<int>(hi), cut,
+            [&](int s) { return BinomLaw(n - s, rc); }, add, out, row, el, work, dl);
     std::swap(v, nv);
   }
   out.exit = exit_sum;
@@ -657,7 +748,7 @@ inline KsRun ks2_run(const std::vector<int> &x, const std::vector<int> &y, doubl
   for (int v : x) n1 += v;
   for (int v : y) n2 += v;
   const double d = ks2_stat(x, y) * (1 - kRtol);
-  std::vector<double> v(n1 + 1, 0.0), nv(n1 + 1, 0.0);
+  std::vector<double> v(n1 + 1, 0.0), nv(n1 + 1, 0.0), el(n1 + 1, 0.0);
   v[0] = 1.0;
   double exit_sum = 0.0, exit_c = 0.0;  // compensated sum of the mass that leaves the band
   auto add = [&](double t) { double y = t - exit_c, z = exit_sum + y; exit_c = (z - exit_sum) - y; exit_sum = z; };
@@ -676,19 +767,8 @@ inline KsRun ks2_run(const std::vector<int> &x, const std::vector<int> &y, doubl
         ghi = std::max(ghi, s);
       }
     std::fill(nv.begin(), nv.end(), 0.0);
-    for (int s = 0; s <= n1; ++s) {
-      if ((s & 255) == 0) check_time(dl, "ks_test");
-      if (!(v[s] > 0)) continue;
-      const double vs = v[s];
-      double rest = 0, left_out = 0;
-      add(vs * hyper_outside(cc, left, n1 - s, glo - s, ghi - s, &rest));
-      out.tail += vs * rest;
-      if (glo > ghi || s > ghi) continue;
-      hyper_row(row, cc, left, n1 - s, glo - s, ghi - s, cut, &left_out);
-      out.cut += vs * left_out;
-      for (int j = row.lo; j <= row.hi; ++j) nv[s + j] = std::fma(vs, row.f[j - row.lo], nv[s + j]);
-      work += row.hi - row.lo + 1;
-    }
+    ks_step(v, nv, glo, ghi, cut, [&](int s) { return HyperLaw(cc, left, n1 - s); }, add, out,
+            row, el, work, dl);
     // the window is the hull of the kept set: a point inside it that is not kept also leaves
     for (int s = std::max(glo, 0); s <= ghi; ++s)
       if (std::fabs(s / dn1 - (Cn - s) / dn2) >= d) {
