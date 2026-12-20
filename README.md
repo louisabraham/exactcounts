@@ -1,12 +1,18 @@
 # exactcounts
 
-Exact p-values for tests on counts, in Python and R, and two papers:
-**"Fast exact p-values for tests on counts"** (`paper/methods.pdf`), and
-**"Approximate p-values hurt published results; exact ones are fast enough"**
-(`paper/review.pdf`).
+Fast exact p-values for tests on counts: a C++ library with bindings for
+Python and R, and a web page (`web/`) that runs the same tests in the browser,
+with no installation.
 
-Each test has one function, with the same name in Python and in R. A web page
-(`web/`) runs the same tests in the browser, with no installation.
+Software for tests on counts usually gives an approximate p-value, from a limit
+law or from Monte Carlo samples. The approximation can be poor when expected
+counts or p-values are small. `exactcounts` computes exact p-values, with
+algorithms that have a proved cost. When the computation is too long, it gives
+certified bounds: an interval that contains the p-value with certainty.
+
+The paper **"Fast exact p-values for tests on counts"** (`paper/methods.pdf`)
+gives the algorithms, their costs and the benchmark. This README follows its
+order.
 
 ## Install
 
@@ -44,7 +50,44 @@ table_test(matrix(c(3, 1, 2, 0, 4, 1, 2, 1, 5), 3))
 ks_test(c(5, 10, 12, 8, 3), y = c(2, 6, 10, 12, 9))
 ```
 
-Each test returns the statistic, the p-value, and the certified bounds
+## The tests
+
+One function per test, with the same name in Python and in R. The tests are in
+the order of the methods paper. Costs: for one p-value, n observations (N for
+a table) and a fixed p-value; Table 2 of the methods paper gives the
+conditions and the costs of the existing methods.
+
+| Test | Function | Our cost | Result |
+|---|---|---|---|
+| Multinomial tests: counts against known probabilities (X², G, Cressie-Read, probability), k categories | `multinomial_test` | O(n^((k-2)/2)) (last-level bypass); O(n^(⌈k/2⌉/2) log n) (meet in the middle) | exact; numerically exact for many categories (dynamic programming) |
+| 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X², G; one-sided Fisher for 2 x 2) | `table_test` | O(N^(1/2)) for 2 x 3; O(N^(3/2)) for 3 x 3; O(N^((r-1)⌈c/2⌉/2) log N) for X² on r x c, r ≤ c, c ≥ 4 | exact |
+| Ordered categories: Kolmogorov-Smirnov (multinomial counts or 2 x k table) | `ks_test` | O(kn); O(kN log k) for a 2 x k table | exact |
+| Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` | | numerically exact, or certified bounds |
+| Categories on a circle: Watson | `watson_test` | | numerically exact, or certified bounds |
+| Mann-Whitney with ties | `mann_whitney_test` | O(N^3) | numerically exact |
+| Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` | O(n) for one value of the unknown parameter | exact for each value; the maximum is a search |
+
+| For the multinomial law | Function |
+|---|---|
+| statistic | `multinomial_statistic` |
+| distribution function; critical value; power | `multinomial_cdf`, `multinomial_critical_value`, `multinomial_power` |
+| most probable outcomes; expectation of any bounded function, to within eps | `multinomial_outcomes`, `multinomial_expectation` |
+
+`multinomial_pvalue` is deprecated: use `multinomial_test(...).pvalue`.
+
+## Exact results, numerically exact results and certified bounds
+
+Each result has one of three kinds (methods paper, Section 2.6):
+
+- **exact**: exact in exact arithmetic; an outcome is left out only because of
+  its statistic;
+- **numerically exact**: exact up to an error of the size of the rounding
+  errors of floating-point arithmetic; the algorithm leaves out outcomes of
+  very small probability, and the error that they cause is certified;
+- **certified bounds**: an interval `p_lower <= p <= p_upper` that contains
+  the p-value with certainty.
+
+Each test returns the statistic, the p-value, and the bounds
 `p_lower <= p <= p_upper` (R: `p.bounds`), with `exact`, `method` (the
 algorithm, with the names of the paper: `"bypass"`, `"mitm"`, `"dp"`,
 `"fourier"`, `"chernoff"`) and `note` (why the p-value is not exact).
@@ -57,45 +100,41 @@ or, for a test with no bounds (KS, Barnard, Boschloo), the call stops with an
 error that names the option to change. A wide interval gives a warning.
 Ctrl-C stops a computation.
 
-| Test | Function |
-|---|---|
-| Multinomial tests: counts against known probabilities (X², G, Cressie-Read, probability) | `multinomial_test` |
-| 2 x k and r x c contingency tables (Fisher-Freeman-Halton, X², G; one-sided Fisher for 2 x 2) | `table_test` |
-| Ordered categories: Kolmogorov-Smirnov (multinomial counts or 2 x k table) | `ks_test` |
-| Ordered categories: Cramér-von Mises, Anderson-Darling | `cvm_test` |
-| Categories on a circle: Watson | `watson_test` |
-| Mann-Whitney with ties | `mann_whitney_test` |
-| Barnard, Boschloo (2 x 2) | `barnard_test`, `boschloo_test` |
-
-| For the multinomial law | Function |
-|---|---|
-| statistic | `multinomial_statistic` |
-| distribution function; critical value; power | `multinomial_cdf`, `multinomial_critical_value`, `multinomial_power` |
-| most probable outcomes; expectation of any bounded function, to within eps | `multinomial_outcomes`, `multinomial_expectation` |
-
-`multinomial_pvalue` is deprecated: use `multinomial_test(...).pvalue`.
-
-In the benchmark, the package solves larger n than the exact tool in use
-today (ExactMultinom, `fisher.test`, `wilcox.test`, coin, KSgeneral) for every
-shape, in 1 s and in 10 s.
-
 ## How it works
 
-The null law of every test, except Barnard's and Boschloo's, is a multinomial
-law or the law of a table with fixed totals (2 x k or r x c). In both, two
-groups of categories are independent given their totals. This gives three techniques:
+**One framework** (Section 2). The null law of every test, except Barnard's
+and Boschloo's, is a multinomial law or the law of a table with fixed totals
+(2 x k or r x c). In both, two groups of categories are independent given
+their totals.
+
+**Three techniques** (Section 3):
 
 - **last-level bypass** (`method="bypass"`): the last two counts have a closed
-  form, so the innermost loop is one term; O(n^((k-2)/2)) for a multinomial
-  test. Also for 2 x 3 tables (O(N^(1/2))) and 3 x 3 tables (O(N^(3/2)));
-- **meet in the middle** (`method="mitm"`): the outcomes of two groups are
-  listed apart and joined; O(n^(ceil(k/2)/2) log n). Also for the larger
-  tables, and for Mann-Whitney with few levels;
+  form, so the innermost loop is one term. Multinomial tests with few
+  categories, 2 x 3 and 3 x 3 tables, and the unconditional tests of a 2 x 2
+  table;
+- **meet in the middle** (`method="mitm"`): the outcomes of two groups of
+  categories are listed apart and joined. Multinomial tests with more
+  categories, the other tables, and the Mann-Whitney test with few levels.
+  For general separable statistics and an even k, its exponent is optimal
+  under the k-SUM hypothesis;
 - **dynamic programming** (`method="dp"`): one probability per cumulative
-  count. Exact for KS; for Cramér-von Mises, Watson and multinomial tests
-  with many categories, exact when the partial sums take few values, and
-  certified bounds otherwise. For Mann-Whitney with many levels: about n^3,
-  against n^4 for `wilcox.test` and coin.
+  count. Multinomial tests with many categories, the tests on ordered
+  categories, and the Mann-Whitney test with many levels.
+
+**Other results** (Section 4): small p-values with their full relative
+precision; certified bounds for the tests that are too large (binning,
+Chernoff and Young bounds, a Fourier method), the first ones for tables larger
+than 2 x 2 and for ordered categories; faster unconditional tests of a 2 x 2
+table.
+
+## Benchmark
+
+In the benchmark of the methods paper (Section 5), our implementation is
+faster than the existing exact tools (ExactMultinom, `fisher.test`,
+`ks.test`, KSgeneral, `wilcox.test`, coin, SciPy's `barnard_exact`) for every
+test and shape, and it solves larger n in 10 s. Its results agree
+with full enumeration in exact rational arithmetic on small cases.
 
 ## Contents
 
@@ -115,7 +154,7 @@ groups of categories are independent given their totals. This gives three techni
 ```
 pip install -e python matplotlib scipy
 python3 paper/scripts/make_all.py                  # from the stored results, about 15 s
-cd paper && latexmk -pdf methods.tex && latexmk -pdf review.tex
+cd paper && latexmk -pdf methods.tex
 ```
 
 To run the experiments again: `python3 experiments/bench/correctness.py`
