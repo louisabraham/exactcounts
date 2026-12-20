@@ -332,7 +332,7 @@ def table_exponents(pts):
     tex = ("\\begin{tabular}{llrrlrrl}\n\\toprule\n"
            "Test & Shape & \\multicolumn{4}{c}{Ours} & \\multicolumn{2}{c}{Existing tool} \\\\\n"
            "\\cmidrule(lr){3-6}\\cmidrule(lr){7-8}\n"
-           " & & range of $n$ & fitted & bound & its slope & fitted & bound \\\\\n\\midrule\n"
+           " & & range of $n$ & \\shortstack{measured\\\\slope} & bound & \\shortstack{slope of\\\\the bound} & \\shortstack{measured\\\\slope} & bound \\\\\n\\midrule\n"
            + "\n".join(rows[:-1]) + "\n\\bottomrule\n\\end{tabular}\n")
     (GEN / "table_exponents.tex").write_text(tex)
     return out

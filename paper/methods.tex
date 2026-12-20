@@ -2472,12 +2472,13 @@ For meet in the middle for tables, we counted the operations of our implementati
 \IfFileExists{generated/table_frontier.tex}{\input{generated/table_frontier.tex}}{\tbd{table}}
 \end{table}
 
-\begin{table}[h]
+\begin{table}[p]
 \centering
-\caption{Fitted exponents of the time against $n$ ($N$ for a table), and the bounds. The fit uses the $5$ largest values of $n$ among the powers of $2$ with a time of at least $1$~ms (at least $3$ points; ---: fewer points). Ours: the bound of Section~\ref{sec:sum} for the statistic of the benchmark ($X^2$ for multinomial tests, the probability statistic for tables), for a fixed $p$, with its log factors; its slope is fitted on the same $n$. Existing tool: the fit on its own $5$ largest values of $n$, and the bound of Table~\ref{tab:map} (---: no bound known). For \texttt{fisher.test}, the fit uses a grid of four values of $N$ per doubling, with the values of $N$ within a factor $16$ of the largest one (Section~\ref{sec:scaling}); the shapes $2 \times 7$, $2 \times 9$ and $3 \times 7$ of that grid are not in this table.}
+\caption{Measured growth of the time against $n$ ($N$ for a table), and the bounds. ``Measured slope'': the slope of $\log(\text{time})$ against $\log n$, fitted on the $5$ largest values of $n$ among the powers of $2$ with a time of at least $1$~ms (at least $3$ points; ---: fewer points). ``Bound'': the bound of Section~\ref{sec:sum} for the statistic of the benchmark ($X^2$ for multinomial tests, the probability statistic for tables), for a fixed $p$, with its log factors. ``Slope of the bound'': the slope of $\log(\text{bound})$ against $\log n$ on the same values of $n$; because of the log factors, it is larger than the exponent of $n$ in the bound. A measured slope at most the slope of the bound means that the time grows no faster than the bound on these $n$. Existing tool: the measured slope on its own $5$ largest values of $n$, and the bound of Table~\ref{tab:map} (---: no bound known). For \texttt{fisher.test}, the fit uses a grid of four values of $N$ per doubling, with the values of $N$ within a factor $16$ of the largest one (Section~\ref{sec:scaling}); the shapes $2 \times 7$, $2 \times 9$ and $3 \times 7$ of that grid are not in this table.}
 \label{tab:exponents}
-\footnotesize
+\scriptsize
 \setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.92}
 \input{generated/table_exponents.tex}
 \end{table}
 
