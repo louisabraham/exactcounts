@@ -206,36 +206,42 @@ inline double log_fisher(int x1, int x2, int n1, int n2, bool less) {
 }
 
 // Boschloo one-sided ("less" or "greater"); SciPy rule
-// p(x1, x2) <= p_obs * (1 + 1e-13).
+// p(x1, x2) <= p_obs * (1 + 1e-13). When K = x1 + x2 increases by 1, X1 given K
+// increases by 0 or 1 (stochastic order), and so does X2: thus both p-values
+// are monotone in x1 and in x2, and b[x1] (less) or a[x1] (greater) does not
+// decrease with x1. One walk along the boundary of the set: at most
+// n1 + n2 + 2 p-values (a binary search for each x1 needs (n1 + 1) log2 n2).
 inline RejectionSet boschloo_set(int n1, int n2, int t00, int t01, bool less,
                                  double* log_stat) {
   RejectionSet R = empty_set(n1, n2);
   const double lf0 = log_fisher(t00, t01, n1, n2, less);
   *log_stat = lf0;
   const double thr = lf0 + std::log1p(1e-13);
+  int j = less ? 0 : -1;
   for (int x1 = 0; x1 <= n1; ++x1) {
     auto in = [&](int x2) { return log_fisher(x1, x2, n1, n2, less) <= thr; };
-    if (less) R.b[x1] = first_true(in, n2);
-    else R.a[x1] = last_true(in, n2);
+    if (less) {  // first x2 in the set
+      while (j <= n2 && !in(j)) ++j;
+      R.b[x1] = j;
+    } else {  // last x2 in the set
+      while (j < n2 && in(j + 1)) ++j;
+      R.a[x1] = j;
+    }
   }
   return R;
 }
 
 // ---- P(pi) evaluation, O(n1 + n2) ----
 
-inline std::vector<double> log_comb(int n) {
-  std::vector<double> lc(n + 1);
-  const double g = std::lgamma(double(n) + 1);
-  for (int k = 0; k <= n; ++k)
-    lc[k] = g - std::lgamma(double(k) + 1) - std::lgamma(double(n - k) + 1);
-  return lc;
-}
-
 class Evaluator {
  public:
   explicit Evaluator(const RejectionSet& R)
-      : R_(R), lc1_(log_comb(R.n1)), lc2_(log_comb(R.n2)),
-        w1_(R.n1 + 1), f2_(R.n2 + 1), F_(R.n2 + 2), S_(R.n2 + 2) {}
+      : R_(R), w1_(R.n1 + 1), f2_(R.n2 + 1), F_(R.n2 + 2), S_(R.n2 + 2) {
+    for (int x1 = 0; x1 <= R.n1; ++x1) {
+      useF_ = useF_ || R.a[x1] >= 0;
+      useS_ = useS_ || R.b[x1] <= R.n2;
+    }
+  }
 
   std::int64_t evaluations() const { return count_; }
   const Deadline* dl = nullptr;  // TimeLimit when passed
@@ -248,35 +254,32 @@ class Evaluator {
     const int n1 = R_.n1, n2 = R_.n2;
     if (pi <= 0) return R_.contains(0, 0) ? 0.0 : kNegInf;
     if (pi >= 1) return R_.contains(n1, n2) ? 0.0 : kNegInf;
-    const double lp = std::log(pi), lq = std::log1p(-pi);
-    const double m1 = weights(lc1_, n1, lp, lq, w1_);
-    const double m2 = weights(lc2_, n2, lp, lq, f2_);
-    // F[j] = sum_{x2 < j} f2, S[j] = sum_{x2 >= j} f2 (compensated sums,
-    // each tail summed from its own end for relative accuracy).
+    if (R_.all) return 0.0;
+    const double q = 1 - pi;
+    int lo1, hi1, lo2, hi2;
+    const double m1 = weights(n1, pi, q, w1_, lo1, hi1);
+    const double m2 = weights(n2, pi, q, f2_, lo2, hi2);
+    // F[j + 1] = sum of f2 on [lo2, j], S[j] = sum of f2 on [j, hi2]
+    // (compensated sums, each tail summed from its own end for relative accuracy).
     double s = 0, c = 0;
-    F_[0] = 0;
-    for (int j = 0; j <= n2; ++j) {
-      neumaier(s, c, f2_[j]);
-      F_[j + 1] = s + c;
-    }
+    if (useF_)
+      for (int j = lo2; j <= hi2; ++j) {
+        neumaier(s, c, f2_[j]);
+        F_[j + 1] = s + c;
+      }
     s = 0;
     c = 0;
-    S_[n2 + 1] = 0;
-    for (int j = n2; j >= 0; --j) {
-      neumaier(s, c, f2_[j]);
-      S_[j] = s + c;
-    }
-    const double total2 = F_[n2 + 1];
+    if (useS_)
+      for (int j = hi2; j >= lo2; --j) {
+        neumaier(s, c, f2_[j]);
+        S_[j] = s + c;
+      }
     double sum = 0;
     c = 0;
-    for (int x1 = 0; x1 <= n1; ++x1) {
-      double row;
-      if (R_.all) {
-        row = total2;
-      } else {
-        const int a = R_.a[x1], b = R_.b[x1];
-        row = (a >= 0 ? F_[a + 1] : 0.0) + (b <= n2 ? S_[b] : 0.0);
-      }
+    for (int x1 = lo1; x1 <= hi1; ++x1) {
+      const int a = R_.a[x1], b = R_.b[x1];  // sums of f2 on [0, a] and [b, n2]
+      const double row = (a < lo2 ? 0.0 : F_[std::min(a, hi2) + 1]) +
+                         (b > hi2 ? 0.0 : S_[std::max(b, lo2)]);
       if (row > 0) neumaier(sum, c, w1_[x1] * row);
     }
     sum += c;
@@ -291,20 +294,37 @@ class Evaluator {
     else c += (x - t) + s;
     s = t;
   }
-  // w[k] = exp(l[k] - max l), l[k] = lc[k] + k lp + (n - k) lq; returns max.
-  static double weights(const std::vector<double>& lc, int n, double lp,
-                        double lq, std::vector<double>& w) {
-    double m = kNegInf;
-    for (int k = 0; k <= n; ++k) {
-      w[k] = lc[k] + k * lp + (n - k) * lq;
-      m = std::max(m, w[k]);
+  // w[k] = b(k; n, pi) / b(M; n, pi) on [lo, hi], M the mode, from M outward
+  // by the ratio of consecutive terms, b(k + 1) / b(k) = (n - k) / (k + 1) * pi / q:
+  // no exp and no log per term. The terms below 1e-320 (outside [lo, hi]) are
+  // taken as 0: they change P(pi) only if P(pi) < 1e-290. There is no new start
+  // from a formula every 64 terms: against exact sums, the products are more
+  // accurate (error 2e-13 at n = 1e5) than Loader's log-density (bd0 has a
+  // cancellation) or lgamma differences (3e-10 at n = 1e5). Returns log b(M; n, pi).
+  static double weights(int n, double pi, double q, std::vector<double>& w,
+                        int& lo, int& hi) {
+    constexpr double kTiny = 1e-320;
+    const int M = std::min(n, int((n + 1) * pi));
+    const double odds = pi / q, iodds = q / pi;
+    w[M] = 1;
+    double t = 1;
+    for (hi = M; hi < n; ++hi) {
+      t *= double(n - hi) / double(hi + 1) * odds;
+      if (!(t >= kTiny)) break;
+      w[hi + 1] = t;
     }
-    for (int k = 0; k <= n; ++k) w[k] = std::exp(w[k] - m);
-    return m;
+    t = 1;
+    for (lo = M; lo > 0; --lo) {
+      t *= double(lo) / double(n - lo + 1) * iodds;
+      if (!(t >= kTiny)) break;
+      w[lo - 1] = t;
+    }
+    return log_dbinom_raw(M, n, pi, q);
   }
 
   const RejectionSet& R_;
-  std::vector<double> lc1_, lc2_, w1_, f2_, F_, S_;
+  std::vector<double> w1_, f2_, F_, S_;
+  bool useF_ = false, useS_ = false;
   std::int64_t count_ = 0;
 };
 

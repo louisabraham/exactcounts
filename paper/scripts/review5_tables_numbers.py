@@ -68,13 +68,16 @@ for k, kn in K.items():
             put(f"Exp{qn}{mn}{kn}Lo", ex(min(e)), f"2 x {k}: fitted exponent of N of the {q} of {meth} "
                 "(last 4 points), smallest over the statistics and levels")
             put(f"Exp{qn}{mn}{kn}Hi", ex(max(e)), "the same, largest")
-# where the bypass is faster: 2 x 4, X^2, small p, large N
+# where the bypass is faster: 2 x 4 only, small p and large N (since the cache of the column terms
+# of the bypass, December 2026: before it, only X^2)
 bf = [(v["bypass_faster_from"], key) for key, v in A.items() if v["bypass_faster_from"]]
-assert all(key.startswith("4|chisq|") for _, key in bf), bf
-put("BypassFasterFourChisqN", num(min(n for n, _ in bf)), "2 x 4, X^2, p near 1e-3 or 1e-8: the bypass is "
-    "faster in the 3 cases from this N on (smallest over the two levels)")
-g = max(1 / p["ratio"] for key, v in A.items() if key.startswith("4|chisq|") for p in v["points"])
-put("BypassGainFourChisq", fac(g), "2 x 4, X^2: largest factor by which the bypass is faster")
+assert all(key.startswith("4|") and not key.endswith("|0.5") for _, key in bf), bf
+put("BypassFasterFourN", num(min(n for n, _ in bf)), "2 x 4, p near 1e-3 or 1e-8: the bypass is faster in the "
+    "3 cases from this N on (smallest over the statistics and the levels; never at p near 0.5)")
+put("BypassGainFour", fac(max(1 / p["ratio"] for key, v in A.items() if key.startswith("4|") for p in v["points"])),
+    "2 x 4: largest factor by which the bypass is faster")
+put("MitmGainFour", fac(max(p["ratio"] for key, v in A.items() if key.startswith("4|") for p in v["points"])),
+    "2 x 4: largest factor by which meet in the middle is faster")
 put("MitmFasterFiveFromN", num(max(v["mitm_faster_from"] for key, v in A.items() if key.startswith("5|"))),
     "2 x 5: meet in the middle is faster in all the cases from this N on (all the N measured)")
 # meet in the middle at its memory limit (a certified bound, not the exact p), bypass exact

@@ -266,11 +266,39 @@ struct Small2k {
       throw std::runtime_error("time limit");
   }
 
-  double phi(int j, int x) const {
+  double phi_raw(int j, int x) const {
     if (chisq) { const double d = x - e[j]; return K * d * d / c[j]; }
     if (kind == detail_rxc::kLlr) return detail_rxc::xlogx(x) + detail_rxc::xlogx(c[j] - x);
     if (big) return -ldbinom(x, c[j], 0.5, 0.5);
     return -(lfc[j] - std::lgamma(x + 1.0) - std::lgamma(c[j] - x + 1.0));
+  }
+  // The term of column j at the count x. For "prob" and "llr", each value
+  // costs two lgamma (or logs), and the searches ask for the same values many
+  // times: a direct-mapped cache per column keeps the last values (no set-up
+  // cost, a fixed memory; a miss only computes the value again).
+  struct TermCache {
+    std::vector<int> key;
+    std::vector<double> val;
+    int mask = 0;
+  };
+  mutable std::vector<TermCache> tc;
+  void init_cache() {
+    tc.assign(chisq ? 0 : k, TermCache());
+    for (auto& t : tc) {
+      t.key.assign(4096, -1);
+      t.val.assign(4096, 0.0);
+      t.mask = 4095;
+    }
+  }
+  double phi(int j, int x) const {
+    if (chisq) return phi_raw(j, x);
+    TermCache& t = tc[j];
+    const int i = x & t.mask;
+    if (t.key[i] == x) return t.val[i];
+    const double v = phi_raw(j, x);
+    t.key[i] = x;
+    t.val[i] = v;
+    return v;
   }
 
   void init(int kind_, const std::vector<int>& cc, int n1_) {
@@ -283,6 +311,7 @@ struct Small2k {
     K = double(N) * N / (double(n1) * (N - n1));
     e.resize(k); lfc.resize(k);
     for (int j = 0; j < k; ++j) { e[j] = double(n1) * c[j] / N; lfc[j] = std::lgamma(c[j] + 1.0); }
+    init_cache();
     // mn[j][t], j >= 1, t = 0..min(n1, capR[j]): greedy on the increments
     mn.assign(k, {});
     for (int j = 1; j <= k - 2; ++j) {  // used by the levels j - 1 <= k - 3
@@ -364,8 +393,15 @@ struct Small2k {
     const double out = (xa >= h.lo || xb <= h.hi) ? h.tails(xa, xb, work) : 0.0;
     if (out > 0) acc.add(std::exp(lw) * out);
     // listed: the values x in (xa, xb), which have completions on both sides of lim
+    // (log P(x) from the last one by the ratio of two terms, computed again
+    // from its formula every 64 values: no drift)
     const int lo = std::max(xa + 1, h.lo), hi = std::min(xb - 1, h.hi);
-    for (int x = lo; x <= hi; ++x) level(j + 1, s - x, past + phi(j, x), lw + h.lp(x));
+    double l = 0;
+    for (int x = lo; x <= hi; ++x) {
+      if (((x - lo) & 63) == 0) l = h.lp(x);
+      else l += std::log(double(h.c0 - x + 1) * (h.s - x + 1) / (double(x) * (h.c1 - h.s + x)));
+      level(j + 1, s - x, past + phi(j, x), lw + l);
+    }
   }
 };
 

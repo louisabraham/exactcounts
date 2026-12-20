@@ -59,10 +59,18 @@ static std::vector<std::vector<char>> brute_set(int n1, int n2, int t00,
   return in;
 }
 
+// log C(n, k) for k = 0..n.
+static std::vector<double> log_comb(int n) {
+  std::vector<double> lc(n + 1);
+  for (int k = 0; k <= n; ++k)
+    lc[k] = std::lgamma(n + 1.0) - std::lgamma(k + 1.0) - std::lgamma(n - k + 1.0);
+  return lc;
+}
+
 // Direct log P(pi) = log sum over the set of b(x1; n1, pi) b(x2; n2, pi).
 static double brute_log_p(const std::vector<std::vector<char>>& in, int n1,
                           int n2, double pi) {
-  const auto lc1 = d::log_comb(n1), lc2 = d::log_comb(n2);
+  const auto lc1 = log_comb(n1), lc2 = log_comb(n2);
   std::vector<double> t;
   for (int i = 0; i <= n1; ++i)
     for (int j = 0; j <= n2; ++j)
@@ -143,6 +151,30 @@ int main() {
   CHECK(set_mismatch == 0, "%d set mismatches", set_mismatch);
   CHECK(max_logp_err < 1e-13, "log P(pi) err %.3g", max_logp_err);
   CHECK(max_scan_gap <= 1e-12, "scan beats maximizer by %.3g", max_scan_gap);
+
+  // 3b. Boschloo sets for larger tables: the walk along the boundary gives the
+  // same set as a binary search on each row.
+  {
+    int walk_mismatch = 0;
+    std::uniform_int_distribution<int> um(1, 400);
+    for (int rep = 0; rep < 60; ++rep) {
+      const int n1 = um(rng), n2 = rep % 3 == 0 ? n1 : um(rng);
+      const int t00 = std::uniform_int_distribution<int>(0, n1)(rng);
+      const int t01 = rep % 2 ? std::uniform_int_distribution<int>(0, n2)(rng)
+                              : std::min(n2, int(double(t00) * n2 / n1 + 0.5));
+      for (int less = 0; less < 2; ++less) {
+        double lstat;
+        const d::RejectionSet R = d::boschloo_set(n1, n2, t00, t01, less, &lstat);
+        const double thr = lstat + std::log1p(1e-13);
+        for (int i = 0; i <= n1; ++i) {
+          auto in = [&](int j) { return d::log_fisher(i, j, n1, n2, less) <= thr; };
+          const bool same = less ? R.b[i] == d::first_true(in, n2) : R.a[i] == d::last_true(in, n2);
+          if (!same) ++walk_mismatch;
+        }
+      }
+    }
+    CHECK(walk_mismatch == 0, "%d Boschloo rows differ from the binary search", walk_mismatch);
+  }
 
   // 4. Known SciPy values (docstring examples).
   {
