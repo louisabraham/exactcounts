@@ -37,13 +37,14 @@ test("a table gives certified bounds at its time limit", () => {
     [12, 10, 14, 11, 8],
     [9, 13, 10, 12, 15],
   ];
-  const [r, s] = seconds(() => ec.table_test(t, { max_seconds: 1 }));
+  // 2 s: with 1 s, a slow CI runner had no time left for the bounds and gave [0, 1]
+  const [r, s] = seconds(() => ec.table_test(t, { max_seconds: 2 }));
   assert.equal(r.exact, false);
   // The width depends on the speed of the machine (the Fourier method has the time that is left):
   // check that the bounds are valid and not trivial, not how narrow they are.
   assert.ok(0 < r.p_lower && r.p_lower <= r.p_upper && r.p_upper <= 1 && r.pvalue === r.p_upper, JSON.stringify(r));
   assert.match(r.note, /time limit/);
-  assert.ok(s < 3, `${s} s`);
+  assert.ok(s < 4, `${s} s`);
 });
 
 test("the interrupt hook stops a computation within about 0.1 s", () => {
