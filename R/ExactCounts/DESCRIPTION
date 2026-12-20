@@ -5,18 +5,24 @@ Version: 0.3.0
 Authors@R: person("Louis", "Abraham", email = "abraham.cie@gmail.com", role = c("aut", "cre"))
 Description: Exact p-values for the usual tests on counts: goodness of fit
     for the multinomial distribution (Pearson's chi-square, the log-likelihood
-    ratio, the Cressie-Read power divergence and the probability of the
+    ratio, the power divergence of Cressie and Read (1984)
+    <doi:10.1111/j.2517-6161.1984.tb01318.x> and the probability of the
     outcome), with its distribution function, critical values and power;
-    exact conditional tests for 2 x k and r x c contingency tables; the
-    Mann-Whitney test with ties; Barnard's and Boschloo's tests for 2 x 2
-    tables; and the Kolmogorov-Smirnov, Cramer-von Mises, Anderson-Darling and
-    Watson tests for ordered categories. The p-value of a multinomial test
-    is a sum of binomial probabilities, one per line of the lattice of
-    outcomes, at a cost of order n^((k-2)/2) operations for n trials and k
-    categories, or of order n^(ceil(k/2)/2) log n by meet in the middle; the
-    tests on ordered categories use dynamic programming over the cumulative
-    counts. Each test has a time limit; when the exact p-value does not end
-    in time, the result has certified bounds.
+    exact conditional tests for 2 x k and r x c contingency tables, as in
+    Freeman and Halton (1951) <doi:10.1093/biomet/38.1-2.141>; the
+    Mann-Whitney test with ties, as in Klotz (1966)
+    <doi:10.1080/01621459.1966.10480904>; the tests of Barnard (1945)
+    <doi:10.1038/156177a0> and Boschloo (1970)
+    <doi:10.1111/j.1467-9574.1970.tb00104.x> for 2 x 2 tables; and the
+    Kolmogorov-Smirnov, Cramer-von Mises, Anderson-Darling and Watson tests
+    for ordered categories, with the statistics of Choulakian, Lockhart and
+    Stephens (1994) <doi:10.2307/3315828>. The algorithms and their costs
+    are in Abraham (2026) <https://github.com/louisabraham/exactcounts>: a
+    multinomial p-value costs of order n^((k-2)/2) operations for n trials
+    and k categories, or n^(ceil(k/2)/2) log n by meet in the middle,
+    against n^((k-1)/2) for the pruned enumeration of Resin (2023)
+    <doi:10.1080/10618600.2022.2102026>. Each test has a time limit; when
+    the exact p-value does not end in time, the result has certified bounds.
 Depends: R (>= 4.0.0)
 License: MIT + file LICENSE
 Encoding: UTF-8

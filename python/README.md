@@ -7,7 +7,7 @@ with ties, Barnard and Boschloo. The same functions are in the R package
 `ExactCounts`. See https://github.com/louisabraham/exactcounts.
 
 ```
-pip install "git+https://github.com/louisabraham/exactcounts#subdirectory=python"
+pip install exactcounts
 ```
 
 ```python
@@ -19,3 +19,7 @@ table_test([[3, 1, 2], [0, 4, 1], [2, 1, 5]]).pvalue
 Every test has `max_seconds` (default 60 s): the p-value is exact if the
 computation ends in time; else the result has certified bounds
 `p_lower <= p <= p_upper`, or the call stops with a clear error.
+
+The algorithms, their costs and a benchmark are in the paper *Fast exact
+p-values for tests on counts* (Louis Abraham, 2026), in the repository. The
+same tests run in the web browser at https://louisabraham.github.io/exactcounts/.

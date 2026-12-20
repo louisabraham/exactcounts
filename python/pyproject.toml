@@ -5,7 +5,7 @@ build-backend = "scikit_build_core.build"
 [project]
 name = "exactcounts"
 version = "0.3.0"
-description = "Exact p-values for tests on counts: goodness of fit, contingency tables, rank tests with ties, Kolmogorov-Smirnov and Cramer-von Mises tests on ordered categories"
+description = "Fast exact p-values for tests on counts: multinomial tests, contingency tables, tests on ordered categories, Mann-Whitney with ties, Barnard and Boschloo"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,9 +14,18 @@ requires-python = ">=3.10"
 dependencies = []
 keywords = ["exact test", "p-value", "multinomial", "contingency table", "Fisher exact test", "goodness of fit", "chi-square", "Kolmogorov-Smirnov", "Mann-Whitney"]
 classifiers = [
-    "Programming Language :: Python :: 3",
-    "Programming Language :: C++",
+    "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: C++",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
     "Topic :: Scientific/Engineering :: Mathematics",
 ]
 
@@ -25,6 +34,10 @@ test = ["pytest", "numpy", "scipy"]
 
 [project.urls]
 Homepage = "https://github.com/louisabraham/exactcounts"
+Source = "https://github.com/louisabraham/exactcounts"
+Issues = "https://github.com/louisabraham/exactcounts/issues"
+Changelog = "https://github.com/louisabraham/exactcounts/blob/main/CHANGELOG.md"
+"Web page" = "https://louisabraham.github.io/exactcounts/"
 
 [tool.scikit-build]
 wheel.packages = ["src/exactcounts"]

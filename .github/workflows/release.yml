@@ -1,0 +1,84 @@
+name: release
+# Builds the sdist and the wheels of the Python package, tests them, and
+# uploads them to PyPI.
+# - A published GitHub release uploads to PyPI.
+# - A run started by hand uploads to the target that you choose: "none" (build
+#   and test only), "testpypi" or "pypi".
+# The upload uses trusted publishing: on pypi.org (and test.pypi.org), add a
+# publisher with owner louisabraham, repository exactcounts, workflow
+# release.yml and environment "pypi" (on TestPyPI: "testpypi").
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Upload to: none (build and test only), testpypi or pypi"
+        type: choice
+        options: [none, testpypi, pypi]
+        default: none
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install build
+      - run: python -m build --sdist python --outdir dist
+      - run: pip install dist/exactcounts-*.tar.gz pytest numpy scipy
+      - run: cd python/tests && python -m pytest -q -p no:cacheprovider --import-mode=importlib .
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sdist
+          path: dist/*.tar.gz
+
+  wheels:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+        env:
+          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*"
+          # no free-threaded builds, no musllinux, no 32-bit builds
+          CIBW_SKIP: "cp31?t-* *-musllinux_* *-win32 *_i686"
+          CIBW_ARCHS_MACOS: "arm64 x86_64"
+          CIBW_ENVIRONMENT_MACOS: MACOSX_DEPLOYMENT_TARGET=11.0
+          CIBW_TEST_REQUIRES: pytest numpy scipy
+          CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests
+          # the x86_64 wheels are built on an arm64 runner: they are not tested
+          CIBW_TEST_SKIP: "*-macosx_x86_64"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wheels-${{ matrix.os }}
+          path: wheelhouse/*.whl
+
+  publish:
+    needs: [sdist, wheels]
+    if: github.event_name == 'release' || inputs.target != 'none'
+    runs-on: ubuntu-latest
+    environment:
+      name: ${{ (github.event_name == 'release' || inputs.target == 'pypi') && 'pypi' || 'testpypi' }}
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - run: ls -l dist
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          repository-url: ${{ (github.event_name == 'release' || inputs.target == 'pypi') && 'https://upload.pypi.org/legacy/' || 'https://test.pypi.org/legacy/' }}
