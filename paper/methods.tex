@@ -13,12 +13,12 @@
 
 \begin{abstract}
 Software for tests on counts usually gives an approximate p-value, from a limit law or from Monte Carlo samples. The approximation can be poor when expected counts or p-values are small. Exact p-values avoid this problem, but they are thought to be slow.
-We give faster algorithms for multinomial tests, contingency tables, tests on ordered categories, the Mann--Whitney test with ties, and Barnard's and Boschloo's tests, most of them with a proved cost for $n$ observations and a fixed p-value. Most results are exact; some are numerically exact: their error is below a bound fixed in advance, far below the rounding errors. When the computation is too long, we give certified bounds: an interval that contains the p-value with certainty.
-For multinomial tests with $k$ categories, the best existing exact method costs $O(n^{(k-1)/2})$. We give two methods, with the costs $O(n^{(k-2)/2})$ and $O(n^{\lceil k/2\rceil/2}\log n)$; the second is better for $k \ge 6$. For an even $k$ and general statistics $\sum_i g_i(x_i)$, its exponent is optimal under the $k$-SUM hypothesis of complexity theory.
-For contingency tables with $N$ observations, the existing exact tool, R's \texttt{fisher.test}, has no proved cost; its measured time grows as $N^{\FeTwoThree}$ for $2 \times 3$ tables and $N^{\FeFourFour}$ for $4 \times 4$ tables. When the totals grow in proportion to $N$, our cost is $O(N^{1/2})$ for $2 \times 3$ tables, and $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$ on $r \times c$ tables with $r \le c$ and $c \ge 4$: $O(N^3\log N)$ for $4 \times 4$ tables.
+We give faster algorithms for multinomial tests, contingency tables, tests on ordered categories, the Mann--Whitney test with ties, and Barnard's and Boschloo's tests, most of them with a proved cost for $n$ observations and a fixed p-value. Most results are exact; some are numerically exact: exact up to an error of the size of the rounding errors of floating-point arithmetic. When the computation is too long, we give certified bounds: an interval that contains the p-value with certainty. They are the first certified bounds for tables larger than $2 \times 2$ and for ordered categories.
+For multinomial tests with $k$ categories, the best existing exact method costs $O(n^{(k-1)/2})$. We give two methods, with the costs $O(n^{(k-2)/2})$ and $O(n^{\lceil k/2\rceil/2}\log n)$; the second has the smaller exponent for $k \ge 6$, and it is faster in practice from $k = 5$. For an even $k$ and general statistics $\sum_i g_i(x_i)$, its exponent is optimal under the $k$-SUM hypothesis of complexity theory.
+For contingency tables with $N$ observations, the existing exact tool, R's \texttt{fisher.test}, has no proved cost; its measured time grows as $N^{\FeTwoThree}$ for $2 \times 3$ tables and $N^{\FeFourFour}$ for $4 \times 4$ tables. Our cost is $O(N^{1/2})$ for $2 \times 3$ tables, and $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$ on $r \times c$ tables with $r \le c$ and $c \ge 4$: $O(N^3\log N)$ for $4 \times 4$ tables.
 For ordered categories, we reduce the cost of the Kolmogorov--Smirnov test from $O(n^2\log n)$ to $O(kn)$, and we give numerically exact p-values or certified bounds for the Cram\'er--von Mises, Anderson--Darling and Watson tests.
 For the Mann--Whitney test with ties, a numerically exact p-value costs $O(N^3)$, against $O(N^4)$ for the existing exact tools. For Barnard's and Boschloo's tests, one value of the unknown parameter costs $O(n)$, against $O(n^2)$.
-We provide an implementation, \texttt{exactcounts}, for Python, R and the web browser. It is faster than the existing exact tool for every test and shape of our benchmark.
+We provide an implementation, \texttt{exactcounts}, for Python, R and the web browser. It is faster than the existing exact tools for every test and shape of our benchmark.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -150,7 +150,7 @@ Barnard, Boschloo & R & none & packages \texttt{Exact}, \texttt{Barnard} \\
     \item certified bounds for the tests that are too large: the first ones for tables larger than $2 \times 2$ and for ordered categories (Table~\ref{tab:boundsnew});
     \item faster unconditional tests of a $2 \times 2$ table, with a better search of the maximum over~$\theta$.
   \end{enumerate}
-  \item \emph{An implementation}, \texttt{exactcounts}, for Python and R, and a web page that runs the same code in the browser (Section~\ref{sec:software}). It is faster than the existing exact tool for every test and shape of our benchmark (Section~\ref{sec:fastest}).
+  \item \emph{An implementation}, \texttt{exactcounts}, for Python and R, and a web page that runs the same code in the browser (Section~\ref{sec:software}). It is faster than the existing exact tools for every test and shape of our benchmark (Section~\ref{sec:fastest}).
 \end{enumerate}
 
 \begin{table}[!htbp]
@@ -1003,7 +1003,7 @@ Chernoff and Young; Fourier method (\ref{sec:chernoff}, \ref{sec:fourier}) & Cer
 % ============================================================================
 \section{Our algorithms are faster than the existing exact tools}\label{sec:fastest}\label{sec:exp}
 
-This section compares our implementation with the exact tool that an analyst uses today for each test, under one protocol. For every test and shape of the benchmark, our implementation is faster than the existing exact tool. It is faster at every $n$ above a few dozen, and for most shapes its time grows more slowly with $n$.
+This section compares our implementation with the exact tool that an analyst uses today for each test, under one protocol. For every test and shape of the benchmark, our implementation is faster than the existing exact tools. It is faster at every $n$ above a few dozen, and for most shapes its time grows more slowly with $n$.
 
 \subsection{Protocol and correctness}\label{sec:protocol}
 
