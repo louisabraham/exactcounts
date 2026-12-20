@@ -2,7 +2,7 @@
 """Section 5 (published tests on counts) and Figure 1: all tests together.
 
 Reads data/published_tests/published_tests.json and
-experiments/bench/results/frontier_max_n_10s.json; writes
+benchmarks/results/frontier_max_n_10s.json; writes
   figures/fig_hero.pdf        published test sizes against the 10-s frontier of each tool
   figures/fig_outcomes.pdf    per test: which tool gives the exact p-value, and what it changes
   figures/fig_times.pdf       time of the existing exact tool against ours, on published tests
@@ -40,7 +40,7 @@ from matplotlib.patches import Patch  # noqa: E402
 REPO = Path(__file__).resolve().parents[2]
 DATA = REPO / "data" / "published_tests" / "published_tests.json"
 BUDGET = 10  # seconds: the time limit of Figure 1
-FRONT = REPO / "experiments" / "bench" / "results" / f"frontier_max_n_{BUDGET}s.json"
+FRONT = REPO / "benchmarks" / "results" / f"frontier_max_n_{BUDGET}s.json"
 FIG = REPO / "paper" / "figures"
 GEN = REPO / "paper" / "generated"
 FIG.mkdir(exist_ok=True)

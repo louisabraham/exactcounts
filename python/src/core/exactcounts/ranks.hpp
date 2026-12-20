@@ -21,7 +21,7 @@
 //    and their mass is counted: the error of each tail is at most the dropped
 //    mass, made <= 1e-25. Work about N^3 for any k (N = total count), against
 //    N^4 for the shift algorithm of R wilcox.test.
-// The limit of 6 levels is measured (experiments/bench/review4, "choice").
+// The limit of 6 levels is measured (benchmarks/implementation_choices, "choice").
 //
 // Limits (max_seconds, memory): the listing has half of the time and at most
 // kMaxListPoints points of one group; when it stops, the dynamic programming

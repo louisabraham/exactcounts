@@ -116,7 +116,7 @@ def null_p(k):
 # ---------------------------------------------------------------- cases
 
 def cases_one(m):
-    """The cases of experiments/ordered/run_one.py, then more of the same kind."""
+    """The cases of the first benchmark of the ordered tests (run_one), then more of the same kind."""
     rng = np.random.default_rng(1)
     out = []
     for k in [5, 8, 12]:
@@ -138,7 +138,7 @@ def cases_one(m):
 
 
 def cases_two(m, nmax=50000):
-    """The cases of experiments/ordered/run_two.py, then more of the same kind."""
+    """The cases of the first benchmark of the ordered tests (run_two), then more of the same kind."""
     rng = np.random.default_rng(2)
     out = [(np.array([76, 13, 7, 5]), np.array([57, 24, 13, 2]))]
     for k in [4, 8]:
@@ -158,7 +158,7 @@ def cases_two(m, nmax=50000):
 
 
 def cases_box(m):
-    """The cases of experiments/ordered/run_box.py, then more of the same kind."""
+    """The cases of the first benchmark of the ordered tests (run_box), then more of the same kind."""
     out = []
     for k in [3, 5, 10, 20]:
         for n in [50, 500, 5000, 50000]:

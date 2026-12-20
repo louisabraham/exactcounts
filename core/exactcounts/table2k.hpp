@@ -406,7 +406,7 @@ struct Small2k {
 };
 
 // Method of the tails of the pair (Small2k::update). Auto: update for
-// k = 3, direct for k = 2. Measured (experiments/bench/tails_dev, N = 1e2 to
+// k = 3, direct for k = 2. Measured in November 2026 (N = 1e2 to
 // 1e7): for k = 3, update is never slower (1 to 190 times faster; O(sqrt N)
 // instead of O(N)). For k = 2 there is one pair only, so update gives no
 // gain; at p near 0.5 it is slower (the direct sums use 1 - centre).

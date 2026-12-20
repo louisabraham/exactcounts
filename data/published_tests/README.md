@@ -213,7 +213,7 @@ Computed columns (by `recompute.py`):
   (the other ordering is in `extra`); R `fisher.test` (under the 60 s limit) as the existing tool. When the exact
   computation stops (60 s or the memory limit), `exactcounts.table_test(max_seconds=60)` gives certified bounds
   (`extra.bounds`, `bound_p` = upper bound, `extra.bound_detail` = the methods): a Chernoff bound with
-  Young's inequality, and the Fourier method (`experiments/bounds/README.md`).
+  Young's inequality, and the Fourier method (`benchmarks/table_bounds/note/README.md`).
 - `gof_multinomial` rows whose exact computation stops at 60 s get `bound_p` from
   `multinomial_pvalue(..., theta=1.0, full=True)`: a certified upper bound (Chernoff), useful for extreme tails
   (for p near 1 it is near 1 and says nothing).
@@ -244,7 +244,7 @@ Computed columns (by `recompute.py`):
 ## Running
 
 Install the package first (`pip install -e ../../python`). The R libraries ExactMultinom, dgof and KSgeneral are
-found through `R_LIBS_USER`, or `EXACTMULTINOM_LIB` and `DGOF_LIB` (default: `experiments/_rlib`). `python3 recompute.py --reuse`
+found through `R_LIBS_USER`, or `EXACTMULTINOM_LIB` and `DGOF_LIB` (default: `benchmarks/_rlib`). `python3 recompute.py --reuse`
 recomputes only the rows whose inputs changed (a full run calls every tool with a 60 s limit per call).
 
 ## Adding an audit (one command)

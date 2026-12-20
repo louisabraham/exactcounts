@@ -1,6 +1,6 @@
 // Certified bounds of the p-value of an r x c table with fixed totals.
 // Header-only, C++17. Used by table_rxc (rxc.hpp) when the exact search
-// stops; experiments/bounds/README.md has the proofs.
+// stops; benchmarks/table_bounds/note/README.md has the proofs.
 //
 // The statistic is T = sum_ij g_ij(x_ij) (Pearson X^2, sum log x_ij! or sum x_ij log x_ij) and
 // p = P(T >= lim | totals). There are two bounds: Young's bound (cheap, good

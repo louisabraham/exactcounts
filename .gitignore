@@ -19,20 +19,12 @@ paper/*.fdb_latexmk
 paper/*.bbl
 paper/*.blg
 paper/*.synctex.gz
-# binaries built by make -C prototypes
-prototypes/two_sample/twosample
-prototypes/rxc/rxc
-prototypes/rank_ties/mwu
-# work folders of the experiments
-experiments/ordered/_work/
-experiments/_rlib/
+# the R packages of the benchmarks (benchmarks/tools.py)
+benchmarks/_rlib/
 R/ExactCounts/src/*.o
 R/ExactCounts/src/*.so
-# binaries and logs of the development benchmarks
-experiments/bench/rxc_dev/bench_rxc
-experiments/bench/ranks_dev/bench_ranks
-experiments/bench/tails_dev/bench_tails
-experiments/bench/**/*.log
+# logs of the benchmarks
+benchmarks/**/*.log
 # answers to the reviews of the paper (kept local)
 paper/answers*.md
 paper/answers*.pdf
@@ -41,8 +33,6 @@ paper/answers*.pdf
 paper/arxiv/
 # local editor settings
 .vscode/
-# a dev binary of experiments/bench/rxc_dev
-experiments/bench/rxc_dev/bench_rxc_new
 # the review files and the copies of the reviewed PDF (kept local)
 /review.md
 paper/*.review*.pdf

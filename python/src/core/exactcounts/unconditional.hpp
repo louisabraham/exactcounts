@@ -358,7 +358,7 @@ inline std::pair<double, double> golden_max(F& f, double lo, double hi,
 // then golden-section on the brackets of the best 12 grid local maxima (for
 // equal samples and a two-sided test, P is symmetric: these are 6 different
 // ones. With 6, the maximum was missed for some large tables:
-// experiments/bench/unconditional_ablation).
+// benchmarks/unconditional).
 inline double maximize_log_p(Evaluator& f, int n1, int n2, int n,
                              double* argmax = nullptr) {
   const int M = std::max({4 * n, 64,

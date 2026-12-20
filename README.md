@@ -140,27 +140,28 @@ with full enumeration in exact rational arithmetic on small cases.
 
 | Folder | Content |
 |---|---|
-| `core/exactcounts/` | the C++17 library, header-only, one header per family of tests; `core/tests/` |
-| `python/` | Python package `exactcounts` (nanobind) and its tests |
-| `R/ExactCounts/` | R package `ExactCounts` (`.Call`) and its tests |
+| `core/exactcounts/` | the C++17 library, header-only, one header per family of tests; `core/tests/`: its tests |
+| `python/` | the Python package `exactcounts` (nanobind) and its tests |
+| `R/ExactCounts/` | the R package `ExactCounts` (`.Call`) and its tests |
 | `web/` | the same tests in the browser: the core in WebAssembly, and a page to enter data and get the exact p-value of each test (`web/README.md`) |
-| `experiments/bench/` | one benchmark protocol for all tests: correctness against enumeration, time against n, largest n in 1 s and in 10 s |
-| `data/published_tests/` | 10 121 published tests from 1 015 papers (9 396 with their counts), recomputed (CC BY 4.0): a random sample of open-access papers, field audits and targeted searches, with the protocol and the script |
-| `paper/` | the paper; `paper/scripts/make_all.py` writes every figure, table and number |
 | `tools/` | `sync_core.sh` copies `core/exactcounts/` and the shared reference cases into both packages; `make_reference_cases.py` writes these cases |
+| `benchmarks/` | the measurements of the methods paper: the protocol of Section 5 (correctness against enumeration, time against n, largest n in 10 s), and one folder per subject (`benchmarks/README.md`) |
+| `paper/` | the methods paper; `paper/scripts/` has one script per folder of `benchmarks/`, and `make_all.py` writes every figure, table and number |
+| `data/published_tests/` | a dataset of published tests on counts, recomputed with exact p-values (CC BY 4.0) |
 
 ## Reproduce the paper
 
 ```
 pip install -e python matplotlib scipy
-python3 paper/scripts/make_all.py                  # from the stored results, about 15 s
+python3 paper/scripts/make_all.py                  # from the stored results, about 1 min
 cd paper && latexmk -pdf methods.tex
 ```
 
-To run the experiments again: `python3 experiments/bench/correctness.py`
-(30 s), `python3 experiments/bench/frontier.py --jobs 6 --budget 1` and `--budget 10`
-(about 15 min at 1 s, more at 10 s; they need R with ExactMultinom and KSgeneral), and
-`python3 data/published_tests/recompute.py --jobs 6` (about 45 min).
+To run the benchmarks again: `python3 benchmarks/correctness.py`
+(30 s), `python3 benchmarks/frontier.py --jobs 6 --budget 1` and `--budget 10`
+(about 15 min at 1 s, more at 10 s; they need R with ExactMultinom and
+KSgeneral), then the `run.py` of each folder
+of `benchmarks/` (its README gives the time).
 
 ## License
 

@@ -153,7 +153,7 @@ Changes after a review of the library.
   error bound stays below 5% of the requested width (the grids are then
   powers of 2); CvM and AD with `grid >= 1024` run both methods with
   `grid / 16` bins first. Measured (Apple M4 Max, one thread, G = 2048,
-  `experiments/bench/fft_binning`): for Benford's law (k = 9, X²) and p near
+  `benchmarks/binning`): for Benford's law (k = 9, X²) and p near
   0.05, the direct sums are faster up to n = 3e5 (16 times faster at
   n = 1e3), and the FFT is 1.5 times faster at n = 1e6 (2.2 times for p near
   1e-6); for CvM with k = 10, the FFT is faster from n = 5000 (3.7 times at
@@ -223,7 +223,7 @@ Changes after a review of the library.
   maxima for n >= 4096 (by at most 0.0014).
 - Tables with a time limit (`table_rxc`, `table_test(max_seconds > 0)`): new
   certified bounds from the conditional law of the statistic
-  (`rxc_bounds.hpp`; proofs in `experiments/bounds/README.md`). (1) Chernoff
+  (`rxc_bounds.hpp`; proofs in `benchmarks/table_bounds/note/README.md`). (1) Chernoff
   bounds with an upper bound of the conditional moment generating function
   by Young's inequality over the rows (or columns): 1-D convolutions only.
   (2) The same with the exact conditional law: the convolution of the
@@ -341,7 +341,7 @@ p_upper` (`tol = 1e-3`) or until `max_seconds`. k = 9, n = 7683: width
 - R: `multinomial_*` functions are now `gof_*`; `high_mass` and `expectation`
   are `gof_high_mass` and `gof_expectation`.
 - One paper replaces the paper and the two notes; one benchmark protocol
-  (`experiments/bench/`); the dataset is recomputed with the package.
+  (`benchmarks/`); the dataset is recomputed with the package.
 
 ## 0.1.0 (unreleased)
 

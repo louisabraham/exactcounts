@@ -964,7 +964,7 @@ Our optimizer is not perfect. On $100$ larger tables for each $n$, it misses no 
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\input{generated/table_ablation.tex}
+\input{generated/table_unconditional.tex}
 \end{table}
 
 \subsection{Summary: the kind of each result}\label{sec:kindsummary}
@@ -1073,7 +1073,7 @@ The benchmark above has $p$ near $0.5$. Table~\ref{tab:smallp} compares the two 
 \label{tab:smallp}
 \footnotesize
 \setlength{\tabcolsep}{4pt}
-\input{generated/table_smallp.tex}
+\input{generated/table_small_p.tex}
 \end{table}
 
 \section{Software and data}\label{sec:software}
@@ -2168,7 +2168,7 @@ Write $J_c$ and $S_c$ for the count of the first row and its partial score sum a
 
 \subsection{Certified bounds for tables}\label{app:proofs-bounds}
 
-This section proves the bounds for tables of Sections~\ref{sec:chernoff} and~\ref{sec:fourier}. A note in the repository (folder \texttt{experiments/bounds}) bounds the rounding errors of each step; the implementation adds these bounds to the results. Write the table with $r \le c$, margins $n_i$ and $c_j$, total $N$, the law~\eqref{eq:rxc}, and $T = \sum_{ij}g_{ij}(x_{ij})$, where $g_{ij}$ is the term of a cell of $X^2$ or of the probability statistic (the constant $\kappa$ of Section~\ref{sec:chernoff} is included in the $g_{ij}$). Let $t$ be the threshold of the p-value, $p = \Pr(T \ge t)$.
+This section proves the bounds for tables of Sections~\ref{sec:chernoff} and~\ref{sec:fourier}. A note in the repository (folder \texttt{benchmarks/table\_bounds/note}) bounds the rounding errors of each step; the implementation adds these bounds to the results. Write the table with $r \le c$, margins $n_i$ and $c_j$, total $N$, the law~\eqref{eq:rxc}, and $T = \sum_{ij}g_{ij}(x_{ij})$, where $g_{ij}$ is the term of a cell of $X^2$ or of the probability statistic (the constant $\kappa$ of Section~\ref{sec:chernoff} is included in the $g_{ij}$). Let $t$ be the threshold of the p-value, $p = \Pr(T \ge t)$.
 
 \begin{lemma}[Windows]\label{lem:windows}
 Let $[l_{ij}, h_{ij}]$ be any intervals of values, $G$ the set of the tables with $x_{ij} \in [l_{ij}, h_{ij}]$ for every cell, and $\varepsilon_G$ the sum over the cells of the probability of $x_{ij}$ outside $[l_{ij}, h_{ij}]$. Then $\Pr(X \notin G) \le \varepsilon_G$. Each $x_{ij}$ has a hypergeometric law, and its tail beyond a value $x_0$ past the mode is at most $h(x_0)/(1 - q)$, with $h$ the probabilities of the law and $q = h(x_0 + 1)/h(x_0)$.

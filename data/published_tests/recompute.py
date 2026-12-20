@@ -23,7 +23,7 @@ Tools (see README.md): ours = the package exactcounts (pip install -e python);
 existing = R fisher.test, ExactMultinom, wilcox.test or coin (the faster one), KSgeneral, ks.test, and
 SciPy's barnard_exact / boschloo_exact; approximations from SciPy and R dgof.
 R libraries: R_LIBS_USER, or EXACTMULTINOM_LIB and DGOF_LIB (default:
-experiments/_rlib of the repository).
+benchmarks/_rlib of the repository).
 """
 import argparse, csv, glob, hashlib, itertools, json, math, os, re, shutil, statistics, subprocess, sys, time
 
@@ -36,7 +36,7 @@ from scipy import stats
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 import exactcounts as ec  # noqa: E402
-RLIB = os.environ.get("R_LIBS_USER") or os.path.join(REPO, "experiments", "_rlib")
+RLIB = os.environ.get("R_LIBS_USER") or os.path.join(REPO, "benchmarks", "_rlib")
 EM_LIB = os.environ.get("EXACTMULTINOM_LIB", RLIB)
 DGOF_LIB = os.environ.get("DGOF_LIB", RLIB)
 sys.path.insert(0, os.path.join(HERE, "tools"))   # dp.py, maxz.py: two special cases below

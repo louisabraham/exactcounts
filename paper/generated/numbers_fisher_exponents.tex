@@ -1,0 +1,98 @@
+% written by paper/scripts/fisher_exponents.py
+\newcommand{\FeTwoThree}{1.4} % fitted exponent of N of the time of fisher.test, 2 x 3 tables (d = 2), 13 points, standard error 0.05
+\newcommand{\FeTwoThreeNlo}{9\,742} % the same: smallest N of the fit
+\newcommand{\FeTwoThreeNhi}{77\,936} % the same: largest N of the fit
+\newcommand{\FeTwoFour}{1.8} % fitted exponent of N of the time of fisher.test, 2 x 4 tables (d = 3), 17 points, standard error 0.12
+\newcommand{\FeTwoFourNlo}{4\,871} % the same: smallest N of the fit
+\newcommand{\FeTwoFourNhi}{77\,936} % the same: largest N of the fit
+\newcommand{\FeTwoFive}{2.4} % fitted exponent of N of the time of fisher.test, 2 x 5 tables (d = 4), 16 points, standard error 0.15
+\newcommand{\FeTwoFiveNlo}{1\,722} % the same: smallest N of the fit
+\newcommand{\FeTwoFiveNhi}{23\,170} % the same: largest N of the fit
+\newcommand{\FeThreeThree}{2.9} % fitted exponent of N of the time of fisher.test, 3 x 3 tables (d = 4), 16 points, standard error 0.08
+\newcommand{\FeThreeThreeNlo}{256} % the same: smallest N of the fit
+\newcommand{\FeThreeThreeNhi}{3\,444} % the same: largest N of the fit
+\newcommand{\FeTwoSix}{3.2} % fitted exponent of N of the time of fisher.test, 2 x 6 tables (d = 5), 16 points, standard error 0.15
+\newcommand{\FeTwoSixNlo}{431} % the same: smallest N of the fit
+\newcommand{\FeTwoSixNhi}{5\,793} % the same: largest N of the fit
+\newcommand{\FeTwoSeven}{3.1} % fitted exponent of N of the time of fisher.test, 2 x 7 tables (d = 6), 14 points, standard error 0.16
+\newcommand{\FeTwoSevenNlo}{215} % the same: smallest N of the fit
+\newcommand{\FeTwoSevenNhi}{2\,048} % the same: largest N of the fit
+\newcommand{\FeThreeFour}{3.5} % fitted exponent of N of the time of fisher.test, 3 x 4 tables (d = 6), 11 points, standard error 0.19
+\newcommand{\FeThreeFourNlo}{152} % the same: smallest N of the fit
+\newcommand{\FeThreeFourNhi}{861} % the same: largest N of the fit
+\newcommand{\FeTwoEight}{4.0} % fitted exponent of N of the time of fisher.test, 2 x 8 tables (d = 7), 11 points, standard error 0.35
+\newcommand{\FeTwoEightNlo}{181} % the same: smallest N of the fit
+\newcommand{\FeTwoEightNhi}{1\,024} % the same: largest N of the fit
+\newcommand{\FeTwoNine}{5.0} % fitted exponent of N of the time of fisher.test, 2 x 9 tables (d = 8), 9 points, standard error 0.35
+\newcommand{\FeTwoNineNlo}{152} % the same: smallest N of the fit
+\newcommand{\FeTwoNineNhi}{609} % the same: largest N of the fit
+\newcommand{\FeThreeFive}{5.1} % fitted exponent of N of the time of fisher.test, 3 x 5 tables (d = 8), 9 points, standard error 0.42
+\newcommand{\FeThreeFiveNlo}{91} % the same: smallest N of the fit
+\newcommand{\FeThreeFiveNhi}{362} % the same: largest N of the fit
+\newcommand{\FeTwoTen}{5.4} % fitted exponent of N of the time of fisher.test, 2 x 10 tables (d = 9), 7 points, standard error 0.24
+\newcommand{\FeTwoTenNlo}{152} % the same: smallest N of the fit
+\newcommand{\FeTwoTenNhi}{431} % the same: largest N of the fit
+\newcommand{\FeFourFour}{5.6} % fitted exponent of N of the time of fisher.test, 4 x 4 tables (d = 9), 9 points, standard error 0.34
+\newcommand{\FeFourFourNlo}{64} % the same: smallest N of the fit
+\newcommand{\FeFourFourNhi}{256} % the same: largest N of the fit
+\newcommand{\FeThreeSix}{6.7} % fitted exponent of N of the time of fisher.test, 3 x 6 tables (d = 10), 8 points, standard error 0.36
+\newcommand{\FeThreeSixNlo}{76} % the same: smallest N of the fit
+\newcommand{\FeThreeSixNhi}{256} % the same: largest N of the fit
+\newcommand{\FeTwoTwelve}{6.7} % fitted exponent of N of the time of fisher.test, 2 x 12 tables (d = 11), 8 points, standard error 0.36
+\newcommand{\FeTwoTwelveNlo}{128} % the same: smallest N of the fit
+\newcommand{\FeTwoTwelveNhi}{431} % the same: largest N of the fit
+\newcommand{\FeThreeSeven}{6.6} % fitted exponent of N of the time of fisher.test, 3 x 7 tables (d = 12), 7 points, standard error 0.72
+\newcommand{\FeThreeSevenNlo}{76} % the same: smallest N of the fit
+\newcommand{\FeThreeSevenNhi}{215} % the same: largest N of the fit
+\newcommand{\FeFourFive}{5.4} % fitted exponent of N of the time of fisher.test, 4 x 5 tables (d = 12), 7 points, standard error 0.48
+\newcommand{\FeFourFiveNlo}{54} % the same: smallest N of the fit
+\newcommand{\FeFourFiveNhi}{152} % the same: largest N of the fit
+\newcommand{\FeThreeEight}{5.4} % fitted exponent of N of the time of fisher.test, 3 x 8 tables (d = 14), 8 points, standard error 0.26
+\newcommand{\FeThreeEightNlo}{64} % the same: smallest N of the fit
+\newcommand{\FeThreeEightNhi}{215} % the same: largest N of the fit
+\newcommand{\FeTwoSixteen}{6.2} % fitted exponent of N of the time of fisher.test, 2 x 16 tables (d = 15), 6 points, standard error 0.66
+\newcommand{\FeTwoSixteenNlo}{128} % the same: smallest N of the fit
+\newcommand{\FeTwoSixteenNhi}{304} % the same: largest N of the fit
+\newcommand{\FeFourSix}{6.2} % fitted exponent of N of the time of fisher.test, 4 x 6 tables (d = 15), 7 points, standard error 0.64
+\newcommand{\FeFourSixNlo}{54} % the same: smallest N of the fit
+\newcommand{\FeFourSixNhi}{152} % the same: largest N of the fit
+\newcommand{\FeFiveFive}{7.4} % fitted exponent of N of the time of fisher.test, 5 x 5 tables (d = 16), 7 points, standard error 0.42
+\newcommand{\FeFiveFiveNlo}{38} % the same: smallest N of the fit
+\newcommand{\FeFiveFiveNhi}{108} % the same: largest N of the fit
+\newcommand{\FeThreeTen}{6.3} % fitted exponent of N of the time of fisher.test, 3 x 10 tables (d = 18), 6 points, standard error 0.70
+\newcommand{\FeThreeTenNlo}{64} % the same: smallest N of the fit
+\newcommand{\FeThreeTenNhi}{152} % the same: largest N of the fit
+\newcommand{\FeFiveSix}{7.7} % fitted exponent of N of the time of fisher.test, 5 x 6 tables (d = 20), 7 points, standard error 0.24
+\newcommand{\FeFiveSixNlo}{38} % the same: smallest N of the fit
+\newcommand{\FeFiveSixNhi}{108} % the same: largest N of the fit
+\newcommand{\FeSixSix}{7.4} % fitted exponent of N of the time of fisher.test, 6 x 6 tables (d = 25), 5 points, standard error 0.83
+\newcommand{\FeSixSixNlo}{32} % the same: smallest N of the fit
+\newcommand{\FeSixSixNhi}{64} % the same: largest N of the fit
+\newcommand{\FeShapes}{23} % shapes with a fitted exponent of fisher.test
+\newcommand{\FeDlo}{2} % smallest d = (r - 1)(c - 1) of these shapes
+\newcommand{\FeDhi}{25} % largest d of these shapes
+\newcommand{\FeExpLo}{1.4} % smallest fitted exponent
+\newcommand{\FeExpHi}{7.7} % largest fitted exponent
+\newcommand{\FeCellMin}{10} % the line: shapes where fisher.test reaches this mean count per cell, N / rc, in 10 s
+\newcommand{\FeLineShapes}{15} % the line: number of these shapes
+\newcommand{\FeLineDhi}{12} % the line: largest d of these shapes
+\newcommand{\FeLineSlope}{0.59} % the line: least-squares slope of the fitted exponent against d
+\newcommand{\FeLineIntercept}{0.2} % the line: intercept
+\newcommand{\FeLineRsq}{0.97} % the line: R^2
+\newcommand{\FeLineResMax}{0.7} % the line: largest absolute residual
+\newcommand{\FeHalfDGapLo}{0.1} % these shapes: fitted exponent minus d/2, smallest
+\newcommand{\FeHalfDGapHi}{1.7} % the same: largest
+\newcommand{\FeAllRsq}{0.76} % a least-squares line on all the shapes: R^2
+\newcommand{\FeAllResMax}{1.8} % the same: largest absolute residual
+\newcommand{\FeSmallShapes}{8} % shapes where fisher.test stops below 10 counts per cell
+\newcommand{\FeSmallDlo}{12} % these shapes: smallest d
+\newcommand{\FeSmallExpLo}{5.4} % these shapes: smallest fitted exponent
+\newcommand{\FeSmallExpHi}{7.7} % these shapes: largest fitted exponent
+\newcommand{\FeSmallCellsLo}{1.8} % these shapes: N / rc at the largest N of the fit, smallest
+\newcommand{\FeSmallCellsHi}{9.5} % the same: largest
+\newcommand{\FeSmallBelowHalfD}{8} % these shapes: number with a fitted exponent below d/2
+\newcommand{\FeRecheckLo}{1.01} % a stored point timed again during this run: time now / stored time, smallest
+\newcommand{\FeRecheckHi}{1.08} % the same: largest
+\newcommand{\FeRecheckMed}{1.03} % the same: median
+\newcommand{\FeLoadLo}{9} % 1-minute load average at the start of a new point: smallest (16 cores)
+\newcommand{\FeLoadHi}{17} % the same: largest

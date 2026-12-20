@@ -12,8 +12,13 @@ the package (Python `exactcounts` or R `ExactCounts`) with its version.
 - `python/`: the Python package (nanobind bindings in `python/src/ext/`,
   the package in `python/src/exactcounts/`, tests in `python/tests/`).
 - `R/ExactCounts/`: the R package (roxygen2, testthat).
+- `web/`: the web page (the core in WebAssembly).
 - `tools/sync_core.sh`: copies the headers, and the reference cases that both
   packages test, into the two packages.
+- `benchmarks/`: the measurements of the methods paper, one folder per subject
+  (`benchmarks/README.md`).
+- `paper/`: the papers; `paper/scripts/` has one script per folder of
+  `benchmarks/`.
 
 ## After a change
 

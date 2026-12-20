@@ -1,0 +1,54 @@
+% written by paper/scripts/small_p.py
+\newcommand{\SpOutMin}{3 \times 10^{7}} % math: benchmark at small p: fewest outcomes of a full enumeration (21 cases)
+\newcommand{\SpOutMax}{2 \times 10^{8}} % math: benchmark at small p: most outcomes of a full enumeration
+\newcommand{\SpOursErrMult}{3 \times 10^{-15}} % math: multinomial tests (k = 3 to 6, p near 0.05, 1e-8, 1e-20): largest relative error of our tool
+\newcommand{\SpOursErrTab}{4 \times 10^{-13}} % math: tables (2 x 4, 3 x 3, 3 x 4, same p): largest relative error of our tool
+\newcommand{\SpFisherErr}{4 \times 10^{-11}} % math: the same tables: largest relative error of fisher.test
+\newcommand{\SpEmErrFive}{2 \times 10^{-10}} % math: multinomial tests, p near 0.05: largest relative error of ExactMultinom
+\newcommand{\SpEmErrEightLo}{9 \times 10^{-6}} % math: multinomial tests, p near 1e-8: smallest relative error of ExactMultinom
+\newcommand{\SpEmErrEightHi}{10^{-3}} % math: multinomial tests, p near 1e-8: largest relative error of ExactMultinom
+\newcommand{\SpEmAbsLo}{4 \times 10^{-14}} % math: multinomial tests, all 12 cases: smallest absolute error of ExactMultinom
+\newcommand{\SpEmAbsHi}{10^{-11}} % math: multinomial tests, all 12 cases: largest absolute error of ExactMultinom
+\newcommand{\SpEmTwentyNeg}{2} % text: multinomial tests, p near 1e-20: cases (of 4) where ExactMultinom returns a negative value
+\newcommand{\SpEmTwentyMin}{-2 \times 10^{-13}} % math: the same: smallest value returned by ExactMultinom
+\newcommand{\SpEmTwentyMax}{10^{-11}} % math: the same: largest value returned by ExactMultinom (the exact p-values are 8e-21 to 7e-20)
+\newcommand{\SpOursGrowLo}{3} % text: time of our tool at p near 1e-20 / time at p near 0.05: smallest over the 7 shapes
+\newcommand{\SpOursGrowHi}{25} % text: the same: largest
+\newcommand{\SpExGrowLo}{6} % text: time of the existing tool at p near 1e-20 / time at p near 0.05: smallest over the 7 shapes
+\newcommand{\SpExGrowHi}{47} % text: the same: largest
+\newcommand{\SpLogGrow}{15} % text: log(1/p) at p = 1e-20 / log(1/p) at p = 0.05
+\newcommand{\SpSpeedLo}{2} % text: p near 1e-20: time of the existing tool / time of our tool, smallest over the 7 shapes
+\newcommand{\SpSpeedHi}{25} % text: the same: largest
+\newcommand{\SpLoadLo}{12} % text: 1-minute load average of the machine (16 cores) during the timing, smallest reading
+\newcommand{\SpLoadHi}{15} % text: the same: largest reading
+\newcommand{\SpTargetFactor}{8} % text: each p-value of the benchmark at small p is within this factor of its target
+\newcommand{\SpSweepCases}{763} % text: correctness sweep (k = 2 to 8; chisq, llr, prob): cases
+\newcommand{\SpSweepErr}{1.3 \times 10^{-13}} % math: correctness sweep: largest relative error of our multinomial test
+\newcommand{\SpSweepMinP}{8.5 \times 10^{-305}} % math: correctness sweep: smallest p-value
+\newcommand{\SpSweepBelow}{82} % text: correctness sweep: cases with p below 1e-200
+\newcommand{\SpSweepOutMax}{3 \times 10^{6}} % math: correctness sweep: most outcomes of a full enumeration
+\newcommand{\SpSweepTieCases}{10} % text: correctness sweep: cases with an outcome inside the tie tolerance (the reference uses the tie rule of the tool)
+\newcommand{\SpGofDiffMax}{3 \times 10^{-7}} % math: stored benchmark, gof: largest |p_ours - p_existing|
+\newcommand{\SpGofGroups}{11} % text: stored benchmark, gof: (shape, n) with a difference above 1e-9 for some seed
+\newcommand{\SpGofCommon}{11} % text: stored benchmark, gof: of these, the ones where the 3 seeds give the same relative error factor
+\newcommand{\SpTtwoDiffMax}{4 \times 10^{-7}} % math: stored benchmark, t2k: largest |p_ours - p_existing|
+\newcommand{\SpTtwoGroups}{15} % text: stored benchmark, t2k: (shape, n) with a difference above 1e-9 for some seed
+\newcommand{\SpTtwoCommon}{8} % text: stored benchmark, t2k: of these, the ones where the 3 seeds give the same relative error factor
+\newcommand{\SpRxcDiffMax}{8 \times 10^{-8}} % math: stored benchmark, rxc: largest |p_ours - p_existing|
+\newcommand{\SpRxcGroups}{1} % text: stored benchmark, rxc: (shape, n) with a difference above 1e-9 for some seed
+\newcommand{\SpRxcCommon}{0} % text: stored benchmark, rxc: of these, the ones where the 3 seeds give the same relative error factor
+\newcommand{\SpTabWideCases}{15} % text: stored benchmark, tables, (shape, n) with no common factor: cases with |p_existing - p_ours| / p_ours > 5e-8
+\newcommand{\SpTabWideLarger}{15} % text: of these, the cases where fisher.test gives the larger p-value
+\newcommand{\SpTabWideMax}{10^{-6}} % math: of these, the largest (p_existing - p_ours) / p_ours
+\newcommand{\SpGofExactCases}{7} % text: gof, k = 3, n = 2^17, 2^18 (and 2^21 if computed): benchmark cases with an exact p-value
+\newcommand{\SpGofExactOurs}{10^{-15}} % math: these cases: largest relative error of our tool
+\newcommand{\SpGofExactEmLo}{2 \times 10^{-9}} % math: these cases: smallest relative error of ExactMultinom
+\newcommand{\SpGofExactEmHi}{9 \times 10^{-7}} % math: these cases: largest relative error of ExactMultinom
+\newcommand{\SpGofDeltaSeventeen}{1.4 \times 10^{-8}} % math: gof k = 3, n = 2^17: (p_exact - p_ExactMultinom) / (1 - p_exact), mean of the 3 seeds
+\newcommand{\SpGofBigErrOurs}{10^{-15}} % math: gof k = 3, n = 2^21, seed 2: relative error of our tool
+\newcommand{\SpGofBigErrEm}{9 \times 10^{-7}} % math: the same: relative error of ExactMultinom
+\newcommand{\SpTtwoSmallN}{16\,384} % text: the only small case family (2 x 3 tables) with a difference above 1e-9: N
+\newcommand{\SpTtwoSmallErrOurs}{7 \times 10^{-16}} % math: 2 x 3 tables, N = 16384, seeds 0 to 2: largest relative error of our tool (full enumeration)
+\newcommand{\SpTtwoSmallErrFisher}{9 \times 10^{-9}} % math: the same: smallest relative error of fisher.test
+\newcommand{\SpGofSmallMax}{3 \times 10^{-11}} % math: gof, small cases (k = 3 to 6, enumeration possible): largest difference of the two tools
+\newcommand{\SpRxcSmallMax}{6 \times 10^{-12}} % math: 3 x 3 and 3 x 4 tables, small cases: largest difference of the two tools

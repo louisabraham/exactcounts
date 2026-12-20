@@ -1,0 +1,185 @@
+% written by paper/scripts/tables_mitm.py
+\newcommand{\RtRatioFourProbLo}{0.62} % 2 x 4, prob: time of the bypass / time of meet in the middle, smallest over p near 0.5, 1e-3, 1e-8 and N >= 4096
+\newcommand{\RtRatioFourProbHi}{2.2} % the same, largest
+\newcommand{\RtNmaxFourProb}{8\,388\,608} % 2 x 4, prob: largest N measured (all 3 cases, both methods)
+\newcommand{\RtRatioFourChisqLo}{0.76} % 2 x 4, chisq: time of the bypass / time of meet in the middle, smallest over p near 0.5, 1e-3, 1e-8 and N >= 4096
+\newcommand{\RtRatioFourChisqHi}{2.2} % the same, largest
+\newcommand{\RtNmaxFourChisq}{8\,388\,608} % 2 x 4, chisq: largest N measured (all 3 cases, both methods)
+\newcommand{\RtExpTimeBypassFourLo}{1.00} % 2 x 4: fitted exponent of N of the t of bypass (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBypassFourHi}{1.15} % the same, largest
+\newcommand{\RtExpWorkBypassFourLo}{1.00} % 2 x 4: fitted exponent of N of the work of bypass (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpWorkBypassFourHi}{1.18} % the same, largest
+\newcommand{\RtExpTimeMitmFourLo}{1.09} % 2 x 4: fitted exponent of N of the t of mitm (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeMitmFourHi}{1.24} % the same, largest
+\newcommand{\RtExpWorkMitmFourLo}{1.02} % 2 x 4: fitted exponent of N of the work of mitm (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpWorkMitmFourHi}{1.39} % the same, largest
+\newcommand{\RtRatioFiveProbLo}{4.8} % 2 x 5, prob: time of the bypass / time of meet in the middle, smallest over p near 0.5, 1e-3, 1e-8 and N >= 4096
+\newcommand{\RtRatioFiveProbHi}{8.3} % the same, largest
+\newcommand{\RtNmaxFiveProb}{262\,144} % 2 x 5, prob: largest N measured (all 3 cases, both methods)
+\newcommand{\RtRatioFiveChisqLo}{7} % 2 x 5, chisq: time of the bypass / time of meet in the middle, smallest over p near 0.5, 1e-3, 1e-8 and N >= 4096
+\newcommand{\RtRatioFiveChisqHi}{11} % the same, largest
+\newcommand{\RtNmaxFiveChisq}{262\,144} % 2 x 5, chisq: largest N measured (all 3 cases, both methods)
+\newcommand{\RtExpTimeBypassFiveLo}{1.44} % 2 x 5: fitted exponent of N of the t of bypass (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBypassFiveHi}{1.49} % the same, largest
+\newcommand{\RtExpWorkBypassFiveLo}{1.44} % 2 x 5: fitted exponent of N of the work of bypass (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpWorkBypassFiveHi}{1.49} % the same, largest
+\newcommand{\RtExpTimeMitmFiveLo}{1.51} % 2 x 5: fitted exponent of N of the t of mitm (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeMitmFiveHi}{1.59} % the same, largest
+\newcommand{\RtExpWorkMitmFiveLo}{1.44} % 2 x 5: fitted exponent of N of the work of mitm (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpWorkMitmFiveHi}{1.50} % the same, largest
+\newcommand{\RtBypassFasterFourN}{16\,384} % 2 x 4, p near 1e-3 or 1e-8: the bypass is faster in the 3 cases from this N on (smallest over the statistics and the levels; never at p near 0.5)
+\newcommand{\RtBypassGainFour}{1.6} % 2 x 4: largest factor by which the bypass is faster
+\newcommand{\RtMitmGainFour}{2.6} % 2 x 4: largest factor by which meet in the middle is faster
+\newcommand{\RtMitmFasterFiveFromN}{64} % 2 x 5: meet in the middle is faster in all the cases from this N on (all the N measured)
+\newcommand{\RtMemStopFourN}{8\,388\,608} % 2 x 4, X^2: smallest N where meet in the middle stops at its memory limit
+\newcommand{\RtMemStopFourBypassSec}{7} % the same N: time of the bypass, which gives the exact p (s, largest over the cases)
+\newcommand{\RtMemStopFiveN}{65\,536} % 2 x 5, X^2: smallest N where meet in the middle stops at its memory limit
+\newcommand{\RtMemStopFiveBypassSec}{21} % the same N: time of the bypass, which gives the exact p (s, largest over the cases)
+\newcommand{\RtAgreeN}{32\,768} % the two methods agree within 1e-9 (relative) up to this N, all the pairs
+\newcommand{\RtAgreeMaxAbove}{2.2 \times 10^{-8}} % largest relative difference above this N (2 x 4, probability)
+\newcommand{\RtAgreeChisqMax}{1.2 \times 10^{-8}} % largest relative difference for X^2, all N
+\newcommand{\RtNoLowerTimeTwoSixLo}{27} % 2x6: time without the lower bound / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTimeTwoSixHi}{72} % the same, largest
+\newcommand{\RtNoLowerTransTwoSixLo}{71} % 2x6: trans without the lower bound / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTransTwoSixHi}{1326} % the same, largest
+\newcommand{\RtNoLowerEntriesTwoSixLo}{24} % 2x6: entries without the lower bound / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerEntriesTwoSixHi}{34} % the same, largest
+\newcommand{\RtNoLowerNodesTwoSixLo}{8.1} % 2x6: nodes without the lower bound / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerNodesTwoSixHi}{35} % the same, largest
+\newcommand{\RtNoLowerNmaxTwoSixLo}{8} % 2x6: largest N ended with both bounds / without the lower bound, smallest over the statistics and levels
+\newcommand{\RtNoLowerNmaxTwoSixHi}{8} % the same, largest
+\newcommand{\RtNeitherTimeTwoSixLo}{27} % 2x6: time without the lower bound (and without the upper bound) / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTimeTwoSixHi}{73} % the same, largest
+\newcommand{\RtNeitherTransTwoSixLo}{71} % 2x6: trans without the lower bound (and without the upper bound) / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTransTwoSixHi}{1326} % the same, largest
+\newcommand{\RtNeitherEntriesTwoSixLo}{24} % 2x6: entries without the lower bound (and without the upper bound) / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherEntriesTwoSixHi}{34} % the same, largest
+\newcommand{\RtNeitherNodesTwoSixLo}{8.1} % 2x6: nodes without the lower bound (and without the upper bound) / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherNodesTwoSixHi}{35} % the same, largest
+\newcommand{\RtNeitherNmaxTwoSixLo}{8} % 2x6: largest N ended with both bounds / without any bound, smallest over the statistics and levels
+\newcommand{\RtNeitherNmaxTwoSixHi}{8} % the same, largest
+\newcommand{\RtExpTimeBothTwoSixLo}{1.55} % 2x6, both bounds: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBothTwoSixHi}{1.57} % the same, largest
+\newcommand{\RtExpTransBothTwoSixLo}{1.00} % 2x6, both bounds: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransBothTwoSixHi}{1.01} % the same, largest
+\newcommand{\RtExpEntriesBothTwoSixLo}{1.50} % 2x6, both bounds: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesBothTwoSixHi}{1.51} % the same, largest
+\newcommand{\RtExpTimeNoLowerTwoSixLo}{2.02} % 2x6, no lower bound: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeNoLowerTwoSixHi}{2.09} % the same, largest
+\newcommand{\RtExpTransNoLowerTwoSixLo}{1.99} % 2x6, no lower bound: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransNoLowerTwoSixHi}{2.00} % the same, largest
+\newcommand{\RtExpEntriesNoLowerTwoSixLo}{1.90} % 2x6, no lower bound: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesNoLowerTwoSixHi}{2.00} % the same, largest
+\newcommand{\RtNoLowerTimeThreeFourLo}{7.1} % 3x4: time without the lower bound / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTimeThreeFourHi}{384} % the same, largest
+\newcommand{\RtNoLowerTransThreeFourLo}{22} % 3x4: trans without the lower bound / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTransThreeFourHi}{1507} % the same, largest
+\newcommand{\RtNoLowerEntriesThreeFourLo}{1} % 3x4: entries without the lower bound / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerEntriesThreeFourHi}{5.9} % the same, largest
+\newcommand{\RtNoLowerNodesThreeFourLo}{3} % 3x4: nodes without the lower bound / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerNodesThreeFourHi}{22} % the same, largest
+\newcommand{\RtNoLowerNmaxThreeFourLo}{4} % 3x4: largest N ended with both bounds / without the lower bound, smallest over the statistics and levels
+\newcommand{\RtNoLowerNmaxThreeFourHi}{32} % the same, largest
+\newcommand{\RtNeitherTimeThreeFourLo}{7.1} % 3x4: time without the lower bound (and without the upper bound) / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTimeThreeFourHi}{387} % the same, largest
+\newcommand{\RtNeitherTransThreeFourLo}{22} % 3x4: trans without the lower bound (and without the upper bound) / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTransThreeFourHi}{1507} % the same, largest
+\newcommand{\RtNeitherEntriesThreeFourLo}{1} % 3x4: entries without the lower bound (and without the upper bound) / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherEntriesThreeFourHi}{5.9} % the same, largest
+\newcommand{\RtNeitherNodesThreeFourLo}{3} % 3x4: nodes without the lower bound (and without the upper bound) / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherNodesThreeFourHi}{22} % the same, largest
+\newcommand{\RtNeitherNmaxThreeFourLo}{4} % 3x4: largest N ended with both bounds / without any bound, smallest over the statistics and levels
+\newcommand{\RtNeitherNmaxThreeFourHi}{32} % the same, largest
+\newcommand{\RtExpTimeBothThreeFourLo}{1.95} % 3x4, both bounds: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBothThreeFourHi}{2.24} % the same, largest
+\newcommand{\RtExpTransBothThreeFourLo}{1.86} % 3x4, both bounds: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransBothThreeFourHi}{2.01} % the same, largest
+\newcommand{\RtExpEntriesBothThreeFourLo}{1.90} % 3x4, both bounds: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesBothThreeFourHi}{2.05} % the same, largest
+\newcommand{\RtExpTimeNoLowerThreeFourLo}{3.83} % 3x4, no lower bound: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeNoLowerThreeFourHi}{3.98} % the same, largest
+\newcommand{\RtExpTransNoLowerThreeFourLo}{3.86} % 3x4, no lower bound: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransNoLowerThreeFourHi}{3.87} % the same, largest
+\newcommand{\RtExpEntriesNoLowerThreeFourLo}{1.79} % 3x4, no lower bound: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesNoLowerThreeFourHi}{3.42} % the same, largest
+\newcommand{\RtNoLowerTimeThreeSixLo}{2.1} % 3x6: time without the lower bound / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTimeThreeSixHi}{9} % the same, largest
+\newcommand{\RtNoLowerTransThreeSixLo}{3.6} % 3x6: trans without the lower bound / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTransThreeSixHi}{76} % the same, largest
+\newcommand{\RtNoLowerEntriesThreeSixLo}{1.3} % 3x6: entries without the lower bound / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerEntriesThreeSixHi}{8.4} % the same, largest
+\newcommand{\RtNoLowerNodesThreeSixLo}{1.7} % 3x6: nodes without the lower bound / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerNodesThreeSixHi}{7} % the same, largest
+\newcommand{\RtNoLowerNmaxThreeSixLo}{1} % 3x6: largest N ended with both bounds / without the lower bound, smallest over the statistics and levels
+\newcommand{\RtNoLowerNmaxThreeSixHi}{2} % the same, largest
+\newcommand{\RtNeitherTimeThreeSixLo}{2.1} % 3x6: time without the lower bound (and without the upper bound) / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTimeThreeSixHi}{9.1} % the same, largest
+\newcommand{\RtNeitherTransThreeSixLo}{3.6} % 3x6: trans without the lower bound (and without the upper bound) / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTransThreeSixHi}{76} % the same, largest
+\newcommand{\RtNeitherEntriesThreeSixLo}{1.3} % 3x6: entries without the lower bound (and without the upper bound) / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherEntriesThreeSixHi}{8.4} % the same, largest
+\newcommand{\RtNeitherNodesThreeSixLo}{1.7} % 3x6: nodes without the lower bound (and without the upper bound) / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherNodesThreeSixHi}{7} % the same, largest
+\newcommand{\RtNeitherNmaxThreeSixLo}{1} % 3x6: largest N ended with both bounds / without any bound, smallest over the statistics and levels
+\newcommand{\RtNeitherNmaxThreeSixHi}{2} % the same, largest
+\newcommand{\RtExpTimeBothThreeSixLo}{3.22} % 3x6, both bounds: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBothThreeSixHi}{4.77} % the same, largest
+\newcommand{\RtExpTransBothThreeSixLo}{2.03} % 3x6, both bounds: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransBothThreeSixHi}{2.55} % the same, largest
+\newcommand{\RtExpEntriesBothThreeSixLo}{3.30} % 3x6, both bounds: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesBothThreeSixHi}{4.86} % the same, largest
+\newcommand{\RtExpTimeNoLowerThreeSixLo}{4.06} % 3x6, no lower bound: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeNoLowerThreeSixHi}{6.65} % the same, largest
+\newcommand{\RtExpTransNoLowerThreeSixLo}{3.75} % 3x6, no lower bound: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransNoLowerThreeSixHi}{3.81} % the same, largest
+\newcommand{\RtExpEntriesNoLowerThreeSixLo}{4.16} % 3x6, no lower bound: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesNoLowerThreeSixHi}{6.75} % the same, largest
+\newcommand{\RtNoLowerTimeFourFourLo}{3.8} % 4x4: time without the lower bound / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTimeFourFourHi}{72} % the same, largest
+\newcommand{\RtNoLowerTransFourFourLo}{11} % 4x4: trans without the lower bound / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerTransFourFourHi}{278} % the same, largest
+\newcommand{\RtNoLowerEntriesFourFourLo}{1} % 4x4: entries without the lower bound / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerEntriesFourFourHi}{1.2} % the same, largest
+\newcommand{\RtNoLowerNodesFourFourLo}{1.9} % 4x4: nodes without the lower bound / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNoLowerNodesFourFourHi}{6.9} % the same, largest
+\newcommand{\RtNoLowerNmaxFourFourLo}{2} % 4x4: largest N ended with both bounds / without the lower bound, smallest over the statistics and levels
+\newcommand{\RtNoLowerNmaxFourFourHi}{4} % the same, largest
+\newcommand{\RtNeitherTimeFourFourLo}{3.8} % 4x4: time without the lower bound (and without the upper bound) / time with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTimeFourFourHi}{73} % the same, largest
+\newcommand{\RtNeitherTransFourFourLo}{11} % 4x4: trans without the lower bound (and without the upper bound) / trans with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherTransFourFourHi}{278} % the same, largest
+\newcommand{\RtNeitherEntriesFourFourLo}{1} % 4x4: entries without the lower bound (and without the upper bound) / entries with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherEntriesFourFourHi}{1.2} % the same, largest
+\newcommand{\RtNeitherNodesFourFourLo}{1.9} % 4x4: nodes without the lower bound (and without the upper bound) / nodes with both bounds, smallest over the statistics and p near 0.5, 1e-3
+\newcommand{\RtNeitherNodesFourFourHi}{6.9} % the same, largest
+\newcommand{\RtNeitherNmaxFourFourLo}{2} % 4x4: largest N ended with both bounds / without any bound, smallest over the statistics and levels
+\newcommand{\RtNeitherNmaxFourFourHi}{4} % the same, largest
+\newcommand{\RtExpTimeBothFourFourLo}{3.43} % 4x4, both bounds: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeBothFourFourHi}{3.90} % the same, largest
+\newcommand{\RtExpTransBothFourFourLo}{3.12} % 4x4, both bounds: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransBothFourFourHi}{3.44} % the same, largest
+\newcommand{\RtExpEntriesBothFourFourLo}{3.15} % 4x4, both bounds: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesBothFourFourHi}{3.83} % the same, largest
+\newcommand{\RtExpTimeNoLowerFourFourLo}{5.07} % 4x4, no lower bound: fitted exponent of N of the t (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTimeNoLowerFourFourHi}{5.59} % the same, largest
+\newcommand{\RtExpTransNoLowerFourFourLo}{5.56} % 4x4, no lower bound: fitted exponent of N of the trans (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpTransNoLowerFourFourHi}{5.56} % the same, largest
+\newcommand{\RtExpEntriesNoLowerFourFourLo}{2.21} % 4x4, no lower bound: fitted exponent of N of the entries (last 4 points), smallest over the statistics and levels
+\newcommand{\RtExpEntriesNoLowerFourFourHi}{3.54} % the same, largest
+\newcommand{\RtNoLowerTimeLo}{2.1} % all shapes: time without the lower bound / with both, smallest
+\newcommand{\RtNoLowerTimeHi}{384} % the same, largest
+\newcommand{\RtNoUpperTimeLo}{0.98} % all shapes, p near 0.5 and 1e-3: time without the upper bound / with both, smallest
+\newcommand{\RtNoUpperTimeHi}{1.02} % the same, largest
+\newcommand{\RtNoUpperCountChange}{1.9 \times 10^{-4}} % the same: largest relative change of the entries, nodes or transitions (0: the upper bound drops nothing)
+\newcommand{\RtNoUpperSmallPWorkHi}{1.00} % 2 x 6 and 3 x 4, p near 1e-8 and 1e-30: operations without the upper bound / with both, largest
+\newcommand{\RtNoUpperSmallPTimeHi}{1.01} % the same: time, largest
+\newcommand{\RtNoUpperCalls}{462} % calls with and without the upper bound on the same case (all shapes, levels, N)
+\newcommand{\RtNoUpperChanged}{40} % of these, the calls where a count (operations, entries, nodes, transitions) changes
+\newcommand{\RtNoUpperWorkMax}{1.15} % largest ratio of the operations, without / with the upper bound, one call
+\newcommand{\RtNoUpperEntriesMax}{1.17} % the same for the list entries
+\newcommand{\RtBoundsAgreeMax}{3.3 \times 10^{-12}} % largest relative difference of p between a setting and both bounds
+\newcommand{\RtWideUbCases}{474} % wide check: cases where both settings end, with a time above 2 ms
+\newcommand{\RtWideUbShapes}{11} % wide check: shapes
+\newcommand{\RtWideUbRatioLo}{0.94} % wide check: time without the upper bound / with it, smallest
+\newcommand{\RtWideUbRatioHi}{1.07} % the same, largest
+\newcommand{\RtWideUbRatioMed}{1.00} % the same, median

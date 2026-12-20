@@ -38,7 +38,7 @@
 // P + lb >= T_obs - tau: all its completions are in the tail, and its mass
 // goes to the p-value. (An upper bound of the rest, to drop the pasts with no
 // completion in the tail, made no measurable difference, and was removed in
-// December 2026: experiments/bench/review5_tables.)
+// December 2026: benchmarks/tables_mitm.)
 //
 // Discovery. From the root, stage by stage, each node u gets the range
 // [pmin, pmax] of its past values that are not resolved. The columns of u
@@ -365,7 +365,7 @@ inline double search_seconds(double max_seconds, double log_bound) {
   return max_seconds;
 }
 
-// Knobs for the tests and the benchmarks only (core/tests, experiments); the
+// Knobs for the tests and the benchmarks only (core/tests, benchmarks); the
 // bindings do not change them.
 // The closed form of the last two columns is used when c <= close2_max_c.
 inline int close2_max_c = 3;
@@ -374,7 +374,7 @@ inline int close2_max_c = 3;
 inline int run_option = 0;
 // Lower bound of the rest of T that resolves a past (Net::node): 0 = lb (the
 // default), 1 = no lb (no early accept; for the measurements of
-// experiments/bench/review5_tables, where 2 and 3 were the upper bound, now
+// benchmarks/tables_mitm, where 2 and 3 were the upper bound, now
 // removed: 2 = 0, 3 = 1). The p-value does not change, only the cost.
 inline int bounds_option = 0;
 // The search stops ("memory limit") when it has more transitions (24 bytes each;
