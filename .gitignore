@@ -36,3 +36,6 @@ experiments/bench/**/*.log
 # answers to the reviews of the paper (kept local)
 paper/answers*.md
 paper/answers*.pdf
+
+# arXiv source and tarball (paper/scripts/make_arxiv.py)
+paper/arxiv/

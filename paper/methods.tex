@@ -4,9 +4,8 @@
 \input{preamble}
 
 \title{Fast exact p-values for tests on counts}
-% TODO: confirm the author list.
-\author{Louis Abraham}
-\date{Draft, \today}
+\author{Louis Abraham\\ \small\texttt{louis.abraham@yahoo.fr}}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -18,7 +17,7 @@ For multinomial tests with $k$ categories, the best existing exact method costs 
 For contingency tables with $N$ observations, the existing exact tool, R's \texttt{fisher.test}, has no proved cost; its measured time grows as $N^{\FeTwoThree}$ for $2 \times 3$ tables and $N^{\FeFourFour}$ for $4 \times 4$ tables. Our cost is $O(N^{1/2})$ for $2 \times 3$ tables, and $O(N^{(r-1)\lceil c/2\rceil/2}\log N)$ for $X^2$ on $r \times c$ tables with $r \le c$ and $c \ge 4$: $O(N^3\log N)$ for $4 \times 4$ tables.
 For ordered categories, we reduce the cost of the Kolmogorov--Smirnov test from $O(n^2\log n)$ to $O(kn)$, and we give numerically exact p-values or certified bounds for the Cram\'er--von Mises, Anderson--Darling and Watson tests.
 For the Mann--Whitney test with ties, a numerically exact p-value costs $O(N^3)$, against $O(N^4)$ for the existing exact tools. For Barnard's and Boschloo's tests, one value of the unknown parameter costs $O(n)$, against $O(n^2)$.
-We provide an implementation, \texttt{exactcounts}, for Python, R and the web browser. It is faster than the existing exact tools for every test and shape of our benchmark.
+We provide an implementation, \texttt{exactcounts}: a C++ library with bindings for Python and R, which also runs in the web browser. It is faster than the existing exact tools for every test and shape of our benchmark.
 \end{abstract}
 
 \section{Introduction}\label{sec:intro}
@@ -1019,9 +1018,6 @@ The existing exact tools are the following.
   \item \emph{Cases.} A case is a test, a shape ($k$ categories, or $r \times c$) and a size $n$. The null law has $\pi_c \propto 1 + c/k$ (multinomial tests, KS on multinomial counts), or the rows have equal totals and these column probabilities (tables, KS on $2 \times k$ tables, Mann--Whitney). Of 9 draws under the null, we keep the one with the median statistic, so that $p$ is near $0.5$: a typical test, not an extreme one. Each point of a curve is the median over 3 such cases, and every tool gets the same cases.
   \item \emph{Time.} One call runs in its own process and is stopped after $10$~s. If a call takes more than $0.5$~s, its time is the result; otherwise the call is repeated until the repeats take $0.2$~s, and the result is the median of 3 such means. R tools are timed inside R, so the start of R is not counted, but its call overhead is. One thread on an Apple M4 Max; six runs at the same time.
   \item \emph{Checks of the protocol.} We timed again \PcPoints{} points of multinomial tests and tables, with times from $1$~ms to $5$~s, with one run at a time; other jobs ran on the machine (load \PcLoadLo{} to \PcLoadHi{} on $16$ cores). The times are \PcRatioLo{} to \PcRatioHi{} times the stored times (median \PcRatioMed). For these points, the first call in a new process, after the import or \texttt{library()}, takes \PcColdOursLo{} to \PcColdOursHi{} times the time of the protocol for our implementation, and \PcColdExistingLo{} to \PcColdExistingHi{} times for the existing tools.
-% Before the change of the k = 3 set-up in the library, the first call of the multinomial test with k = 3
-% at n = \PcGofThreeN took \PcGofThreeFirstMs ms against \PcGofThreeProtMs ms: rerun
-% experiments/bench/section3_numbers/run.py --part 4 after that change, then paper/scripts/section3_numbers.py.
 \end{itemize}
 Table~\ref{tab:correct} compares our tests with full enumeration in exact rational arithmetic, on random small cases. The largest error is below $\CorrectMaxErr$, and the bounds of the Cram\'er--von Mises test always contain the exact value.
 On the larger cases of the benchmark, where enumeration is not possible, we compare with the existing tools (Section~\ref{sec:frontier}).
@@ -1700,7 +1696,7 @@ If $z_i = 0$, then $\Delta g_j(z_j - 1) \le \Delta g_i(0)$ gives $z_j \le 1 + c_
 If $z_i = c_i$, then $\Delta g_i(c_i - 1) \le \Delta g_j(z_j)$ gives $c_j - z_j \le 1 + c_j/c_i$, so $C_c - M \le c + C_c/c_c$.
 
 Otherwise, $\min(M, C_c - M) \le c + C_c/c_c$.
-The values of $x_c$ are in $[\max(0, M - C_{c-1}), \min(c_c, M)]$, whose length is at most $\min(M, C_c - M)$.
+The values of $x_c$ are in the interval $[\max(0, M - C_{c-1}), \min(c_c, M)]$. Its length is at most $\min(M, C_c - M)$.
 \end{proof}
 
 \begin{lemma}[Radius, law (H)]\label{lem:hradius}
@@ -2472,6 +2468,7 @@ For meet in the middle for tables, we counted the operations of our implementati
 \caption{Largest $n$ with a p-value in less than $10$~s, typical observation ($p$ near $0.5$), one thread. $\geq 2^{23}$: the search stopped at $n = 2^{23} = 8\,388\,608$. Ratio: ours over existing. Marks: the search of the existing tool stopped at the next $n$ because of an error of the tool, not because of the time limit; then the ratio does not measure the speed. a: \texttt{fisher.test}, FEXACT error 501 (the key of the hash table is too large) with every workspace up to $2 \times 10^9$. b: \texttt{fisher.test}, integer overflow in at least one of the three cases. c: \texttt{ExactMultinom} returns an error at $n = 16$ (the exact method ``is not suited for this many outcomes''); ``none'': no $n$.}
 \label{tab:frontier}
 \footnotesize
+\renewcommand{\arraystretch}{0.94}
 \IfFileExists{generated/table_frontier.tex}{\input{generated/table_frontier.tex}}{\tbd{table}}
 \end{table}
 
