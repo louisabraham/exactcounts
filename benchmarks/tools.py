@@ -107,10 +107,13 @@ def _ours(family, case):
     import exactcounts as ec
     if family == "gof":
         r = ec.multinomial_test(case["x"], case["p"], "chisq", max_seconds=None)
-    elif family == "t2k":
-        r = ec.table_test([case["x"], case["y"]], "prob", max_seconds=None)
-    elif family == "rxc":
-        r = ec.table_test(case["table"], "prob", max_seconds=None)
+    elif family in ("t2k", "rxc"):
+        # the memory budgets of the search of tables (about 2 GB) are raised to about
+        # 8 GB, so that the time is the limit (paper, Section 5.1)
+        from exactcounts import _core
+        _core._set_table_budgets(1.2e8, 2e9, 1.2e8)
+        t = [case["x"], case["y"]] if family == "t2k" else case["table"]
+        r = ec.table_test(t, "prob", max_seconds=None)
     elif family == "ranks":
         # the memory budget of the dynamic programming (default 1 GB) is raised, so
         # that the time is the limit, as for the other tools (paper, Section 5.1)

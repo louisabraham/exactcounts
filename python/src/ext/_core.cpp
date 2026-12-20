@@ -111,6 +111,13 @@ NB_MODULE(_core, m) {
   m.def("table_rxc", [](const ITable &t, const std::string &stat, int threads, double max_seconds) {
     return to_dict(run([&] { return ec::table_rxc(t, stat, threads, max_seconds); }));
   });
+  // Benchmarks only (not public): the memory budgets of the search of tables
+  // (transitions, bytes of the nodes, entries of the lists; defaults 3e7, 5e8, 3e7).
+  m.def("_set_table_budgets", [](double transitions, double node_bytes, double entries) {
+    ec::detail_rxc::max_transitions = (size_t)transitions;
+    ec::detail_rxc::kMaxNodeBytes = node_bytes;
+    ec::detail_rxc::kMaxEntries = entries;
+  });
   m.def("rank_sum_ties", [](const IVec &x, const IVec &y, const std::string &alt, double max_seconds,
                             double max_memory_gb) {
     return to_dict(run([&] { return ec::rank_sum_ties(x, y, alt, max_seconds, max_memory_gb); }));
