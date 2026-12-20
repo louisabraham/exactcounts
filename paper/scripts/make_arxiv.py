@@ -112,7 +112,7 @@ def main():
     tar = OUT / f"{MAIN}-arxiv.tar.gz"
     with tarfile.open(tar, "w:gz") as tf:
         for p in sorted(SRC.rglob("*")):
-            if p.is_file():
+            if p.is_file() and not p.name.startswith("."):
                 tf.add(p, arcname=str(p.relative_to(SRC)))
     size = tar.stat().st_size
     print(f"{tar}: {size / 1e6:.2f} MB; {pages.group(1) if pages else '?'} pages")
