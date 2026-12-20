@@ -322,6 +322,19 @@ int main() {
     }
   }
   std::printf("run_fft: %d cases, largest error bound of the FFT %.3g\n", n_fft, max_ferr);
+
+  // A tiny p_i with a large count: X^2 is huge, but the outcomes are few; with a
+  // time limit, "auto" must still run the exact method (the predicted time of the
+  // ellipsoid was capped by the number of all the outcomes, 2026-12-20).
+  {
+    const Vec p{1.1368683772161603e-13, 0.05034299606700188, 0.540806556232269, 0.07044732631493389,
+                0.16541066282638894, 0.04610851205495692, 0.05206300818758791, 0.07482093831674774};
+    const IVec x{24, 0, 0, 0, 0, 0, 0, 0};
+    const PValueResult a = pvalue(p, x, "chisq", 2.0 / 3.0, "auto", 0.0, 1e-8, 60.0);
+    const PValueResult b = pvalue(p, x, "chisq", 2.0 / 3.0, "mitm");
+    check(a.exact && std::abs(a.pvalue - b.pvalue) <= 1e-12 * b.pvalue && b.pvalue < 1e-300,
+          "tiny p_i with a large count: exact with a time limit");
+  }
   std::printf("%d checks, %d failures; reference: %d by enumeration, %d by mitm (and rows), %d "
               "skipped; %d with p < 1e-6; %d tiny grids; largest relative width (p > 1e-3, "
               "n >= 100) %.3g; chain exact (lists) in %d cases; %d complete runs of the lists\n",

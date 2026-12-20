@@ -8,6 +8,11 @@
   is O(N^3 log N) (it was O(N^3) only for a fixed threshold, and a second pass
   ran when the error was too large). Measured: 2 % to 11 % more work for N =
   512 to 2048.
+- Multinomial tests with a time limit: the prediction of the time of the exact
+  method is capped by the number of all the outcomes. With a tiny p_i and a
+  large count (X^2 near 1e14), the prediction was far too large, and "auto"
+  returned loose bounds (for example [0, 2e-16] for p = 2e-311, k = 8, n = 24)
+  in place of the exact p-value, which takes 2 ms.
 - Mann-Whitney test: the option `max_memory_gb` (Python and R; default 1 GB,
   infinite: no limit) replaces the fixed memory limit of about 3 GB. The
   dynamic programming now keeps its memory within the budget: its buffers

@@ -2439,8 +2439,8 @@ inline std::vector<double> checked_probs(const std::vector<double> &p_raw,
 
 // About log(number of outcomes y with X^2(y) < max(X^2(x), 1)): the lattice
 // points of an ellipsoid of dimension k - 1, volume
-// V_{k-1} r^(k-1) sqrt(prod_i n p_i / n), r^2 = X^2(x). The other statistics
-// have about the same sets {T < T(x)}.
+// V_{k-1} r^(k-1) sqrt(prod_i n p_i / n), r^2 = X^2(x), and at most the number
+// of all the outcomes. The other statistics have about the same sets {T < T(x)}.
 inline double log_sublevel_count(const std::vector<double> &p,
                                  const std::vector<int> &x, int n) {
   const int d = static_cast<int>(p.size());
@@ -2451,8 +2451,12 @@ inline double log_sublevel_count(const std::vector<double> &p,
     lv += 0.5 * std::log(m);
   }
   const double h = 0.5 * (d - 1);
-  return lv + h * std::log(3.141592653589793) - std::lgamma(h + 1.0) +
-         h * std::log(std::max(x2, 1.0));
+  const double ellipsoid = lv + h * std::log(3.141592653589793) - std::lgamma(h + 1.0) +
+                           h * std::log(std::max(x2, 1.0));
+  // the ellipsoid can be far larger than the simplex (a tiny p_i with a large
+  // count): there are at most C(n + d - 1, d - 1) outcomes
+  const double all = std::lgamma(n + d + 0.0) - std::lgamma(n + 1.0) - std::lgamma(d + 0.0);
+  return std::min(ellipsoid, all);
 }
 
 // Predicted time of the meet in the middle (k >= 5), in seconds, from

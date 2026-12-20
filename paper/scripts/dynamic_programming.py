@@ -96,7 +96,7 @@ put("Dp", "CvmLinMaxMs", sig(1e3 * max(d["seconds_default"] for d in lin + lin4)
 wat = rows("watson.jsonl")
 wl = [d for d in wat if d["kind"] == "watson-lists"]
 for d in wl:
-    assert d["default"]["exact"] and d["default"]["method"] == "markov-chain-list-dp", d["key"]
+    assert d["default"]["exact"] and d["default"]["method"] == "dp", d["key"]
 put("Dp", "WatsonListSecLo", sig(min(d["seconds_default"] for d in wl)),
     "Watson, k = 6, n = 100, exact lists (default call), shortest time (s) over the nulls and p", False)
 put("Dp", "WatsonListSecHi", sig(max(d["seconds_default"] for d in wl)),
