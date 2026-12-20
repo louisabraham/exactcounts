@@ -188,6 +188,14 @@ def main():
     put("LineIntercept", f"{b:.1f}", "the line: intercept")
     put("LineRsq", f"{r2:.2f}", "the line: R^2")
     put("LineResMax", f"{rmax:.1f}", "the line: largest absolute residual")
+    # the cut CELL_MIN was chosen after looking at the data: the lines for two other cuts
+    for cut, word in ((8, "Eight"), (15, "Fifteen")):
+        xs = [x for x in ok if x["cells"] >= cut]
+        a2, b2, r22, _ = line(xs, f"shapes with N/rc >= {cut}")
+        put(f"Cut{word}Shapes", len(xs), f"the line with the cut {cut} counts per cell: number of shapes")
+        put(f"Cut{word}Slope", f"{a2:.2f}", f"the line with the cut {cut}: slope")
+        put(f"Cut{word}Intercept", f"{b2:.1f}", f"the line with the cut {cut}: intercept")
+        put(f"Cut{word}Rsq", f"{r22:.2f}", f"the line with the cut {cut}: R^2")
     gap = [x["fit"]["a"] - x["d"] / 2 for x in big]
     put("HalfDGapLo", f"{min(gap):.1f}", "these shapes: fitted exponent minus d/2, smallest")
     put("HalfDGapHi", f"{max(gap):.1f}", "the same: largest")
