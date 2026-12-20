@@ -39,3 +39,15 @@ paper/answers*.pdf
 
 # arXiv source and tarball (paper/scripts/make_arxiv.py)
 paper/arxiv/
+# local editor settings
+.vscode/
+# a dev binary of experiments/bench/rxc_dev
+experiments/bench/rxc_dev/bench_rxc_new
+# the review files and the copies of the reviewed PDF (kept local)
+/review.md
+paper/*.review*.pdf
+# local worktrees and settings of Claude Code
+.claude/
+# full texts downloaded while the published tests were collected (not redistributable)
+data/published_tests/protocol/revision/*/src/
+data/published_tests/protocol/revision/*/work/dump/

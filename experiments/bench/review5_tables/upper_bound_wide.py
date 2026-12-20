@@ -6,7 +6,7 @@ on the code of commit e518f68. Usage: python3 upper_bound_wide.py DRIVER [OPTS] 
 """
 import sys, os, json, subprocess, importlib.util
 from concurrent.futures import ThreadPoolExecutor
-R5='/Users/louis/code/fast-multinomial/experiments/bench/review5_tables'
+R5=os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, R5); os.chdir(R5)
 spec=importlib.util.spec_from_file_location('r5', os.path.join(R5,'run.py')); m=importlib.util.module_from_spec(spec); sys.argv=['run.py']; spec.loader.exec_module(m)
 T=os.path.join(R5,'results')
