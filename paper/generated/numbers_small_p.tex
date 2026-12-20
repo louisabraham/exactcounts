@@ -15,12 +15,12 @@
 \newcommand{\SpOursGrowLo}{3} % text: time of our tool at p near 1e-20 / time at p near 0.05: smallest over the 7 shapes
 \newcommand{\SpOursGrowHi}{25} % text: the same: largest
 \newcommand{\SpExGrowLo}{6} % text: time of the existing tool at p near 1e-20 / time at p near 0.05: smallest over the 7 shapes
-\newcommand{\SpExGrowHi}{47} % text: the same: largest
+\newcommand{\SpExGrowHi}{48} % text: the same: largest
 \newcommand{\SpLogGrow}{15} % text: log(1/p) at p = 1e-20 / log(1/p) at p = 0.05
 \newcommand{\SpSpeedLo}{2} % text: p near 1e-20: time of the existing tool / time of our tool, smallest over the 7 shapes
 \newcommand{\SpSpeedHi}{25} % text: the same: largest
-\newcommand{\SpLoadLo}{12} % text: 1-minute load average of the machine (16 cores) during the timing, smallest reading
-\newcommand{\SpLoadHi}{15} % text: the same: largest reading
+\newcommand{\SpLoadLo}{7} % text: 1-minute load average of the machine (16 cores) during the timing, smallest reading
+\newcommand{\SpLoadHi}{8} % text: the same: largest reading
 \newcommand{\SpTargetFactor}{8} % text: each p-value of the benchmark at small p is within this factor of its target
 \newcommand{\SpSweepCases}{763} % text: correctness sweep (k = 2 to 8; chisq, llr, prob): cases
 \newcommand{\SpSweepErr}{1.3 \times 10^{-13}} % math: correctness sweep: largest relative error of our multinomial test
@@ -48,7 +48,7 @@
 \newcommand{\SpGofBigErrOurs}{10^{-15}} % math: gof k = 3, n = 2^21, seed 2: relative error of our tool
 \newcommand{\SpGofBigErrEm}{9 \times 10^{-7}} % math: the same: relative error of ExactMultinom
 \newcommand{\SpTtwoSmallN}{16\,384} % text: the only small case family (2 x 3 tables) with a difference above 1e-9: N
-\newcommand{\SpTtwoSmallErrOurs}{7 \times 10^{-16}} % math: 2 x 3 tables, N = 16384, seeds 0 to 2: largest relative error of our tool (full enumeration)
+\newcommand{\SpTtwoSmallErrOurs}{10^{-15}} % math: 2 x 3 tables, N = 16384, seeds 0 to 2: largest relative error of our tool (full enumeration)
 \newcommand{\SpTtwoSmallErrFisher}{9 \times 10^{-9}} % math: the same: smallest relative error of fisher.test
 \newcommand{\SpGofSmallMax}{3 \times 10^{-11}} % math: gof, small cases (k = 3 to 6, enumeration possible): largest difference of the two tools
 \newcommand{\SpRxcSmallMax}{6 \times 10^{-12}} % math: 3 x 3 and 3 x 4 tables, small cases: largest difference of the two tools

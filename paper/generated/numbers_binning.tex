@@ -1,24 +1,24 @@
 % written by paper/scripts/binning.py
-\newcommand{\FbMultFftFrom}{10^{6}} % Benford, p near 0.05: smallest n of the runs where the FFT is faster
-\newcommand{\FbMultDirectUpTo}{3 \times 10^{5}} % Benford, p near 0.05: largest n of the runs where the direct sums are faster
-\newcommand{\FbMultSpeedTop}{1.5} % Benford, n = 1e6, p near 0.05: time of the direct sums / time of the FFT
+\newcommand{\FbMultFftFrom}{3 \times 10^{5}} % Benford, p near 0.05: smallest n of the runs where the FFT is faster
+\newcommand{\FbMultDirectUpTo}{10^{5}} % Benford, p near 0.05: largest n of the runs where the direct sums are faster
+\newcommand{\FbMultSpeedTop}{1.6} % Benford, n = 1e6, p near 0.05: time of the direct sums / time of the FFT
 \newcommand{\FbMultFftFromSix}{3 \times 10^{5}} % Benford, p near 1e-6: smallest n of the runs where the FFT is faster
-\newcommand{\FbMultSpeedTopSix}{2.2} % Benford, n = 1e6, p near 1e-6: speed ratio
-\newcommand{\FbMultSlowLow}{16} % Benford, n = 1e3, p near 0.05: time of the FFT / time of the direct sums
+\newcommand{\FbMultSpeedTopSix}{2.4} % Benford, n = 1e6, p near 1e-6: speed ratio
+\newcommand{\FbMultSlowLow}{14} % Benford, n = 1e3, p near 0.05: time of the FFT / time of the direct sums
 \newcommand{\FbExpMultDirect}{0.99} % Benford, p near 0.05, n = 1e4 to 1e6: exponent of n of the time, direct sums
 \newcommand{\FbExpMultFft}{0.53} % the same, FFT
 \newcommand{\FbCvmFftFrom}{5\,000} % CvM k = 10, p near 0.05: smallest n of the runs where the FFT is faster
 \newcommand{\FbCvmDirectUpTo}{2\,000} % CvM k = 10, p near 0.05: largest n of the runs where the direct sums are faster
 \newcommand{\FbCvmNTop}{5 \times 10^{4}} % CvM: largest n of the runs
-\newcommand{\FbCvmSpeedTop}{3.7} % CvM k = 10, largest n, p near 0.05: time of the direct sums / time of the FFT
+\newcommand{\FbCvmSpeedTop}{4.2} % CvM k = 10, largest n, p near 0.05: time of the direct sums / time of the FFT
 \newcommand{\FbCvmTwoNTop}{25\,000} % CvM of a 2 x k table: largest row total of the runs
-\newcommand{\FbCvmTwoSpeedTop}{1.6} % CvM 2 x 10 table, largest n, p near 0.05: speed ratio
-\newcommand{\FbExpCvmDirect}{1.06} % CvM, p near 0.05, n = 5000 to the largest: exponent of n of the time, direct sums
-\newcommand{\FbExpCvmFft}{0.61} % the same, FFT
+\newcommand{\FbCvmTwoSpeedTop}{1.7} % CvM 2 x 10 table, largest n, p near 0.05: speed ratio
+\newcommand{\FbExpCvmDirect}{1.12} % CvM, p near 0.05, n = 5000 to the largest: exponent of n of the time, direct sums
+\newcommand{\FbExpCvmFft}{0.62} % the same, FFT
 \newcommand{\FbErrMin}{3 \times 10^{-12}} % smallest error bound of the FFT (absolute), all the runs
 \newcommand{\FbErrMax}{9 \times 10^{-11}} % largest error bound of the FFT (absolute), all the runs
 \newcommand{\FbWidthPct}{10} % CvM, k = 10: largest relative difference (percent, rounded up) between the width and (k - 2) p log(1/p) / G
 \newcommand{\FbMcCvmBin}{0.05} % CvM k = 10, n = 500: time of binning with width <= 1e-4 (G = 8192)
 \newcommand{\FbMcCvmMc}{3.2} % CvM k = 10, n = 500: time of 5e6 Monte Carlo samples (NumPy)
-\newcommand{\FbMcBenBin}{0.16} % Benford n = 1000: time of binning to the width 7.2e-05
+\newcommand{\FbMcBenBin}{0.15} % Benford n = 1000: time of binning to the width 7.2e-05
 \newcommand{\FbMcBenMc}{2.6} % Benford n = 1000: time of 5e6 Monte Carlo samples (NumPy)

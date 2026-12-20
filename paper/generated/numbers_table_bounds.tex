@@ -21,20 +21,20 @@
 \newcommand{\TbWidthCases}{$3 \times 6$, $N = 1\,500$, $3 \times 6$, $N = 3\,000$, $4 \times 5$, $N = 500$, $4 \times 5$, $N = 1\,000$, $4 \times 6$, $N = 400$, $4 \times 6$, $N = 800$, $5 \times 5$, $N = 300$, $5 \times 5$, $N = 600$, $6 \times 6$, $N = 150$, $6 \times 6$, $N = 300$} % width: the shapes and N where the lattice fits, text mode
 \newcommand{\TbWidthBudgetMin}{0.01} % width: smallest budget (s), math mode
 \newcommand{\TbWidthBudgetMax}{30} % width: largest budget (s), math mode
-\newcommand{\TbWidthMedOne}{24.3} % width: median of (p_upper - p_lower) / p_upper of the Fourier method at 1 s, over the cases where the lattice fits, in percent, text mode
+\newcommand{\TbWidthMedOne}{26.8} % width: median of (p_upper - p_lower) / p_upper of the Fourier method at 1 s, over the cases where the lattice fits, in percent, text mode
 \newcommand{\TbWidthTwoPctOne}{3/20} % width: cases with width <= 2% at 1 s, over the cases where the lattice fits (count/total), text mode
-\newcommand{\TbWidthMedTen}{4.0} % width: median of (p_upper - p_lower) / p_upper of the Fourier method at 10 s, over the cases where the lattice fits, in percent, text mode
+\newcommand{\TbWidthMedTen}{4.2} % width: median of (p_upper - p_lower) / p_upper of the Fourier method at 10 s, over the cases where the lattice fits, in percent, text mode
 \newcommand{\TbWidthTwoPctTen}{4/20} % width: cases with width <= 2% at 10 s, over the cases where the lattice fits (count/total), text mode
 \newcommand{\TbWidthNThreeBySix}{1\,500} % width: the smaller N of the 3 x 6 tables, math mode
 \newcommand{\TbWidthTenThreeBySix}{1.0} % width: 3 x 6, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
 \newcommand{\TbWidthNFourByFive}{500} % width: the smaller N of the 4 x 5 tables, math mode
-\newcommand{\TbWidthTenFourByFive}{2.8} % width: 4 x 5, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
+\newcommand{\TbWidthTenFourByFive}{2.9} % width: 4 x 5, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
 \newcommand{\TbWidthNFourBySix}{400} % width: the smaller N of the 4 x 6 tables, math mode
-\newcommand{\TbWidthTenFourBySix}{2.0} % width: 4 x 6, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
+\newcommand{\TbWidthTenFourBySix}{2.1} % width: 4 x 6, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
 \newcommand{\TbWidthNFiveByFive}{300} % width: the smaller N of the 5 x 5 tables, math mode
-\newcommand{\TbWidthTenFiveByFive}{13} % width: 5 x 5, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
+\newcommand{\TbWidthTenFiveByFive}{11} % width: 5 x 5, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
 \newcommand{\TbWidthNSixBySix}{150} % width: the smaller N of the 6 x 6 tables, math mode
-\newcommand{\TbWidthTenSixBySix}{75} % width: 6 x 6, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
+\newcommand{\TbWidthTenSixBySix}{78} % width: 6 x 6, smaller N: (p_upper - p_lower) / p_upper of the Fourier method at 10 s, the larger of the two statistics, in percent, text mode
 \newcommand{\TbWidthLatticeMax}{2^{25}} % width: largest lattice used (points), math mode
 \newcommand{\TbWidthLatticeMaxMB}{1024} % width: memory of the largest lattice used (MB, 32 bytes a point), text mode
 \newcommand{\TbWidthTooLarge}{$6 \times 6$, $N = 1\,000$, $8 \times 8$, $N = 400$} % width: cases where the lattice is larger than 2^25 points (only Young's bound), text mode
@@ -45,10 +45,10 @@
 \newcommand{\TbDecFarEdge}{3 \times 10^{-5}} % decisions: the upper end of the band about 1e-6 (10^-4.5), math mode
 \newcommand{\TbDecNearTables}{91} % decisions: tables with p of reference from 0.01 to 0.2, math mode
 \newcommand{\TbDecAboveTables}{1} % decisions: tables with p of reference above 0.2 (in no band), math mode
-\newcommand{\TbDecRefExact}{48} % decisions: tables whose p of reference is the exact p, math mode
-\newcommand{\TbDecRefFourier}{62} % decisions: tables whose p of reference is the Fourier interval of 10 s (width <= 20%), math mode
-\newcommand{\TbDecRefAsym}{53} % decisions: tables whose p of reference is the asymptotic p, math mode
-\newcommand{\TbDecRefAsymFar}{32} % decisions: of these, the tables in the bands about 1e-6 and 1e-12, math mode
+\newcommand{\TbDecRefExact}{30} % decisions: tables whose p of reference is the exact p, math mode
+\newcommand{\TbDecRefFourier}{78} % decisions: tables whose p of reference is the Fourier interval of 10 s (width <= 20%), math mode
+\newcommand{\TbDecRefAsym}{55} % decisions: tables whose p of reference is the asymptotic p, math mode
+\newcommand{\TbDecRefAsymFar}{34} % decisions: of these, the tables in the bands about 1e-6 and 1e-12, math mode
 \newcommand{\TbDecYoungNear}{0} % decisions, p $0.01$ to $0.2$: share of the tables where Young's bound alone settles the decision at 0.05, in percent, text mode
 \newcommand{\TbDecOneNear}{80} % decisions, p $0.01$ to $0.2$: share settled by the bounds with a time limit of 1 s, in percent, text mode
 \newcommand{\TbDecTenNear}{89} % decisions, p $0.01$ to $0.2$: share settled with a time limit of 10 s, in percent, text mode
@@ -71,12 +71,12 @@
 \newcommand{\TbDecNearUnsetPeriod}{5} % decisions, p 0.01 to 0.2: of these, the tables where the bound of the mass outside the period is >= 1, math mode
 \newcommand{\TbDecNearUnsetShapes}{$3 \times 6$, $N = 1\,500$, $6 \times 6$, $N = 55$, $6 \times 6$, $N = 160$} % decisions, p 0.01 to 0.2: the shapes and N of the tables not settled in 10 s, text mode
 \newcommand{\TbDecYoungTimeMed}{4\,ms} % decisions: median time of Young's bound, text mode
-\newcommand{\TbDecYoungTimeMax}{0.04\,s} % decisions: largest time of Young's bound, text mode
-\newcommand{\TbDecExactTables}{48} % decisions: tables with the exact p of the exact search, math mode
+\newcommand{\TbDecYoungTimeMax}{0.03\,s} % decisions: largest time of Young's bound, text mode
+\newcommand{\TbDecExactTables}{30} % decisions: tables with the exact p of the exact search, math mode
 \newcommand{\TbDecExactViolations}{0} % decisions: bounds on the wrong side of the exact p, math mode
 \newcommand{\TbDecPeriodFail}{7} % decisions: tables where the bound of the mass outside the period is >= 1 in a run (the Fourier method gives [0, 1]), math mode
 \newcommand{\TbDecPeriodFailProb}{7} % decisions: the same, probability statistic only, math mode
 \newcommand{\TbDecNoLattice}{0} % decisions: tables where the lattice is too large, math mode
-\newcommand{\TbLoadLo}{9} % smallest load average (1 min) after a timing run (parts 2 and 3), text mode
-\newcommand{\TbLoadHi}{48} % largest load average (1 min) after a timing run (parts 2 and 3), text mode
-\newcommand{\TbLoadMed}{15} % median load average (1 min) after a timing run (parts 2 and 3), text mode
+\newcommand{\TbLoadLo}{5} % smallest load average (1 min) after a timing run (parts 2 and 3), text mode
+\newcommand{\TbLoadHi}{9} % largest load average (1 min) after a timing run (parts 2 and 3), text mode
+\newcommand{\TbLoadMed}{8} % median load average (1 min) after a timing run (parts 2 and 3), text mode

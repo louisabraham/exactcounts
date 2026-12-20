@@ -1,5 +1,5 @@
 {
- "isospec_version": "2.6.1",
+ "isospec_version": "2.6.3",
  "cases": [
   {
    "name": "Five",
@@ -13,11 +13,11 @@
    "n": 300,
    "eps": 1e-06,
    "ours_outcomes": 6135680,
-   "ours_ns": 31,
+   "ours_ns": 28,
    "greedy_outcomes": 5850963,
-   "greedy_ns": 4491,
+   "greedy_ns": 3830,
    "isospec_outcomes": 5850963,
-   "isospec_ns": 58.951627630814045
+   "isospec_ns": 43.91674497574603
   },
   {
    "name": "FiveSmall",
@@ -31,11 +31,11 @@
    "n": 300,
    "eps": 1e-10,
    "ours_outcomes": 14430113,
-   "ours_ns": 29,
+   "ours_ns": 28,
    "greedy_outcomes": 13954320,
-   "greedy_ns": 4937,
+   "greedy_ns": 4173,
    "isospec_outcomes": 13927719,
-   "isospec_ns": 50.14519965533948
+   "isospec_ns": 38.521374175726926
   },
   {
    "name": "Three",
@@ -47,11 +47,11 @@
    "n": 1000,
    "eps": 1e-06,
    "ours_outcomes": 14753,
-   "ours_ns": 29,
+   "ours_ns": 26,
    "greedy_outcomes": 14385,
-   "greedy_ns": 425,
+   "greedy_ns": 325,
    "isospec_outcomes": 14385,
-   "isospec_ns": 39.934517985982204
+   "isospec_ns": 26.56704469412037
   }
  ]
 }

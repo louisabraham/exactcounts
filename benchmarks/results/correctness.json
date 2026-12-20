@@ -17,11 +17,11 @@
  },
  "rxc": {
   "cases": 60,
-  "max_abs_error": 5.662137425588298e-15
+  "max_abs_error": 5.773159728050814e-15
  },
  "ranks": {
   "cases": 39,
-  "max_abs_error": 4.6629367034256575e-15
+  "max_abs_error": 4.3298697960381105e-15
  },
  "ks1": {
   "cases": 40,
@@ -34,16 +34,16 @@
  "cvm": {
   "cases": 40,
   "exact": 40,
-  "max_abs_error": 4.440892098500626e-16
+  "max_abs_error": 2.220446049250313e-16
  },
  "watson": {
   "cases": 40,
   "exact": 40,
-  "max_abs_error": 2.886579864025407e-15
+  "max_abs_error": 2.7755575615628914e-16
  },
  "cvm_grid": {
   "cases": 40,
-  "max_outside_bounds": 3.3306690738754696e-16,
-  "median_width": 0.021713225909374995
+  "max_outside_bounds": 0.0,
+  "median_width": 0.021713225909648318
  }
 }
