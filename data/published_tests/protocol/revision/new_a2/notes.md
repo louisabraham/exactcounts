@@ -60,7 +60,7 @@
 
 ## Checks
 
-- Token check (`scripts/check.py`, log in `scripts/check.log`): every count of a row with `data_source` exact occurs in the full text. 208 rows have counts that are not tokens: 120 are derived complements (N - n), 88 are rows read from table images (ranks 508, 553, 572, 605). The 4 rebuilt rows (526-1, 526-2, 540-1, 542-1) are marked `rebuilt`.
+- Token check (`scripts/check.py`; its log is not kept in the repository): every count of a row with `data_source` exact occurs in the full text. 208 rows have counts that are not tokens: 120 are derived complements (N - n), 88 are rows read from table images (ranks 508, 553, 572, 605). The 4 rebuilt rows (526-1, 526-2, 540-1, 542-1) are marked `rebuilt`.
 - `reported_p`: all occur in the text, except 84 rows read from images and 11 rows with a label for "no mark" (`n.s. (no symbol)`, `n.s. (no asterisk)`, `n.s. (no mark)`).
 - `method_quote`: every part occurs verbatim in the full text (white space normalised). No failure.
 - `new_rows.csv` and `papers.csv` load with `csv.DictReader`; every `counts` cell is valid JSON; ids are unique and not in `inputs/*.csv`.

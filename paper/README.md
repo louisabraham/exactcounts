@@ -41,5 +41,9 @@ is lost: `python3 scripts/split_check.py OLD_main.tex methods.tex review.tex`.
 `experiments/bench/dpmitm_dev/figures/fig_dpmitm_scaling.pdf` (written by
 `analyze.py` of that folder).
 
-Do not edit `generated/`: change the script and run it again. `PLAN.md` is the
-design of the paper (thesis, reader questions, experiments, figures).
+Do not edit `generated/`: change the script and run it again.
+
+`scripts/make_arxiv.py` builds the arXiv source of the methods paper in `arxiv/`
+(not tracked): `methods.tex` and `preamble.tex` without comments, `methods.bbl`, and
+only the figures and generated files that the paper uses. It compiles the folder as
+arXiv does (pdflatex, no BibTeX) and writes `arxiv/methods-arxiv.tar.gz`.
