@@ -1,83 +1,5 @@
 [
  {
-  "family": "gof",
-  "shape": 4,
-  "n": 1923097,
-  "seed": 2,
-  "statuses": [
-   "ok",
-   "ok",
-   "error"
-  ],
-  "kind": "time",
-  "message": "User interrupted or timed out."
- },
- {
-  "family": "gof",
-  "shape": 5,
-  "n": 68438,
-  "seed": 0,
-  "statuses": [
-   "error",
-   "error",
-   "ok"
-  ],
-  "kind": "time",
-  "message": "User interrupted or timed out."
- },
- {
-  "family": "gof",
-  "shape": 6,
-  "n": 4096,
-  "seed": 2,
-  "statuses": [
-   "ok",
-   "ok",
-   "error"
-  ],
-  "kind": "time",
-  "message": "User interrupted or timed out."
- },
- {
-  "family": "gof",
-  "shape": 8,
-  "n": 347,
-  "seed": 1,
-  "statuses": [
-   "ok",
-   "error",
-   "ok"
-  ],
-  "kind": "time",
-  "message": "User interrupted or timed out."
- },
- {
-  "family": "gof",
-  "shape": 16,
-  "n": 16,
-  "seed": 0,
-  "statuses": [
-   "error",
-   "error",
-   "error"
-  ],
-  "kind": "failure",
-  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
- },
- {
-  "family": "gof",
-  "shape": 20,
-  "n": 16,
-  "seed": 0,
-  "statuses": [
-   "error",
-   "error",
-   "error"
-  ],
-  "kind": "failure",
-  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
- },
- {
   "family": "rxc",
   "shape": [
    3,
@@ -163,5 +85,83 @@
   ],
   "kind": "failure",
   "message": "integer overflow in exact computation"
+ },
+ {
+  "family": "gof",
+  "shape": 4,
+  "n": 1923097,
+  "seed": 2,
+  "statuses": [
+   "ok",
+   "ok",
+   "error"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 5,
+  "n": 68438,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "ok"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 6,
+  "n": 4096,
+  "seed": 2,
+  "statuses": [
+   "ok",
+   "ok",
+   "error"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 8,
+  "n": 347,
+  "seed": 1,
+  "statuses": [
+   "ok",
+   "error",
+   "ok"
+  ],
+  "kind": "time",
+  "message": "User interrupted or timed out."
+ },
+ {
+  "family": "gof",
+  "shape": 16,
+  "n": 16,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
+ },
+ {
+  "family": "gof",
+  "shape": 20,
+  "n": 16,
+  "seed": 0,
+  "statuses": [
+   "error",
+   "error",
+   "error"
+  ],
+  "kind": "failure",
+  "message": "The exact method is not suited for this many outcomes. Use asymptotic or Monte-Carlo method instead."
  }
 ]

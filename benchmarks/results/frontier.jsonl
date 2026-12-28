@@ -80,8 +80,8 @@
 {"family": "gof", "shape": 12, "tool": "existing", "n": 16, "status": "ok", "t": 0.06025, "p": [0.6517594591714027, 0.5415221906624962, 0.543810467091911], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 10, "tool": "existing", "n": 64, "status": "ok", "t": 8.275, "p": [0.47939975865166573, 0.4771673692570464, 0.28817571088106764], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 6, "tool": "existing", "n": 1961, "status": "ok", "t": 0.86, "p": [0.14849207545985244, 0.4874871562407389, 0.8151818848898726], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 16, "tool": "existing", "n": 16, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"]}
-{"family": "gof", "shape": 20, "tool": "existing", "n": 16, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"]}
+{"family": "gof", "shape": 16, "tool": "existing", "n": 16, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
+{"family": "gof", "shape": 20, "tool": "existing", "n": 16, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
 {"family": "gof", "shape": 10, "tool": "existing", "n": 45, "status": "ok", "t": 0.683, "p": [0.4245858422876423, 0.7315158945715817, 0.6034269426481951], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 10, "tool": "existing", "n": 54, "status": "ok", "t": 3.89, "p": [0.41317190737662013, 0.3765168505240799, 0.3125243917461964], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 12, "tool": "existing", "n": 32, "status": "ok", "t": 10.127, "p": [0.4029240217356741, 0.4072084633342583, 0.5407932240056488], "statuses": ["ok", "ok", "ok"]}
@@ -230,38 +230,38 @@
 {"family": "ks2", "shape": 50, "tool": "existing", "n": 31379, "status": "ok", "t": 0.9890000000000001, "p": [0.4684606936400856, 0.20470630699162848, 0.4031214027201874], "statuses": ["ok", "ok", "ok"]}
 {"family": "barnard", "shape": 2, "tool": "existing", "n": 1878, "status": "ok", "t": 0.7920303749851882, "p": [0.6625756626285646, 0.7744643357906266, 0.49203274191620794], "statuses": ["ok", "ok", "ok"]}
 {"family": "barnard", "shape": 2, "tool": "existing", "n": 1961, "status": "ok", "t": 0.9306130418553948, "p": [0.7191711267471818, 0.6916191660395941, 0.3680499318938698], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 4, "tool": "existing", "n": 2097152, "status": "partial", "t": null, "p": [0.5474286301634816, null, 0.7137820565245045], "statuses": ["ok", "error", "ok"]}
+{"family": "gof", "shape": 4, "tool": "existing", "n": 2097152, "status": "partial", "t": null, "p": [0.5474286301634816, null, 0.7137820565245045], "statuses": ["ok", "error", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 5, "tool": "existing", "n": 65536, "status": "ok", "t": 5.805000000000001, "p": [0.6615398783273269, 0.6887288339372687, 0.5473655407312926], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 4, "tool": "existing", "n": 1482910, "status": "ok", "t": 2.8129999999999997, "p": [0.5420819806183499, 0.5494266305428945, 0.39673858507633564], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 6, "tool": "existing", "n": 4096, "status": "partial", "t": null, "p": [0.3641030917914986, 0.24296106298194609, null], "statuses": ["ok", "ok", "error"]}
+{"family": "gof", "shape": 6, "tool": "existing", "n": 4096, "status": "partial", "t": null, "p": [0.3641030917914986, 0.24296106298194609, null], "statuses": ["ok", "ok", "error"], "limit": 15.0}
 {"family": "gof", "shape": 4, "tool": "existing", "n": 1763487, "status": "ok", "t": 3.1559999999999997, "p": [0.7757606088281129, 0.590287523263352, 0.49645873967970044], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 6, "tool": "existing", "n": 2896, "status": "ok", "t": 2.491, "p": [0.5319947243812173, 0.22985005132085878, 0.4592458774163469], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 5, "tool": "existing", "n": 131072, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"]}
-{"family": "gof", "shape": 4, "tool": "existing", "n": 1923097, "status": "partial", "t": null, "p": [0.39899651863673113, 0.38472756682067455, null], "statuses": ["ok", "ok", "error"]}
+{"family": "gof", "shape": 5, "tool": "existing", "n": 131072, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
+{"family": "gof", "shape": 4, "tool": "existing", "n": 1923097, "status": "partial", "t": null, "p": [0.39899651863673113, 0.38472756682067455, null], "statuses": ["ok", "ok", "error"], "limit": 15.0}
 {"family": "gof", "shape": 6, "tool": "existing", "n": 3444, "status": "ok", "t": 7.359999999999999, "p": [0.2767305782890499, 0.1972544432803065, 0.6402914017187158], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 4, "tool": "existing", "n": 1841564, "status": "ok", "t": 3.844, "p": [0.5544162516745763, 0.5305029276291298, 0.545980250562583], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 5, "tool": "existing", "n": 92682, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"]}
+{"family": "gof", "shape": 5, "tool": "existing", "n": 92682, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
 {"family": "gof", "shape": 6, "tool": "existing", "n": 3756, "status": "ok", "t": 4.258, "p": [0.45897043490350087, 0.4614171208724088, 0.24109957820869232], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 6, "tool": "existing", "n": 3922, "status": "ok", "t": 3.684, "p": [0.5189363005780233, 0.48826225605282425, 0.6137858817930602], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 5, "tool": "existing", "n": 77936, "status": "partial", "t": null, "p": [null, 0.6182678552249858, null], "statuses": ["error", "ok", "error"]}
-{"family": "gof", "shape": 8, "tool": "existing", "n": 512, "status": "partial", "t": null, "p": [0.6554941595527434, null, 0.6031785248938168], "statuses": ["ok", "timeout", "ok"]}
-{"family": "gof", "shape": 5, "tool": "existing", "n": 71468, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"]}
-{"family": "gof", "shape": 8, "tool": "existing", "n": 362, "status": "partial", "t": null, "p": [0.4798352487989762, null, 0.7202140077995265], "statuses": ["ok", "error", "ok"]}
-{"family": "gof", "shape": 5, "tool": "existing", "n": 68438, "status": "partial", "t": null, "p": [null, null, 0.5779462496116357], "statuses": ["error", "error", "ok"]}
+{"family": "gof", "shape": 5, "tool": "existing", "n": 77936, "status": "partial", "t": null, "p": [null, 0.6182678552249858, null], "statuses": ["error", "ok", "error"], "limit": 15.0}
+{"family": "gof", "shape": 8, "tool": "existing", "n": 512, "status": "partial", "t": null, "p": [0.6554941595527434, null, 0.6031785248938168], "statuses": ["ok", "timeout", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 5, "tool": "existing", "n": 71468, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
+{"family": "gof", "shape": 8, "tool": "existing", "n": 362, "status": "partial", "t": null, "p": [0.4798352487989762, null, 0.7202140077995265], "statuses": ["ok", "error", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 5, "tool": "existing", "n": 68438, "status": "partial", "t": null, "p": [null, null, 0.5779462496116357], "statuses": ["error", "error", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 8, "tool": "existing", "n": 304, "status": "ok", "t": 6.522, "p": [0.3894239823692742, 0.8702076809082193, 0.5326004774990296], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 8, "tool": "existing", "n": 332, "status": "ok", "t": 8.346, "p": [0.3605030578560645, 0.6624873824530112, 0.5159424918298106], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "existing", "n": 128, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
-{"family": "gof", "shape": 8, "tool": "existing", "n": 347, "status": "partial", "t": null, "p": [0.6820265873493156, null, 0.4405091511293736], "statuses": ["ok", "error", "ok"]}
+{"family": "gof", "shape": 10, "tool": "existing", "n": 128, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 8, "tool": "existing", "n": 347, "status": "partial", "t": null, "p": [0.6820265873493156, null, 0.4405091511293736], "statuses": ["ok", "error", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 12, "tool": "existing", "n": 29, "status": "ok", "t": 3.208, "p": [0.6763074039545075, 0.40752615603930253, 0.5082968224649698], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 12, "tool": "existing", "n": 30, "status": "ok", "t": 3.676, "p": [0.7748665337049404, 0.8935489644480793, 0.6704732805119091], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "existing", "n": 91, "status": "partial", "t": null, "p": [0.7091399453942531, null, null], "statuses": ["ok", "timeout", "timeout"]}
-{"family": "gof", "shape": 10, "tool": "existing", "n": 76, "status": "partial", "t": null, "p": [0.5340643846244993, null, 0.6696653285456786], "statuses": ["ok", "timeout", "ok"]}
-{"family": "gof", "shape": 10, "tool": "existing", "n": 70, "status": "partial", "t": null, "p": [null, 0.6904712309054516, 0.6654918898019431], "statuses": ["timeout", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "existing", "n": 67, "status": "partial", "t": null, "p": [null, 0.27419192734729625, 0.338056884640901], "statuses": ["timeout", "ok", "ok"]}
+{"family": "gof", "shape": 10, "tool": "existing", "n": 91, "status": "partial", "t": null, "p": [0.7091399453942531, null, null], "statuses": ["ok", "timeout", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 10, "tool": "existing", "n": 76, "status": "partial", "t": null, "p": [0.5340643846244993, null, 0.6696653285456786], "statuses": ["ok", "timeout", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 10, "tool": "existing", "n": 70, "status": "partial", "t": null, "p": [null, 0.6904712309054516, 0.6654918898019431], "statuses": ["timeout", "ok", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 10, "tool": "existing", "n": 67, "status": "partial", "t": null, "p": [null, 0.27419192734729625, 0.338056884640901], "statuses": ["timeout", "ok", "ok"], "limit": 15.0}
 {"family": "ks1", "shape": 10, "tool": "existing", "n": 32768, "status": "ok", "t": 5.434, "p": [0.23474059910504574, 0.4009812884621712, 0.546919274507607], "statuses": ["ok", "ok", "ok"]}
 {"family": "ks1", "shape": 5, "tool": "existing", "n": 32768, "status": "ok", "t": 12.83, "p": [0.3127569397401485, 0.48680990423647263, 0.5228816793596205], "statuses": ["ok", "ok", "ok"]}
 {"family": "ks1", "shape": 5, "tool": "existing", "n": 23170, "status": "ok", "t": 5.954000000000001, "p": [0.6338588869511292, 0.560268946670756, 0.7483052812579856], "statuses": ["ok", "ok", "ok"]}
-{"family": "ks1", "shape": 10, "tool": "existing", "n": 65536, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ks1", "shape": 10, "tool": "existing", "n": 65536, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "error", "error"], "limit": 15.0}
 {"family": "ks1", "shape": 5, "tool": "existing", "n": 27554, "status": "ok", "t": 8.749, "p": [0.527803191334415, 0.22824683580482685, 0.4289563937883881], "statuses": ["ok", "ok", "ok"]}
 {"family": "ks1", "shape": 20, "tool": "existing", "n": 65536, "status": "ok", "t": 14.190000000000001, "p": [0.16921379027443295, 0.7115666709456965, 0.5128536237498285], "statuses": ["ok", "ok", "ok"]}
 {"family": "ks1", "shape": 5, "tool": "existing", "n": 30048, "status": "ok", "t": 10.533, "p": [0.590255744062633, 0.7049241068383119, 0.8060658706349384], "statuses": ["ok", "ok", "ok"]}
@@ -389,18 +389,18 @@
 {"family": "ranks", "shape": 50, "tool": "existing", "n": 395, "status": "ok", "t": 1.183, "p": [0.4079968665583379, 0.6917132187837134, 0.5330350073664415], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 30, "tool": "existing", "n": 378, "status": "ok", "t": 0.995, "p": [0.510145341187252, 0.16303039396167307, 0.49543397946987594], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 50, "tool": "existing", "n": 378, "status": "ok", "t": 0.9909999999999999, "p": [0.3058012726130456, 0.4030179042241936, 0.43942506501224543], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 5, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 15, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 3, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 7, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 10, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 20, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 5, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 15, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 3, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 7, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 10, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 20, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 3, "tool": "existing", "n": 724, "status": "ok", "t": 11.56, "p": [0.5193764779419948, 0.3382783194045606, 0.5909425560067973], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 5, "tool": "existing", "n": 724, "status": "ok", "t": 13.666, "p": [0.5589121556883586, 0.49206335206622587, 0.8359960398717101], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 7, "tool": "existing", "n": 724, "status": "ok", "t": 14.558, "p": [0.6438769197871347, 0.7350292208477979, 0.3503522900138449], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 10, "tool": "existing", "n": 724, "status": "partial", "t": null, "p": [null, null, 0.39713181958276744], "statuses": ["timeout", "timeout", "ok"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 20, "tool": "existing", "n": 724, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 15, "tool": "existing", "n": 724, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 10, "tool": "existing", "n": 724, "status": "ok", "t": 12.264, "p": [0.5781297972200203, 0.3746332290443009, 0.39713181958276744], "statuses": ["ok", "ok", "ok"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 20, "tool": "existing", "n": 724, "status": "ok", "t": 11.886000000000001, "p": [0.5576828823713602, 0.5334498997663462, 0.632891820016928], "statuses": ["ok", "ok", "ok"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 15, "tool": "existing", "n": 724, "status": "ok", "t": 11.94, "p": [0.3976537414824986, 0.5125220034956525, 0.5897335482459002], "statuses": ["ok", "ok", "ok"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 3, "tool": "existing", "n": 609, "status": "ok", "t": 5.119000000000001, "p": [0.6408927893651686, 0.49104699982964706, 0.39717144079524286], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 5, "tool": "existing", "n": 609, "status": "ok", "t": 5.906, "p": [0.5172379951016962, 0.7433961199496087, 0.33391998920304994], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 7, "tool": "existing", "n": 609, "status": "ok", "t": 6.501, "p": [0.7419912966202635, 0.5283887931529444, 0.44547291512098497], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
@@ -419,8 +419,8 @@
 {"family": "ranks", "shape": 10, "tool": "existing", "n": 636, "status": "ok", "t": 8.423, "p": [0.363118878113387, 0.6003226951987406, 0.4825184915564817], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 15, "tool": "existing", "n": 636, "status": "ok", "t": 9.192, "p": [0.8634322777067222, 0.31795670553916633, 0.7936757544414555], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 20, "tool": "existing", "n": 636, "status": "ok", "t": 9.498, "p": [0.40477482617302224, 0.2276540510960541, 0.430723243393594], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 30, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
-{"family": "ranks", "shape": 50, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 30, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
+{"family": "ranks", "shape": 50, "tool": "existing", "n": 1024, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0, "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 30, "tool": "existing", "n": 724, "status": "ok", "t": 12.279, "p": [0.5250294330536289, 0.4863853138282462, 0.402855057096753], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 50, "tool": "existing", "n": 724, "status": "ok", "t": 12.388000000000002, "p": [0.5593362329070019, 0.4272826514483529, 0.6263811062991623], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
 {"family": "ranks", "shape": 30, "tool": "existing", "n": 609, "status": "ok", "t": 6.26, "p": [0.6132703581253991, 0.39145601384521783, 0.3455942177337423], "statuses": ["ok", "ok", "ok"], "names": ["coin", "coin", "coin"]}
@@ -546,8 +546,8 @@
 {"family": "gof", "shape": 4, "tool": "ours", "n": 8388608, "status": "ok", "t": 0.4532151670427993, "p": [0.570436658812982, 0.5269663436997651, 0.6016004610332093], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 12, "tool": "ours", "n": 197, "status": "ok", "t": 1.0811801250092685, "p": [0.43914549637327804, 0.43338525383226695, 0.4102915559628976], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 12, "tool": "ours", "n": 189, "status": "ok", "t": 0.6535297089722008, "p": [0.5979559149835736, 0.32088414457949227, 0.5459789588262701], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 20, "tool": "ours", "n": 64, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "timeout", "timeout"]}
-{"family": "gof", "shape": 20, "tool": "ours", "n": 45, "status": "partial", "t": null, "p": [null, 0.7106795089838384, 0.43586946623345113], "statuses": ["timeout", "ok", "ok"]}
+{"family": "gof", "shape": 20, "tool": "ours", "n": 64, "status": "error", "t": null, "p": [null, null, null], "statuses": ["error", "timeout", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 20, "tool": "ours", "n": 45, "status": "ok", "t": 11.65813049999997, "p": [0.38258214017398195, 0.7106795089838384, 0.43586946623345113], "statuses": ["ok", "ok", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 20, "tool": "ours", "n": 38, "status": "ok", "t": 4.715239749988541, "p": [0.4276815794363577, 0.3243168359184697, 0.26934613715645567], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 20, "tool": "ours", "n": 35, "status": "ok", "t": 1.497593833017163, "p": [0.45913037110825444, 0.5399093384124255, 0.5727503281560326], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 20, "tool": "ours", "n": 33, "status": "ok", "t": 1.39887708297465, "p": [0.5255444782468964, 0.3649232286128292, 0.4395455201698788], "statuses": ["ok", "ok", "ok"]}
@@ -860,70 +860,70 @@
 {"family": "gof", "shape": 6, "tool": "ours", "n": 131072, "status": "ok", "t": 4.605334124993533, "p": [0.3932732539665695, 0.4631984694189667, 0.3443619502702702], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 8, "tool": "ours", "n": 8192, "status": "ok", "t": 7.417750958935358, "p": [0.43161546494289993, 0.6031958696103874, 0.3631595028436014], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 5, "tool": "ours", "n": 524288, "status": "ok", "t": 5.2665930420625955, "p": [0.45814833297056184, 0.709849236092386, 0.6453325199380819], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "ours", "n": 2048, "status": "partial", "t": null, "p": [0.7952081246797715, null, null], "statuses": ["ok", "timeout", "timeout"]}
+{"family": "gof", "shape": 10, "tool": "ours", "n": 2048, "status": "ok", "t": 13.556820957979653, "p": [0.7952081246797715, 0.6311015485850048, 0.6458277649877573], "statuses": ["ok", "ok", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 6, "tool": "ours", "n": 262144, "status": "ok", "t": 10.328048707917333, "p": [0.7145273951951623, 0.5135235308346461, 0.3876636509098742], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 12, "tool": "ours", "n": 512, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
-{"family": "gof", "shape": 16, "tool": "ours", "n": 128, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "gof", "shape": 12, "tool": "ours", "n": 512, "status": "partial", "t": null, "p": [null, null, 0.5759631350223533], "statuses": ["timeout", "timeout", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 16, "tool": "ours", "n": 128, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 10, "tool": "ours", "n": 1448, "status": "ok", "t": 6.363026042003185, "p": [0.6851640483239259, 0.5936996440332146, 0.6127327086684479], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 6, "tool": "ours", "n": 185364, "status": "ok", "t": 5.618633250007406, "p": [0.38097533829434466, 0.5338039389822139, 0.5548350234550291], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 12, "tool": "ours", "n": 362, "status": "ok", "t": 7.592944249976426, "p": [0.42289722408969, 0.4480613387638747, 0.5562341611097185], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 8, "tool": "ours", "n": 16384, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
-{"family": "gof", "shape": 5, "tool": "ours", "n": 1048576, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "gof", "shape": 8, "tool": "ours", "n": 16384, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 5, "tool": "ours", "n": 1048576, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 12, "tool": "ours", "n": 431, "status": "ok", "t": 2.9783098329789937, "p": [0.5357282403373047, 0.8041463663221466, 0.8742250661752285], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 16, "tool": "ours", "n": 91, "status": "ok", "t": 11.319572082953528, "p": [0.40776470048907293, 0.4457711936218538, 0.4470295192693536], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 6, "tool": "ours", "n": 220436, "status": "ok", "t": 8.064789208001457, "p": [0.5001639700349512, 0.39168248249616033, 0.6866459740237786], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 16, "tool": "ours", "n": 76, "status": "ok", "t": 6.449144916026853, "p": [0.3647057546375326, 0.32750084000577034, 0.7570635995087206], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 8, "tool": "ours", "n": 11585, "status": "partial", "t": null, "p": [null, 0.5533395487001647, 0.7412277313932979], "statuses": ["timeout", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "ours", "n": 1722, "status": "partial", "t": null, "p": [0.5666901585252239, null, null], "statuses": ["ok", "timeout", "timeout"]}
-{"family": "gof", "shape": 5, "tool": "ours", "n": 741455, "status": "partial", "t": null, "p": [0.5799734429415591, 0.6412949934120223, null], "statuses": ["ok", "ok", "timeout"]}
-{"family": "gof", "shape": 12, "tool": "ours", "n": 470, "status": "partial", "t": null, "p": [null, 0.8886536096537889, null], "statuses": ["timeout", "ok", "timeout"]}
+{"family": "gof", "shape": 8, "tool": "ours", "n": 11585, "status": "partial", "t": null, "p": [null, 0.5533395487001647, 0.7412277313932979], "statuses": ["timeout", "ok", "ok"], "limit": 15.0}
+{"family": "gof", "shape": 10, "tool": "ours", "n": 1722, "status": "partial", "t": null, "p": [0.5666901585252239, null, null], "statuses": ["ok", "timeout", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 5, "tool": "ours", "n": 741455, "status": "partial", "t": null, "p": [0.5799734429415591, 0.6412949934120223, null], "statuses": ["ok", "ok", "timeout"], "limit": 15.0}
+{"family": "gof", "shape": 12, "tool": "ours", "n": 470, "status": "partial", "t": null, "p": [null, 0.8886536096537889, null], "statuses": ["timeout", "ok", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 16, "tool": "ours", "n": 83, "status": "ok", "t": 4.7451096249278635, "p": [0.4393733994201301, 0.5660365602780147, 0.5739137425004577], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 6, "tool": "ours", "n": 240387, "status": "partial", "t": null, "p": [0.7568939099265583, 0.49232915652775455, null], "statuses": ["ok", "ok", "timeout"]}
+{"family": "gof", "shape": 6, "tool": "ours", "n": 240387, "status": "partial", "t": null, "p": [0.7568939099265583, 0.49232915652775455, null], "statuses": ["ok", "ok", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 16, "tool": "ours", "n": 87, "status": "ok", "t": 5.545326250023209, "p": [0.5751097582059739, 0.4963432653734911, 0.6531169445110813], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 8, "tool": "ours", "n": 9742, "status": "partial", "t": null, "p": [null, 0.6550517647662844, null], "statuses": ["timeout", "ok", "timeout"]}
+{"family": "gof", "shape": 8, "tool": "ours", "n": 9742, "status": "partial", "t": null, "p": [null, 0.6550517647662844, null], "statuses": ["timeout", "ok", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 6, "tool": "ours", "n": 230195, "status": "ok", "t": 6.855058916960843, "p": [0.5810189871054993, 0.4613024016758432, 0.6724778911585417], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 5, "tool": "ours", "n": 623487, "status": "ok", "t": 9.013737457920797, "p": [0.5509097619636619, 0.41780584441645735, 0.5752023718819356], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "ours", "n": 1579, "status": "partial", "t": null, "p": [null, 0.4470286048415579, null], "statuses": ["timeout", "ok", "timeout"]}
+{"family": "gof", "shape": 10, "tool": "ours", "n": 1579, "status": "partial", "t": null, "p": [null, 0.4470286048415579, null], "statuses": ["timeout", "ok", "timeout"], "limit": 15.0}
 {"family": "gof", "shape": 20, "tool": "ours", "n": 41, "status": "ok", "t": 3.8451892499579117, "p": [0.5786651283444649, 0.6219109076981129, 0.2814464604163006], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 12, "tool": "ours", "n": 450, "status": "partial", "t": null, "p": [0.550703054356984, null, 0.5154978324128199], "statuses": ["ok", "timeout", "ok"]}
+{"family": "gof", "shape": 12, "tool": "ours", "n": 450, "status": "partial", "t": null, "p": [0.550703054356984, null, 0.5154978324128199], "statuses": ["ok", "timeout", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 8, "tool": "ours", "n": 8933, "status": "ok", "t": 8.777677166974172, "p": [0.441900211429092, 0.6087039675281717, 0.3920093732813519], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 20, "tool": "ours", "n": 43, "status": "ok", "t": 4.757232500007376, "p": [0.4173069309347666, 0.7182749909327705, 0.6120405321740738], "statuses": ["ok", "ok", "ok"]}
 {"family": "gof", "shape": 5, "tool": "ours", "n": 679917, "status": "ok", "t": 12.406601084046997, "p": [0.8630950532258154, 0.4877660104470877, 0.46714086616615685], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 10, "tool": "ours", "n": 1512, "status": "partial", "t": null, "p": [0.6098936025911502, null, 0.5889177255568999], "statuses": ["ok", "timeout", "ok"]}
+{"family": "gof", "shape": 10, "tool": "ours", "n": 1512, "status": "partial", "t": null, "p": [0.6098936025911502, null, 0.5889177255568999], "statuses": ["ok", "timeout", "ok"], "limit": 15.0}
 {"family": "gof", "shape": 8, "tool": "ours", "n": 9329, "status": "ok", "t": 8.133129958063364, "p": [0.5176575491138841, 0.5073524108031159, 0.3885085095637426], "statuses": ["ok", "ok", "ok"]}
-{"family": "gof", "shape": 5, "tool": "ours", "n": 651091, "status": "partial", "t": null, "p": [0.47501168272220073, 0.44074016191030746, null], "statuses": ["ok", "ok", "timeout"]}
+{"family": "gof", "shape": 5, "tool": "ours", "n": 651091, "status": "partial", "t": null, "p": [0.47501168272220073, 0.44074016191030746, null], "statuses": ["ok", "ok", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 5, "tool": "ours", "n": 65536, "status": "ok", "t": 8.057728916988708, "p": [0.5718143348158239, 0.3385710349211055, 0.6952066687371585], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 7, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
-{"family": "ranks", "shape": 5, "tool": "ours", "n": 131072, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 7, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
+{"family": "ranks", "shape": 5, "tool": "ours", "n": 131072, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 7, "tool": "ours", "n": 2896, "status": "ok", "t": 7.7870851249899715, "p": [0.4044828295331166, 0.3992734926381608, 0.4811019181258246], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 10, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 10, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 5, "tool": "ours", "n": 92682, "status": "ok", "t": 13.928347792010754, "p": [0.5997430586440982, 0.5227814555656222, 0.5752230877265635], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 15, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 15, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 7, "tool": "ours", "n": 3444, "status": "ok", "t": 12.45998254197184, "p": [0.6347856319153776, 0.5705234546974004, 0.6695154950587523], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 10, "tool": "ours", "n": 2896, "status": "ok", "t": 10.673705375054851, "p": [0.2696352178431395, 0.43163161252238563, 0.3084642974983392], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 5, "tool": "ours", "n": 77936, "status": "ok", "t": 10.46220650000032, "p": [0.4676150840824392, 0.27701102330232313, 0.6861913567453809], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 10, "tool": "ours", "n": 2435, "status": "ok", "t": 6.775011916994117, "p": [0.605556573554994, 0.6572379946921704, 0.698747733116164], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 7, "tool": "ours", "n": 3158, "status": "ok", "t": 9.771287666982971, "p": [0.5526900621287736, 0.46301680898273806, 0.266229029557699], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 15, "tool": "ours", "n": 2896, "status": "ok", "t": 14.325850334018469, "p": [0.7332949747924806, 0.4138700831763599, 0.6515163910280647], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 20, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 20, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 5, "tool": "ours", "n": 71468, "status": "ok", "t": 9.249512834008783, "p": [0.5637771104828199, 0.696873180279098, 0.5437311287378771], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 10, "tool": "ours", "n": 2656, "status": "ok", "t": 8.43594950006809, "p": [0.5472718379071906, 0.697363220912523, 0.144029776941149], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 7, "tool": "ours", "n": 3298, "status": "ok", "t": 10.976396625046618, "p": [0.40030120013372994, 0.4077580159279876, 0.6644796574464003], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 15, "tool": "ours", "n": 2435, "status": "ok", "t": 8.813121458049864, "p": [0.5896204466505905, 0.4170683954674222, 0.2927795005440586], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 30, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 30, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 10, "tool": "ours", "n": 2773, "status": "ok", "t": 9.475886374944821, "p": [0.3188532571893324, 0.5290919979043993, 0.45342636023017435], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 5, "tool": "ours", "n": 74632, "status": "ok", "t": 9.84318558301311, "p": [0.24259745714302883, 0.25919530918357137, 0.6460689862655059], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 20, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 20, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ks1", "shape": 50, "tool": "ours", "n": 8388608, "status": "ok", "t": 3.0512262920383364, "p": [0.5137743156441987, 0.29852023461953947, 0.4739330288295691], "statuses": ["ok", "ok", "ok"]}
 {"family": "barnard", "shape": 2, "tool": "ours", "n": 4194304, "status": "ok", "t": 3.5893096670042723, "p": [0.24810468893327198, 0.5299285078754703, 0.6832407145736806], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 15, "tool": "ours", "n": 2656, "status": "ok", "t": 11.366752083064057, "p": [0.19406827038295357, 0.552519897318117, 0.30826003096751264], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 50, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 50, "tool": "ours", "n": 4096, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "barnard", "shape": 2, "tool": "ours", "n": 8388608, "status": "ok", "t": 7.364653417025693, "p": [0.5299285188844634, 0.5299285188844634, 0.5666992738490695], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 30, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 30, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 20, "tool": "ours", "n": 2435, "status": "ok", "t": 10.339486208045855, "p": [0.43375235078228636, 0.37716264562557655, 0.4377043018155687], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 15, "tool": "ours", "n": 2543, "status": "ok", "t": 10.215592792024836, "p": [0.6149198701200768, 0.6010386798908062, 0.5500393408567394], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 20, "tool": "ours", "n": 2233, "status": "ok", "t": 8.378628625068814, "p": [0.5576132521345626, 0.2490298190669741, 0.6181071634835889], "statuses": ["ok", "ok", "ok"]}
-{"family": "ranks", "shape": 50, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"]}
+{"family": "ranks", "shape": 50, "tool": "ours", "n": 2896, "status": "timeout", "t": null, "p": [null, null, null], "statuses": ["timeout", "timeout", "timeout"], "limit": 15.0}
 {"family": "ranks", "shape": 30, "tool": "ours", "n": 2435, "status": "ok", "t": 12.539172958000563, "p": [0.7109070417748043, 0.3020898443508832, 0.37247650348688655], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 20, "tool": "ours", "n": 2332, "status": "ok", "t": 9.720205958001316, "p": [0.7352402727358736, 0.5582458788743558, 0.5557413915161828], "statuses": ["ok", "ok", "ok"]}
 {"family": "ranks", "shape": 30, "tool": "ours", "n": 2233, "status": "ok", "t": 9.754682708065957, "p": [0.7165179098845412, 0.6234778535815776, 0.4808704090786588], "statuses": ["ok", "ok", "ok"]}
