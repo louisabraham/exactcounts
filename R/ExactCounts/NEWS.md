@@ -1,3 +1,9 @@
+# ExactCounts (development version)
+
+* `table_test` for r x c tables: the lists of the meet in the middle are
+  sorted with a radix sort. Same p-values, 1.3 times faster in geometric mean
+  on the cases of the benchmark protocol (up to 2.2 times).
+
 # ExactCounts 0.3.0
 
 * `mann_whitney_test` has `max_memory_gb` (default 1 GB; `Inf`: no limit). Its

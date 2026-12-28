@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- r x c tables, meet in the middle: the lists are sorted with a radix sort
+  on the integer key of the hash table (T on the grid of the merge
+  tolerance) in place of `std::sort`. The lists and the p-values do not
+  change. Measured on the cases of the benchmark protocol (12 shapes, at the
+  n reached in 1 s and in 10 s): 1.3 times faster in geometric mean, up to
+  2.2 times (3 x 5 and 3 x 6 tables); 1.01 to 1.09 times for 4 x 4, 5 x 6
+  and 6 x 6; no change for 3 x 3 (closed form, no lists).
+
 ## 0.3.0 (2026-12-20)
 
 - Mann-Whitney test, dynamic programming: the threshold of the improbable

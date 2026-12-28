@@ -21,7 +21,9 @@ The existing tools: ExactMultinom (R), `fisher.test`, `wilcox.test(exact =
 TRUE)` or coin (the faster one), KSgeneral (R), `ks.test(exact = TRUE)`, SciPy's
 `barnard_exact`. The R packages are found in `R_LIBS_USER`, or in
 `benchmarks/_rlib` (not in git). `frontier.py` skips the points already in
-`frontier.jsonl`, so it can stop and start again.
+`frontier.jsonl`, so it can stop and start again; a point that failed
+with a shorter call limit (the search for 1 s stops a call after 10 s, the search for 10 s after 15 s)
+is computed again.
 
 ## The other measurements
 

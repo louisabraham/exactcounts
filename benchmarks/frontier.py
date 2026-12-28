@@ -4,8 +4,10 @@ For each (family, shape, tool), n starts at N0 and doubles while the median
 time over DRAWS cases stays within BUDGET and the tool succeeds; then a
 bisection between the last n that worked and the first that did not
 (BISECT steps). Every point is written to results/frontier.jsonl (one line per
-point, with the p-values of each draw), so the run can stop and restart:
-points already in the file are not computed again.
+point, with the p-values of each draw, and the time limit of a call), so the run
+can stop and restart: points already in the file are not computed again, except
+a point that failed with a shorter limit (the 1 s search stops a call after 10 s,
+the 10 s search after 15 s).
 
 usage: python3 benchmarks/frontier.py [--jobs 6] [--only gof,t2k] [--budget 1]
 """
@@ -52,14 +54,14 @@ def load():
 
 def point(fam, shape, tool, n, done):
     k = key(fam, shape, tool, n)
-    if k in done:
+    if k in done and (done[k]["status"] == "ok" or done[k].get("limit", CALL_LIMIT) >= LIMIT):
         return done[k]
     runs = [run_tool(fam, tool, make_case(fam, shape, n, seed), LIMIT) for seed in range(DRAWS)]
     ok = [r for r in runs if r["status"] == "ok"]
     d = dict(family=fam, shape=shape, tool=tool, n=n,
              status="ok" if len(ok) == DRAWS else (runs[0]["status"] if not ok else "partial"),
              t=statistics.median(r["t"] for r in ok) if len(ok) == DRAWS else None,
-             p=[r["p"] for r in runs], statuses=[r["status"] for r in runs])
+             p=[r["p"] for r in runs], statuses=[r["status"] for r in runs], limit=LIMIT)
     if any(r.get("name") for r in runs):  # two existing tools: which one was faster
         d["names"] = [r.get("name") for r in runs]
     with open(OUT, "a") as f:
@@ -114,6 +116,12 @@ def main():
         for r in ex.map(search, tasks):
             print(json.dumps(r), flush=True)
             res.append(r)
+    lines = {}  # one line per point: a point computed again replaces the old one
+    for line in open(OUT):
+        d = json.loads(line)
+        lines[key(d["family"], d["shape"], d["tool"], d["n"])] = line
+    with open(OUT, "w") as f:
+        f.writelines(lines.values())
     path = os.path.join(os.path.dirname(OUT), f"frontier_max_n_{a.budget:g}s.json")
     old = json.load(open(path)) if os.path.exists(path) else []
     new = {(r["family"], json.dumps(r["shape"]), r["tool"]) for r in res}

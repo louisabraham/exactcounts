@@ -146,17 +146,22 @@ struct Neu {
 struct Trans { int child; double g, h; };  // child node, T of the column, probability
 using Ent = std::pair<double, double>;      // (T, mass)
 
-// Sorts by T and merges the entries whose T is at most eps above the first
-// T of a group.
-inline void merge(std::vector<Ent>& v, double eps) {
+// Merges the entries whose T is at most eps above the first T of a group
+// (v sorted by T).
+inline void merge_sorted(std::vector<Ent>& v, double eps) {
   if (v.size() < 2) return;
-  std::sort(v.begin(), v.end(), [](const Ent& a, const Ent& b) { return a.first < b.first; });
   size_t o = 0;
   for (size_t k = 1; k < v.size(); ++k) {
     if (v[k].first - v[o].first <= eps) v[o].second += v[k].second;
     else v[++o] = v[k];
   }
   v.resize(o + 1);
+}
+
+// Sorts by T and merges as merge_sorted.
+inline void merge(std::vector<Ent>& v, double eps) {
+  std::sort(v.begin(), v.end(), [](const Ent& a, const Ent& b) { return a.first < b.first; });
+  merge_sorted(v, eps);
 }
 
 // Sums the masses of entries with equal T (key: T rounded to a grid of step
@@ -191,9 +196,52 @@ struct Acc {
   // moves the entries to out (sorted by T, merged) and clears
   void take(std::vector<Ent>& out, double eps) {
     out.clear();
+    if (used.size() >= 64) { take_radix(out, eps); return; }
     for (auto u : used) { out.push_back(val[u]); key[u] = INT64_MIN; }
     used.clear();
     merge(out, eps);
+  }
+
+ private:
+  // Radix sort (8-bit digits, least significant first) on the keys. The keys
+  // of the used slots are distinct and k = llround(T / q) does not decrease
+  // with T, so the order of the keys is the order of T: the list is the same
+  // as with the sort by T, in a few passes in place of log2(n) comparisons
+  // for each entry.
+  std::vector<std::uint64_t> rk, tk;
+  std::vector<Ent> rv, tv;
+  void take_radix(std::vector<Ent>& out, double eps) {
+    const size_t n = used.size();
+    std::int64_t kmin = INT64_MAX, kmax = INT64_MIN;
+    for (auto u : used) { kmin = std::min(kmin, key[u]); kmax = std::max(kmax, key[u]); }
+    rk.resize(n); rv.resize(n); tk.resize(n); tv.resize(n);
+    for (size_t i = 0; i < n; ++i) {
+      const auto u = used[i];
+      rk[i] = std::uint64_t(key[u]) - std::uint64_t(kmin);
+      rv[i] = val[u];
+      key[u] = INT64_MIN;
+    }
+    used.clear();
+    const std::uint64_t range = std::uint64_t(kmax) - std::uint64_t(kmin);
+    int passes = 0;
+    while (passes < 8 && (range >> (8 * passes)) != 0) ++passes;
+    std::uint32_t h[8][256] = {};
+    for (size_t i = 0; i < n; ++i)
+      for (int p = 0; p < passes; ++p) ++h[p][(rk[i] >> (8 * p)) & 255];
+    for (int p = 0; p < passes; ++p) {
+      if (h[p][(rk[0] >> (8 * p)) & 255] == n) continue;  // the same digit for all keys
+      std::uint32_t pos[256], s = 0;
+      for (int d = 0; d < 256; ++d) { pos[d] = s; s += h[p][d]; }
+      for (size_t i = 0; i < n; ++i) {
+        const std::uint32_t q = pos[(rk[i] >> (8 * p)) & 255]++;
+        tk[q] = rk[i];
+        tv[q] = rv[i];
+      }
+      rk.swap(tk);
+      rv.swap(tv);
+    }
+    out.assign(rv.begin(), rv.end());
+    merge_sorted(out, eps);
   }
 };
 

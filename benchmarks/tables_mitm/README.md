@@ -38,13 +38,16 @@ python3 ../../paper/scripts/tables_mitm.py
 
 ## Main results (results/analysis.txt)
 
-- 2 x 5: meet in the middle is faster than the bypass at every N (2.7 to 67 times; 8.5 to 40 times for N >= 4096).
-- 2 x 4, probability statistic: meet in the middle is 2.4 to 9.4 times faster at every N up to 2^23.
-- 2 x 4, X^2: at p near 0.5, meet in the middle is faster at every N. At p near 1e-8 the two are equal at
-  N = 2^21 and the bypass is 1.14 times faster at 2^22; at p near 1e-3 the bypass is 1.14 times faster at 2^23.
-  At N = 2^23 and p near 1e-8, meet in the middle stops at its memory limit (a bound, not the exact p).
+Run of 2026-12-28 (radix sort of the lists).
+
+- 2 x 5: meet in the middle is faster than the bypass at every N (1.9 to 21 times; 12 to 21 times for N >= 4096).
+- 2 x 4, probability statistic: at p near 0.5, meet in the middle is faster at every N (1.04 to 2.3 times). The
+  bypass is faster from N = 2^20 at p near 1e-3 (up to 1.4 times) and from N = 2^14 at p near 1e-8 (up to 1.6 times).
+- 2 x 4, X^2: at p near 0.5, meet in the middle is faster at every N from 128. The bypass is faster at N = 2^21 and
+  2^22 at p near 1e-8 (up to 1.16 times), and at 2^22 and 2^23 at p near 1e-3 (up to 1.03 times).
+- Meet in the middle stops at its memory limit (a bound, not the exact p) for 2 x 4 at N = 2^23 and p near 1e-8,
+  and for 2 x 5 from N = 2^16 (p near 1e-8) to 2^20 (p near 0.5); the bypass then gives the exact p.
 - The lower bound (early accept) changes the exponent: without it, the transitions grow as N^(2(r-1)) instead of
-  N^(r-1), and the time is 2 to 390 times larger. The upper bound (early drop) changes no count at p near 0.5 and 1e-3.
-- The two methods of part a give p-values within 1e-9 up to N = 2^15. Above, for the probability statistic, up to
-  1.2e-6: the merge step of meet in the middle, eps = 1e-13 |T_obs|, is larger than tau = 1e-7 when |T_obs| =
-  sum log x_ij! is above 1e6. With eps = 1e-10 the difference falls to 6e-9 (checked on 3 tables, N = 2^20 and 2^22).
+  N^(r-1), and the time is 1.2 to 430 times larger (median over the seeds, at each N where both settings end, p near
+  0.5 and 1e-3). The upper bound (early drop) changes no count at p near 0.5 and 1e-3.
+- The two methods of part a give p-values within 1e-9 up to N = 2^15, and within 2.3e-8 above.
