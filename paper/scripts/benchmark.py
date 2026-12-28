@@ -468,6 +468,36 @@ def main():
         put(M, "FrontierSmallMax", f"{max(small.values()):.1f}", "the same: largest ratio")
         assert max(small.values()) < min(r for k, r in speed.items() if k not in small and ratios[k][1] != "capped"), \
             "the group of the smallest gains has changed"  # a capped ratio is only a lower bound
+        # tables: time of fisher.test / our time, at the largest N that fisher.test solved (2 x 2 left out: Fisher's
+        # formula, not the network algorithm); our time at this N is interpolated in log-log between our points
+        P = load_points()
+
+        def time_at(ds, n):
+            ok = [(d["n"], d["t"]) for d in ds if d["status"] == "ok" and d["t"]]
+            for (a, ta), (b, tb) in zip(ok, ok[1:]):
+                if a <= n <= b:
+                    w = 0.0 if a == b else (math.log(n) - math.log(a)) / (math.log(b) - math.log(a))
+                    return math.exp(math.log(ta) + w * (math.log(tb) - math.log(ta)))
+            return None
+        tr = {}
+        for (fam, sh, tool), ds in P.items():
+            if tool != "existing" or fam not in ("rxc", "t2k") or (fam == "t2k" and sh == "2"):
+                continue
+            ok = [d for d in ds if d["status"] == "ok" and d["t"]]
+            to = time_at(P[(fam, sh, "ours")], ok[-1]["n"]) if ok else None
+            if to:
+                tr[(fam, sh)] = ok[-1]["t"] / to
+        fast = {k: r for k, r in tr.items() if r >= 10}
+        slow = {k: r for k, r in tr.items() if r < 10}
+        assert all(errors.get(k, ("",))[0] == "failure" for k in slow), "a table shape with a small time ratio is not a failure"
+        put(M, "TabTimeShapes", len(tr), "table shapes larger than 2 x 2 with a time ratio")
+        put(M, "TabTimeFast", len(fast), "the same, with a time ratio of at least 10")
+        put(M, "TabTimeLo", f"{min(fast.values()):.0f}", "time of fisher.test / our time at the largest N that it solved: smallest of these")
+        put(M, "TabTimeHi", f"{float(f'{max(fast.values()):.2g}'):,.0f}".replace(",", "\\,"), "the same: largest (2 significant digits)")
+        sl = sorted(slow.items(), key=lambda kv: kv[1])
+        tex_shape = lambda k: (f"${json.loads(k[1])[0]} \\times {json.loads(k[1])[1]}$" if k[0] == "rxc" else f"$2 \\times {k[1]}$")
+        put(M, "TabTimeSlowShapes", " and ".join(tex_shape(k) for k, _ in sl), "the shapes with a time ratio below 10")
+        put(M, "TabTimeSlowRatios", " and ".join(f"{r:.0f}" for _, r in sl), "their time ratios, in the same order")
         # the errors of the existing tools (frontier_errors.py)
         fails = {k: v for k, v in errors.items() if v[0] == "failure"}
         assert {error_mark(v[2]) for v in fails.values()} == set(ERROR_MARK.values())

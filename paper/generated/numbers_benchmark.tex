@@ -37,6 +37,12 @@
 \newcommand{\FrontierKsMin}{86} % KS: smallest ratio of the largest n (ours reached 2^23, so a lower bound)
 \newcommand{\FrontierSmallMin}{1.8} % r x c tables with rc >= 16, 2 x k with k >= 12, Mann-Whitney with k >= 7: smallest ratio
 \newcommand{\FrontierSmallMax}{5.0} % the same: largest ratio
+\newcommand{\TabTimeShapes}{21} % table shapes larger than 2 x 2 with a time ratio
+\newcommand{\TabTimeFast}{19} % the same, with a time ratio of at least 10
+\newcommand{\TabTimeLo}{26} % time of fisher.test / our time at the largest N that it solved: smallest of these
+\newcommand{\TabTimeHi}{2\,700} % the same: largest (2 significant digits)
+\newcommand{\TabTimeSlowShapes}{$6 \times 6$ and $2 \times 20$} % the shapes with a time ratio below 10
+\newcommand{\TabTimeSlowRatios}{3 and 7} % their time ratios, in the same order
 \newcommand{\FailFexactTwoK}{92\,682} % fisher.test: FEXACT error 501 for 2 x 3 and 2 x 4 tables from this N
 \newcommand{\FailFexactTwoKTime}{1.55} % fisher.test, 2 x 3 and 2 x 4 tables: the larger time (s) at the largest N before the error
 \newcommand{\FailFexactThreeThree}{3\,922} % fisher.test: FEXACT error 501 for 3 x 3 tables at this N
