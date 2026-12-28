@@ -1,0 +1,15 @@
+% written by paper/scripts/join_inside.py
+\newcommand{\JiFiveN}{280} % 5 x 5 tables: N near the largest N of our implementation in 10 s
+\newcommand{\JiFiveRatio}{1.99} % 5 x 5 tables at FiveN: time inside / time between
+\newcommand{\JiFourN}{512} % 4 x 5 tables: N near the largest N of our implementation in 10 s
+\newcommand{\JiFourRatio}{2.04} % 4 x 5 tables at FourN: time inside / time between
+\newcommand{\JiStates}{29} % 5 x 5 tables at FiveN: states of the join stage, inside / between
+\newcommand{\JiKeptIn}{2.0} % 5 x 5 tables at FiveN: entries made for each entry kept, inside
+\newcommand{\JiKeptBetween}{52} % the same, between two columns
+\newcommand{\JiMemIn}{8.7} % 5 x 5 tables at FiveN: GB of the lists, inside (16 bytes per entry kept)
+\newcommand{\JiMemBetween}{0.4} % the same, between two columns
+\newcommand{\JiCrossN}{768} % 4 x 5 tables: the N where the join inside the middle column was faster
+\newcommand{\JiCrossRatio}{0.93} % 4 x 5 tables at CrossN: time inside / time between
+\newcommand{\JiCrossSec}{69} % 4 x 5 tables at CrossN: seconds of one p-value, between two columns
+\newcommand{\JiCrossTables}{4} % 4 x 5 tables at CrossN: number of tables
+\newcommand{\JiTables}{8} % tables for each N of the first series

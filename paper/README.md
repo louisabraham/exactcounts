@@ -36,6 +36,7 @@ is lost: `python3 scripts/split_check.py OLD_main.tex methods.tex review.tex`.
 | `scripts/small_p.py` | `generated/table_small_p.tex`, `numbers_small_p.tex` (Sections 4.1, 5.3 and 5.4: small p-values against exact enumeration) | `benchmarks/small_p/results/` |
 | `scripts/fisher_exponents.py` | `generated/numbers_fisher_exponents.tex` (abstract and Section 5.2: fitted exponents of the time of `fisher.test` for many r x c shapes, and their growth with (r-1)(c-1)) | `benchmarks/fisher_exponents/results/points.jsonl`, `benchmarks/results/frontier.jsonl`, `frontier_errors.json` |
 | `scripts/tables_mitm.py` | `generated/numbers_tables_mitm.tex` (Section 3.1: the last-level bypass against meet in the middle for $2 \times 4$ and $2 \times 5$ tables; Section 3.3: meet in the middle for tables with and without the bounds that prune the lists) | `benchmarks/tables_mitm/results/summary.json` (written by `analyze.py` there) |
+| `scripts/join_inside.py` | `generated/numbers_join_inside.tex` (Section 3.3: the join between two columns against the join inside the middle column) | `benchmarks/join_inside/results/summary.json` (written by `analyze.py` there) |
 
 `figures/fig_dpmitm.pdf` is a copy of
 `benchmarks/operation_counts/figures/fig_dpmitm_scaling.pdf` (written by

@@ -34,6 +34,7 @@ In the order of the paper:
 | `implementation_choices/` | the direct sums of the tails in one pass; the merge of partial tables; the Mann-Whitney test (the states left out, and the number of levels from which dynamic programming is used) | Sections 2.5, 3.1, 3.3, 3.4, 4.1 |
 | `most_probable_outcomes/` | the listing of the most probable outcomes, against IsoSpec and the greedy listing | Section 2.5 |
 | `tables_mitm/` | the last-level bypass against meet in the middle for 2 x 4 and 2 x 5 tables; meet in the middle for tables with and without the bounds that prune the lists | Sections 3.1 and 3.3 |
+| `join_inside/` | meet in the middle for tables: the join between two columns against the join inside the middle column (5 x 5 and 4 x 5 tables) | Section 3.3 |
 | `dynamic_programming/` | value lists, the Watson test, X² with equal probabilities; two checks of the timing protocol | Sections 3.4, 4.2, 5.1 |
 | `binning/` | binning with direct sums or with the FFT, and against Monte Carlo | Section 4.2 |
 | `table_bounds/` | the certified bounds of tables: coverage, width, decisions. `note/`: the bounds of the rounding errors of each step (cited in Appendix A.8) | Section 4.2 |

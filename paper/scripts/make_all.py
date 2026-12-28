@@ -22,6 +22,7 @@ SCRIPTS = [
     "small_p.py",                 # Sections 4.1, 5.3 and 5.4: small p-values against exact enumeration, table_small_p.tex
     "fisher_exponents.py",        # Section 5.2: fitted exponents of the time of fisher.test for many r x c shapes
     "tables_mitm.py",             # Sections 3.1 and 3.3: bypass or meet in the middle for 2 x 4 and 2 x 5; the pruning bounds
+    "join_inside.py",             # Section 3.3: the join between two columns against the join inside the middle column
 ]
 
 for s in SCRIPTS:
