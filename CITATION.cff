@@ -15,4 +15,8 @@ preferred-citation:
     - family-names: Abraham
       given-names: Louis
   year: 2026
-  url: "https://github.com/louisabraham/exactcounts"
+  doi: "10.48550/arXiv.2612.32871"
+  url: "https://arxiv.org/abs/2612.32871"
+  identifiers:
+    - type: other
+      value: "arXiv:2612.32871"

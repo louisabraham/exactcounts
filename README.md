@@ -10,7 +10,8 @@ counts or p-values are small. `exactcounts` computes exact p-values, with
 algorithms that have a proved cost. When the computation is too long, it gives
 certified bounds: an interval that contains the p-value with certainty.
 
-The paper **"Fast exact p-values for tests on counts"** (`paper/methods.pdf`)
+The paper **"Fast exact p-values for tests on counts"**
+([arXiv:2612.32871](https://arxiv.org/abs/2612.32871); source in `paper/`)
 gives the algorithms, their costs and the benchmark. This README follows its
 order.
 
@@ -165,6 +166,28 @@ To run the benchmarks again: `python3 benchmarks/correctness.py`
 (about 15 min at 1 s, more at 10 s; they need R with ExactMultinom and
 KSgeneral), then the `run.py` of each folder
 of `benchmarks/` (its README gives the time).
+
+## Citing
+
+If you use `exactcounts` or `ExactCounts`, please cite the paper:
+
+> Louis Abraham (2026). Fast exact p-values for tests on counts.
+> arXiv:2612.32871. https://doi.org/10.48550/arXiv.2612.32871
+
+```bibtex
+@misc{abraham2026fast,
+  title         = {Fast exact p-values for tests on counts},
+  author        = {Abraham, Louis},
+  year          = {2026},
+  eprint        = {2612.32871},
+  archivePrefix = {arXiv},
+  primaryClass  = {stat.CO},
+  doi           = {10.48550/arXiv.2612.32871},
+  url           = {https://arxiv.org/abs/2612.32871}
+}
+```
+
+In R, `citation("ExactCounts")` gives the same reference.
 
 ## License
 
